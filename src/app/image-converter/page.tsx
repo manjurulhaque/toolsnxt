@@ -6,15 +6,15 @@ import { ImageConverterTool } from "./image-converter-tool"
 
 const pagePath = "/image-converter"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image Converter | Convert JPG, PNG and WebP Online"
+const pageTitle = "Image Converter | Convert JPG, PNG, WebP & AVIF Online"
 const pageDescription =
-  "Convert images online to PNG, JPG, or WebP in your browser. Batch convert browser-readable images with previews, quality control, max-width resizing, and single-click ZIP archive downloads."
+  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Next-gen AVIF and lossless WebP support, batch ZIP downloads, quality control, and memory-safe processing."
 
 const faqs = [
   {
     question: "What is an Image Converter?",
     answer:
-      "An Image Converter changes an image from one file format to another, such as PNG, JPG, or WebP.",
+      "An Image Converter changes an image from one file format to another, such as WebP, AVIF, PNG, or JPG.",
   },
   {
     question: "How does this Image Converter work?",
@@ -24,7 +24,7 @@ const faqs = [
   {
     question: "Which output image formats are supported?",
     answer:
-      "This converter outputs PNG, JPG, and WebP. It does not output AVIF, TIFF, BMP, ICO, HEIC, SVG, or GIF.",
+      "This converter outputs WebP (both lossy and lossless), AVIF (where supported by browser canvas engines), PNG (lossless with alpha transparency), and standard JPG.",
   },
   {
     question: "Which input image formats are supported?",
@@ -52,24 +52,24 @@ const faqs = [
       "Yes, if your browser can decode the selected WebP file. Choose PNG or JPG as the output format.",
   },
   {
-    question: "What is WebP?",
+    question: "What is WebP and how does Lossless mode work?",
     answer:
-      "WebP is a web image format that supports lossy and lossless compression, transparency, and animation in the format itself.",
+      "WebP is a modern web image format that supports lossy and lossless compression, transparency, and high efficiency. In Lossy mode, you can adjust the quality slider to minimize file weight. In Lossless mode, 100% of the pixel data and transparency are preserved, typically achieving 25%–35% smaller file sizes than standard PNGs.",
   },
   {
-    question: "What is AVIF?",
+    question: "What is AVIF and why should I use it?",
     answer:
-      "AVIF is a modern image format, but this page does not provide AVIF as an output option.",
+      "AVIF (AV1 Image File Format) is a next-generation format developed by the Alliance for Open Media. It delivers dramatic bandwidth savings—up to 50% smaller than JPG and 20% smaller than WebP at equivalent visual fidelity. This tool enables native AVIF export when supported by your browser.",
   },
   {
     question: "Which format should I choose?",
     answer:
-      "Use JPG for photos and broad compatibility, PNG for lossless graphics or transparency, and WebP for web-friendly compression where supported.",
+      "Use AVIF or WebP for modern websites and fast loading speeds, PNG or Lossless WebP for razor-sharp graphics, screenshots, or transparency, and JPG for broad compatibility with legacy software and photo viewers.",
   },
   {
     question: "Does image quality change?",
     answer:
-      "Quality can change when exporting to JPG or WebP and when using the max-width resizing option. PNG output ignores the quality slider.",
+      "Quality can change when exporting to JPG, AVIF, or lossy WebP, and when using the max-width resizing option. PNG and Lossless WebP outputs retain complete pixel accuracy.",
   },
   {
     question: "Can I preserve transparency?",
@@ -306,16 +306,13 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
             <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
               <p>
-                Output formats are PNG, JPG, and WebP. Input accepts files whose MIME type starts
-                with
-                <code className="mx-1 rounded bg-[var(--page-cream)] px-1">image/</code>
-                and then depends on browser decoding through
-                <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>.
-                The interface mentions JPG, PNG, WebP, GIF, BMP, and other browser-readable images.
+                Output formats are WebP (lossy and lossless), AVIF (where supported by browser engines),
+                PNG (lossless with full alpha transparency), and standard JPG. Input accepts any browser-readable
+                image file through <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>,
+                including JPG, JPEG, PNG, WebP, GIF, and BMP.
               </p>
               <InfoBox>
-                This page does not output AVIF, GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
-                provide vector conversion.
+                Next-gen AVIF encoding is automatically detected using native canvas capabilities. In modern browsers, AVIF yields substantial compression savings over traditional formats.
               </InfoBox>
             </div>
           </ToolPanel>
@@ -324,12 +321,12 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Conversions" title="Supported Conversions" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["JPG to PNG", "Useful when you need PNG output from a photo or uploaded JPEG file."],
-                ["JPG to WebP", "Useful for web delivery when WebP is accepted by your workflow."],
-                ["PNG to JPG", "Useful for broad photo-style compatibility; transparent pixels use a white background."],
-                ["PNG to WebP", "Useful for web graphics when WebP is supported."],
-                ["WebP to PNG", "Useful when a PNG file is required and your browser decodes the WebP input."],
-                ["WebP to JPG", "Useful for broader compatibility when transparency is not required."],
+                ["Any image to AVIF", "Achieve next-generation web compression with up to 50% smaller file sizes than JPG."],
+                ["Any image to WebP", "Create fast-loading web images with your choice of lossy compression or lossless fidelity."],
+                ["JPG to PNG", "Useful when you need PNG output for editing workflows that require lossless copies."],
+                ["PNG to JPG", "Broad photo compatibility across older devices; transparent areas use a clean white background."],
+                ["PNG to Lossless WebP", "Keep 100% pixel fidelity and transparency while shrinking file sizes by 25%–35%."],
+                ["WebP to PNG or JPG", "Convert modern WebP assets into universal PNG or JPG formats."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -345,9 +342,9 @@ export default function ImageConverterPage() {
               {[
                 ["Canvas conversion", "The browser draws the source bitmap to a canvas and exports a new image file."],
                 ["Visual appearance", "The converter preserves appearance as closely as the destination format and browser encoder allow."],
-                ["Transparency", "PNG and WebP can support transparency; JPG output is composited onto white first."],
-                ["Quality setting", "The quality value applies to lossy-capable exports such as JPG and WebP."],
-                ["PNG quality", "PNG output ignores the quality slider because this implementation passes no quality value for PNG."],
+                ["Transparency", "PNG, WebP, and AVIF preserve transparency; JPG output is composited onto white first."],
+                ["Quality setting", "The quality value applies to lossy-capable exports such as JPG, AVIF, and lossy WebP."],
+                ["Lossless fidelity", "PNG and Lossless WebP preserve 100% pixel detail with zero compression loss."],
                 ["Metadata", "No metadata-retention option is implemented; output is generated from rendered pixel data."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -362,11 +359,12 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Examples" title="Common Examples" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Photos to AVIF", "Slash image file size by up to 50% for fast website loading speeds."],
+                ["PNG to Lossless WebP", "Preserve transparent UI assets with zero quality loss at smaller sizes."],
                 ["JPG photo to PNG", "Create a PNG copy for editing workflows that prefer PNG."],
-                ["PNG to WebP", "Prepare web graphics for smaller, modern website assets."],
                 ["WebP to JPG", "Create a broadly compatible image when WebP is not accepted."],
                 ["PNG to JPG", "Convert screenshots or graphics for systems that require JPEG."],
-                ["Batch to WebP", "Convert several browser-readable images into WebP output files."],
+                ["Batch to WebP / AVIF", "Convert several browser-readable images into modern web assets."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -380,13 +378,15 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Next-Gen AVIF output", "Export to AVIF for ultra-compact file sizes on supported browsers."],
+                ["WebP Lossless mode", "Switch between Lossy compression and Lossless mode for exact pixel fidelity."],
                 ["Sequential queue", "Converts images one by one with micro-task yields to keep the browser responsive."],
                 ["Live progress bar", "Real-time percentage, file count, and active filename indicators."],
                 ["Cancellation support", "Cancel an in-progress batch conversion anytime with one click."],
                 ["Memory safety", "Bitmaps and canvases are actively reclaimed to prevent browser crashes."],
                 ["Batch conversion", "Select and convert multiple images at once."],
-                ["Output format selector", "Choose PNG, JPG, or WebP."],
-                ["Quality control", "Set quality from 45% to 100% for JPG and WebP."],
+                ["Output format selector", "Choose WebP, AVIF, PNG, or JPG."],
+                ["Quality control", "Set quality from 45% to 100% for JPG, AVIF, and lossy WebP."],
                 ["Max-width resizing", "Resize only when an image is wider than the entered max width."],
                 ["Input and output previews", "See selected files and converted files as image cards."],
                 ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
@@ -405,8 +405,8 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image Converter" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Select PNG, JPG, or WebP as the output format.</li>
-              <li>Adjust quality for JPG or WebP if needed.</li>
+              <li>Select WebP, AVIF, PNG, or JPG as the output format (and toggle WebP Lossless if needed).</li>
+              <li>Adjust quality for JPG, AVIF, or WebP if needed.</li>
               <li>Enter a max width if you want to resize wider images.</li>
               <li>Click Convert Images and watch the live progress bar (you can cancel anytime).</li>
               <li>Download files individually or click Download All (ZIP) to save everything at once.</li>

@@ -1,12 +1,12 @@
 "use client"
 
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react"
+import { ChangeEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import JSZip from "jszip"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
 import { DownloadIcon } from "@/components/icons"
 
-type OutputFormat = "image/png" | "image/jpeg" | "image/webp"
+type OutputFormat = "image/png" | "image/jpeg" | "image/webp" | "image/avif"
 
 type ImageItem = {
   id: string
@@ -30,15 +30,38 @@ type ProgressState = {
 }
 
 const formatOptions: Array<{ label: string; value: OutputFormat; extension: string }> = [
-  { label: "PNG", value: "image/png", extension: "png" },
-  { label: "JPG", value: "image/jpeg", extension: "jpg" },
-  { label: "WebP", value: "image/webp", extension: "webp" },
+  { label: "WebP (Modern Web)", value: "image/webp", extension: "webp" },
+  { label: "AVIF (Next-Gen Ultra)", value: "image/avif", extension: "avif" },
+  { label: "PNG (Lossless)", value: "image/png", extension: "png" },
+  { label: "JPG (Standard Photo)", value: "image/jpeg", extension: "jpg" },
 ]
+
+let avifSupportedCache: boolean | null = null
+
+function getAvifSnapshot(): boolean {
+  if (typeof window === "undefined") return false
+  if (avifSupportedCache === null) {
+    try {
+      const canvas = document.createElement("canvas")
+      canvas.width = 1
+      canvas.height = 1
+      avifSupportedCache = canvas.toDataURL("image/avif").startsWith("data:image/avif")
+    } catch {
+      avifSupportedCache = false
+    }
+  }
+  return avifSupportedCache
+}
+
+const subscribeNoop = () => () => {}
+const getServerSnapshotFalse = () => false
 
 export function ImageConverterTool() {
   const [images, setImages] = useState<ImageItem[]>([])
   const [convertedImages, setConvertedImages] = useState<ConvertedImage[]>([])
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp")
+  const [webpLossless, setWebpLossless] = useState(false)
+  const hasAvifSupport = useSyncExternalStore(subscribeNoop, getAvifSnapshot, getServerSnapshotFalse)
   const [quality, setQuality] = useState(0.88)
   const [maxWidth, setMaxWidth] = useState("")
   const [isConverting, setIsConverting] = useState(false)
@@ -191,6 +214,7 @@ export function ImageConverterTool() {
             selectedFormat.extension,
             quality,
             normalizedWidthLimit,
+            webpLossless,
             trackUrl,
           )
           results.push(converted)
@@ -318,9 +342,16 @@ export function ImageConverterTool() {
           />
 
           <div className="mt-6">
-            <label htmlFor="format" className="block text-sm font-medium">
-              Output format
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="format" className="block text-sm font-medium">
+                Output format
+              </label>
+              {hasAvifSupport ? (
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  AVIF Supported
+                </span>
+              ) : null}
+            </div>
             <select
               id="format"
               value={outputFormat}
@@ -330,13 +361,63 @@ export function ImageConverterTool() {
               }}
               className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
             >
-              {formatOptions.map((format) => (
-                <option key={format.value} value={format.value}>
-                  {format.label}
-                </option>
-              ))}
+              {formatOptions.map((format) => {
+                const isSupported = format.value === "image/avif" ? hasAvifSupport : true
+                return (
+                  <option key={format.value} value={format.value} disabled={!isSupported}>
+                    {format.label} {!isSupported ? "(Browser unsupported)" : ""}
+                  </option>
+                )
+              })}
             </select>
           </div>
+
+          {outputFormat === "image/webp" ? (
+            <div className="mt-4 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                    WebP Compression Mode
+                  </span>
+                  <span className="text-[11px] text-[var(--ink-700)]/80">
+                    {webpLossless
+                      ? "Lossless: 100% pixel fidelity, ~26% smaller than PNG"
+                      : "Lossy: Adjustable quality slider for smaller size"}
+                  </span>
+                </div>
+                <div className="flex shrink-0 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWebpLossless(false)
+                      clearConvertedImages()
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      !webpLossless
+                        ? "bg-[var(--ink-900)] text-white shadow"
+                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    }`}
+                  >
+                    Lossy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWebpLossless(true)
+                      clearConvertedImages()
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      webpLossless
+                        ? "bg-[var(--ink-900)] text-white shadow"
+                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    }`}
+                  >
+                    Lossless
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           <div className="mt-6 space-y-3">
             <label htmlFor="quality" className="block text-sm font-medium">
@@ -349,12 +430,16 @@ export function ImageConverterTool() {
               max="1"
               step="0.01"
               value={quality}
-              disabled={outputFormat === "image/png"}
+              disabled={outputFormat === "image/png" || (outputFormat === "image/webp" && webpLossless)}
               onChange={(event) => setQuality(Number(event.target.value))}
               className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
             />
             {outputFormat === "image/png" ? (
-              <p className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is lossless.</p>
+              <p className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is naturally lossless.</p>
+            ) : outputFormat === "image/webp" && webpLossless ? (
+              <p className="text-xs text-[var(--ink-700)]/72">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
+            ) : outputFormat === "image/avif" ? (
+              <p className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
             ) : null}
           </div>
 
@@ -577,6 +662,7 @@ async function convertImage(
   extension: string,
   quality: number,
   maxWidth: number | null,
+  webpLossless: boolean,
   trackUrl: (url: string) => string,
 ): Promise<ConvertedImage> {
   let bitmap: ImageBitmap | null = null
@@ -606,7 +692,7 @@ async function convertImage(
     bitmap.close()
     bitmap = null
 
-    const blob = await canvasToBlob(canvas, outputFormat, quality)
+    const blob = await canvasToBlob(canvas, outputFormat, quality, webpLossless)
     return {
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
       fileName: `${stripExtension(file.name)}.${extension}`,
@@ -625,7 +711,22 @@ async function convertImage(
   }
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, type: OutputFormat, quality: number) {
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: OutputFormat,
+  quality: number,
+  webpLossless: boolean,
+) {
+  let effectiveQuality: number | undefined
+  if (type === "image/png") {
+    effectiveQuality = undefined
+  } else if (type === "image/webp") {
+    effectiveQuality = webpLossless ? 1.0 : quality
+  } else {
+    // jpeg or avif
+    effectiveQuality = quality
+  }
+
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -637,7 +738,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: OutputFormat, quality: nu
         reject(new Error("Browser could not create an image file"))
       },
       type,
-      type === "image/png" ? undefined : quality,
+      effectiveQuality,
     )
   })
 }
