@@ -1,6 +1,6 @@
 "use client"
 
-import { PDFDocument } from "pdf-lib"
+import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib"
 import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker, SelectField } from "@/components/form-controls"
@@ -16,6 +16,9 @@ type ImageItem = {
 type PageSizeOption = "a4" | "letter" | "legal" | "fit"
 type OrientationOption = "auto" | "portrait" | "landscape"
 type MarginOption = "none" | "small" | "normal" | "large"
+type PageNumberFormat = "none" | "page-x-of-y" | "x-of-y" | "number"
+type PageNumberPosition = "bottom-center" | "bottom-right" | "bottom-left"
+type WatermarkStyle = "diagonal" | "footer"
 
 const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
   { value: "a4", label: "A4 (210 × 297 mm)" },
@@ -35,6 +38,24 @@ const MARGIN_OPTIONS: Array<{ value: MarginOption; label: string }> = [
   { value: "small", label: "Small (5 mm)" },
   { value: "normal", label: "Normal (12 mm)" },
   { value: "large", label: "Large (20 mm)" },
+]
+
+const PAGE_NUMBER_FORMAT_OPTIONS: Array<{ value: PageNumberFormat; label: string }> = [
+  { value: "none", label: "None (No page numbers)" },
+  { value: "page-x-of-y", label: "Page 1 of 5" },
+  { value: "x-of-y", label: "1 / 5" },
+  { value: "number", label: "1, 2, 3..." },
+]
+
+const PAGE_NUMBER_POSITION_OPTIONS: Array<{ value: PageNumberPosition; label: string }> = [
+  { value: "bottom-center", label: "Bottom Center" },
+  { value: "bottom-right", label: "Bottom Right" },
+  { value: "bottom-left", label: "Bottom Left" },
+]
+
+const WATERMARK_STYLE_OPTIONS: Array<{ value: WatermarkStyle; label: string }> = [
+  { value: "diagonal", label: "Center Diagonal (Watermark)" },
+  { value: "footer", label: "Bottom Footer Note" },
 ]
 
 // 72 points per inch (25.4 mm = 72 pt)
@@ -60,6 +81,10 @@ export function ImageToPdfTool() {
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
   const [margin, setMargin] = useState<MarginOption>("small")
   const [quality, setQuality] = useState(0.92)
+  const [pageNumberFormat, setPageNumberFormat] = useState<PageNumberFormat>("none")
+  const [pageNumberPosition, setPageNumberPosition] = useState<PageNumberPosition>("bottom-center")
+  const [watermarkText, setWatermarkText] = useState("")
+  const [watermarkStyle, setWatermarkStyle] = useState<WatermarkStyle>("diagonal")
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
@@ -248,6 +273,18 @@ export function ImageToPdfTool() {
       const pdfDoc = await PDFDocument.create()
       const total = images.length
 
+      const trimmedWatermark = watermarkText.trim()
+      const needsRegularFont =
+        pageNumberFormat !== "none" || (trimmedWatermark.length > 0 && watermarkStyle === "footer")
+      const needsBoldFont = trimmedWatermark.length > 0 && watermarkStyle === "diagonal"
+
+      const regularFont = needsRegularFont
+        ? await pdfDoc.embedFont(StandardFonts.Helvetica)
+        : null
+      const boldFont = needsBoldFont
+        ? await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+        : null
+
       for (let i = 0; i < total; i++) {
         const item = images[i]
         setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
@@ -297,12 +334,83 @@ export function ImageToPdfTool() {
         }
 
         const page = pdfDoc.addPage([pageWidth, pageHeight])
+
+        // 1. Draw page image
         page.drawImage(embeddedImage, {
           x: drawX,
           y: drawY,
           width: drawWidth,
           height: drawHeight,
         })
+
+        // 2. Draw watermark if specified
+        if (trimmedWatermark) {
+          if (watermarkStyle === "diagonal" && boldFont) {
+            const wmSize = Math.max(22, Math.min(pageWidth, pageHeight) / 10)
+            const wmWidth = boldFont.widthOfTextAtSize(trimmedWatermark, wmSize)
+            const rad = Math.PI / 4
+            const cos = Math.cos(rad)
+            const sin = Math.sin(rad)
+            const centerX = pageWidth / 2
+            const centerY = pageHeight / 2
+            const startX = centerX - (wmWidth / 2) * cos + (wmSize / 3) * sin
+            const startY = centerY - (wmWidth / 2) * sin - (wmSize / 3) * cos
+
+            page.drawText(trimmedWatermark, {
+              x: startX,
+              y: startY,
+              size: wmSize,
+              font: boldFont,
+              color: rgb(0.65, 0.65, 0.65),
+              opacity: 0.28,
+              rotate: degrees(45),
+            })
+          } else if (watermarkStyle === "footer" && regularFont) {
+            const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
+            page.drawText(trimmedWatermark, {
+              x: marginPt > 18 ? marginPt : 24,
+              y: footerY,
+              size: 8.5,
+              font: regularFont,
+              color: rgb(0.45, 0.45, 0.45),
+            })
+          }
+        }
+
+        // 3. Draw page number if specified
+        if (pageNumberFormat !== "none" && regularFont) {
+          let label = ""
+          if (pageNumberFormat === "page-x-of-y") {
+            label = `Page ${i + 1} of ${total}`
+          } else if (pageNumberFormat === "x-of-y") {
+            label = `${i + 1} / ${total}`
+          } else if (pageNumberFormat === "number") {
+            label = `${i + 1}`
+          }
+
+          const numSize = 8.5
+          const textWidth = regularFont.widthOfTextAtSize(label, numSize)
+          const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
+
+          let posX: number
+          if (pageNumberPosition === "bottom-right") {
+            const rightMargin = marginPt > 18 ? marginPt : 24
+            posX = pageWidth - rightMargin - textWidth
+          } else if (pageNumberPosition === "bottom-left") {
+            const leftMargin = marginPt > 18 ? marginPt : 24
+            posX = leftMargin
+          } else {
+            posX = (pageWidth - textWidth) / 2
+          }
+
+          page.drawText(label, {
+            x: posX,
+            y: footerY,
+            size: numSize,
+            font: regularFont,
+            color: rgb(0.45, 0.45, 0.45),
+          })
+        }
       }
 
       setMessage("Finalizing PDF...")
@@ -425,6 +533,76 @@ export function ImageToPdfTool() {
             </div>
           </div>
         </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <SelectField
+            id="page-numbers"
+            label="Page numbering"
+            value={pageNumberFormat}
+            options={PAGE_NUMBER_FORMAT_OPTIONS}
+            onChange={setPageNumberFormat}
+          />
+          {pageNumberFormat !== "none" ? (
+            <SelectField
+              id="number-position"
+              label="Number position"
+              value={pageNumberPosition}
+              options={PAGE_NUMBER_POSITION_OPTIONS}
+              onChange={setPageNumberPosition}
+            />
+          ) : (
+            <div>
+              <label htmlFor="watermark-text" className="block text-sm font-medium">
+                Watermark or note (optional)
+              </label>
+              <input
+                id="watermark-text"
+                type="text"
+                value={watermarkText}
+                onChange={(e) => setWatermarkText(e.target.value)}
+                placeholder="e.g. CONFIDENTIAL"
+                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+              />
+            </div>
+          )}
+        </div>
+
+        {pageNumberFormat !== "none" ? (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="watermark-text" className="block text-sm font-medium">
+                Watermark or note (optional)
+              </label>
+              <input
+                id="watermark-text"
+                type="text"
+                value={watermarkText}
+                onChange={(e) => setWatermarkText(e.target.value)}
+                placeholder="e.g. CONFIDENTIAL"
+                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+              />
+            </div>
+            {watermarkText.trim() ? (
+              <SelectField
+                id="watermark-style"
+                label="Watermark placement"
+                value={watermarkStyle}
+                options={WATERMARK_STYLE_OPTIONS}
+                onChange={setWatermarkStyle}
+              />
+            ) : null}
+          </div>
+        ) : watermarkText.trim() ? (
+          <div className="mt-4">
+            <SelectField
+              id="watermark-style"
+              label="Watermark placement"
+              value={watermarkStyle}
+              options={WATERMARK_STYLE_OPTIONS}
+              onChange={setWatermarkStyle}
+            />
+          </div>
+        ) : null}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button

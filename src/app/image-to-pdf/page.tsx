@@ -56,6 +56,16 @@ const faqs = [
       "Yes. Click Copy on any image card to duplicate that page in the PDF sequence.",
   },
   {
+    question: "Can I add page numbers to the PDF?",
+    answer:
+      "Yes. You can select from multiple page numbering formats like 'Page 1 of 5', '1 / 5', or simple numbers '1, 2, 3...', and place them at the bottom center, bottom right, or bottom left of each page.",
+  },
+  {
+    question: "Can I add a watermark or footer note to the pages?",
+    answer:
+      "Yes. You can enter any custom watermark or note. Choose between a semi-transparent diagonal watermark across the center of each page or a discreet footer note aligned at the bottom margin.",
+  },
+  {
     question: "Which image formats are supported?",
     answer:
       "The picker accepts image files. The interface lists JPG, PNG, WebP, and GIF, and conversion depends on the browser being able to decode the selected image.",
@@ -200,8 +210,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Configure page layout & filename",
-        text: "Choose your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, filename, and JPEG quality.",
+        name: "Configure layout, numbering & watermark",
+        text: "Choose your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, page numbering format, watermark or footer note, filename, and JPEG quality.",
       },
       {
         "@type": "HowToStep",
@@ -290,6 +300,8 @@ export default function ImageToPdfPage() {
                 ["Page size presets", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation options", "Select Auto (detect per image), Portrait, or Landscape."],
                 ["Margin controls", "Pick No margin, Small (5 mm), Normal (12 mm), or Large (20 mm)."],
+                ["Page numbering", "Add formatted page numbers (Page 1 of 5, 1 / 5, 1, 2, 3...) at the bottom center, right, or left."],
+                ["Watermark & footer", "Overlay a diagonal watermark across each page or print a discreet footer note at the bottom."],
                 ["Custom filename", "Enter a custom filename for your downloaded PDF document."],
                 ["pdf-lib engine", "Generates standard, ISO-compliant PDF documents locally in your browser."],
               ].map(([label, text]) => (
@@ -368,6 +380,9 @@ export default function ImageToPdfPage() {
                 ["Standard page sizes", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation control", "Auto-detect orientation per image or enforce Portrait/Landscape."],
                 ["Custom margins", "Configure None, Small (5 mm), Normal (12 mm), or Large (20 mm) margins."],
+                ["Page numbering", "Add customizable page numbers (Page X of Y, X / Y, or 1, 2, 3...) at bottom center, right, or left."],
+                ["Watermark overlay", "Apply a semi-transparent 45° diagonal text watermark across every page."],
+                ["Footer text note", "Print a clean, discreet footer note at the bottom margin of each page."],
                 ["Custom filename", "Personalize the generated PDF output file name."],
                 ["Image quality", "Set JPEG quality from 50% to 100%."],
                 ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
@@ -387,6 +402,7 @@ export default function ImageToPdfPage() {
               <li>Review the selected images in the PDF page list and reorder with drag & drop, Up/Down, or A-Z sorting.</li>
               <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
               <li>Select your preferred page size (e.g. A4 or US Letter), orientation, and margin size.</li>
+              <li>Optionally configure page numbering and enter a watermark or footer note.</li>
               <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
               <li>Click Download PDF.</li>
               <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
