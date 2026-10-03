@@ -19,11 +19,21 @@ const faqs = [
   {
     question: "How does this Image to PDF Converter work?",
     answer:
-      "It loads selected images in the browser, draws each image to a canvas, encodes each page as JPEG data, builds a PDF file, and downloads it.",
+      "It loads selected images in the browser, processes them with pdf-lib, formats each page with your chosen page size (A4, Letter, Legal, or Fit), orientation, and margins, and downloads the PDF file.",
   },
   {
     question: "Is this Image to PDF Converter free?",
     answer: "Yes. This is a free online image to PDF converter.",
+  },
+  {
+    question: "Can I choose the page size and orientation?",
+    answer:
+      "Yes. You can select standard document sizes like A4, US Letter, or US Legal, or preserve original dimensions with Fit to Image. Orientation can be set to Auto (matching each image's aspect ratio), Portrait, or Landscape.",
+  },
+  {
+    question: "Can I add page margins?",
+    answer:
+      "Yes. You can choose between No margin (0 mm), Small (5 mm), Normal (12 mm), or Large (20 mm) margins.",
   },
   {
     question: "Which image formats are supported?",
@@ -63,12 +73,12 @@ const faqs = [
   {
     question: "Can I print the generated PDF?",
     answer:
-      "The tool downloads a PDF that can usually be opened in a PDF reader and printed from that reader.",
+      "Yes. By choosing standard page sizes like A4 or US Letter with margins, the downloaded PDF is ready for printing from any PDF reader.",
   },
   {
     question: "Does it support large images?",
     answer:
-      "Large images may work, but very large files can use substantial browser memory and may create large PDFs.",
+      "Large images work and are processed sequentially to keep browser memory usage stable.",
   },
   {
     question: "Is there a file size limit?",
@@ -88,7 +98,7 @@ const faqs = [
   {
     question: "Is the generated PDF compatible with Adobe Reader?",
     answer:
-      "The file is written as a basic PDF 1.4 document with JPEG image pages and should open in common PDF readers, but critical workflows should be tested.",
+      "Yes. The file is generated using pdf-lib according to ISO standard PDF specifications and opens in Adobe Reader, browser viewers, and mobile readers.",
   },
   {
     question: "Does this converter perform OCR?",
@@ -175,8 +185,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Set image quality",
-        text: "Adjust the image quality slider if needed.",
+        name: "Configure page layout & quality",
+        text: "Select your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, and JPEG quality.",
       },
       {
         "@type": "HowToStep",
@@ -262,9 +272,11 @@ export default function ImageToPdfPage() {
                 ["Upload images", "Choose one or more image files using the file picker."],
                 ["Page order", "Selected images appear in the order they will be written to the PDF."],
                 ["Reorder and remove", "Use Up, Down, Remove, and Clear before creating the file."],
-                ["Quality slider", "The JPEG quality setting controls the canvas export quality used for PDF pages."],
-                ["Automatic page sizing", "Each PDF page uses the pixel width and height of the rendered image canvas."],
-                ["Download PDF", "The converter creates and downloads a PDF from the selected pages."],
+                ["Page size presets", "Choose A4, US Letter, US Legal, or Fit to Image."],
+                ["Orientation options", "Select Auto (detect per image), Portrait, or Landscape."],
+                ["Margin controls", "Pick No margin, Small (5 mm), Normal (12 mm), or Large (20 mm)."],
+                ["Quality slider", "Adjust JPEG quality from 50% to 100% to balance clarity and file size."],
+                ["pdf-lib engine", "Generates standard, ISO-compliant PDF documents locally in your browser."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -295,11 +307,11 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Image placement", "Each selected image becomes one PDF page in the current order."],
-                ["Page size", "Page dimensions match the rendered image canvas dimensions."],
+                ["Page size", "Dimensions match your chosen format (A4, Letter, Legal, or Fit to Image)."],
+                ["Margins", "Margins keep images centered with even spacing on all edges."],
                 ["Quality", "The quality slider affects JPEG export quality and PDF file size."],
-                ["Background", "Images are drawn onto a white canvas before PDF creation."],
+                ["Background", "Images are drawn onto a clean white canvas background."],
                 ["Download name", "One image uses the original file name with .pdf; multiple images download as images.pdf."],
-                ["No preview", "The page shows selected image thumbnails, but it does not display a rendered PDF preview."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -332,11 +344,13 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Multiple image upload", "Select more than one image file at a time."],
-                ["Image thumbnails", "Review selected images before generating the PDF."],
+                ["Standard page sizes", "Choose A4, US Letter, US Legal, or Fit to Image."],
+                ["Orientation control", "Auto-detect orientation per image or enforce Portrait/Landscape."],
+                ["Custom margins", "Configure None, Small (5 mm), Normal (12 mm), or Large (20 mm) margins."],
                 ["Image reordering", "Move each image up or down in the page list."],
-                ["Image removal", "Remove individual images or clear the full selection."],
-                ["Image quality", "Set JPEG quality from 55% to 100%."],
-                ["PDF download", "Generate and download the PDF directly from the browser."],
+                ["Image quality", "Set JPEG quality from 50% to 100%."],
+                ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
+                ["Local PDF generation", "Builds standard PDFs with pdf-lib directly on your device."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -350,9 +364,9 @@ export default function ImageToPdfPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image to PDF Converter" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Review the selected images in the PDF page list.</li>
-              <li>Use Up, Down, Remove, or Clear to adjust the selection.</li>
-              <li>Set the image quality slider if you want a different quality and file-size balance.</li>
+              <li>Review the selected images in the PDF page list and reorder with Up/Down if needed.</li>
+              <li>Select your preferred page size (e.g. A4 or US Letter), orientation, and margin size.</li>
+              <li>Set the image quality slider to adjust quality and file size.</li>
               <li>Click Download PDF.</li>
               <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
             </ol>
@@ -542,6 +556,15 @@ export default function ImageToPdfPage() {
                   rel="noreferrer"
                 >
                   W3C WAI. Images Tutorial.
+                </a>
+              </li>
+              <li>
+                <a
+                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                  href="https://pdf-lib.js.org/"
+                  rel="noreferrer"
+                >
+                  pdf-lib. Create and modify PDF documents in JavaScript.
                 </a>
               </li>
               <li>
