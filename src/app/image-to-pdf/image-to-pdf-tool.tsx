@@ -1,6 +1,7 @@
 "use client"
 
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib"
+import JSZip from "jszip"
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker, SelectField } from "@/components/form-controls"
@@ -31,6 +32,7 @@ type WatermarkStyle = "diagonal" | "footer"
 type ColorModeOption = "color" | "grayscale" | "document" | "mono"
 type BackgroundOption = "white" | "transparent" | "cream" | "black"
 type ImageFormatOption = "auto" | "png" | "jpeg"
+type ConversionMode = "single" | "separate"
 
 const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
   { value: "a4", label: "A4 (210 × 297 mm)" },
@@ -90,6 +92,11 @@ const IMAGE_FORMAT_OPTIONS: Array<{ value: ImageFormatOption; label: string }> =
   { value: "jpeg", label: "Compressed JPEG (Smaller file size)" },
 ]
 
+const CONVERSION_MODE_OPTIONS: Array<{ value: ConversionMode; label: string }> = [
+  { value: "single", label: "Single Merged PDF (All images in one file)" },
+  { value: "separate", label: "Separate PDFs in ZIP (One PDF per image)" },
+]
+
 // 72 points per inch (25.4 mm = 72 pt)
 const MARGIN_POINTS: Record<MarginOption, number> = {
   none: 0,
@@ -114,6 +121,7 @@ export function ImageToPdfTool() {
   const [margin, setMargin] = useState<MarginOption>("small")
   const [background, setBackground] = useState<BackgroundOption>("white")
   const [imageFormat, setImageFormat] = useState<ImageFormatOption>("auto")
+  const [conversionMode, setConversionMode] = useState<ConversionMode>("single")
   const [quality, setQuality] = useState(0.92)
   const [colorMode, setColorMode] = useState<ColorModeOption>("color")
   const [pageNumberFormat, setPageNumberFormat] = useState<PageNumberFormat>("none")
@@ -122,13 +130,29 @@ export function ImageToPdfTool() {
   const [watermarkStyle, setWatermarkStyle] = useState<WatermarkStyle>("diagonal")
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
-  const [previewModal, setPreviewModal] = useState<{
-    url: string
-    blob: Blob
-    safeTitle: string
-    pageCount: number
-    fileSizeBytes: number
-  } | null>(null)
+  const [previewModal, setPreviewModal] = useState<
+    | {
+        type: "single"
+        url: string
+        blob: Blob
+        safeTitle: string
+        pageCount: number
+        fileSizeBytes: number
+      }
+    | {
+        type: "separate"
+        zipBlob: Blob
+        safeTitle: string
+        files: Array<{
+          name: string
+          blob: Blob
+          url: string
+          size: number
+        }>
+        currentIndex: number
+      }
+    | null
+  >(null)
   const [convertingAction, setConvertingAction] = useState<"download" | "preview" | null>(null)
 
   const defaultFilename = useMemo(() => {
@@ -298,7 +322,11 @@ export function ImageToPdfTool() {
   const closePreview = useCallback(() => {
     setPreviewModal((current) => {
       if (current) {
-        URL.revokeObjectURL(current.url)
+        if (current.type === "single") {
+          URL.revokeObjectURL(current.url)
+        } else {
+          current.files.forEach((f) => URL.revokeObjectURL(f.url))
+        }
       }
       return null
     })
@@ -539,11 +567,240 @@ export function ImageToPdfTool() {
     }
   }
 
-  function triggerDownload(blob: Blob, name: string) {
+  async function buildSeparatePdfBlobs(): Promise<{
+    zipBlob: Blob
+    safeTitle: string
+    files: Array<{
+      name: string
+      blob: Blob
+      size: number
+    }>
+  }> {
+    const zip = new JSZip()
+    const total = images.length
+    const files: Array<{ name: string; blob: Blob; size: number }> = []
+    const usedNames = new Map<string, number>()
+
+    const trimmedWatermark = watermarkText.trim()
+    const needsRegularFont =
+      pageNumberFormat !== "none" || (trimmedWatermark.length > 0 && watermarkStyle === "footer")
+    const needsBoldFont = trimmedWatermark.length > 0 && watermarkStyle === "diagonal"
+
+    for (let i = 0; i < total; i++) {
+      const item = images[i]
+      setMessage(`Creating PDF ${i + 1} of ${total}: ${item.file.name}...`)
+
+      const pdfDoc = await PDFDocument.create()
+      const regularFont = needsRegularFont
+        ? await pdfDoc.embedFont(StandardFonts.Helvetica)
+        : null
+      const boldFont = needsBoldFont
+        ? await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+        : null
+
+      const isPng =
+        imageFormat === "png" ||
+        background === "transparent" ||
+        (imageFormat === "auto" &&
+          (item.file.type === "image/png" ||
+            item.file.type === "image/webp" ||
+            item.file.name.toLowerCase().endsWith(".png") ||
+            item.file.name.toLowerCase().endsWith(".webp")))
+
+      const canvas = await fileToCanvas(item.file, item.rotation, colorMode, background)
+      const blob = isPng
+        ? await canvasToPngBlob(canvas)
+        : await canvasToJpegBlob(canvas, quality)
+      const arrayBuffer = await blob.arrayBuffer()
+      const imageBytes = new Uint8Array(arrayBuffer)
+      const embeddedImage = isPng
+        ? await pdfDoc.embedPng(imageBytes)
+        : await pdfDoc.embedJpg(imageBytes)
+
+      const imgWidth = canvas.width
+      const imgHeight = canvas.height
+      const marginPt = MARGIN_POINTS[margin]
+
+      let pageWidth: number
+      let pageHeight: number
+      let drawX: number
+      let drawY: number
+      let drawWidth: number
+      let drawHeight: number
+
+      if (pageSize === "fit") {
+        pageWidth = imgWidth + marginPt * 2
+        pageHeight = imgHeight + marginPt * 2
+        drawWidth = imgWidth
+        drawHeight = imgHeight
+        drawX = marginPt
+        drawY = marginPt
+      } else {
+        const [baseW, baseH] = STANDARD_PAGE_SIZES[pageSize]
+        const isLandscape =
+          orientation === "landscape" ||
+          (orientation === "auto" && imgWidth > imgHeight)
+
+        pageWidth = isLandscape ? Math.max(baseW, baseH) : Math.min(baseW, baseH)
+        pageHeight = isLandscape ? Math.min(baseW, baseH) : Math.max(baseW, baseH)
+
+        const availW = Math.max(1, pageWidth - marginPt * 2)
+        const availH = Math.max(1, pageHeight - marginPt * 2)
+
+        const scale = Math.min(availW / imgWidth, availH / imgHeight)
+        drawWidth = imgWidth * scale
+        drawHeight = imgHeight * scale
+
+        drawX = marginPt + (availW - drawWidth) / 2
+        drawY = marginPt + (availH - drawHeight) / 2
+      }
+
+      const page = pdfDoc.addPage([pageWidth, pageHeight])
+
+      if (background === "black") {
+        page.drawRectangle({
+          x: 0,
+          y: 0,
+          width: pageWidth,
+          height: pageHeight,
+          color: rgb(0, 0, 0),
+        })
+      } else if (background === "cream") {
+        page.drawRectangle({
+          x: 0,
+          y: 0,
+          width: pageWidth,
+          height: pageHeight,
+          color: rgb(0.98, 0.976, 0.965),
+        })
+      }
+
+      page.drawImage(embeddedImage, {
+        x: drawX,
+        y: drawY,
+        width: drawWidth,
+        height: drawHeight,
+      })
+
+      const textCol =
+        background === "black" ? rgb(0.82, 0.82, 0.82) : rgb(0.45, 0.45, 0.45)
+
+      if (trimmedWatermark) {
+        if (watermarkStyle === "diagonal" && boldFont) {
+          const wmSize = Math.max(22, Math.min(pageWidth, pageHeight) / 10)
+          const wmWidth = boldFont.widthOfTextAtSize(trimmedWatermark, wmSize)
+          const rad = Math.PI / 4
+          const cos = Math.cos(rad)
+          const sin = Math.sin(rad)
+          const centerX = pageWidth / 2
+          const centerY = pageHeight / 2
+          const startX = centerX - (wmWidth / 2) * cos + (wmSize / 3) * sin
+          const startY = centerY - (wmWidth / 2) * sin - (wmSize / 3) * cos
+
+          page.drawText(trimmedWatermark, {
+            x: startX,
+            y: startY,
+            size: wmSize,
+            font: boldFont,
+            color: background === "black" ? rgb(0.85, 0.85, 0.85) : rgb(0.65, 0.65, 0.65),
+            opacity: 0.28,
+            rotate: degrees(45),
+          })
+        } else if (watermarkStyle === "footer" && regularFont) {
+          const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
+          page.drawText(trimmedWatermark, {
+            x: marginPt > 18 ? marginPt : 24,
+            y: footerY,
+            size: 8.5,
+            font: regularFont,
+            color: textCol,
+          })
+        }
+      }
+
+      if (pageNumberFormat !== "none" && regularFont) {
+        let label = ""
+        if (pageNumberFormat === "page-x-of-y") {
+          label = `Page ${i + 1} of ${total}`
+        } else if (pageNumberFormat === "x-of-y") {
+          label = `${i + 1} / ${total}`
+        } else if (pageNumberFormat === "number") {
+          label = `${i + 1}`
+        }
+
+        const numSize = 8.5
+        const textWidth = regularFont.widthOfTextAtSize(label, numSize)
+        const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
+
+        let posX: number
+        if (pageNumberPosition === "bottom-right") {
+          const rightMargin = marginPt > 18 ? marginPt : 24
+          posX = pageWidth - rightMargin - textWidth
+        } else if (pageNumberPosition === "bottom-left") {
+          const leftMargin = marginPt > 18 ? marginPt : 24
+          posX = leftMargin
+        } else {
+          posX = (pageWidth - textWidth) / 2
+        }
+
+        page.drawText(label, {
+          x: posX,
+          y: footerY,
+          size: numSize,
+          font: regularFont,
+          color: textCol,
+        })
+      }
+
+      const rawBase = stripExtension(item.file.name) || `document-${i + 1}`
+      const safeBase = rawBase.replace(/[/\\?%*:|"<>]/g, "-") || `document-${i + 1}`
+      const existingCount = usedNames.get(safeBase) || 0
+      usedNames.set(safeBase, existingCount + 1)
+      const fileName = existingCount === 0 ? `${safeBase}.pdf` : `${safeBase}_${existingCount + 1}.pdf`
+
+      pdfDoc.setTitle(safeBase)
+      pdfDoc.setProducer("Web Tools (pdf-lib)")
+      pdfDoc.setCreationDate(new Date())
+
+      const pdfBytes = await pdfDoc.save()
+      const pdfBuffer = pdfBytes.buffer.slice(
+        pdfBytes.byteOffset,
+        pdfBytes.byteOffset + pdfBytes.byteLength,
+      ) as ArrayBuffer
+      const pdfBlob = new Blob([pdfBuffer], { type: "application/pdf" })
+
+      zip.file(fileName, pdfBlob)
+      files.push({
+        name: fileName,
+        blob: pdfBlob,
+        size: pdfBlob.size,
+      })
+    }
+
+    setMessage("Compressing ZIP archive...")
+    const userBase = filename.trim() || "converted-pdfs"
+    const safeZipTitle =
+      userBase.replace(/[/\\?%*:|"<>]/g, "-").replace(/\.zip$/i, "") || "converted-pdfs"
+
+    const zipBlob = await zip.generateAsync({
+      type: "blob",
+      compression: "DEFLATE",
+      compressionOptions: { level: 6 },
+    })
+
+    return {
+      zipBlob,
+      safeTitle: safeZipTitle,
+      files,
+    }
+  }
+
+  function triggerDownload(blob: Blob, name: string, ext: "pdf" | "zip" = "pdf") {
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = name.endsWith(".pdf") ? name : `${name}.pdf`
+    const safeExt = `.${ext}`
+    link.download = name.endsWith(safeExt) ? name : `${name}${safeExt}`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
@@ -556,27 +813,50 @@ export function ImageToPdfTool() {
 
     setIsConverting(true)
     setConvertingAction(action)
-    setMessage(action === "download" ? "Preparing PDF download..." : "Preparing PDF preview...")
 
     try {
-      const result = await buildPdfBlob()
+      if (conversionMode === "single") {
+        setMessage(action === "download" ? "Preparing PDF download..." : "Preparing PDF preview...")
+        const result = await buildPdfBlob()
 
-      if (action === "download") {
-        triggerDownload(result.blob, result.safeTitle)
-        setMessage(`PDF downloaded with ${result.pageCount} page${result.pageCount === 1 ? "" : "s"}.`)
-      } else {
-        if (previewModal) {
-          URL.revokeObjectURL(previewModal.url)
+        if (action === "download") {
+          triggerDownload(result.blob, result.safeTitle, "pdf")
+          setMessage(`PDF downloaded with ${result.pageCount} page${result.pageCount === 1 ? "" : "s"}.`)
+        } else {
+          closePreview()
+          const previewUrl = URL.createObjectURL(result.blob)
+          setPreviewModal({
+            type: "single",
+            url: previewUrl,
+            blob: result.blob,
+            safeTitle: result.safeTitle,
+            pageCount: result.pageCount,
+            fileSizeBytes: result.fileSizeBytes,
+          })
+          setMessage(`PDF preview ready (${result.pageCount} page${result.pageCount === 1 ? "" : "s"}).`)
         }
-        const previewUrl = URL.createObjectURL(result.blob)
-        setPreviewModal({
-          url: previewUrl,
-          blob: result.blob,
-          safeTitle: result.safeTitle,
-          pageCount: result.pageCount,
-          fileSizeBytes: result.fileSizeBytes,
-        })
-        setMessage(`PDF preview ready (${result.pageCount} page${result.pageCount === 1 ? "" : "s"}).`)
+      } else {
+        setMessage(action === "download" ? "Creating individual PDFs & packaging ZIP..." : "Preparing PDF preview...")
+        const result = await buildSeparatePdfBlobs()
+
+        if (action === "download") {
+          triggerDownload(result.zipBlob, result.safeTitle, "zip")
+          setMessage(`ZIP downloaded with ${result.files.length} PDF file${result.files.length === 1 ? "" : "s"}.`)
+        } else {
+          closePreview()
+          const filesWithUrls = result.files.map((f) => ({
+            ...f,
+            url: URL.createObjectURL(f.blob),
+          }))
+          setPreviewModal({
+            type: "separate",
+            zipBlob: result.zipBlob,
+            safeTitle: result.safeTitle,
+            files: filesWithUrls,
+            currentIndex: 0,
+          })
+          setMessage(`Previewing ${result.files.length} PDFs in ZIP package.`)
+        }
       }
     } catch (error) {
       console.error("Image to PDF conversion failed", error)
@@ -604,20 +884,31 @@ export function ImageToPdfTool() {
           onChange={handleFiles}
         />
 
-        <div className="mt-6">
-          <label htmlFor="filename" className="block text-sm font-medium">
-            Output PDF filename
-          </label>
-          <div className="mt-2 flex items-center overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 focus-within:border-[var(--accent-rust)]">
-            <input
-              id="filename"
-              type="text"
-              value={filename}
-              onChange={(e) => setFilename(e.target.value)}
-              placeholder={defaultFilename}
-              className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
-            />
-            <span className="font-mono text-xs font-semibold text-[var(--ink-700)]/60">.pdf</span>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <SelectField
+            id="conversion-mode"
+            label="Conversion mode"
+            value={conversionMode}
+            options={CONVERSION_MODE_OPTIONS}
+            onChange={setConversionMode}
+          />
+          <div>
+            <label htmlFor="filename" className="block text-sm font-medium">
+              {conversionMode === "single" ? "Output PDF filename" : "Output ZIP filename"}
+            </label>
+            <div className="mt-2 flex items-center overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 focus-within:border-[var(--accent-rust)]">
+              <input
+                id="filename"
+                type="text"
+                value={filename}
+                onChange={(e) => setFilename(e.target.value)}
+                placeholder={conversionMode === "single" ? defaultFilename : "converted-pdfs"}
+                className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
+              />
+              <span className="font-mono text-xs font-semibold text-[var(--ink-700)]/60">
+                {conversionMode === "single" ? ".pdf" : ".zip"}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -759,7 +1050,13 @@ export function ImageToPdfTool() {
             className="flex items-center justify-center gap-2 rounded-full bg-[var(--ink-900)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <DownloadIcon className="h-4 w-4 shrink-0" />
-            <span>{isConverting && convertingAction === "download" ? "Converting..." : "Download PDF"}</span>
+            <span>
+              {isConverting && convertingAction === "download"
+                ? "Packaging..."
+                : conversionMode === "single"
+                ? "Download PDF"
+                : "Download ZIP"}
+            </span>
           </button>
           <button
             type="button"
@@ -768,7 +1065,13 @@ export function ImageToPdfTool() {
             className="flex items-center justify-center gap-2 rounded-full border border-[var(--ink-900)]/15 bg-white px-4 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--page-cream)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <EyeIcon className="h-4 w-4 shrink-0 text-[var(--accent-rust)]" />
-            <span>{isConverting && convertingAction === "preview" ? "Preparing..." : "Preview PDF"}</span>
+            <span>
+              {isConverting && convertingAction === "preview"
+                ? "Preparing..."
+                : conversionMode === "single"
+                ? "Preview PDF"
+                : "Preview PDFs"}
+            </span>
           </button>
           <button
             type="button"
@@ -1019,38 +1322,121 @@ export function ImageToPdfTool() {
           >
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/85 px-5 py-3.5 backdrop-blur-md">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2.5">
                 <div className="flex items-center gap-2">
                   <h2 id="preview-modal-title" className="truncate text-base font-semibold text-[var(--ink-900)]">
-                    {previewModal.safeTitle}.pdf
+                    {previewModal.safeTitle}.{previewModal.type === "single" ? "pdf" : "zip"}
                   </h2>
                   <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
-                    {previewModal.pageCount} page{previewModal.pageCount === 1 ? "" : "s"} · {formatBytes(previewModal.fileSizeBytes)}
+                    {previewModal.type === "single"
+                      ? `${previewModal.pageCount} page${previewModal.pageCount === 1 ? "" : "s"} · ${formatBytes(previewModal.fileSizeBytes)}`
+                      : `${previewModal.files.length} PDFs · ${formatBytes(previewModal.zipBlob.size)}`}
                   </span>
                 </div>
+
+                {previewModal.type === "separate" ? (
+                  <div className="flex items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white/90 px-2 py-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewModal((m) =>
+                          m && m.type === "separate"
+                            ? { ...m, currentIndex: Math.max(0, m.currentIndex - 1) }
+                            : m
+                        )
+                      }
+                      disabled={previewModal.currentIndex === 0}
+                      title="Previous PDF"
+                      className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold hover:bg-neutral-200 disabled:opacity-30"
+                    >
+                      ‹
+                    </button>
+                    <span className="max-w-[160px] sm:max-w-[240px] truncate px-1 font-semibold text-[var(--ink-800)]">
+                      {previewModal.files[previewModal.currentIndex].name} ({previewModal.currentIndex + 1}/{previewModal.files.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewModal((m) =>
+                          m && m.type === "separate"
+                            ? { ...m, currentIndex: Math.min(m.files.length - 1, m.currentIndex + 1) }
+                            : m
+                        )
+                      }
+                      disabled={previewModal.currentIndex === previewModal.files.length - 1}
+                      title="Next PDF"
+                      className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold hover:bg-neutral-200 disabled:opacity-30"
+                    >
+                      ›
+                    </button>
+                  </div>
+                ) : null}
               </div>
 
               <div className="flex items-center gap-2">
-                <a
-                  href={previewModal.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Open in new browser tab"
-                  className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
-                >
-                  <ExternalLinkIcon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Open in Tab</span>
-                </a>
+                {previewModal.type === "single" ? (
+                  <>
+                    <a
+                      href={previewModal.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Open in new browser tab"
+                      className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
+                    >
+                      <ExternalLinkIcon className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Open in Tab</span>
+                    </a>
 
-                <button
-                  type="button"
-                  onClick={() => triggerDownload(previewModal.blob, previewModal.safeTitle)}
-                  title="Download PDF"
-                  className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
-                >
-                  <DownloadIcon className="h-3.5 w-3.5" />
-                  <span>Download</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => triggerDownload(previewModal.blob, previewModal.safeTitle, "pdf")}
+                      title="Download PDF"
+                      className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
+                    >
+                      <DownloadIcon className="h-3.5 w-3.5" />
+                      <span>Download PDF</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={previewModal.files[previewModal.currentIndex].url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Open this PDF in new browser tab"
+                      className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
+                    >
+                      <ExternalLinkIcon className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Open Tab</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerDownload(
+                          previewModal.files[previewModal.currentIndex].blob,
+                          previewModal.files[previewModal.currentIndex].name,
+                          "pdf",
+                        )
+                      }
+                      title="Download this single PDF"
+                      className="hidden sm:flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                    >
+                      <DownloadIcon className="h-3.5 w-3.5" />
+                      <span>This PDF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => triggerDownload(previewModal.zipBlob, previewModal.safeTitle, "zip")}
+                      title="Download all PDFs as ZIP archive"
+                      className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
+                    >
+                      <DownloadIcon className="h-3.5 w-3.5" />
+                      <span>Download ZIP</span>
+                    </button>
+                  </>
+                )}
 
                 <button
                   type="button"
@@ -1067,7 +1453,11 @@ export function ImageToPdfTool() {
             {/* Modal Iframe Body */}
             <div className="relative flex-1 w-full bg-neutral-100">
               <iframe
-                src={`${previewModal.url}#toolbar=1`}
+                src={`${
+                  previewModal.type === "single"
+                    ? previewModal.url
+                    : previewModal.files[previewModal.currentIndex].url
+                }#toolbar=1`}
                 title={`${previewModal.safeTitle} Preview`}
                 className="h-full w-full border-0"
               />

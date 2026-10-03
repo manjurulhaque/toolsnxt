@@ -8,7 +8,7 @@ const pagePath = "/image-to-pdf"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image to PDF Converter | Convert JPG, PNG, WebP and GIF Online"
 const pageDescription =
-  "Convert images to PDF online in your browser. Combine JPG, PNG, WebP, GIF, and other browser-supported image files into a downloadable PDF."
+  "Convert images to PDF online in your browser. Combine JPG, PNG, WebP, and GIF into a single merged PDF or export separate PDFs packaged in a ZIP archive."
 
 const faqs = [
   {
@@ -24,6 +24,11 @@ const faqs = [
   {
     question: "Is this Image to PDF Converter free?",
     answer: "Yes. This is a free online image to PDF converter.",
+  },
+  {
+    question: "Can I choose between a single merged PDF and separate PDFs in a ZIP?",
+    answer:
+      "Yes. Under Conversion mode, choose 'Single Merged PDF' to bundle all images sequentially into one multi-page PDF document, or choose 'Separate PDFs in ZIP (1 PDF per image)' to export each image into an independent single-page PDF packaged inside a compressed .zip archive.",
   },
   {
     question: "Can I choose the page size and orientation?",
@@ -43,7 +48,7 @@ const faqs = [
   {
     question: "Can I customize the output PDF filename?",
     answer:
-      "Yes. Type your chosen filename into the Output PDF filename field before clicking Download PDF.",
+      "Yes. Type your chosen filename into the Output filename field before clicking Download PDF or Download ZIP.",
   },
   {
     question: "Can I reorder or sort images automatically?",
@@ -81,14 +86,19 @@ const faqs = [
       "Yes. Select multiple images and the converter creates one PDF with one page for each image.",
   },
   {
+    question: "Can I convert images into separate PDF files instead of one merged document?",
+    answer:
+      "Yes. In the Conversion mode dropdown, select 'Separate PDFs in ZIP (1 PDF per image)'. Each image is processed with your chosen settings (orientation, margins, background, scan mode, watermark) into a standalone 1-page PDF, and all PDFs are downloaded together in a single ZIP file.",
+  },
+  {
     question: "Can I remove an image before converting?",
     answer:
       "Yes. Use Remove on a selected image card, or Clear to remove the whole selection.",
   },
   {
-    question: "Can I preview the PDF before downloading it?",
+    question: "Can I preview the PDF or separate PDFs before downloading?",
     answer:
-      "Yes. Click 'Preview PDF' to inspect the rendered PDF in an interactive preview modal before saving. You can scroll through pages, verify layout, margins, and page numbers, open it in a new tab, or download directly from the viewer.",
+      "Yes. Click 'Preview PDF' (or 'Preview PDFs') to inspect rendered output in an interactive modal. When converting to separate PDFs, the viewer lets you browse through each generated PDF with Next/Previous buttons, open any file in a new tab, or download individual files.",
   },
   {
     question: "Can I keep transparent backgrounds from PNG or WebP images?",
@@ -230,18 +240,18 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Configure layout, format & background",
-        text: "Choose your preferred page size, orientation, margins, page background (White, Transparent, Cream, or Black), image format (Lossless PNG or JPEG), color mode, numbering, and watermark.",
+        name: "Configure layout, format, and conversion mode",
+        text: "Choose your preferred page size, orientation, margins, page background, image format (Lossless PNG or JPEG), color mode, numbering, watermark, and conversion mode (Single Merged PDF or Separate PDFs in ZIP).",
       },
       {
         "@type": "HowToStep",
-        name: "Preview or download PDF",
-        text: "Click Preview PDF to review the document in the interactive modal viewer, or click Download PDF to save it directly.",
+        name: "Preview or download PDF / ZIP",
+        text: "Click Preview to inspect the document or browse individual files in the modal viewer, then click Download PDF or Download ZIP to save your files.",
       },
       {
         "@type": "HowToStep",
         name: "Review output",
-        text: "Open the downloaded PDF and verify pages before printing or sharing.",
+        text: "Open the downloaded PDF or extract the ZIP archive to review pages before printing or sharing.",
       },
     ],
   },
@@ -325,9 +335,10 @@ export default function ImageToPdfPage() {
                 ["Color & scan modes", "Choose Full Color, Grayscale, Document Scan (whitened paper & sharp text), or Monochrome."],
                 ["Page numbering", "Add formatted page numbers (Page 1 of 5, 1 / 5, 1, 2, 3...) at the bottom center, right, or left."],
                 ["Watermark & footer", "Overlay a diagonal watermark across each page or print a discreet footer note at the bottom."],
-                ["Live PDF preview", "Open a full responsive modal preview with page scrolling, tab opening, and direct download."],
-                ["Custom filename", "Enter a custom filename for your downloaded PDF document."],
-                ["pdf-lib engine", "Generates standard, ISO-compliant PDF documents locally in your browser."],
+                ["Conversion mode", "Export as a single multi-page merged PDF or package individual 1-page PDFs into a ZIP archive."],
+                ["Live PDF preview", "Open a full responsive modal preview with page scrolling, multi-file browsing, and direct download."],
+                ["Custom filename", "Enter a custom filename for your downloaded PDF document or ZIP archive."],
+                ["pdf-lib & JSZip engine", "Generates standard ISO-compliant PDFs and compressed ZIP archives locally in your browser."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -409,9 +420,10 @@ export default function ImageToPdfPage() {
                 ["Color & scan modes", "Convert pages to Grayscale, clean document scans with paper whitening, or use Monochrome."],
                 ["Page numbering", "Add customizable page numbers (Page X of Y, X / Y, or 1, 2, 3...) at bottom center, right, or left."],
                 ["Watermark overlay", "Apply a semi-transparent 45° diagonal text watermark across every page."],
-                ["In-browser PDF preview", "Preview the compiled PDF in a high-fidelity modal dialog before downloading."],
+                ["Conversion modes", "Export as a single merged PDF or package individual 1-page PDFs into a ZIP archive."],
+                ["In-browser PDF preview", "Preview compiled PDFs or flip through separate files in a modal dialog before downloading."],
                 ["Footer text note", "Print a clean, discreet footer note at the bottom margin of each page."],
-                ["Custom filename", "Personalize the generated PDF output file name."],
+                ["Custom filename", "Personalize the generated PDF or ZIP archive file name."],
                 ["Image quality", "Set JPEG quality from 50% to 100%."],
                 ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
               ].map(([label, text]) => (
@@ -431,9 +443,10 @@ export default function ImageToPdfPage() {
               <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
               <li>Select your preferred page size, orientation, margin, page background, and image format (Lossless PNG or JPEG).</li>
               <li>Optionally configure color mode (Color, Grayscale, Document Scan), page numbering, and watermark.</li>
-              <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
-              <li>Click Preview PDF to inspect your document in the interactive modal, or click Download PDF to save it.</li>
-              <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
+              <li>Choose your Conversion Mode: Single Merged PDF or Separate PDFs in ZIP (1 PDF per image).</li>
+              <li>Set a custom output filename and adjust the image quality slider if desired.</li>
+              <li>Click Preview to inspect your document (or flip through separate PDFs), or click Download to save directly.</li>
+              <li>Open your downloaded PDF or extract the ZIP archive to verify the pages.</li>
             </ol>
           </ToolPanel>
 

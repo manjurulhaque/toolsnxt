@@ -11,10 +11,12 @@
     "update": "npm update"
   },
   "dependencies": {
+    "@types/jszip": "^3.4.0",
     "@vercel/analytics": "^2.0.1",
     "csso": "^5.0.5",
     "html-minifier-terser": "^7.2.0",
     "js-yaml": "^4.1.1",
+    "jszip": "^3.10.2",
     "next": "^16.2.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.7.284",
