@@ -4,7 +4,7 @@ import { PDFDocument } from "pdf-lib"
 import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker, SelectField } from "@/components/form-controls"
-import { RotateCcwIcon, RotateCwIcon, CopyIcon } from "@/components/icons"
+import { RotateCcwIcon, RotateCwIcon, CopyIcon, GripVerticalIcon } from "@/components/icons"
 
 type ImageItem = {
   id: string
@@ -60,6 +60,8 @@ export function ImageToPdfTool() {
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
   const [margin, setMargin] = useState<MarginOption>("small")
   const [quality, setQuality] = useState(0.92)
+  const [draggedId, setDraggedId] = useState<string | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
   const defaultFilename = useMemo(() => {
     if (images.length === 1) {
@@ -178,9 +180,58 @@ export function ImageToPdfTool() {
     })
   }
 
+  function handleDragStart(e: React.DragEvent<HTMLElement>, id: string) {
+    setDraggedId(id)
+    e.dataTransfer.setData("text/plain", id)
+    e.dataTransfer.effectAllowed = "move"
+  }
+
+  function handleDragOver(e: React.DragEvent<HTMLElement>, index: number) {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = "move"
+    if (dragOverIndex !== index) {
+      setDragOverIndex(index)
+    }
+  }
+
+  function handleDragLeave(e: React.DragEvent<HTMLElement>, index: number) {
+    if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      return
+    }
+    if (dragOverIndex === index) {
+      setDragOverIndex(null)
+    }
+  }
+
+  function handleDrop(e: React.DragEvent<HTMLElement>, targetIndex: number) {
+    e.preventDefault()
+    if (!draggedId) return
+
+    setImages((current) => {
+      const fromIndex = current.findIndex((item) => item.id === draggedId)
+      if (fromIndex === -1 || fromIndex === targetIndex) return current
+
+      const next = [...current]
+      const [moved] = next.splice(fromIndex, 1)
+      next.splice(targetIndex, 0, moved)
+      return next
+    })
+
+    setDraggedId(null)
+    setDragOverIndex(null)
+    setMessage("Page reordered via drag and drop.")
+  }
+
+  function handleDragEnd() {
+    setDraggedId(null)
+    setDragOverIndex(null)
+  }
+
   function clearImages() {
     images.forEach((image) => URL.revokeObjectURL(image.url))
     setImages([])
+    setDraggedId(null)
+    setDragOverIndex(null)
     setMessage("Selection cleared.")
   }
 
@@ -433,7 +484,10 @@ export function ImageToPdfTool() {
             >
               Reverse
             </button>
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ml-auto flex items-center gap-2">
+              <span className="hidden text-[11px] font-medium text-[var(--ink-700)]/70 md:inline">
+                Drag cards to reorder
+              </span>
               <button
                 type="button"
                 onClick={() => rotateAll(90)}
@@ -457,13 +511,31 @@ export function ImageToPdfTool() {
             {images.map((image, index) => (
               <article
                 key={image.id}
-                className="flex flex-col justify-between overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-xs transition hover:border-[var(--ink-900)]/15"
+                draggable={!isConverting}
+                onDragStart={(e) => handleDragStart(e, image.id)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDragLeave={(e) => handleDragLeave(e, index)}
+                onDrop={(e) => handleDrop(e, index)}
+                onDragEnd={handleDragEnd}
+                className={`group flex flex-col justify-between overflow-hidden rounded-[1.4rem] border transition-all duration-200 cursor-grab active:cursor-grabbing ${
+                  draggedId === image.id
+                    ? "opacity-35 scale-[0.98] border-dashed border-[var(--accent-rust)] bg-[var(--page-cream)] shadow-inner"
+                    : dragOverIndex === index
+                    ? "scale-[1.02] border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)] ring-offset-2 shadow-lg"
+                    : "border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-xs hover:border-[var(--ink-900)]/20 hover:shadow-sm"
+                }`}
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-[var(--ink-900)]/6 bg-white/60 px-3.5 py-2 text-xs">
-                    <span className="font-semibold text-[var(--ink-800)]">
-                      Page {index + 1} of {images.length}
-                    </span>
+                  <div
+                    className="flex items-center justify-between border-b border-[var(--ink-900)]/6 bg-white/60 px-3.5 py-2 text-xs select-none"
+                    title="Drag card to reorder page"
+                  >
+                    <div className="flex items-center gap-1.5 font-semibold text-[var(--ink-800)]">
+                      <GripVerticalIcon className="h-3.5 w-3.5 text-[var(--ink-700)]/40 transition-colors group-hover:text-[var(--accent-rust)] shrink-0" />
+                      <span>
+                        Page {index + 1} of {images.length}
+                      </span>
+                    </div>
                     {image.rotation > 0 ? (
                       <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
                         Rotated {image.rotation}°
@@ -496,7 +568,7 @@ export function ImageToPdfTool() {
                     </p>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2" onMouseDown={(e) => e.stopPropagation()}>
                     <div className="grid grid-cols-3 gap-1.5">
                       <button
                         type="button"

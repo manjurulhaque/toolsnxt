@@ -48,7 +48,7 @@ const faqs = [
   {
     question: "Can I reorder or sort images automatically?",
     answer:
-      "Yes. You can manually move pages Up or Down, or use the Name (A → Z), Name (Z → A), and Reverse buttons in the toolbar to automatically sort pages.",
+      "Yes. You can drag and drop cards to rearrange pages visually, use the Up and Down buttons, or use the Name (A → Z), Name (Z → A), and Reverse buttons in the toolbar to automatically sort pages.",
   },
   {
     question: "Can I duplicate an image page?",
@@ -361,6 +361,7 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Multiple image upload", "Select more than one image file at a time."],
+                ["Drag & drop reordering", "Click and drag cards to visually reorder pages in the sequence."],
                 ["Page rotation", "Rotate individual pages 90° CW/CCW, or rotate all pages together."],
                 ["Quick sorting", "Sort pages by filename (A-Z, Z-A) or reverse sequence in one click."],
                 ["Page duplication", "Duplicate any page in the sequence with a single click."],
@@ -383,7 +384,7 @@ export default function ImageToPdfPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image to PDF Converter" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Review the selected images in the PDF page list and reorder with Up/Down or A-Z sorting.</li>
+              <li>Review the selected images in the PDF page list and reorder with drag & drop, Up/Down, or A-Z sorting.</li>
               <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
               <li>Select your preferred page size (e.g. A4 or US Letter), orientation, and margin size.</li>
               <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
