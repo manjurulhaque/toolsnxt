@@ -19,6 +19,7 @@ type MarginOption = "none" | "small" | "normal" | "large"
 type PageNumberFormat = "none" | "page-x-of-y" | "x-of-y" | "number"
 type PageNumberPosition = "bottom-center" | "bottom-right" | "bottom-left"
 type WatermarkStyle = "diagonal" | "footer"
+type ColorModeOption = "color" | "grayscale" | "document" | "mono"
 
 const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
   { value: "a4", label: "A4 (210 × 297 mm)" },
@@ -58,6 +59,13 @@ const WATERMARK_STYLE_OPTIONS: Array<{ value: WatermarkStyle; label: string }> =
   { value: "footer", label: "Bottom Footer Note" },
 ]
 
+const COLOR_MODE_OPTIONS: Array<{ value: ColorModeOption; label: string }> = [
+  { value: "color", label: "Full Color (Original)" },
+  { value: "grayscale", label: "Grayscale (Black & White)" },
+  { value: "document", label: "Document Scan (Clean Paper & Sharp Text)" },
+  { value: "mono", label: "Monochrome (High Contrast B&W)" },
+]
+
 // 72 points per inch (25.4 mm = 72 pt)
 const MARGIN_POINTS: Record<MarginOption, number> = {
   none: 0,
@@ -81,6 +89,7 @@ export function ImageToPdfTool() {
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
   const [margin, setMargin] = useState<MarginOption>("small")
   const [quality, setQuality] = useState(0.92)
+  const [colorMode, setColorMode] = useState<ColorModeOption>("color")
   const [pageNumberFormat, setPageNumberFormat] = useState<PageNumberFormat>("none")
   const [pageNumberPosition, setPageNumberPosition] = useState<PageNumberPosition>("bottom-center")
   const [watermarkText, setWatermarkText] = useState("")
@@ -289,7 +298,7 @@ export function ImageToPdfTool() {
         const item = images[i]
         setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
 
-        const canvas = await fileToCanvas(item.file, item.rotation)
+        const canvas = await fileToCanvas(item.file, item.rotation, colorMode)
         const blob = await canvasToJpegBlob(canvas, quality)
         const arrayBuffer = await blob.arrayBuffer()
         const imageBytes = new Uint8Array(arrayBuffer)
@@ -510,6 +519,16 @@ export function ImageToPdfTool() {
             options={MARGIN_OPTIONS}
             onChange={setMargin}
           />
+          <SelectField
+            id="color-mode"
+            label="Color mode"
+            value={colorMode}
+            options={COLOR_MODE_OPTIONS}
+            onChange={setColorMode}
+          />
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="block">
             <div className="flex items-center justify-between">
               <label htmlFor="quality" className="text-sm font-medium">
@@ -532,9 +551,6 @@ export function ImageToPdfTool() {
               />
             </div>
           </div>
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <SelectField
             id="page-numbers"
             label="Page numbering"
@@ -542,6 +558,9 @@ export function ImageToPdfTool() {
             options={PAGE_NUMBER_FORMAT_OPTIONS}
             onChange={setPageNumberFormat}
           />
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {pageNumberFormat !== "none" ? (
             <SelectField
               id="number-position"
@@ -550,49 +569,23 @@ export function ImageToPdfTool() {
               options={PAGE_NUMBER_POSITION_OPTIONS}
               onChange={setPageNumberPosition}
             />
-          ) : (
-            <div>
-              <label htmlFor="watermark-text" className="block text-sm font-medium">
-                Watermark or note (optional)
-              </label>
-              <input
-                id="watermark-text"
-                type="text"
-                value={watermarkText}
-                onChange={(e) => setWatermarkText(e.target.value)}
-                placeholder="e.g. CONFIDENTIAL"
-                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-              />
-            </div>
-          )}
+          ) : null}
+          <div className={pageNumberFormat === "none" ? "sm:col-span-2" : ""}>
+            <label htmlFor="watermark-text" className="block text-sm font-medium">
+              Watermark or note (optional)
+            </label>
+            <input
+              id="watermark-text"
+              type="text"
+              value={watermarkText}
+              onChange={(e) => setWatermarkText(e.target.value)}
+              placeholder="e.g. CONFIDENTIAL"
+              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+            />
+          </div>
         </div>
 
-        {pageNumberFormat !== "none" ? (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="watermark-text" className="block text-sm font-medium">
-                Watermark or note (optional)
-              </label>
-              <input
-                id="watermark-text"
-                type="text"
-                value={watermarkText}
-                onChange={(e) => setWatermarkText(e.target.value)}
-                placeholder="e.g. CONFIDENTIAL"
-                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-              />
-            </div>
-            {watermarkText.trim() ? (
-              <SelectField
-                id="watermark-style"
-                label="Watermark placement"
-                value={watermarkStyle}
-                options={WATERMARK_STYLE_OPTIONS}
-                onChange={setWatermarkStyle}
-              />
-            ) : null}
-          </div>
-        ) : watermarkText.trim() ? (
+        {watermarkText.trim() ? (
           <div className="mt-4">
             <SelectField
               id="watermark-style"
@@ -714,11 +707,22 @@ export function ImageToPdfTool() {
                         Page {index + 1} of {images.length}
                       </span>
                     </div>
-                    {image.rotation > 0 ? (
-                      <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
-                        Rotated {image.rotation}°
-                      </span>
-                    ) : null}
+                    <div className="flex items-center gap-1.5">
+                      {colorMode !== "color" ? (
+                        <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-800)]">
+                          {colorMode === "grayscale"
+                            ? "Grayscale"
+                            : colorMode === "document"
+                            ? "Doc Scan"
+                            : "Monochrome"}
+                        </span>
+                      ) : null}
+                      {image.rotation > 0 ? (
+                        <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+                          Rotated {image.rotation}°
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="relative aspect-[4/3] bg-white flex items-center justify-center overflow-hidden p-2">
@@ -730,8 +734,16 @@ export function ImageToPdfTool() {
                         transform: `rotate(${image.rotation}deg)`,
                         maxHeight: image.rotation % 180 !== 0 ? "75%" : "100%",
                         maxWidth: image.rotation % 180 !== 0 ? "75%" : "100%",
+                        filter:
+                          colorMode === "grayscale"
+                            ? "grayscale(100%)"
+                            : colorMode === "document"
+                            ? "grayscale(100%) contrast(140%) brightness(105%)"
+                            : colorMode === "mono"
+                            ? "grayscale(100%) contrast(350%)"
+                            : "none",
                       }}
-                      className="object-contain transition-transform duration-200"
+                      className="object-contain transition-[transform,filter] duration-200"
                     />
                   </div>
                 </div>
@@ -817,7 +829,11 @@ export function ImageToPdfTool() {
   )
 }
 
-async function fileToCanvas(file: File, rotation: number = 0): Promise<HTMLCanvasElement> {
+async function fileToCanvas(
+  file: File,
+  rotation: number = 0,
+  colorMode: ColorModeOption = "color",
+): Promise<HTMLCanvasElement> {
   let img: ImageBitmap | HTMLImageElement
   try {
     img = await createImageBitmap(file)
@@ -858,11 +874,67 @@ async function fileToCanvas(file: File, rotation: number = 0): Promise<HTMLCanva
   context.drawImage(img, -img.width / 2, -img.height / 2)
   context.restore()
 
+  if (colorMode !== "color") {
+    applyColorMode(context, canvas.width, canvas.height, colorMode)
+  }
+
   if ("close" in img && typeof img.close === "function") {
     img.close()
   }
 
   return canvas
+}
+
+function applyColorMode(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  mode: ColorModeOption,
+) {
+  if (mode === "color") return
+
+  const imageData = context.getImageData(0, 0, width, height)
+  const data = imageData.data
+  const len = data.length
+
+  if (mode === "grayscale") {
+    for (let i = 0; i < len; i += 4) {
+      const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2])
+      data[i] = gray
+      data[i + 1] = gray
+      data[i + 2] = gray
+    }
+  } else if (mode === "document") {
+    // Document Scan mode: whitens grayish/yellowish paper backgrounds and darkens ink/text for maximum legibility
+    for (let i = 0; i < len; i += 4) {
+      const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
+      let val: number
+      if (gray >= 180) {
+        val = Math.min(255, 230 + (gray - 180) * 1.6)
+        if (val > 248) val = 255
+      } else if (gray <= 100) {
+        val = Math.max(0, gray * 0.65)
+      } else {
+        const t = (gray - 100) / (180 - 100)
+        val = 65 + t * (230 - 65)
+      }
+      const v = Math.round(val)
+      data[i] = v
+      data[i + 1] = v
+      data[i + 2] = v
+    }
+  } else if (mode === "mono") {
+    // Binary monochrome threshold (ideal for ink signatures, stamps, high-contrast text)
+    for (let i = 0; i < len; i += 4) {
+      const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
+      const v = gray >= 135 ? 255 : 0
+      data[i] = v
+      data[i + 1] = v
+      data[i + 2] = v
+    }
+  }
+
+  context.putImageData(imageData, 0, 0)
 }
 
 function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
