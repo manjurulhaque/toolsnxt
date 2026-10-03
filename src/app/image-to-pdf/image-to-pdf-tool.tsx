@@ -4,11 +4,13 @@ import { PDFDocument } from "pdf-lib"
 import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker, SelectField } from "@/components/form-controls"
+import { RotateCcwIcon, RotateCwIcon, CopyIcon } from "@/components/icons"
 
 type ImageItem = {
   id: string
   file: File
   url: string
+  rotation: number
 }
 
 type PageSizeOption = "a4" | "letter" | "legal" | "fit"
@@ -53,10 +55,18 @@ export function ImageToPdfTool() {
   const [images, setImages] = useState<ImageItem[]>([])
   const [isConverting, setIsConverting] = useState(false)
   const [message, setMessage] = useState("Select JPG, PNG, WebP, or GIF images to build a PDF.")
+  const [filename, setFilename] = useState("")
   const [pageSize, setPageSize] = useState<PageSizeOption>("a4")
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
   const [margin, setMargin] = useState<MarginOption>("small")
   const [quality, setQuality] = useState(0.92)
+
+  const defaultFilename = useMemo(() => {
+    if (images.length === 1) {
+      return stripExtension(images[0].file.name)
+    }
+    return "converted-images"
+  }, [images])
 
   const totalSize = useMemo(
     () => images.reduce((sum, image) => sum + image.file.size, 0),
@@ -77,6 +87,7 @@ export function ImageToPdfTool() {
       id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
       file,
       url: URL.createObjectURL(file),
+      rotation: 0,
     }))
 
     setImages((currentImages) => [...currentImages, ...nextImages])
@@ -93,6 +104,62 @@ export function ImageToPdfTool() {
 
       return currentImages.filter((item) => item.id !== id)
     })
+  }
+
+  function rotateImage(id: string, delta: 90 | -90) {
+    setImages((currentImages) =>
+      currentImages.map((item) => {
+        if (item.id !== id) return item
+        const nextRotation = (item.rotation + delta + 360) % 360
+        return { ...item, rotation: nextRotation }
+      }),
+    )
+  }
+
+  function rotateAll(delta: 90 | -90) {
+    setImages((currentImages) =>
+      currentImages.map((item) => ({
+        ...item,
+        rotation: (item.rotation + delta + 360) % 360,
+      })),
+    )
+    setMessage(`Rotated all pages ${delta > 0 ? "90° clockwise" : "90° counter-clockwise"}.`)
+  }
+
+  function duplicateImage(id: string) {
+    setImages((currentImages) => {
+      const index = currentImages.findIndex((item) => item.id === id)
+      if (index === -1) return currentImages
+      const source = currentImages[index]
+      const duplicated: ImageItem = {
+        id: `${source.file.name}-${source.file.lastModified}-${crypto.randomUUID()}`,
+        file: source.file,
+        url: URL.createObjectURL(source.file),
+        rotation: source.rotation,
+      }
+      const reordered = [...currentImages]
+      reordered.splice(index + 1, 0, duplicated)
+      return reordered
+    })
+    setMessage("Page duplicated.")
+  }
+
+  function sortImages(direction: "asc" | "desc") {
+    setImages((currentImages) => {
+      return [...currentImages].sort((a, b) => {
+        const cmp = a.file.name.localeCompare(b.file.name, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        })
+        return direction === "asc" ? cmp : -cmp
+      })
+    })
+    setMessage(`Images sorted ${direction === "asc" ? "A → Z" : "Z → A"}.`)
+  }
+
+  function reverseImages() {
+    setImages((currentImages) => [...currentImages].reverse())
+    setMessage("Page order reversed.")
   }
 
   function moveImage(id: string, direction: -1 | 1) {
@@ -134,7 +201,7 @@ export function ImageToPdfTool() {
         const item = images[i]
         setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
 
-        const canvas = await fileToCanvas(item.file)
+        const canvas = await fileToCanvas(item.file, item.rotation)
         const blob = await canvasToJpegBlob(canvas, quality)
         const arrayBuffer = await blob.arrayBuffer()
         const imageBytes = new Uint8Array(arrayBuffer)
@@ -188,7 +255,10 @@ export function ImageToPdfTool() {
       }
 
       setMessage("Finalizing PDF...")
-      pdfDoc.setTitle(images.length === 1 ? stripExtension(images[0].file.name) : "Converted Images")
+      const userBase = filename.trim() || defaultFilename
+      const safeTitle =
+        userBase.replace(/[/\\?%*:|"<>]/g, "-").replace(/\.pdf$/i, "") || "converted-images"
+      pdfDoc.setTitle(safeTitle)
       pdfDoc.setProducer("Web Tools (pdf-lib)")
       pdfDoc.setCreationDate(new Date())
 
@@ -202,7 +272,7 @@ export function ImageToPdfTool() {
 
       const link = document.createElement("a")
       link.href = downloadUrl
-      link.download = images.length === 1 ? `${stripExtension(images[0].file.name)}.pdf` : "images.pdf"
+      link.download = `${safeTitle}.pdf`
       link.click()
       URL.revokeObjectURL(downloadUrl)
 
@@ -232,7 +302,24 @@ export function ImageToPdfTool() {
           onChange={handleFiles}
         />
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="mt-6">
+          <label htmlFor="filename" className="block text-sm font-medium">
+            Output PDF filename
+          </label>
+          <div className="mt-2 flex items-center overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 focus-within:border-[var(--accent-rust)]">
+            <input
+              id="filename"
+              type="text"
+              value={filename}
+              onChange={(e) => setFilename(e.target.value)}
+              placeholder={defaultFilename}
+              className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
+            />
+            <span className="font-mono text-xs font-semibold text-[var(--ink-700)]/60">.pdf</span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <SelectField
             id="page-size"
             label="Page size"
@@ -319,6 +406,48 @@ export function ImageToPdfTool() {
           badge={`${images.length} files / ${formatBytes(totalSize)}`}
         />
 
+        {images.length > 1 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2.5 text-xs">
+            <span className="font-semibold text-[var(--ink-700)] px-1">Order:</span>
+            <button
+              type="button"
+              onClick={() => sortImages("asc")}
+              disabled={isConverting}
+              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            >
+              A → Z
+            </button>
+            <button
+              type="button"
+              onClick={() => sortImages("desc")}
+              disabled={isConverting}
+              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            >
+              Z → A
+            </button>
+            <button
+              type="button"
+              onClick={reverseImages}
+              disabled={isConverting}
+              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            >
+              Reverse
+            </button>
+            <div className="ml-auto flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => rotateAll(90)}
+                disabled={isConverting}
+                title="Rotate all pages 90° clockwise"
+                className="flex items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+              >
+                <RotateCwIcon className="h-3 w-3" />
+                <span>Rotate all</span>
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {images.length === 0 ? (
           <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
             Your selected images will appear here in PDF page order.
@@ -328,50 +457,105 @@ export function ImageToPdfTool() {
             {images.map((image, index) => (
               <article
                 key={image.id}
-                className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]"
+                className="flex flex-col justify-between overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-xs transition hover:border-[var(--ink-900)]/15"
               >
-                <div className="aspect-[4/3] bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={image.url}
-                    alt={image.file.name}
-                    className="h-full w-full object-contain"
-                  />
+                <div>
+                  <div className="flex items-center justify-between border-b border-[var(--ink-900)]/6 bg-white/60 px-3.5 py-2 text-xs">
+                    <span className="font-semibold text-[var(--ink-800)]">
+                      Page {index + 1} of {images.length}
+                    </span>
+                    {image.rotation > 0 ? (
+                      <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+                        Rotated {image.rotation}°
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="relative aspect-[4/3] bg-white flex items-center justify-center overflow-hidden p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={image.url}
+                      alt={image.file.name}
+                      style={{
+                        transform: `rotate(${image.rotation}deg)`,
+                        maxHeight: image.rotation % 180 !== 0 ? "75%" : "100%",
+                        maxWidth: image.rotation % 180 !== 0 ? "75%" : "100%",
+                      }}
+                      className="object-contain transition-transform duration-200"
+                    />
+                  </div>
                 </div>
+
                 <div className="space-y-3 p-4">
                   <div>
-                    <p className="truncate text-sm font-semibold">
-                      {index + 1}. {image.file.name}
+                    <p className="truncate text-sm font-semibold" title={image.file.name}>
+                      {image.file.name}
                     </p>
                     <p className="mt-1 text-xs text-[var(--ink-700)]/75">
                       {formatBytes(image.file.size)}
                     </p>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => moveImage(image.id, -1)}
-                      disabled={index === 0 || isConverting}
-                      className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40"
-                    >
-                      Up
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveImage(image.id, 1)}
-                      disabled={index === images.length - 1 || isConverting}
-                      className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40"
-                    >
-                      Down
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeImage(image.id)}
-                      disabled={isConverting}
-                      className="rounded-full border border-[var(--accent-rust)]/25 bg-white px-3 py-2 text-xs font-semibold text-[var(--accent-rust)] disabled:opacity-40"
-                    >
-                      Remove
-                    </button>
+
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => rotateImage(image.id, -90)}
+                        disabled={isConverting}
+                        title="Rotate 90° counter-clockwise"
+                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+                      >
+                        <RotateCcwIcon className="h-3 w-3" />
+                        <span>-90°</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => rotateImage(image.id, 90)}
+                        disabled={isConverting}
+                        title="Rotate 90° clockwise"
+                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+                      >
+                        <RotateCwIcon className="h-3 w-3" />
+                        <span>+90°</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => duplicateImage(image.id)}
+                        disabled={isConverting}
+                        title="Duplicate this page"
+                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+                      >
+                        <CopyIcon className="h-3 w-3" />
+                        <span>Copy</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => moveImage(image.id, -1)}
+                        disabled={index === 0 || isConverting}
+                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+                      >
+                        Up
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveImage(image.id, 1)}
+                        disabled={index === images.length - 1 || isConverting}
+                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+                      >
+                        Down
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeImage(image.id)}
+                        disabled={isConverting}
+                        className="rounded-full border border-[var(--accent-rust)]/25 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--accent-rust)] transition hover:bg-[var(--accent-rust)]/10 disabled:opacity-40"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -383,7 +567,7 @@ export function ImageToPdfTool() {
   )
 }
 
-async function fileToCanvas(file: File): Promise<HTMLCanvasElement> {
+async function fileToCanvas(file: File, rotation: number = 0): Promise<HTMLCanvasElement> {
   let img: ImageBitmap | HTMLImageElement
   try {
     img = await createImageBitmap(file)
@@ -403,9 +587,12 @@ async function fileToCanvas(file: File): Promise<HTMLCanvasElement> {
     })
   }
 
+  const normRotation = ((rotation % 360) + 360) % 360
+  const isQuarterTurn = normRotation === 90 || normRotation === 270
+
   const canvas = document.createElement("canvas")
-  canvas.width = img.width
-  canvas.height = img.height
+  canvas.width = isQuarterTurn ? img.height : img.width
+  canvas.height = isQuarterTurn ? img.width : img.height
 
   const context = canvas.getContext("2d")
   if (!context) {
@@ -414,7 +601,12 @@ async function fileToCanvas(file: File): Promise<HTMLCanvasElement> {
 
   context.fillStyle = "#ffffff"
   context.fillRect(0, 0, canvas.width, canvas.height)
-  context.drawImage(img, 0, 0)
+
+  context.save()
+  context.translate(canvas.width / 2, canvas.height / 2)
+  context.rotate((normRotation * Math.PI) / 180)
+  context.drawImage(img, -img.width / 2, -img.height / 2)
+  context.restore()
 
   if ("close" in img && typeof img.close === "function") {
     img.close()
@@ -453,4 +645,5 @@ function formatBytes(bytes: number) {
 function stripExtension(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "")
 }
+
 

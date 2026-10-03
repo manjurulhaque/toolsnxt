@@ -36,6 +36,26 @@ const faqs = [
       "Yes. You can choose between No margin (0 mm), Small (5 mm), Normal (12 mm), or Large (20 mm) margins.",
   },
   {
+    question: "Can I rotate images before converting?",
+    answer:
+      "Yes. You can rotate individual images 90° clockwise or counter-clockwise using the buttons on each card, or click Rotate All to turn all pages at once.",
+  },
+  {
+    question: "Can I customize the output PDF filename?",
+    answer:
+      "Yes. Type your chosen filename into the Output PDF filename field before clicking Download PDF.",
+  },
+  {
+    question: "Can I reorder or sort images automatically?",
+    answer:
+      "Yes. You can manually move pages Up or Down, or use the Name (A → Z), Name (Z → A), and Reverse buttons in the toolbar to automatically sort pages.",
+  },
+  {
+    question: "Can I duplicate an image page?",
+    answer:
+      "Yes. Click Copy on any image card to duplicate that page in the PDF sequence.",
+  },
+  {
     question: "Which image formats are supported?",
     answer:
       "The picker accepts image files. The interface lists JPG, PNG, WebP, and GIF, and conversion depends on the browser being able to decode the selected image.",
@@ -44,11 +64,6 @@ const faqs = [
     question: "Can I merge multiple images into one PDF?",
     answer:
       "Yes. Select multiple images and the converter creates one PDF with one page for each image.",
-  },
-  {
-    question: "Can I reorder images?",
-    answer:
-      "Yes. Use the Up and Down buttons on each selected image card to change the PDF page order.",
   },
   {
     question: "Can I remove an image before converting?",
@@ -180,13 +195,13 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Arrange pages",
-        text: "Use Up, Down, Remove, or Clear to control the selected image list.",
+        name: "Arrange, rotate, and edit pages",
+        text: "Rotate pages 90° clockwise or counter-clockwise, duplicate, or sort pages using A-Z or manual order.",
       },
       {
         "@type": "HowToStep",
-        name: "Configure page layout & quality",
-        text: "Select your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, and JPEG quality.",
+        name: "Configure page layout & filename",
+        text: "Choose your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, filename, and JPEG quality.",
       },
       {
         "@type": "HowToStep",
@@ -270,12 +285,12 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Upload images", "Choose one or more image files using the file picker."],
-                ["Page order", "Selected images appear in the order they will be written to the PDF."],
-                ["Reorder and remove", "Use Up, Down, Remove, and Clear before creating the file."],
+                ["Rotate and edit", "Rotate individual pages 90° CW/CCW, duplicate pages, or rotate all pages at once."],
+                ["Quick sorting", "Reorder pages manually with Up/Down or sort automatically with A-Z, Z-A, and Reverse."],
                 ["Page size presets", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation options", "Select Auto (detect per image), Portrait, or Landscape."],
                 ["Margin controls", "Pick No margin, Small (5 mm), Normal (12 mm), or Large (20 mm)."],
-                ["Quality slider", "Adjust JPEG quality from 50% to 100% to balance clarity and file size."],
+                ["Custom filename", "Enter a custom filename for your downloaded PDF document."],
                 ["pdf-lib engine", "Generates standard, ISO-compliant PDF documents locally in your browser."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -307,11 +322,13 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Image placement", "Each selected image becomes one PDF page in the current order."],
+                ["Page rotation", "Pages reflect individual 90°, 180°, and 270° orientation adjustments."],
                 ["Page size", "Dimensions match your chosen format (A4, Letter, Legal, or Fit to Image)."],
                 ["Margins", "Margins keep images centered with even spacing on all edges."],
                 ["Quality", "The quality slider affects JPEG export quality and PDF file size."],
                 ["Background", "Images are drawn onto a clean white canvas background."],
-                ["Download name", "One image uses the original file name with .pdf; multiple images download as images.pdf."],
+                ["Custom filename", "The downloaded PDF is saved using your specified document name."],
+                ["Download ready", "Downloads immediately in your browser for printing or sharing."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -344,13 +361,15 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Multiple image upload", "Select more than one image file at a time."],
+                ["Page rotation", "Rotate individual pages 90° CW/CCW, or rotate all pages together."],
+                ["Quick sorting", "Sort pages by filename (A-Z, Z-A) or reverse sequence in one click."],
+                ["Page duplication", "Duplicate any page in the sequence with a single click."],
                 ["Standard page sizes", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation control", "Auto-detect orientation per image or enforce Portrait/Landscape."],
                 ["Custom margins", "Configure None, Small (5 mm), Normal (12 mm), or Large (20 mm) margins."],
-                ["Image reordering", "Move each image up or down in the page list."],
+                ["Custom filename", "Personalize the generated PDF output file name."],
                 ["Image quality", "Set JPEG quality from 50% to 100%."],
                 ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
-                ["Local PDF generation", "Builds standard PDFs with pdf-lib directly on your device."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -364,9 +383,10 @@ export default function ImageToPdfPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image to PDF Converter" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Review the selected images in the PDF page list and reorder with Up/Down if needed.</li>
+              <li>Review the selected images in the PDF page list and reorder with Up/Down or A-Z sorting.</li>
+              <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
               <li>Select your preferred page size (e.g. A4 or US Letter), orientation, and margin size.</li>
-              <li>Set the image quality slider to adjust quality and file size.</li>
+              <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
               <li>Click Download PDF.</li>
               <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
             </ol>
