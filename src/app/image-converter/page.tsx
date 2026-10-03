@@ -8,7 +8,7 @@ const pagePath = "/image-converter"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image Converter | Convert JPG, PNG and WebP Online"
 const pageDescription =
-  "Convert images online to PNG, JPG, or WebP in your browser. Batch convert browser-readable images with previews, quality control, max-width resizing, and downloads."
+  "Convert images online to PNG, JPG, or WebP in your browser. Batch convert browser-readable images with previews, quality control, max-width resizing, and single-click ZIP archive downloads."
 
 const faqs = [
   {
@@ -79,7 +79,12 @@ const faqs = [
   {
     question: "Can I convert multiple images?",
     answer:
-      "Yes. You can select multiple images, convert them as a batch, then download each image or use Download All.",
+      "Yes. You can select multiple images, convert them as a batch, then download each image or package everything into a single ZIP archive.",
+  },
+  {
+    question: "Can I download all converted images in a single ZIP file?",
+    answer:
+      "Yes. When converting multiple images, click 'Download All (ZIP)' to package all converted files into one compressed .zip archive with custom filename support. This avoids repetitive browser download permission prompts.",
   },
   {
     question: "Is the converter free?",
@@ -195,8 +200,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Download",
-        text: "Download individual images or use Download All after batch conversion.",
+        name: "Download or export ZIP",
+        text: "Download individual converted images or click Download All (ZIP) to save all files at once in a single compressed archive.",
       },
     ],
   },
@@ -368,7 +373,9 @@ export default function ImageConverterPage() {
                 ["Quality control", "Set quality from 45% to 100% for JPG and WebP."],
                 ["Max-width resizing", "Resize only when an image is wider than the entered max width."],
                 ["Input and output previews", "See selected files and converted files as image cards."],
-                ["Downloads", "Download individual files or all converted files."],
+                ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
+                ["Custom ZIP naming", "Specify a custom filename for your downloaded ZIP archive."],
+                ["Individual downloads", "Download specific converted images one by one with a dedicated button."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -386,7 +393,7 @@ export default function ImageConverterPage() {
               <li>Adjust quality for JPG or WebP if needed.</li>
               <li>Enter a max width if you want to resize wider images.</li>
               <li>Click Convert Images.</li>
-              <li>Preview the converted files and download them individually or together.</li>
+              <li>Download files individually or click Download All (ZIP) to save everything at once.</li>
             </ol>
           </ToolPanel>
 
@@ -399,7 +406,7 @@ export default function ImageConverterPage() {
                 ["File size", "Each card shows the converted file size."],
                 ["Resolution", "Resolution remains original unless max width resizes the image."],
                 ["Download option", "Each converted image has a Download button."],
-                ["Batch download", "Download All appears when more than one converted image exists."],
+                ["ZIP package", "Download All (ZIP) packages all files into one .zip archive."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>

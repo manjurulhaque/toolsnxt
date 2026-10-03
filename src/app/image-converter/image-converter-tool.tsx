@@ -1,8 +1,10 @@
 "use client"
 
-import { ChangeEvent, useMemo, useState } from "react"
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react"
+import JSZip from "jszip"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
+import { DownloadIcon } from "@/components/icons"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp"
 
@@ -17,6 +19,7 @@ type ConvertedImage = {
   fileName: string
   url: string
   size: number
+  blob: Blob
 }
 
 const formatOptions: Array<{ label: string; value: OutputFormat; extension: string }> = [
@@ -32,7 +35,29 @@ export function ImageConverterTool() {
   const [quality, setQuality] = useState(0.88)
   const [maxWidth, setMaxWidth] = useState("")
   const [isConverting, setIsConverting] = useState(false)
+  const [isZipping, setIsZipping] = useState(false)
+  const [zipFileName, setZipFileName] = useState("converted-images")
   const [message, setMessage] = useState("Choose images, pick a format, then convert them locally.")
+
+  const activeUrlsRef = useRef<Set<string>>(new Set())
+
+  function trackUrl(url: string) {
+    activeUrlsRef.current.add(url)
+    return url
+  }
+
+  function revokeUrl(url: string) {
+    activeUrlsRef.current.delete(url)
+    URL.revokeObjectURL(url)
+  }
+
+  useEffect(() => {
+    const urls = activeUrlsRef.current
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      urls.clear()
+    }
+  }, [])
 
   const selectedSize = useMemo(
     () => images.reduce((sum, image) => sum + image.file.size, 0),
@@ -57,7 +82,7 @@ export function ImageConverterTool() {
     const nextImages = selectedFiles.map((file) => ({
       id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
       file,
-      url: URL.createObjectURL(file),
+      url: trackUrl(URL.createObjectURL(file)),
     }))
 
     setImages((currentImages) => [...currentImages, ...nextImages])
@@ -70,7 +95,7 @@ export function ImageConverterTool() {
     setImages((currentImages) => {
       const image = currentImages.find((item) => item.id === id)
       if (image) {
-        URL.revokeObjectURL(image.url)
+        revokeUrl(image.url)
       }
 
       return currentImages.filter((item) => item.id !== id)
@@ -79,7 +104,7 @@ export function ImageConverterTool() {
   }
 
   function clearImages() {
-    images.forEach((image) => URL.revokeObjectURL(image.url))
+    images.forEach((image) => revokeUrl(image.url))
     setImages([])
     clearConvertedImages()
     setMessage("Selection cleared.")
@@ -87,7 +112,7 @@ export function ImageConverterTool() {
 
   function clearConvertedImages() {
     setConvertedImages((currentImages) => {
-      currentImages.forEach((image) => URL.revokeObjectURL(image.url))
+      currentImages.forEach((image) => revokeUrl(image.url))
       return []
     })
   }
@@ -108,12 +133,19 @@ export function ImageConverterTool() {
       const selectedFormat = formatOptions.find((format) => format.value === outputFormat) ?? formatOptions[0]
       const nextConvertedImages = await Promise.all(
         images.map((image) =>
-          convertImage(image.file, selectedFormat.value, selectedFormat.extension, quality, normalizedWidthLimit),
+          convertImage(
+            image.file,
+            selectedFormat.value,
+            selectedFormat.extension,
+            quality,
+            normalizedWidthLimit,
+            trackUrl,
+          ),
         ),
       )
 
       setConvertedImages(nextConvertedImages)
-      setMessage(`${nextConvertedImages.length} image${nextConvertedImages.length === 1 ? "" : "s"} converted.`)
+      setMessage(`${nextConvertedImages.length} image${nextConvertedImages.length === 1 ? "" : "s"} converted. Ready to download!`)
     } catch (error) {
       console.error("Image conversion failed", error)
       setMessage("Something went wrong while converting. Try a different image file.")
@@ -126,11 +158,70 @@ export function ImageConverterTool() {
     const link = document.createElement("a")
     link.href = image.url
     link.download = image.fileName
+    document.body.appendChild(link)
     link.click()
+    link.remove()
   }
 
-  function downloadAll() {
-    convertedImages.forEach((image) => downloadImage(image))
+  function downloadAllIndividually() {
+    if (convertedImages.length === 0) return
+    convertedImages.forEach((image, index) => {
+      setTimeout(() => {
+        downloadImage(image)
+      }, index * 200)
+    })
+    setMessage(`Triggered download for ${convertedImages.length} files.`)
+  }
+
+  async function downloadAllAsZip() {
+    if (convertedImages.length === 0 || isZipping) return
+    setIsZipping(true)
+    setMessage("Packaging converted images into ZIP...")
+
+    try {
+      const zip = new JSZip()
+      const usedNames = new Set<string>()
+
+      for (const item of convertedImages) {
+        let name = item.fileName
+        if (usedNames.has(name.toLowerCase())) {
+          let counter = 2
+          const dotIndex = name.lastIndexOf(".")
+          const base = dotIndex === -1 ? name : name.slice(0, dotIndex)
+          const ext = dotIndex === -1 ? "" : name.slice(dotIndex)
+          while (usedNames.has(`${base}-${counter}${ext}`.toLowerCase())) {
+            counter++
+          }
+          name = `${base}-${counter}${ext}`
+        }
+        usedNames.add(name.toLowerCase())
+        zip.file(name, item.blob)
+      }
+
+      const zipBlob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      })
+
+      const baseName = zipFileName.trim() || "converted-images"
+      const cleanName = baseName.replace(/\.zip$/i, "")
+      const downloadUrl = URL.createObjectURL(zipBlob)
+      const link = document.createElement("a")
+      link.href = downloadUrl
+      link.download = `${cleanName}.zip`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 45000)
+
+      setMessage(`Downloaded "${cleanName}.zip" containing ${convertedImages.length} image${convertedImages.length === 1 ? "" : "s"}.`)
+    } catch (err) {
+      console.error("Failed to generate ZIP", err)
+      setMessage("Could not create ZIP archive. Try downloading files individually.")
+    } finally {
+      setIsZipping(false)
+    }
   }
 
   return (
@@ -263,18 +354,56 @@ export function ImageConverterTool() {
             <PanelHeader eyebrow="Output" title="Converted Images" badge={`${convertedImages.length} files / ${formatBytes(convertedSize)}`} />
 
             {convertedImages.length > 1 ? (
-              <button
-                type="button"
-                onClick={downloadAll}
-                className="mt-5 rounded-full bg-[var(--accent-gold)] px-5 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--accent-sand)]"
-              >
-                Download All
-              </button>
+              <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <div className="flex-1">
+                    <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-700)]">
+                      Batch ZIP Archive Filename
+                    </label>
+                    <div className="relative mt-1.5 flex items-center">
+                      <input
+                        id="zip-name"
+                        type="text"
+                        value={zipFileName}
+                        onChange={(e) => setZipFileName(e.target.value)}
+                        placeholder="converted-images"
+                        className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-[var(--accent-rust)]"
+                      />
+                      <span className="pointer-events-none absolute right-3 rounded bg-[var(--ink-900)]/8 px-1.5 py-0.5 text-xs font-mono font-medium text-[var(--ink-700)]">
+                        .zip
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={downloadAllAsZip}
+                      disabled={isZipping}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <DownloadIcon className="h-4 w-4" />
+                      {isZipping ? "Creating ZIP..." : `Download All (ZIP)`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={downloadAllIndividually}
+                      disabled={isZipping}
+                      title="Download each converted image as a separate file"
+                      className="inline-flex items-center justify-center rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                    >
+                      Single Files
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs text-[var(--ink-700)]/70">
+                  Downloading as ZIP bundles all {convertedImages.length} files at once and prevents browser multi-download popup warnings.
+                </p>
+              </div>
             ) : null}
 
             {convertedImages.length === 0 ? (
               <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-                Converted files will appear here with download buttons.
+                Converted files will appear here with instant download and ZIP packaging.
               </div>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -341,6 +470,7 @@ async function convertImage(
   extension: string,
   quality: number,
   maxWidth: number | null,
+  trackUrl: (url: string) => string,
 ): Promise<ConvertedImage> {
   const bitmap = await createImageBitmap(file)
   const scale = maxWidth && bitmap.width > maxWidth ? maxWidth / bitmap.width : 1
@@ -367,8 +497,9 @@ async function convertImage(
   return {
     id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
     fileName: `${stripExtension(file.name)}.${extension}`,
-    url: URL.createObjectURL(blob),
+    url: trackUrl(URL.createObjectURL(blob)),
     size: blob.size,
+    blob,
   }
 }
 
