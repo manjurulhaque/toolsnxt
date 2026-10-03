@@ -20,6 +20,8 @@ type PageNumberFormat = "none" | "page-x-of-y" | "x-of-y" | "number"
 type PageNumberPosition = "bottom-center" | "bottom-right" | "bottom-left"
 type WatermarkStyle = "diagonal" | "footer"
 type ColorModeOption = "color" | "grayscale" | "document" | "mono"
+type BackgroundOption = "white" | "transparent" | "cream" | "black"
+type ImageFormatOption = "auto" | "png" | "jpeg"
 
 const PAGE_SIZE_OPTIONS: Array<{ value: PageSizeOption; label: string }> = [
   { value: "a4", label: "A4 (210 × 297 mm)" },
@@ -66,6 +68,19 @@ const COLOR_MODE_OPTIONS: Array<{ value: ColorModeOption; label: string }> = [
   { value: "mono", label: "Monochrome (High Contrast B&W)" },
 ]
 
+const BACKGROUND_OPTIONS: Array<{ value: BackgroundOption; label: string }> = [
+  { value: "white", label: "White (Standard Paper)" },
+  { value: "transparent", label: "Transparent (Preserve Alpha)" },
+  { value: "cream", label: "Warm Cream (#FAF9F6)" },
+  { value: "black", label: "Black Background" },
+]
+
+const IMAGE_FORMAT_OPTIONS: Array<{ value: ImageFormatOption; label: string }> = [
+  { value: "auto", label: "Auto (PNG for transparency, JPEG for photos)" },
+  { value: "png", label: "Lossless PNG (Crisp text & transparency)" },
+  { value: "jpeg", label: "Compressed JPEG (Smaller file size)" },
+]
+
 // 72 points per inch (25.4 mm = 72 pt)
 const MARGIN_POINTS: Record<MarginOption, number> = {
   none: 0,
@@ -88,6 +103,8 @@ export function ImageToPdfTool() {
   const [pageSize, setPageSize] = useState<PageSizeOption>("a4")
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
   const [margin, setMargin] = useState<MarginOption>("small")
+  const [background, setBackground] = useState<BackgroundOption>("white")
+  const [imageFormat, setImageFormat] = useState<ImageFormatOption>("auto")
   const [quality, setQuality] = useState(0.92)
   const [colorMode, setColorMode] = useState<ColorModeOption>("color")
   const [pageNumberFormat, setPageNumberFormat] = useState<PageNumberFormat>("none")
@@ -298,11 +315,24 @@ export function ImageToPdfTool() {
         const item = images[i]
         setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
 
-        const canvas = await fileToCanvas(item.file, item.rotation, colorMode)
-        const blob = await canvasToJpegBlob(canvas, quality)
+        const isPng =
+          imageFormat === "png" ||
+          background === "transparent" ||
+          (imageFormat === "auto" &&
+            (item.file.type === "image/png" ||
+              item.file.type === "image/webp" ||
+              item.file.name.toLowerCase().endsWith(".png") ||
+              item.file.name.toLowerCase().endsWith(".webp")))
+
+        const canvas = await fileToCanvas(item.file, item.rotation, colorMode, background)
+        const blob = isPng
+          ? await canvasToPngBlob(canvas)
+          : await canvasToJpegBlob(canvas, quality)
         const arrayBuffer = await blob.arrayBuffer()
         const imageBytes = new Uint8Array(arrayBuffer)
-        const embeddedImage = await pdfDoc.embedJpg(imageBytes)
+        const embeddedImage = isPng
+          ? await pdfDoc.embedPng(imageBytes)
+          : await pdfDoc.embedJpg(imageBytes)
 
         const imgWidth = canvas.width
         const imgHeight = canvas.height
@@ -344,6 +374,25 @@ export function ImageToPdfTool() {
 
         const page = pdfDoc.addPage([pageWidth, pageHeight])
 
+        // Draw page background rectangle if custom background is selected
+        if (background === "black") {
+          page.drawRectangle({
+            x: 0,
+            y: 0,
+            width: pageWidth,
+            height: pageHeight,
+            color: rgb(0, 0, 0),
+          })
+        } else if (background === "cream") {
+          page.drawRectangle({
+            x: 0,
+            y: 0,
+            width: pageWidth,
+            height: pageHeight,
+            color: rgb(0.98, 0.976, 0.965),
+          })
+        }
+
         // 1. Draw page image
         page.drawImage(embeddedImage, {
           x: drawX,
@@ -351,6 +400,9 @@ export function ImageToPdfTool() {
           width: drawWidth,
           height: drawHeight,
         })
+
+        const textCol =
+          background === "black" ? rgb(0.82, 0.82, 0.82) : rgb(0.45, 0.45, 0.45)
 
         // 2. Draw watermark if specified
         if (trimmedWatermark) {
@@ -370,7 +422,7 @@ export function ImageToPdfTool() {
               y: startY,
               size: wmSize,
               font: boldFont,
-              color: rgb(0.65, 0.65, 0.65),
+              color: background === "black" ? rgb(0.85, 0.85, 0.85) : rgb(0.65, 0.65, 0.65),
               opacity: 0.28,
               rotate: degrees(45),
             })
@@ -381,7 +433,7 @@ export function ImageToPdfTool() {
               y: footerY,
               size: 8.5,
               font: regularFont,
-              color: rgb(0.45, 0.45, 0.45),
+              color: textCol,
             })
           }
         }
@@ -417,7 +469,7 @@ export function ImageToPdfTool() {
             y: footerY,
             size: numSize,
             font: regularFont,
-            color: rgb(0.45, 0.45, 0.45),
+            color: textCol,
           })
         }
       }
@@ -520,11 +572,28 @@ export function ImageToPdfTool() {
             onChange={setMargin}
           />
           <SelectField
+            id="background"
+            label="Page background"
+            value={background}
+            options={BACKGROUND_OPTIONS}
+            onChange={setBackground}
+          />
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <SelectField
             id="color-mode"
             label="Color mode"
             value={colorMode}
             options={COLOR_MODE_OPTIONS}
             onChange={setColorMode}
+          />
+          <SelectField
+            id="image-format"
+            label="Image format & compression"
+            value={imageFormat}
+            options={IMAGE_FORMAT_OPTIONS}
+            onChange={setImageFormat}
           />
         </div>
 
@@ -535,7 +604,9 @@ export function ImageToPdfTool() {
                 Image quality
               </label>
               <span className="text-xs font-semibold text-[var(--ink-700)]">
-                {Math.round(quality * 100)}%
+                {imageFormat === "png" || background === "transparent"
+                  ? "Lossless PNG"
+                  : `${Math.round(quality * 100)}%`}
               </span>
             </div>
             <div className="mt-2 flex h-[46px] items-center rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4">
@@ -546,8 +617,9 @@ export function ImageToPdfTool() {
                 max="1"
                 step="0.01"
                 value={quality}
+                disabled={imageFormat === "png" || background === "transparent"}
                 onChange={(event) => setQuality(Number(event.target.value))}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
               />
             </div>
           </div>
@@ -708,6 +780,11 @@ export function ImageToPdfTool() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
+                      {background === "transparent" ? (
+                        <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-800)]">
+                          Alpha
+                        </span>
+                      ) : null}
                       {colorMode !== "color" ? (
                         <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-800)]">
                           {colorMode === "grayscale"
@@ -725,7 +802,17 @@ export function ImageToPdfTool() {
                     </div>
                   </div>
 
-                  <div className="relative aspect-[4/3] bg-white flex items-center justify-center overflow-hidden p-2">
+                  <div
+                    className={`relative aspect-[4/3] flex items-center justify-center overflow-hidden p-2 transition-colors ${
+                      background === "transparent"
+                        ? "bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#f8fafc_0%_50%)] bg-[length:16px_16px]"
+                        : background === "black"
+                        ? "bg-neutral-950"
+                        : background === "cream"
+                        ? "bg-[#faf9f6]"
+                        : "bg-white"
+                    }`}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={image.url}
@@ -833,6 +920,7 @@ async function fileToCanvas(
   file: File,
   rotation: number = 0,
   colorMode: ColorModeOption = "color",
+  background: BackgroundOption = "white",
 ): Promise<HTMLCanvasElement> {
   let img: ImageBitmap | HTMLImageElement
   try {
@@ -865,8 +953,17 @@ async function fileToCanvas(
     throw new Error("Canvas 2D context is unavailable")
   }
 
-  context.fillStyle = "#ffffff"
-  context.fillRect(0, 0, canvas.width, canvas.height)
+  if (background === "transparent") {
+    context.clearRect(0, 0, canvas.width, canvas.height)
+  } else {
+    context.fillStyle =
+      background === "black"
+        ? "#000000"
+        : background === "cream"
+        ? "#faf9f6"
+        : "#ffffff"
+    context.fillRect(0, 0, canvas.width, canvas.height)
+  }
 
   context.save()
   context.translate(canvas.width / 2, canvas.height / 2)
@@ -899,6 +996,7 @@ function applyColorMode(
 
   if (mode === "grayscale") {
     for (let i = 0; i < len; i += 4) {
+      if (data[i + 3] === 0) continue
       const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2])
       data[i] = gray
       data[i + 1] = gray
@@ -907,6 +1005,7 @@ function applyColorMode(
   } else if (mode === "document") {
     // Document Scan mode: whitens grayish/yellowish paper backgrounds and darkens ink/text for maximum legibility
     for (let i = 0; i < len; i += 4) {
+      if (data[i + 3] === 0) continue
       const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
       let val: number
       if (gray >= 180) {
@@ -926,6 +1025,7 @@ function applyColorMode(
   } else if (mode === "mono") {
     // Binary monochrome threshold (ideal for ink signatures, stamps, high-contrast text)
     for (let i = 0; i < len; i += 4) {
+      if (data[i + 3] === 0) continue
       const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
       const v = gray >= 135 ? 255 : 0
       data[i] = v
@@ -935,6 +1035,21 @@ function applyColorMode(
   }
 
   context.putImageData(imageData, 0, 0)
+}
+
+function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob)
+        } else {
+          reject(new Error("Browser failed to create PNG image blob from canvas"))
+        }
+      },
+      "image/png",
+    )
+  })
 }
 
 function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {

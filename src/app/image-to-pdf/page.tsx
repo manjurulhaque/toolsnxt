@@ -86,9 +86,19 @@ const faqs = [
       "Yes. Use Remove on a selected image card, or Clear to remove the whole selection.",
   },
   {
+    question: "Can I keep transparent backgrounds from PNG or WebP images?",
+    answer:
+      "Yes. Select 'Transparent (Preserve Alpha)' in the Page background dropdown. The tool embeds lossless PNG images with an alpha channel so transparent areas remain transparent in the resulting PDF.",
+  },
+  {
+    question: "Can I choose between lossless PNG and compressed JPEG output?",
+    answer:
+      "Yes. You can choose 'Lossless PNG' for razor-sharp text, line art, and diagrams with zero compression artifacts, 'Compressed JPEG' with customizable quality for smaller file sizes, or 'Auto' which selects PNG for transparent graphics and JPEG for photos.",
+  },
+  {
     question: "Will image quality change?",
     answer:
-      "The tool converts pages to JPEG using the selected image quality value, so quality and file size can change based on that setting.",
+      "If you choose Lossless PNG, image fidelity is 100% preserved with zero compression artifacts. If you select JPEG, quality and file size can be adjusted using the quality slider.",
   },
   {
     question: "Does it work on mobile devices?",
@@ -215,8 +225,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Configure layout, color mode & options",
-        text: "Choose your preferred page size (A4, Letter, Legal, or Fit), orientation, margins, color mode (Color, Grayscale, or Document Scan), page numbering, watermark, filename, and JPEG quality.",
+        name: "Configure layout, format & background",
+        text: "Choose your preferred page size, orientation, margins, page background (White, Transparent, Cream, or Black), image format (Lossless PNG or JPEG), color mode, numbering, and watermark.",
       },
       {
         "@type": "HowToStep",
@@ -305,6 +315,8 @@ export default function ImageToPdfPage() {
                 ["Page size presets", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation options", "Select Auto (detect per image), Portrait, or Landscape."],
                 ["Margin controls", "Pick No margin, Small (5 mm), Normal (12 mm), or Large (20 mm)."],
+                ["Page background", "Choose Standard White, Transparent (preserve alpha), Warm Cream, or Black."],
+                ["Lossless PNG & JPEG", "Embed crisp lossless PNGs with alpha transparency or compressed JPEGs."],
                 ["Color & scan modes", "Choose Full Color, Grayscale, Document Scan (whitened paper & sharp text), or Monochrome."],
                 ["Page numbering", "Add formatted page numbers (Page 1 of 5, 1 / 5, 1, 2, 3...) at the bottom center, right, or left."],
                 ["Watermark & footer", "Overlay a diagonal watermark across each page or print a discreet footer note at the bottom."],
@@ -329,8 +341,7 @@ export default function ImageToPdfPage() {
                 and canvas rendering. Unsupported or damaged image files may fail during conversion.
               </p>
               <InfoBox>
-                The generated PDF embeds each rendered page as JPEG image data. It does not keep
-                PNG transparency, animated GIF frames, layers, vector objects, or OCR text.
+                The generated PDF supports both Lossless PNG (preserving full alpha transparency and crisp pixel detail) and Compressed JPEG. Transparent backgrounds and PNG formats are embedded directly using pdf-lib&apos;s native PNG engine.
               </InfoBox>
             </div>
           </ToolPanel>
@@ -386,6 +397,9 @@ export default function ImageToPdfPage() {
                 ["Standard page sizes", "Choose A4, US Letter, US Legal, or Fit to Image."],
                 ["Orientation control", "Auto-detect orientation per image or enforce Portrait/Landscape."],
                 ["Custom margins", "Configure None, Small (5 mm), Normal (12 mm), or Large (20 mm) margins."],
+                ["Lossless PNG quality", "Embed crisp PNGs with zero compression loss, ideal for diagrams, signatures, and line art."],
+                ["Transparent backgrounds", "Preserve PNG alpha transparency without flattening to white."],
+                ["Custom backgrounds", "Choose Standard White, Transparent, Warm Cream, or Black page backgrounds."],
                 ["Color & scan modes", "Convert pages to Grayscale, clean document scans with paper whitening, or use Monochrome."],
                 ["Page numbering", "Add customizable page numbers (Page X of Y, X / Y, or 1, 2, 3...) at bottom center, right, or left."],
                 ["Watermark overlay", "Apply a semi-transparent 45° diagonal text watermark across every page."],
@@ -408,8 +422,8 @@ export default function ImageToPdfPage() {
               <li>Choose one or more image files.</li>
               <li>Review the selected images in the PDF page list and reorder with drag & drop, Up/Down, or A-Z sorting.</li>
               <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
-              <li>Select your preferred page size (e.g. A4 or US Letter), orientation, margin, and color mode (Color, Grayscale, Document Scan, or Monochrome).</li>
-              <li>Optionally configure page numbering and enter a watermark or footer note.</li>
+              <li>Select your preferred page size, orientation, margin, page background, and image format (Lossless PNG or JPEG).</li>
+              <li>Optionally configure color mode (Color, Grayscale, Document Scan), page numbering, and watermark.</li>
               <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
               <li>Click Download PDF.</li>
               <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
