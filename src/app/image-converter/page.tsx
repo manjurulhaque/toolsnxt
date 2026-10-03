@@ -87,6 +87,16 @@ const faqs = [
       "Yes. When converting multiple images, click 'Download All (ZIP)' to package all converted files into one compressed .zip archive with custom filename support. This avoids repetitive browser download permission prompts.",
   },
   {
+    question: "Can I convert large batches without crashing the browser?",
+    answer:
+      "Yes. The converter processes images sequentially in a non-blocking queue rather than all at once. Memory is actively reclaimed per image (closing bitmap objects and wiping canvas buffers) to prevent Out-Of-Memory (OOM) browser crashes when processing large photos.",
+  },
+  {
+    question: "Can I cancel a batch conversion while it is running?",
+    answer:
+      "Yes. A live progress bar and Cancel button let you stop the conversion queue at any point. Any images already converted up to that moment remain available for preview and download.",
+  },
+  {
     question: "Is the converter free?",
     answer: "Yes. This is a free browser-based image converter.",
   },
@@ -195,8 +205,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Convert",
-        text: "Click Convert Images to create converted files.",
+        name: "Convert with live progress",
+        text: "Click Convert Images to process files sequentially with a live progress bar, crash prevention, and cancel option.",
       },
       {
         "@type": "HowToStep",
@@ -279,8 +289,10 @@ export default function ImageConverterPage() {
                 ["Select output format", "Convert to PNG, JPG, or WebP."],
                 ["Adjust quality", "Use the quality slider for JPG and WebP output."],
                 ["Resize by max width", "Optionally limit width while preserving the original aspect ratio."],
-                ["Preview files", "Input and converted images appear as preview cards."],
-                ["Download output", "Download each converted image or use Download All for a batch."],
+                ["Sequential queue", "Images are processed one by one to ensure responsive UI and prevent browser OOM crashes."],
+                ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
+                ["Live progress", "An animated progress bar shows the active file, current index, and percentage."],
+                ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -368,6 +380,10 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Sequential queue", "Converts images one by one with micro-task yields to keep the browser responsive."],
+                ["Live progress bar", "Real-time percentage, file count, and active filename indicators."],
+                ["Cancellation support", "Cancel an in-progress batch conversion anytime with one click."],
+                ["Memory safety", "Bitmaps and canvases are actively reclaimed to prevent browser crashes."],
                 ["Batch conversion", "Select and convert multiple images at once."],
                 ["Output format selector", "Choose PNG, JPG, or WebP."],
                 ["Quality control", "Set quality from 45% to 100% for JPG and WebP."],
@@ -392,7 +408,7 @@ export default function ImageConverterPage() {
               <li>Select PNG, JPG, or WebP as the output format.</li>
               <li>Adjust quality for JPG or WebP if needed.</li>
               <li>Enter a max width if you want to resize wider images.</li>
-              <li>Click Convert Images.</li>
+              <li>Click Convert Images and watch the live progress bar (you can cancel anytime).</li>
               <li>Download files individually or click Download All (ZIP) to save everything at once.</li>
             </ol>
           </ToolPanel>
