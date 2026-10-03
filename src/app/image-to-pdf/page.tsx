@@ -86,6 +86,11 @@ const faqs = [
       "Yes. Use Remove on a selected image card, or Clear to remove the whole selection.",
   },
   {
+    question: "Can I preview the PDF before downloading it?",
+    answer:
+      "Yes. Click 'Preview PDF' to inspect the rendered PDF in an interactive preview modal before saving. You can scroll through pages, verify layout, margins, and page numbers, open it in a new tab, or download directly from the viewer.",
+  },
+  {
     question: "Can I keep transparent backgrounds from PNG or WebP images?",
     answer:
       "Yes. Select 'Transparent (Preserve Alpha)' in the Page background dropdown. The tool embeds lossless PNG images with an alpha channel so transparent areas remain transparent in the resulting PDF.",
@@ -230,8 +235,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Download PDF",
-        text: "Click Download PDF to create and save the PDF file.",
+        name: "Preview or download PDF",
+        text: "Click Preview PDF to review the document in the interactive modal viewer, or click Download PDF to save it directly.",
       },
       {
         "@type": "HowToStep",
@@ -320,6 +325,7 @@ export default function ImageToPdfPage() {
                 ["Color & scan modes", "Choose Full Color, Grayscale, Document Scan (whitened paper & sharp text), or Monochrome."],
                 ["Page numbering", "Add formatted page numbers (Page 1 of 5, 1 / 5, 1, 2, 3...) at the bottom center, right, or left."],
                 ["Watermark & footer", "Overlay a diagonal watermark across each page or print a discreet footer note at the bottom."],
+                ["Live PDF preview", "Open a full responsive modal preview with page scrolling, tab opening, and direct download."],
                 ["Custom filename", "Enter a custom filename for your downloaded PDF document."],
                 ["pdf-lib engine", "Generates standard, ISO-compliant PDF documents locally in your browser."],
               ].map(([label, text]) => (
@@ -403,6 +409,7 @@ export default function ImageToPdfPage() {
                 ["Color & scan modes", "Convert pages to Grayscale, clean document scans with paper whitening, or use Monochrome."],
                 ["Page numbering", "Add customizable page numbers (Page X of Y, X / Y, or 1, 2, 3...) at bottom center, right, or left."],
                 ["Watermark overlay", "Apply a semi-transparent 45° diagonal text watermark across every page."],
+                ["In-browser PDF preview", "Preview the compiled PDF in a high-fidelity modal dialog before downloading."],
                 ["Footer text note", "Print a clean, discreet footer note at the bottom margin of each page."],
                 ["Custom filename", "Personalize the generated PDF output file name."],
                 ["Image quality", "Set JPEG quality from 50% to 100%."],
@@ -425,7 +432,7 @@ export default function ImageToPdfPage() {
               <li>Select your preferred page size, orientation, margin, page background, and image format (Lossless PNG or JPEG).</li>
               <li>Optionally configure color mode (Color, Grayscale, Document Scan), page numbering, and watermark.</li>
               <li>Set a custom PDF filename and adjust the image quality slider if desired.</li>
-              <li>Click Download PDF.</li>
+              <li>Click Preview PDF to inspect your document in the interactive modal, or click Download PDF to save it.</li>
               <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
             </ol>
           </ToolPanel>

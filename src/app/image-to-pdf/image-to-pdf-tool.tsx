@@ -1,10 +1,19 @@
 "use client"
 
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib"
-import { ChangeEvent, useMemo, useState } from "react"
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker, SelectField } from "@/components/form-controls"
-import { RotateCcwIcon, RotateCwIcon, CopyIcon, GripVerticalIcon } from "@/components/icons"
+import {
+  RotateCcwIcon,
+  RotateCwIcon,
+  CopyIcon,
+  GripVerticalIcon,
+  EyeIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  XCloseIcon,
+} from "@/components/icons"
 
 type ImageItem = {
   id: string
@@ -113,6 +122,14 @@ export function ImageToPdfTool() {
   const [watermarkStyle, setWatermarkStyle] = useState<WatermarkStyle>("diagonal")
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+  const [previewModal, setPreviewModal] = useState<{
+    url: string
+    blob: Blob
+    safeTitle: string
+    pageCount: number
+    fileSizeBytes: number
+  } | null>(null)
+  const [convertingAction, setConvertingAction] = useState<"download" | "preview" | null>(null)
 
   const defaultFilename = useMemo(() => {
     if (images.length === 1) {
@@ -278,230 +295,295 @@ export function ImageToPdfTool() {
     setDragOverIndex(null)
   }
 
+  const closePreview = useCallback(() => {
+    setPreviewModal((current) => {
+      if (current) {
+        URL.revokeObjectURL(current.url)
+      }
+      return null
+    })
+  }, [])
+
   function clearImages() {
     images.forEach((image) => URL.revokeObjectURL(image.url))
     setImages([])
     setDraggedId(null)
     setDragOverIndex(null)
+    closePreview()
     setMessage("Selection cleared.")
   }
 
-  async function convertToPdf() {
-    if (images.length === 0) {
-      setMessage("Add images before converting.")
-      return
+  useEffect(() => {
+    if (!previewModal) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closePreview()
+      }
     }
 
-    setIsConverting(true)
-    setMessage("Preparing PDF generation...")
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", handleKeyDown)
 
-    try {
-      const pdfDoc = await PDFDocument.create()
-      const total = images.length
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [previewModal, closePreview])
 
-      const trimmedWatermark = watermarkText.trim()
-      const needsRegularFont =
-        pageNumberFormat !== "none" || (trimmedWatermark.length > 0 && watermarkStyle === "footer")
-      const needsBoldFont = trimmedWatermark.length > 0 && watermarkStyle === "diagonal"
+  async function buildPdfBlob(): Promise<{
+    blob: Blob
+    safeTitle: string
+    pageCount: number
+    fileSizeBytes: number
+  }> {
+    const pdfDoc = await PDFDocument.create()
+    const total = images.length
 
-      const regularFont = needsRegularFont
-        ? await pdfDoc.embedFont(StandardFonts.Helvetica)
-        : null
-      const boldFont = needsBoldFont
-        ? await pdfDoc.embedFont(StandardFonts.HelveticaBold)
-        : null
+    const trimmedWatermark = watermarkText.trim()
+    const needsRegularFont =
+      pageNumberFormat !== "none" || (trimmedWatermark.length > 0 && watermarkStyle === "footer")
+    const needsBoldFont = trimmedWatermark.length > 0 && watermarkStyle === "diagonal"
 
-      for (let i = 0; i < total; i++) {
-        const item = images[i]
-        setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
+    const regularFont = needsRegularFont
+      ? await pdfDoc.embedFont(StandardFonts.Helvetica)
+      : null
+    const boldFont = needsBoldFont
+      ? await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+      : null
 
-        const isPng =
-          imageFormat === "png" ||
-          background === "transparent" ||
-          (imageFormat === "auto" &&
-            (item.file.type === "image/png" ||
-              item.file.type === "image/webp" ||
-              item.file.name.toLowerCase().endsWith(".png") ||
-              item.file.name.toLowerCase().endsWith(".webp")))
+    for (let i = 0; i < total; i++) {
+      const item = images[i]
+      setMessage(`Processing page ${i + 1} of ${total}: ${item.file.name}...`)
 
-        const canvas = await fileToCanvas(item.file, item.rotation, colorMode, background)
-        const blob = isPng
-          ? await canvasToPngBlob(canvas)
-          : await canvasToJpegBlob(canvas, quality)
-        const arrayBuffer = await blob.arrayBuffer()
-        const imageBytes = new Uint8Array(arrayBuffer)
-        const embeddedImage = isPng
-          ? await pdfDoc.embedPng(imageBytes)
-          : await pdfDoc.embedJpg(imageBytes)
+      const isPng =
+        imageFormat === "png" ||
+        background === "transparent" ||
+        (imageFormat === "auto" &&
+          (item.file.type === "image/png" ||
+            item.file.type === "image/webp" ||
+            item.file.name.toLowerCase().endsWith(".png") ||
+            item.file.name.toLowerCase().endsWith(".webp")))
 
-        const imgWidth = canvas.width
-        const imgHeight = canvas.height
-        const marginPt = MARGIN_POINTS[margin]
+      const canvas = await fileToCanvas(item.file, item.rotation, colorMode, background)
+      const blob = isPng
+        ? await canvasToPngBlob(canvas)
+        : await canvasToJpegBlob(canvas, quality)
+      const arrayBuffer = await blob.arrayBuffer()
+      const imageBytes = new Uint8Array(arrayBuffer)
+      const embeddedImage = isPng
+        ? await pdfDoc.embedPng(imageBytes)
+        : await pdfDoc.embedJpg(imageBytes)
 
-        let pageWidth: number
-        let pageHeight: number
-        let drawX: number
-        let drawY: number
-        let drawWidth: number
-        let drawHeight: number
+      const imgWidth = canvas.width
+      const imgHeight = canvas.height
+      const marginPt = MARGIN_POINTS[margin]
 
-        if (pageSize === "fit") {
-          pageWidth = imgWidth + marginPt * 2
-          pageHeight = imgHeight + marginPt * 2
-          drawWidth = imgWidth
-          drawHeight = imgHeight
-          drawX = marginPt
-          drawY = marginPt
-        } else {
-          const [baseW, baseH] = STANDARD_PAGE_SIZES[pageSize]
-          const isLandscape =
-            orientation === "landscape" ||
-            (orientation === "auto" && imgWidth > imgHeight)
+      let pageWidth: number
+      let pageHeight: number
+      let drawX: number
+      let drawY: number
+      let drawWidth: number
+      let drawHeight: number
 
-          pageWidth = isLandscape ? Math.max(baseW, baseH) : Math.min(baseW, baseH)
-          pageHeight = isLandscape ? Math.min(baseW, baseH) : Math.max(baseW, baseH)
+      if (pageSize === "fit") {
+        pageWidth = imgWidth + marginPt * 2
+        pageHeight = imgHeight + marginPt * 2
+        drawWidth = imgWidth
+        drawHeight = imgHeight
+        drawX = marginPt
+        drawY = marginPt
+      } else {
+        const [baseW, baseH] = STANDARD_PAGE_SIZES[pageSize]
+        const isLandscape =
+          orientation === "landscape" ||
+          (orientation === "auto" && imgWidth > imgHeight)
 
-          const availW = Math.max(1, pageWidth - marginPt * 2)
-          const availH = Math.max(1, pageHeight - marginPt * 2)
+        pageWidth = isLandscape ? Math.max(baseW, baseH) : Math.min(baseW, baseH)
+        pageHeight = isLandscape ? Math.min(baseW, baseH) : Math.max(baseW, baseH)
 
-          const scale = Math.min(availW / imgWidth, availH / imgHeight)
-          drawWidth = imgWidth * scale
-          drawHeight = imgHeight * scale
+        const availW = Math.max(1, pageWidth - marginPt * 2)
+        const availH = Math.max(1, pageHeight - marginPt * 2)
 
-          drawX = marginPt + (availW - drawWidth) / 2
-          drawY = marginPt + (availH - drawHeight) / 2
-        }
+        const scale = Math.min(availW / imgWidth, availH / imgHeight)
+        drawWidth = imgWidth * scale
+        drawHeight = imgHeight * scale
 
-        const page = pdfDoc.addPage([pageWidth, pageHeight])
+        drawX = marginPt + (availW - drawWidth) / 2
+        drawY = marginPt + (availH - drawHeight) / 2
+      }
 
-        // Draw page background rectangle if custom background is selected
-        if (background === "black") {
-          page.drawRectangle({
-            x: 0,
-            y: 0,
-            width: pageWidth,
-            height: pageHeight,
-            color: rgb(0, 0, 0),
-          })
-        } else if (background === "cream") {
-          page.drawRectangle({
-            x: 0,
-            y: 0,
-            width: pageWidth,
-            height: pageHeight,
-            color: rgb(0.98, 0.976, 0.965),
-          })
-        }
+      const page = pdfDoc.addPage([pageWidth, pageHeight])
 
-        // 1. Draw page image
-        page.drawImage(embeddedImage, {
-          x: drawX,
-          y: drawY,
-          width: drawWidth,
-          height: drawHeight,
+      // Draw page background rectangle if custom background is selected
+      if (background === "black") {
+        page.drawRectangle({
+          x: 0,
+          y: 0,
+          width: pageWidth,
+          height: pageHeight,
+          color: rgb(0, 0, 0),
         })
+      } else if (background === "cream") {
+        page.drawRectangle({
+          x: 0,
+          y: 0,
+          width: pageWidth,
+          height: pageHeight,
+          color: rgb(0.98, 0.976, 0.965),
+        })
+      }
 
-        const textCol =
-          background === "black" ? rgb(0.82, 0.82, 0.82) : rgb(0.45, 0.45, 0.45)
+      // 1. Draw page image
+      page.drawImage(embeddedImage, {
+        x: drawX,
+        y: drawY,
+        width: drawWidth,
+        height: drawHeight,
+      })
 
-        // 2. Draw watermark if specified
-        if (trimmedWatermark) {
-          if (watermarkStyle === "diagonal" && boldFont) {
-            const wmSize = Math.max(22, Math.min(pageWidth, pageHeight) / 10)
-            const wmWidth = boldFont.widthOfTextAtSize(trimmedWatermark, wmSize)
-            const rad = Math.PI / 4
-            const cos = Math.cos(rad)
-            const sin = Math.sin(rad)
-            const centerX = pageWidth / 2
-            const centerY = pageHeight / 2
-            const startX = centerX - (wmWidth / 2) * cos + (wmSize / 3) * sin
-            const startY = centerY - (wmWidth / 2) * sin - (wmSize / 3) * cos
+      const textCol =
+        background === "black" ? rgb(0.82, 0.82, 0.82) : rgb(0.45, 0.45, 0.45)
 
-            page.drawText(trimmedWatermark, {
-              x: startX,
-              y: startY,
-              size: wmSize,
-              font: boldFont,
-              color: background === "black" ? rgb(0.85, 0.85, 0.85) : rgb(0.65, 0.65, 0.65),
-              opacity: 0.28,
-              rotate: degrees(45),
-            })
-          } else if (watermarkStyle === "footer" && regularFont) {
-            const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
-            page.drawText(trimmedWatermark, {
-              x: marginPt > 18 ? marginPt : 24,
-              y: footerY,
-              size: 8.5,
-              font: regularFont,
-              color: textCol,
-            })
-          }
-        }
+      // 2. Draw watermark if specified
+      if (trimmedWatermark) {
+        if (watermarkStyle === "diagonal" && boldFont) {
+          const wmSize = Math.max(22, Math.min(pageWidth, pageHeight) / 10)
+          const wmWidth = boldFont.widthOfTextAtSize(trimmedWatermark, wmSize)
+          const rad = Math.PI / 4
+          const cos = Math.cos(rad)
+          const sin = Math.sin(rad)
+          const centerX = pageWidth / 2
+          const centerY = pageHeight / 2
+          const startX = centerX - (wmWidth / 2) * cos + (wmSize / 3) * sin
+          const startY = centerY - (wmWidth / 2) * sin - (wmSize / 3) * cos
 
-        // 3. Draw page number if specified
-        if (pageNumberFormat !== "none" && regularFont) {
-          let label = ""
-          if (pageNumberFormat === "page-x-of-y") {
-            label = `Page ${i + 1} of ${total}`
-          } else if (pageNumberFormat === "x-of-y") {
-            label = `${i + 1} / ${total}`
-          } else if (pageNumberFormat === "number") {
-            label = `${i + 1}`
-          }
-
-          const numSize = 8.5
-          const textWidth = regularFont.widthOfTextAtSize(label, numSize)
+          page.drawText(trimmedWatermark, {
+            x: startX,
+            y: startY,
+            size: wmSize,
+            font: boldFont,
+            color: background === "black" ? rgb(0.85, 0.85, 0.85) : rgb(0.65, 0.65, 0.65),
+            opacity: 0.28,
+            rotate: degrees(45),
+          })
+        } else if (watermarkStyle === "footer" && regularFont) {
           const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
-
-          let posX: number
-          if (pageNumberPosition === "bottom-right") {
-            const rightMargin = marginPt > 18 ? marginPt : 24
-            posX = pageWidth - rightMargin - textWidth
-          } else if (pageNumberPosition === "bottom-left") {
-            const leftMargin = marginPt > 18 ? marginPt : 24
-            posX = leftMargin
-          } else {
-            posX = (pageWidth - textWidth) / 2
-          }
-
-          page.drawText(label, {
-            x: posX,
+          page.drawText(trimmedWatermark, {
+            x: marginPt > 18 ? marginPt : 24,
             y: footerY,
-            size: numSize,
+            size: 8.5,
             font: regularFont,
             color: textCol,
           })
         }
       }
 
-      setMessage("Finalizing PDF...")
-      const userBase = filename.trim() || defaultFilename
-      const safeTitle =
-        userBase.replace(/[/\\?%*:|"<>]/g, "-").replace(/\.pdf$/i, "") || "converted-images"
-      pdfDoc.setTitle(safeTitle)
-      pdfDoc.setProducer("Web Tools (pdf-lib)")
-      pdfDoc.setCreationDate(new Date())
+      // 3. Draw page number if specified
+      if (pageNumberFormat !== "none" && regularFont) {
+        let label = ""
+        if (pageNumberFormat === "page-x-of-y") {
+          label = `Page ${i + 1} of ${total}`
+        } else if (pageNumberFormat === "x-of-y") {
+          label = `${i + 1} / ${total}`
+        } else if (pageNumberFormat === "number") {
+          label = `${i + 1}`
+        }
 
-      const pdfBytes = await pdfDoc.save()
-      const pdfBuffer = pdfBytes.buffer.slice(
-        pdfBytes.byteOffset,
-        pdfBytes.byteOffset + pdfBytes.byteLength,
-      ) as ArrayBuffer
-      const pdfBlob = new Blob([pdfBuffer], { type: "application/pdf" })
-      const downloadUrl = URL.createObjectURL(pdfBlob)
+        const numSize = 8.5
+        const textWidth = regularFont.widthOfTextAtSize(label, numSize)
+        const footerY = Math.max(10, marginPt > 18 ? marginPt / 2 : 12)
 
-      const link = document.createElement("a")
-      link.href = downloadUrl
-      link.download = `${safeTitle}.pdf`
-      link.click()
-      URL.revokeObjectURL(downloadUrl)
+        let posX: number
+        if (pageNumberPosition === "bottom-right") {
+          const rightMargin = marginPt > 18 ? marginPt : 24
+          posX = pageWidth - rightMargin - textWidth
+        } else if (pageNumberPosition === "bottom-left") {
+          const leftMargin = marginPt > 18 ? marginPt : 24
+          posX = leftMargin
+        } else {
+          posX = (pageWidth - textWidth) / 2
+        }
 
-      setMessage(`PDF downloaded with ${images.length} page${images.length === 1 ? "" : "s"}.`)
+        page.drawText(label, {
+          x: posX,
+          y: footerY,
+          size: numSize,
+          font: regularFont,
+          color: textCol,
+        })
+      }
+    }
+
+    setMessage("Finalizing PDF...")
+    const userBase = filename.trim() || defaultFilename
+    const safeTitle =
+      userBase.replace(/[/\\?%*:|"<>]/g, "-").replace(/\.pdf$/i, "") || "converted-images"
+    pdfDoc.setTitle(safeTitle)
+    pdfDoc.setProducer("Web Tools (pdf-lib)")
+    pdfDoc.setCreationDate(new Date())
+
+    const pdfBytes = await pdfDoc.save()
+    const pdfBuffer = pdfBytes.buffer.slice(
+      pdfBytes.byteOffset,
+      pdfBytes.byteOffset + pdfBytes.byteLength,
+    ) as ArrayBuffer
+    const pdfBlob = new Blob([pdfBuffer], { type: "application/pdf" })
+
+    return {
+      blob: pdfBlob,
+      safeTitle,
+      pageCount: total,
+      fileSizeBytes: pdfBlob.size,
+    }
+  }
+
+  function triggerDownload(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = name.endsWith(".pdf") ? name : `${name}.pdf`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function handleAction(action: "download" | "preview") {
+    if (images.length === 0) {
+      setMessage("Add images before converting.")
+      return
+    }
+
+    setIsConverting(true)
+    setConvertingAction(action)
+    setMessage(action === "download" ? "Preparing PDF download..." : "Preparing PDF preview...")
+
+    try {
+      const result = await buildPdfBlob()
+
+      if (action === "download") {
+        triggerDownload(result.blob, result.safeTitle)
+        setMessage(`PDF downloaded with ${result.pageCount} page${result.pageCount === 1 ? "" : "s"}.`)
+      } else {
+        if (previewModal) {
+          URL.revokeObjectURL(previewModal.url)
+        }
+        const previewUrl = URL.createObjectURL(result.blob)
+        setPreviewModal({
+          url: previewUrl,
+          blob: result.blob,
+          safeTitle: result.safeTitle,
+          pageCount: result.pageCount,
+          fileSizeBytes: result.fileSizeBytes,
+        })
+        setMessage(`PDF preview ready (${result.pageCount} page${result.pageCount === 1 ? "" : "s"}).`)
+      }
     } catch (error) {
       console.error("Image to PDF conversion failed", error)
       setMessage("Something went wrong while converting. Try different image files.")
     } finally {
       setIsConverting(false)
+      setConvertingAction(null)
     }
   }
 
@@ -669,20 +751,30 @@ export function ImageToPdfTool() {
           </div>
         ) : null}
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
           <button
             type="button"
-            onClick={convertToPdf}
+            onClick={() => handleAction("download")}
             disabled={images.length === 0 || isConverting}
-            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex items-center justify-center gap-2 rounded-full bg-[var(--ink-900)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {isConverting ? "Converting..." : "Download PDF"}
+            <DownloadIcon className="h-4 w-4 shrink-0" />
+            <span>{isConverting && convertingAction === "download" ? "Converting..." : "Download PDF"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleAction("preview")}
+            disabled={images.length === 0 || isConverting}
+            className="flex items-center justify-center gap-2 rounded-full border border-[var(--ink-900)]/15 bg-white px-4 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--page-cream)] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <EyeIcon className="h-4 w-4 shrink-0 text-[var(--accent-rust)]" />
+            <span>{isConverting && convertingAction === "preview" ? "Preparing..." : "Preview PDF"}</span>
           </button>
           <button
             type="button"
             onClick={clearImages}
             disabled={images.length === 0 || isConverting}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
+            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
           >
             Clear
           </button>
@@ -912,6 +1004,77 @@ export function ImageToPdfTool() {
           </div>
         )}
       </ToolPanel>
+
+      {previewModal ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="preview-modal-title"
+          onClick={closePreview}
+        >
+          <div
+            className="flex flex-col w-full max-w-5xl h-[88vh] max-h-[920px] overflow-hidden rounded-[1.6rem] border border-[var(--ink-900)]/12 bg-[var(--page-cream)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/85 px-5 py-3.5 backdrop-blur-md">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <h2 id="preview-modal-title" className="truncate text-base font-semibold text-[var(--ink-900)]">
+                    {previewModal.safeTitle}.pdf
+                  </h2>
+                  <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
+                    {previewModal.pageCount} page{previewModal.pageCount === 1 ? "" : "s"} · {formatBytes(previewModal.fileSizeBytes)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewModal.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Open in new browser tab"
+                  className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
+                >
+                  <ExternalLinkIcon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Open in Tab</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => triggerDownload(previewModal.blob, previewModal.safeTitle)}
+                  title="Download PDF"
+                  className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
+                >
+                  <DownloadIcon className="h-3.5 w-3.5" />
+                  <span>Download</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closePreview}
+                  title="Close preview (Esc)"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ink-900)]/10 bg-white text-[var(--ink-700)] transition hover:bg-neutral-100 hover:text-[var(--ink-900)]"
+                >
+                  <XCloseIcon className="h-4 w-4" />
+                  <span className="sr-only">Close preview</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Iframe Body */}
+            <div className="relative flex-1 w-full bg-neutral-100">
+              <iframe
+                src={`${previewModal.url}#toolbar=1`}
+                title={`${previewModal.safeTitle} Preview`}
+                className="h-full w-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }
