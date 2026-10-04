@@ -8,7 +8,7 @@ const pagePath = "/image-converter"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image Converter | Convert JPG, PNG, WebP & AVIF Online"
 const pageDescription =
-  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Real-time file size savings badges, next-gen AVIF and lossless WebP support, batch ZIP downloads, and memory-safe processing."
+  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Transparency and custom background color control, live savings badges, next-gen AVIF, batch ZIP downloads, and memory safety."
 
 const faqs = [
   {
@@ -39,7 +39,7 @@ const faqs = [
   {
     question: "Can I convert PNG to JPG?",
     answer:
-      "Yes. Choose JPG as the output format. Transparent areas are drawn against a white background before JPEG export.",
+      "Yes. Choose JPG as the output format. Transparent areas are drawn against your selected background color (white, black, cream, slate, or custom HEX) before JPEG export.",
   },
   {
     question: "Can I convert PNG to WebP?",
@@ -72,9 +72,19 @@ const faqs = [
       "Quality can change when exporting to JPG, AVIF, or lossy WebP, and when using the max-width resizing option. PNG and Lossless WebP outputs retain complete pixel accuracy.",
   },
   {
-    question: "Can I preserve transparency?",
+    question: "Can I preserve transparency or customize the background color?",
     answer:
-      "PNG and WebP outputs can preserve transparency through canvas export, but JPG does not support transparency and uses a white background in this implementation.",
+      "Yes. PNG, WebP, and AVIF outputs support native transparency by default. You can also uncheck 'Preserve Alpha' to flatten transparent areas onto a custom solid background color. Because JPEG does not support transparency, transparent areas are automatically composited onto your chosen background color (with quick presets for white, black, cream, slate, and a custom color picker).",
+  },
+  {
+    question: "Why does JPEG require a background color?",
+    answer:
+      "The JPEG image specification does not support an alpha (transparency) channel. Every pixel must contain an RGB color. When converting an image with transparent areas to JPEG, those pixels are blended onto your chosen solid background color.",
+  },
+  {
+    question: "Can I flatten transparent PNGs or WebPs onto a solid background?",
+    answer:
+      "Yes. When exporting to PNG, WebP, or AVIF, simply uncheck 'Preserve Alpha' in the Transparency & Matte panel. You can then pick any solid color or HEX value to flatten the image against, making it easy to create consistent thumbnail backgrounds or branding assets without switching to JPEG.",
   },
   {
     question: "Can I convert multiple images?",
@@ -201,7 +211,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: "How to convert images online",
-    description: "Convert browser-readable images to PNG, JPG, or WebP.",
+    description: "Convert browser-readable images to WebP, AVIF, PNG, or JPG.",
     step: [
       {
         "@type": "HowToStep",
@@ -215,8 +225,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Adjust settings",
-        text: "Set quality for JPG, AVIF, or WebP, toggle lossless mode, and optionally enter a maximum width.",
+        name: "Adjust settings and transparency",
+        text: "Set quality for JPG/WebP, configure transparency preservation or choose a custom matte background color, and optionally enter a maximum width.",
       },
       {
         "@type": "HowToStep",
@@ -308,6 +318,7 @@ export default function ImageConverterPage() {
                 ["Upload images", "Choose one or more browser-readable image files."],
                 ["Select output format", "Convert to WebP, AVIF, PNG, or JPG."],
                 ["Adjust quality", "Use the quality slider for JPG, AVIF, and WebP, or toggle WebP Lossless mode."],
+                ["Transparency & matte", "Preserve alpha channels or flatten transparent areas onto a custom background color."],
                 ["Resize by max width", "Optionally limit width while preserving the original aspect ratio."],
                 ["Sequential queue", "Images are processed one by one to ensure responsive UI and prevent browser OOM crashes."],
                 ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
@@ -346,7 +357,7 @@ export default function ImageConverterPage() {
                 ["Any image to AVIF", "Achieve next-generation web compression with up to 50% smaller file sizes than JPG."],
                 ["Any image to WebP", "Create fast-loading web images with your choice of lossy compression or lossless fidelity."],
                 ["JPG to PNG", "Useful when you need PNG output for editing workflows that require lossless copies."],
-                ["PNG to JPG", "Broad photo compatibility across older devices; transparent areas use a clean white background."],
+                ["PNG to JPG", "Broad photo compatibility across older devices; transparent areas use your chosen matte color."],
                 ["PNG to Lossless WebP", "Keep 100% pixel fidelity and transparency while shrinking file sizes by 25%–35%."],
                 ["WebP to PNG or JPG", "Convert modern WebP assets into universal PNG or JPG formats."],
               ].map(([label, text]) => (
@@ -364,7 +375,7 @@ export default function ImageConverterPage() {
               {[
                 ["Canvas conversion", "The browser draws the source bitmap to a canvas and exports a new image file."],
                 ["Visual appearance", "The converter preserves appearance as closely as the destination format and browser encoder allow."],
-                ["Transparency", "PNG, WebP, and AVIF preserve transparency; JPG output is composited onto white first."],
+                ["Transparency & Matte", "PNG, WebP, and AVIF preserve transparency or can be flattened onto a custom color. JPEG outputs are automatically rendered against your chosen matte color."],
                 ["Quality setting", "The quality value applies to lossy-capable exports such as JPG, AVIF, and lossy WebP."],
                 ["Lossless fidelity", "PNG and Lossless WebP preserve 100% pixel detail with zero compression loss."],
                 ["Metadata", "No metadata-retention option is implemented; output is generated from rendered pixel data."],
@@ -400,6 +411,9 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Transparency & Matte control", "Preserve native alpha or flatten transparent images onto custom background colors."],
+                ["JPEG background fill", "Custom color picker and presets (white, black, cream, slate) to fill transparent areas when saving to JPEG."],
+                ["Checkerboard preview", "Live transparency checkerboard pattern on image preview cards to clearly distinguish transparent from solid areas."],
                 ["File size comparison", "Instant before-and-after byte size display on every converted image card."],
                 ["Savings badges", "Color-coded reduction badges showing percentage and exact byte savings (or expansion)."],
                 ["Net compression stats", "Aggregate summary bar showing original total, converted total, and net space saved across all images."],
@@ -432,6 +446,7 @@ export default function ImageConverterPage() {
               <li>Choose one or more image files.</li>
               <li>Select WebP, AVIF, PNG, or JPG as the output format (and toggle WebP Lossless if needed).</li>
               <li>Adjust quality for JPG, AVIF, or WebP if needed.</li>
+              <li>Configure transparency preservation or choose a solid matte background color.</li>
               <li>Enter a max width if you want to resize wider images.</li>
               <li>Click Convert Images and watch the live progress bar (you can cancel anytime).</li>
               <li>Inspect individual size reductions and aggregate net compression statistics.</li>
@@ -443,7 +458,7 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Output" title="Understanding the Output" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Converted image", "The output card shows the converted file preview."],
+                ["Converted image", "The output card shows the converted file preview over a transparency checkerboard."],
                 ["Output format", "The file extension matches WebP, AVIF, PNG, or JPG."],
                 ["Before & after size", "Each card shows the original size strikethrough next to the new converted size."],
                 ["Savings badge", "Color-coded pill indicates percentage reduction (e.g., ↓ 68%) or expansion."],
@@ -487,6 +502,7 @@ export default function ImageConverterPage() {
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>Converts images locally in the browser with memory-safe buffer management.</li>
                   <li>Supports WebP (lossy/lossless), AVIF, PNG, and JPG output formats.</li>
+                  <li>Full transparency preservation and customizable background fill colors for JPEG/alpha flattening.</li>
                   <li>Real-time file size comparison badges and net space savings statistics.</li>
                   <li>Sequential queue processing with cancellation and batch ZIP archiving.</li>
                 </ul>
@@ -495,8 +511,8 @@ export default function ImageConverterPage() {
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>AVIF output availability depends on native browser canvas encoder support.</li>
+                  <li>JPEG output does not support native transparency; transparent areas are composited onto your chosen solid background color.</li>
                   <li>Lossy output may reduce visual quality at lower compression levels.</li>
-                  <li>JPG output does not preserve transparency and uses a white background.</li>
                   <li>Animation, EXIF camera metadata, and vector data are not retained.</li>
                 </ul>
               </div>

@@ -38,6 +38,31 @@ const formatOptions: Array<{ label: string; value: OutputFormat; extension: stri
   { label: "JPG (Standard Photo)", value: "image/jpeg", extension: "jpg" },
 ]
 
+const BG_COLOR_PRESETS = [
+  { name: "White", hex: "#ffffff" },
+  { name: "Off-White", hex: "#f8fafc" },
+  { name: "Cream", hex: "#f5efe6" },
+  { name: "Slate", hex: "#1e293b" },
+  { name: "Black", hex: "#000000" },
+  { name: "Sky Blue", hex: "#3b82f6" },
+]
+
+function isValidHexColor(hex: string): boolean {
+  return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex)
+}
+
+function isDarkColor(hex: string): boolean {
+  let c = hex.replace("#", "")
+  if (c.length === 3) {
+    c = c.split("").map((ch) => ch + ch).join("")
+  }
+  const r = parseInt(c.slice(0, 2), 16) || 0
+  const g = parseInt(c.slice(2, 4), 16) || 0
+  const b = parseInt(c.slice(4, 6), 16) || 0
+  const brightness = Math.sqrt(0.299 * (r * r) + 0.587 * (g * g) + 0.114 * (b * b))
+  return brightness < 128
+}
+
 let avifSupportedCache: boolean | null = null
 
 function getAvifSnapshot(): boolean {
@@ -63,6 +88,8 @@ export function ImageConverterTool() {
   const [convertedImages, setConvertedImages] = useState<ConvertedImage[]>([])
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp")
   const [webpLossless, setWebpLossless] = useState(false)
+  const [preserveTransparency, setPreserveTransparency] = useState(true)
+  const [backgroundColor, setBackgroundColor] = useState("#ffffff")
   const hasAvifSupport = useSyncExternalStore(subscribeNoop, getAvifSnapshot, getServerSnapshotFalse)
   const [quality, setQuality] = useState(0.88)
   const [maxWidth, setMaxWidth] = useState("")
@@ -228,6 +255,8 @@ export function ImageConverterTool() {
             quality,
             normalizedWidthLimit,
             webpLossless,
+            outputFormat === "image/jpeg" || !preserveTransparency,
+            backgroundColor,
             trackUrl,
           )
           results.push(converted)
@@ -431,6 +460,80 @@ export function ImageConverterTool() {
               </div>
             </div>
           ) : null}
+
+          {/* Transparency & Background Color Controls */}
+          <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 shadow-2xs">
+            {outputFormat === "image/jpeg" ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--ink-900)]">
+                    JPEG Background Fill Color
+                  </span>
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                    No Alpha in JPEG
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--ink-700)]/80">
+                  JPEG does not support transparency. Transparent areas are automatically rendered against this solid background color.
+                </p>
+                <BackgroundColorSelector
+                  value={backgroundColor}
+                  onChange={(color) => {
+                    setBackgroundColor(color)
+                    if (isValidHexColor(color)) {
+                      clearConvertedImages()
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                      Transparency & Matte
+                    </span>
+                    <span className="text-[11px] text-[var(--ink-700)]/80">
+                      {preserveTransparency
+                        ? "Keep transparent background (alpha channel enabled)"
+                        : "Flatten transparent areas onto solid background"}
+                    </span>
+                  </div>
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={preserveTransparency}
+                      onChange={(e) => {
+                        setPreserveTransparency(e.target.checked)
+                        clearConvertedImages()
+                      }}
+                      className="h-4 w-4 rounded accent-[var(--accent-rust)] cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-[var(--ink-900)]">
+                      Preserve Alpha
+                    </span>
+                  </label>
+                </div>
+
+                {!preserveTransparency ? (
+                  <div className="mt-3 pt-3 border-t border-[var(--ink-900)]/8 space-y-2.5">
+                    <span className="block text-[11px] font-semibold text-[var(--ink-800)]">
+                      Matte Background Color
+                    </span>
+                    <BackgroundColorSelector
+                      value={backgroundColor}
+                      onChange={(color) => {
+                        setBackgroundColor(color)
+                        if (isValidHexColor(color)) {
+                          clearConvertedImages()
+                        }
+                      }}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
 
           <div className="mt-6 space-y-3">
             <label htmlFor="quality" className="block text-sm font-medium">
@@ -737,7 +840,13 @@ function ImageCard({
 
   return (
     <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
-      <div className="aspect-[4/3] bg-white">
+      <div
+        className="aspect-[4/3] flex items-center justify-center overflow-hidden"
+        style={{
+          backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+          backgroundSize: "16px 16px",
+        }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
       </div>
@@ -778,6 +887,8 @@ async function convertImage(
   quality: number,
   maxWidth: number | null,
   webpLossless: boolean,
+  fillBackground: boolean,
+  backgroundColor: string,
   trackUrl: (url: string) => string,
 ): Promise<ConvertedImage> {
   let bitmap: ImageBitmap | null = null
@@ -798,8 +909,9 @@ async function convertImage(
       throw new Error("Canvas context is unavailable")
     }
 
-    if (outputFormat === "image/jpeg") {
-      context.fillStyle = "#ffffff"
+    if (outputFormat === "image/jpeg" || fillBackground) {
+      const validColor = isValidHexColor(backgroundColor) ? backgroundColor : "#ffffff"
+      context.fillStyle = validColor
       context.fillRect(0, 0, width, height)
     }
 
@@ -874,3 +986,74 @@ function formatBytes(bytes: number) {
 function stripExtension(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "")
 }
+
+function BackgroundColorSelector({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (color: string) => void
+}) {
+  return (
+    <div className="space-y-2.5 pt-1">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {BG_COLOR_PRESETS.map((preset) => {
+          const isSelected = value.toLowerCase() === preset.hex.toLowerCase()
+          return (
+            <button
+              key={preset.hex}
+              type="button"
+              onClick={() => onChange(preset.hex)}
+              title={`${preset.name} (${preset.hex})`}
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                isSelected
+                  ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] font-semibold shadow-xs ring-1 ring-[var(--accent-rust)]/30"
+                  : "border-[var(--ink-900)]/12 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/30 hover:bg-white"
+              }`}
+            >
+              <span
+                className="h-3 w-3 rounded-full border border-black/15 shrink-0 shadow-2xs"
+                style={{ backgroundColor: preset.hex }}
+              />
+              <span>{preset.name}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="flex items-center gap-2 pt-1">
+        <input
+          type="color"
+          aria-label="Pick custom background color"
+          value={isValidHexColor(value) ? value : "#ffffff"}
+          onChange={(e) => onChange(e.target.value.toLowerCase())}
+          className="h-9 w-10 cursor-pointer rounded-lg border border-[var(--ink-900)]/15 bg-white p-0.5 shadow-2xs"
+        />
+        <div className="relative flex-1">
+          <input
+            type="text"
+            aria-label="Hex color code"
+            value={value}
+            maxLength={7}
+            placeholder="#ffffff"
+            onChange={(e) => {
+              const val = e.target.value.trim()
+              onChange(val)
+            }}
+            className="w-full rounded-lg border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink-900)] outline-none transition focus:border-[var(--accent-rust)]"
+          />
+        </div>
+        <div
+          className="h-9 px-3 rounded-lg border border-[var(--ink-900)]/15 flex items-center justify-center font-mono text-xs font-semibold shadow-2xs"
+          style={{
+            backgroundColor: isValidHexColor(value) ? value : "#ffffff",
+            color: isDarkColor(isValidHexColor(value) ? value : "#ffffff") ? "#ffffff" : "#0f172a",
+          }}
+        >
+          Preview
+        </div>
+      </div>
+    </div>
+  )
+}
+
