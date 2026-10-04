@@ -6,11 +6,32 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to ASCII Art | TrueColor RGB, ANSI Terminal, PNG & SVG Exporter"
+const pageTitle =
+  "Image to ASCII Art | Dithering, Sobel Edge Detection, TrueColor RGB & Multi-Format Exporter"
 const pageDescription =
-  "Convert pictures into TrueColor RGB and classic monochrome ASCII text art online. Preview live in an interactive terminal viewer and export to TXT, HTML, ANSI, PNG, and SVG."
+  "Convert photos into TrueColor RGB and monochrome ASCII art with Floyd-Steinberg and Atkinson error diffusion dithering, Sobel contour edge detection, live terminal simulation, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
 
 const faqs = [
+  {
+    question: "What is error diffusion dithering and why is it important for ASCII art?",
+    answer:
+      "Standard threshold quantization forces pixels into a discrete set of characters, causing harsh stair-stepped luminance banding across gradients, skin tones, and soft shadows. Error diffusion dithering (like Floyd-Steinberg and Atkinson) computes the rounding error at each pixel and diffuses fractions of that error to adjacent unprocessed neighbors. This creates organic halftone textures that preserve smooth lighting transitions and deep shadows without banding.",
+  },
+  {
+    question: "What is the difference between Floyd-Steinberg, Atkinson, and Bayer dithering?",
+    answer:
+      "Floyd-Steinberg distributes 100% of quantization error across 4 neighboring cells (7/16 right, 3/16 down-left, 5/16 down, 1/16 down-right), maximizing tonal fidelity on portraits and soft lighting. Atkinson dithering (pioneered by Bill Atkinson for the 1984 Apple Macintosh) distributes 3/4 of the error across 6 neighbors while discarding 1/4, preserving high contrast, pristine highlights, and deep blacks. Bayer 4×4 uses an ordered matrix to produce retro newspaper or Game Boy-style crosshatch patterns.",
+  },
+  {
+    question: "How does Sobel contour & edge detection work in ASCII art?",
+    answer:
+      "The Sobel filter computes horizontal and vertical luminance gradients across 3×3 pixel neighborhoods to determine edge magnitude and contour angle. When edge mode is active, outlines and silhouettes are drawn using directional line characters (/, \\, |, -, +) aligned with the contour direction, turning photos and vector logos into architectural line drawings or enhanced character outlines.",
+  },
+  {
+    question: "How do the Gamma and Sharpening tuning controls improve ASCII quality?",
+    answer:
+      "Gamma correction non-linearly brightens midtones without clipping highlights, bringing out hidden shadow details in dark photos. Laplacian unsharp sharpening boosts high-frequency edges before quantization, ensuring eyes, text, and hair outlines snap into sharp definition.",
+  },
   {
     question: "How does TrueColor (24-bit RGB) ASCII art work?",
     answer:
@@ -284,6 +305,9 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Error diffusion dithering", "Floyd-Steinberg (4-point), Atkinson (Macintosh 6-point), and Bayer 4×4 halftone matrices eliminate banding."],
+                ["Sobel edge detection & contours", "Extract outlines with directional text glyphs (/, \\, |, -, +) or overlay contours onto dithered shading."],
+                ["Luminance & tuning suite", "Fine-tune contrast (0.4x–2.6x), brightness offset (-60 to +60), gamma (0.5–2.2), and Laplacian unsharp sharpening."],
                 ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
                 ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
                 ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
@@ -291,7 +315,7 @@ export default function ImageToAsciiArtPage() {
                 ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x to keep shapes and faces proportional."],
                 ["Custom character ramps", "Choose from 5 built-in ramps or type custom character sets from dark to light."],
                 ["Markdown code snippet", "Instant 1-click copy for fenced code blocks formatted for GitHub READMEs."],
-                ["100% Client-side privacy", "All pixel sampling and text encoding execute entirely in your browser with zero server uploads."],
+                ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -400,10 +424,10 @@ export default function ImageToAsciiArtPage() {
               <div>
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>ASCII art cannot preserve every image detail.</li>
-                  <li>Output quality depends on source image quality, contrast, and selected settings.</li>
-                  <li>Small output widths reduce detail.</li>
-                  <li>Drag-and-drop upload, color ASCII, and live auto-conversion are not implemented.</li>
+                  <li>ASCII art approximates smooth gradients using discrete text glyphs.</li>
+                  <li>Output fidelity depends on input resolution, lighting, and selected column width.</li>
+                  <li>Extremely narrow output widths (&lt;40 cols) will simplify complex subjects into silhouettes.</li>
+                  <li>Displaying ANSI files requires a terminal emulator that supports TrueColor escape codes.</li>
                 </ul>
               </div>
               <div>

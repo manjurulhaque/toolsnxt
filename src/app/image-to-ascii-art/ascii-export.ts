@@ -1,6 +1,62 @@
 export type Tone = "standard" | "dense" | "blocks" | "minimal" | "binary"
 export type ColorMode = "color" | "monochrome" | "retro-matrix" | "retro-amber" | "cyberpunk"
 export type TerminalTheme = "obsidian" | "black" | "matrix" | "amber" | "paper"
+export type DitherAlgorithm = "none" | "floyd-steinberg" | "atkinson" | "bayer"
+export type EdgeMode = "none" | "sobel-overlay" | "edges-only"
+
+export const DITHER_OPTIONS: Record<
+  DitherAlgorithm,
+  { label: string; sub: string; desc: string }
+> = {
+  none: {
+    label: "None (Direct)",
+    sub: "Threshold quantization",
+    desc: "Crisp posterization, ideal for solid logos and pixel art",
+  },
+  "floyd-steinberg": {
+    label: "Floyd-Steinberg",
+    sub: "Error diffusion (4-pt)",
+    desc: "Industry standard, eliminates banding on portraits and gradients",
+  },
+  atkinson: {
+    label: "Atkinson",
+    sub: "Vintage Mac OS (6-pt)",
+    desc: "High contrast diffusion, retains clean whites and deep blacks",
+  },
+  bayer: {
+    label: "Bayer 4×4",
+    sub: "Ordered halftone",
+    desc: "Crosshatch matrix dithering reminiscent of retro print and newspapers",
+  },
+}
+
+export const EDGE_MODES: Record<
+  EdgeMode,
+  { label: string; sub: string; desc: string }
+> = {
+  none: {
+    label: "Off",
+    sub: "Pure tone mapping",
+    desc: "Standard density-based character mapping",
+  },
+  "sobel-overlay": {
+    label: "Contour Overlay",
+    sub: "Sobel edge enhancement",
+    desc: "Overlays directional line strokes (/, \\, |, -, +) onto tones for sharp outlines",
+  },
+  "edges-only": {
+    label: "Line Art Only",
+    sub: "Wireframe contour sketch",
+    desc: "Extracts silhouette and edge contours into an architectural line drawing",
+  },
+}
+
+export const BAYER_4X4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
 
 export const TONE_MAPS: Record<Tone, { label: string; chars: string; desc: string }> = {
   standard: {
@@ -128,15 +184,23 @@ export function groupLineCells(line: AsciiCell[]): GroupedCell[] {
   return grouped
 }
 
+export type ConvertImageOptions = {
+  width: number
+  toneChars: string
+  invert: boolean
+  contrast: number
+  brightness?: number
+  gamma?: number
+  sharpen?: number
+  dither?: DitherAlgorithm
+  edgeMode?: EdgeMode
+  edgeThreshold?: number
+  aspectRatioCorrection?: number
+}
+
 export async function convertImageToAscii(
   url: string,
-  options: {
-    width: number
-    toneChars: string
-    invert: boolean
-    contrast: number
-    aspectRatioCorrection?: number
-  },
+  options: ConvertImageOptions,
 ): Promise<AsciiResult> {
   const image = await loadImage(url)
   const naturalAspect = image.naturalHeight / image.naturalWidth
@@ -156,15 +220,15 @@ export async function convertImageToAscii(
   context.drawImage(image, 0, 0, outputWidth, outputHeight)
   const pixels = context.getImageData(0, 0, outputWidth, outputHeight).data
 
-  const lines: AsciiLine[] = []
-  const plainTextLines: string[] = []
-  const toneMap = options.toneChars || TONE_MAPS.standard.chars
-  const toneMaxIndex = toneMap.length - 1
+  const totalPixels = outputWidth * outputHeight
+  const baseLum = new Float32Array(totalPixels)
+  const brightness = options.brightness ?? 0
+  const contrast = options.contrast
+  const gamma = options.gamma ?? 1
+  const invert = options.invert
 
+  // Pass 1: Extract RGB and compute adjusted perceptual luminance
   for (let y = 0; y < outputHeight; y++) {
-    const row: AsciiCell[] = []
-    let plainRow = ""
-
     for (let x = 0; x < outputWidth; x++) {
       const idx = (y * outputWidth + x) * 4
       const r = pixels[idx]
@@ -172,17 +236,192 @@ export async function convertImageToAscii(
       const b = pixels[idx + 2]
       const a = pixels[idx + 3] / 255
 
-      // Standard sRGB perceptual luminance
-      const rawBrightness = (0.2126 * r + 0.7152 * g + 0.0722 * b) * a + 255 * (1 - a)
-      const adjusted = adjustContrast(
-        options.invert ? 255 - rawBrightness : rawBrightness,
-        options.contrast,
-      )
-      const toneIndex = Math.min(
-        toneMaxIndex,
-        Math.max(0, Math.round((adjusted / 255) * toneMaxIndex)),
-      )
-      const char = toneMap[toneIndex] || " "
+      // Standard sRGB perceptual luminance (Rec. 709)
+      let lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) * a + 255 * (1 - a)
+
+      // Brightness adjustment
+      if (brightness !== 0) {
+        lum = lum + brightness
+      }
+
+      // Contrast adjustment
+      if (contrast !== 1) {
+        lum = (lum - 128) * contrast + 128
+      }
+
+      // Gamma correction
+      if (gamma !== 1 && gamma > 0) {
+        const normalized = clamp(lum, 0, 255) / 255
+        lum = 255 * Math.pow(normalized, 1 / gamma)
+      }
+
+      // Invert
+      if (invert) {
+        lum = 255 - lum
+      }
+
+      baseLum[y * outputWidth + x] = clamp(lum, 0, 255)
+    }
+  }
+
+  // Pass 2: Optional unsharp mask (Laplacian sharpening)
+  let processLum = baseLum
+  const sharpen = options.sharpen ?? 0
+  if (sharpen > 0) {
+    processLum = new Float32Array(totalPixels)
+    const factor = (sharpen / 100) * 0.75
+
+    for (let y = 0; y < outputHeight; y++) {
+      for (let x = 0; x < outputWidth; x++) {
+        const center = baseLum[y * outputWidth + x]
+        const top = y > 0 ? baseLum[(y - 1) * outputWidth + x] : center
+        const bottom = y < outputHeight - 1 ? baseLum[(y + 1) * outputWidth + x] : center
+        const left = x > 0 ? baseLum[y * outputWidth + (x - 1)] : center
+        const right = x < outputWidth - 1 ? baseLum[y * outputWidth + (x + 1)] : center
+
+        const laplacian = 4 * center - top - bottom - left - right
+        processLum[y * outputWidth + x] = clamp(center + factor * laplacian, 0, 255)
+      }
+    }
+  }
+
+  // Pass 3: Sobel Edge Detection Filter & Contour Directional Mapping
+  const edgeMode = options.edgeMode ?? "none"
+  const edgeThreshold = options.edgeThreshold ?? 35
+  const edgeGlyphs: Array<string | null> = new Array(totalPixels).fill(null)
+
+  if (edgeMode !== "none") {
+    for (let y = 0; y < outputHeight; y++) {
+      const y0 = Math.max(0, y - 1)
+      const y1 = y
+      const y2 = Math.min(outputHeight - 1, y + 1)
+
+      for (let x = 0; x < outputWidth; x++) {
+        const x0 = Math.max(0, x - 1)
+        const x1 = x
+        const x2 = Math.min(outputWidth - 1, x + 1)
+
+        const p00 = baseLum[y0 * outputWidth + x0]
+        const p01 = baseLum[y0 * outputWidth + x1]
+        const p02 = baseLum[y0 * outputWidth + x2]
+        const p10 = baseLum[y1 * outputWidth + x0]
+        const p12 = baseLum[y1 * outputWidth + x2]
+        const p20 = baseLum[y2 * outputWidth + x0]
+        const p21 = baseLum[y2 * outputWidth + x1]
+        const p22 = baseLum[y2 * outputWidth + x2]
+
+        // Sobel 3x3 gradients
+        const gx = (p02 + 2 * p12 + p22) - (p00 + 2 * p10 + p20)
+        const gy = (p20 + 2 * p21 + p22) - (p00 + 2 * p01 + p02)
+        const mag = Math.sqrt(gx * gx + gy * gy) / 4
+
+        if (mag >= edgeThreshold) {
+          // Tangent angle perpendicular to gradient (edge contour direction)
+          const angle = ((Math.atan2(gy, gx) * (180 / Math.PI) + 90) % 180 + 180) % 180
+
+          let glyph = "-"
+          if (
+            mag >= edgeThreshold * 2.2 &&
+            Math.abs(gx) >= edgeThreshold * 0.8 &&
+            Math.abs(gy) >= edgeThreshold * 0.8
+          ) {
+            glyph = "+"
+          } else if (angle >= 22.5 && angle < 67.5) {
+            glyph = "/"
+          } else if (angle >= 67.5 && angle < 112.5) {
+            glyph = "|"
+          } else if (angle >= 112.5 && angle < 157.5) {
+            glyph = "\\"
+          } else {
+            glyph = "-"
+          }
+
+          edgeGlyphs[y * outputWidth + x] = glyph
+        }
+      }
+    }
+  }
+
+  // Pass 4: Dithering & Tone Quantization
+  const ditherBuffer = new Float32Array(processLum)
+  const dither = options.dither ?? "none"
+  const toneMap = options.toneChars || TONE_MAPS.standard.chars
+  const toneMaxIndex = toneMap.length - 1
+
+  const lines: AsciiLine[] = []
+  const plainTextLines: string[] = []
+
+  for (let y = 0; y < outputHeight; y++) {
+    const row: AsciiCell[] = []
+    let plainRow = ""
+
+    for (let x = 0; x < outputWidth; x++) {
+      const idx = y * outputWidth + x
+      const pixelIdx = idx * 4
+      const r = pixels[pixelIdx]
+      const g = pixels[pixelIdx + 1]
+      const b = pixels[pixelIdx + 2]
+      const a = pixels[pixelIdx + 3] / 255
+
+      const edgeGlyph = edgeGlyphs[idx]
+
+      let char = " "
+
+      if (edgeMode === "edges-only") {
+        char = edgeGlyph || " "
+      } else if (edgeMode === "sobel-overlay" && edgeGlyph) {
+        char = edgeGlyph
+      } else {
+        // Tone quantization with selected dithering algorithm
+        if (dither === "bayer") {
+          const bayerVal = BAYER_4X4[y % 4][x % 4]
+          const spread = 255 / toneMaxIndex
+          const shifted = clamp(ditherBuffer[idx] + (bayerVal / 16 - 0.5) * spread, 0, 255)
+          const toneIndex = Math.min(
+            toneMaxIndex,
+            Math.max(0, Math.round((shifted / 255) * toneMaxIndex)),
+          )
+          char = toneMap[toneIndex] || " "
+        } else if (dither === "floyd-steinberg") {
+          const val = ditherBuffer[idx]
+          const toneIndex = Math.min(
+            toneMaxIndex,
+            Math.max(0, Math.round((clamp(val, 0, 255) / 255) * toneMaxIndex)),
+          )
+          char = toneMap[toneIndex] || " "
+          const targetLum = (toneIndex / toneMaxIndex) * 255
+          const err = val - targetLum
+
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x + 1, y, err, 7 / 16)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x - 1, y + 1, err, 3 / 16)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x, y + 1, err, 5 / 16)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x + 1, y + 1, err, 1 / 16)
+        } else if (dither === "atkinson") {
+          const val = ditherBuffer[idx]
+          const toneIndex = Math.min(
+            toneMaxIndex,
+            Math.max(0, Math.round((clamp(val, 0, 255) / 255) * toneMaxIndex)),
+          )
+          char = toneMap[toneIndex] || " "
+          const targetLum = (toneIndex / toneMaxIndex) * 255
+          const err = val - targetLum
+
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x + 1, y, err, 1 / 8)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x + 2, y, err, 1 / 8)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x - 1, y + 1, err, 1 / 8)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x, y + 1, err, 1 / 8)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x + 1, y + 1, err, 1 / 8)
+          addDitherError(ditherBuffer, outputWidth, outputHeight, x, y + 2, err, 1 / 8)
+        } else {
+          // Direct threshold quantization
+          const val = clamp(ditherBuffer[idx], 0, 255)
+          const toneIndex = Math.min(
+            toneMaxIndex,
+            Math.max(0, Math.round((val / 255) * toneMaxIndex)),
+          )
+          char = toneMap[toneIndex] || " "
+        }
+      }
 
       row.push({ char, r, g, b, a })
       plainRow += char
@@ -204,6 +443,24 @@ export async function convertImageToAscii(
   }
 }
 
+function addDitherError(
+  buffer: Float32Array,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  err: number,
+  weight: number,
+) {
+  if (x >= 0 && x < w && y >= 0 && y < h) {
+    buffer[y * w + x] += err * weight
+  }
+}
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(Math.max(val, min), max)
+}
+
 function loadImage(url: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image()
@@ -212,10 +469,6 @@ function loadImage(url: string) {
     image.onerror = () => reject(new Error("Image could not load"))
     image.src = url
   })
-}
-
-function adjustContrast(value: number, contrast: number) {
-  return Math.min(Math.max((value - 128) * contrast + 128, 0), 255)
 }
 
 export function toAnsiString(lines: AsciiLine[]): string {

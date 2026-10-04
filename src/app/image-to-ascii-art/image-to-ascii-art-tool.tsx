@@ -9,8 +9,12 @@ import {
   ColorMode,
   TerminalTheme,
   Tone,
+  DitherAlgorithm,
+  EdgeMode,
   TONE_MAPS,
   TERMINAL_THEMES,
+  DITHER_OPTIONS,
+  EDGE_MODES,
   convertImageToAscii,
   toAnsiString,
   toHtmlDocument,
@@ -37,8 +41,14 @@ export function ImageToAsciiArtTool() {
   const [customToneChars, setCustomToneChars] = useState("")
   const [colorMode, setColorMode] = useState<ColorMode>("color")
   const [terminalTheme, setTerminalTheme] = useState<TerminalTheme>("obsidian")
-  const [invert, setInvert] = useState(false)
+  const [dither, setDither] = useState<DitherAlgorithm>("floyd-steinberg")
+  const [edgeMode, setEdgeMode] = useState<EdgeMode>("none")
+  const [edgeThreshold, setEdgeThreshold] = useState(35)
   const [contrast, setContrast] = useState("1")
+  const [brightness, setBrightness] = useState(0)
+  const [gamma, setGamma] = useState(1.0)
+  const [sharpen, setSharpen] = useState(0)
+  const [invert, setInvert] = useState(false)
   const [aspectCorrection, setAspectCorrection] = useState(0.48)
   const [fontSize, setFontSize] = useState(10)
   const [viewTab, setViewTab] = useState<ViewTab>("terminal")
@@ -76,6 +86,19 @@ export function ImageToAsciiArtTool() {
     event.target.value = ""
   }
 
+  function resetTuning() {
+    setContrast("1")
+    setBrightness(0)
+    setGamma(1.0)
+    setSharpen(0)
+    setInvert(false)
+    setAspectCorrection(0.48)
+    setDither("floyd-steinberg")
+    setEdgeMode("none")
+    setEdgeThreshold(35)
+    setMessage("Tuning parameters reset to default studio values.")
+  }
+
   async function convertImage() {
     if (!image) {
       setMessage("Choose an image before converting.")
@@ -83,7 +106,7 @@ export function ImageToAsciiArtTool() {
     }
 
     setIsConverting(true)
-    setMessage("Sampling image and generating ASCII matrix...")
+    setMessage("Sampling image and applying dithering & contour engine...")
 
     try {
       const activeToneMap = customToneChars.trim()
@@ -95,11 +118,19 @@ export function ImageToAsciiArtTool() {
         toneChars: activeToneMap,
         invert,
         contrast: clampFloat(contrast, 0.4, 2.6, 1),
+        brightness: clampFloat(String(brightness), -80, 80, 0),
+        gamma: clampFloat(String(gamma), 0.4, 2.5, 1),
+        sharpen: clampNumber(String(sharpen), 0, 100, 0),
+        dither,
+        edgeMode,
+        edgeThreshold: clampNumber(String(edgeThreshold), 10, 95, 35),
         aspectRatioCorrection: aspectCorrection,
       })
 
       setAsciiResult(result)
-      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars).`)
+      const ditherLabel = DITHER_OPTIONS[dither].label
+      const edgeLabel = edgeMode !== "none" ? ` • ${EDGE_MODES[edgeMode].label}` : ""
+      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars) with ${ditherLabel}${edgeLabel}.`)
     } catch (error) {
       console.error("Image to ASCII conversion failed", error)
       setMessage("Could not convert that image. Try a different file.")
@@ -348,35 +379,205 @@ export function ImageToAsciiArtTool() {
           </div>
         </div>
 
-        {/* Contrast & Invert */}
+        {/* Dithering Engine Selector */}
         <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Contrast & Luminance
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Dithering & Diffusion Engine
             </span>
-            <span className="font-mono font-bold text-[var(--accent-rust)]">
-              {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+              {DITHER_OPTIONS[dither].label}
             </span>
           </div>
 
-          <input
-            type="range"
-            min="0.4"
-            max="2.6"
-            step="0.1"
-            value={clampFloat(contrast, 0.4, 2.6, 1)}
-            onChange={(event) => setContrast(event.target.value)}
-            className="w-full accent-[var(--accent-rust)]"
-          />
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(DITHER_OPTIONS) as DitherAlgorithm[]).map((alg) => {
+              const opt = DITHER_OPTIONS[alg]
+              const isSelected = dither === alg
+              return (
+                <button
+                  key={alg}
+                  type="button"
+                  onClick={() => setDither(alg)}
+                  className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                    isSelected
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                    {alg === "floyd-steinberg" && (
+                      <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        Best
+                      </span>
+                    )}
+                  </div>
+                  <span className="mt-0.5 text-[10px] font-medium text-[var(--ink-700)]">{opt.sub}</span>
+                  <span className="mt-1 text-[9px] text-[var(--ink-700)]/70 line-clamp-2 leading-tight">
+                    {opt.desc}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
-          <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer">
+        {/* Sobel Edge Detection & Contour Engine */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Sobel Contour & Edge Detection
+            </span>
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+              {EDGE_MODES[edgeMode].label}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {(Object.keys(EDGE_MODES) as EdgeMode[]).map((em) => {
+              const opt = EDGE_MODES[em]
+              const isSelected = edgeMode === em
+              return (
+                <button
+                  key={em}
+                  type="button"
+                  onClick={() => setEdgeMode(em)}
+                  className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
+                    isSelected
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                  }`}
+                >
+                  <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                  <span className="mt-0.5 text-[9px] text-[var(--ink-700)]/70 leading-tight">{opt.sub}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {edgeMode !== "none" && (
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2 mt-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-indigo-950">Edge Threshold Sensitivity:</span>
+                <span className="font-mono font-bold text-indigo-700">{edgeThreshold}</span>
+              </div>
+              <input
+                type="range"
+                min="10"
+                max="90"
+                step="2"
+                value={edgeThreshold}
+                onChange={(e) => setEdgeThreshold(Number(e.target.value))}
+                className="w-full accent-indigo-600"
+              />
+              <p className="text-[10px] text-indigo-800/80 leading-normal">
+                Contours are mapped to directional text glyphs (<code>/</code>, <code>\</code>, <code>|</code>, <code>-</code>, <code>+</code>) following pixel gradients. Lower thresholds capture subtler details; higher values isolate bold silhouettes.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Luminance, Contrast, Gamma & Sharpening Suite */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Luminance & Tuning Suite
+            </span>
+            <button
+              type="button"
+              onClick={resetTuning}
+              className="text-[11px] font-semibold text-[var(--accent-rust)] hover:underline"
+            >
+              Reset Tuning
+            </button>
+          </div>
+
+          {/* Contrast */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ink-700)]">Contrast:</span>
+              <span className="font-mono font-bold text-[var(--accent-rust)]">
+                {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0.4"
+              max="2.6"
+              step="0.1"
+              value={clampFloat(contrast, 0.4, 2.6, 1)}
+              onChange={(event) => setContrast(event.target.value)}
+              className="w-full accent-[var(--accent-rust)]"
+            />
+          </div>
+
+          {/* Brightness */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ink-700)]">Brightness Offset:</span>
+              <span className="font-mono font-bold text-[var(--accent-rust)]">
+                {brightness > 0 ? `+${brightness}` : brightness}
+              </span>
+            </div>
+            <input
+              type="range"
+              min="-60"
+              max="60"
+              step="2"
+              value={brightness}
+              onChange={(event) => setBrightness(Number(event.target.value))}
+              className="w-full accent-[var(--accent-rust)]"
+            />
+          </div>
+
+          {/* Gamma */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ink-700)]">Gamma Correction:</span>
+              <span className="font-mono font-bold text-[var(--accent-rust)]">
+                {gamma.toFixed(2)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0.5"
+              max="2.2"
+              step="0.05"
+              value={gamma}
+              onChange={(event) => setGamma(Number(event.target.value))}
+              className="w-full accent-[var(--accent-rust)]"
+            />
+          </div>
+
+          {/* Sharpening */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ink-700)]">Laplacian Sharpening:</span>
+              <span className="font-mono font-bold text-[var(--accent-rust)]">
+                {sharpen}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={sharpen}
+              onChange={(event) => setSharpen(Number(event.target.value))}
+              className="w-full accent-[var(--accent-rust)]"
+            />
+          </div>
+
+          {/* Invert */}
+          <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer border-t border-[var(--ink-900)]/8">
             <input
               type="checkbox"
               checked={invert}
               onChange={(event) => setInvert(event.target.checked)}
               className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
             />
-            <span>Invert Brightness (Negative text mapping)</span>
+            <span>Invert Luminance (Negative text rendering)</span>
           </label>
         </div>
 
@@ -544,6 +745,8 @@ export function ImageToAsciiArtTool() {
                     colorMode={colorMode}
                     theme={terminalTheme}
                     fontSize={fontSize}
+                    dither={dither}
+                    edgeMode={edgeMode}
                   />
                 </div>
               )}
@@ -747,11 +950,15 @@ function TerminalCanvasViewer({
   colorMode,
   theme,
   fontSize,
+  dither,
+  edgeMode,
 }: {
   result: AsciiResult
   colorMode: ColorMode
   theme: TerminalTheme
   fontSize: number
+  dither: DitherAlgorithm
+  edgeMode: EdgeMode
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const themeConfig = TERMINAL_THEMES[theme]
@@ -818,7 +1025,7 @@ function TerminalCanvasViewer({
           <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
           <span className="h-2.5 w-2.5 rounded-full bg-green-500/80 inline-block" />
           <span className="ml-2 font-mono text-[10px] text-slate-400">
-            terminal ~ {result.width}×{result.height} ({colorMode})
+            terminal ~ {result.width}×{result.height} ({colorMode} • {DITHER_OPTIONS[dither].label}{edgeMode !== "none" ? ` • ${EDGE_MODES[edgeMode].label}` : ""})
           </span>
         </div>
         <span
