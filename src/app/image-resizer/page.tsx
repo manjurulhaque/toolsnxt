@@ -110,6 +110,16 @@ const faqs = [
     answer:
       "Every canvas buffer and ImageBitmap is explicitly closed and zeroed in a try...finally block, and object URLs are actively tracked and revoked on removal or component unmount to eliminate memory leaks.",
   },
+  {
+    question: "What is the difference between Exact Pixels (px) and Percentage Scaling (%)?",
+    answer:
+      "Exact Pixels (px) sets a fixed target width and height with contain, cover, or stretch fitting. Percentage Scaling (%) proportionally scales each image relative to its own native resolution (e.g., 50% half-size, 200% double-size), preserving each image's original aspect ratio without cropping.",
+  },
+  {
+    question: "When should I use Percentage Scaling instead of exact pixels?",
+    answer:
+      "Percentage scaling is ideal when resizing a batch of mixed photos with different aspect ratios or orientations (landscape and portrait). It resizes all images uniformly without letterboxing or cropping any image edges.",
+  },
 ]
 
 const jsonLd = [
@@ -185,8 +195,8 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Set dimensions",
-        text: "Enter width and height or choose one of the preset sizes.",
+        name: "Choose resize mode & dimensions",
+        text: "Select Exact Pixels (px) for fixed dimensions and presets, or Percentage Scaling (%) to scale images proportionally relative to original sizes.",
       },
       {
         "@type": "HowToStep",
@@ -371,15 +381,15 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Batch resizing", "Resize multiple selected images with the same settings."],
+                ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
+                ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
                 ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
                 ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
                 ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
-                ["Custom dimensions", "Set exact width and height values."],
-                ["Preset dimensions", "Quickly apply common avatar, social, HD, and square sizes."],
-                ["Resize modes", "Choose contain, cover, or stretch."],
-                ["Multiple output formats", "Export PNG, JPG, or WebP."],
-                ["Previews and downloads", "View input and output cards, then download one file or all files."],
+                ["Exact dimension presets", "Quickly apply common avatar, social, HD, and square pixel sizes."],
+                ["Fit & crop modes", "Choose contain (letterbox), cover (crop), or stretch in exact dimensions mode."],
+                ["Multiple output formats", "Export PNG, JPG, or WebP with custom compression quality."],
+                ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -393,9 +403,9 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image Resizer" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Enter the target width and height, or select a preset size.</li>
-              <li>Keep aspect ratio locked while editing dimensions if you want proportional values.</li>
-              <li>Select contain, cover, or stretch mode.</li>
+              <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
+              <li>In Exact Pixels mode, enter target dimensions or select a preset (Avatar, Social, HD, Square).</li>
+              <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
               <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
               <li>Preview the outputs and download individual images or use Download All.</li>
@@ -407,10 +417,10 @@ export default function ImageResizerPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Resized image", "The output card shows the resized image preview."],
-                ["Width and height", "The subtitle shows final pixel dimensions."],
+                ["Width and height", "The subtitle shows original dimensions transforming into final dimensions."],
+                ["Scale badge", "Top-right badge clearly displays the applied percentage or final pixel dimensions."],
                 ["File size", "Input and output badges show total file sizes; each output card shows its size."],
                 ["Output format", "The downloaded file extension matches PNG, JPG, or WebP."],
-                ["Download option", "Each output card has a Download button."],
                 ["Batch download", "Download All appears when more than one resized output exists."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -425,12 +435,12 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Applications" title="Common Use Cases" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Proportional batch downsizing", "Scale diverse photo collections down to 50% or 25% without distorting their aspect ratios."],
                 ["Website optimization", "Prepare images for page layouts, thumbnails, and responsive assets."],
                 ["Social media", "Resize photos for profile, square, or link-preview style dimensions."],
                 ["Photography", "Create smaller review or sharing copies from large originals."],
                 ["E-commerce", "Standardize product image dimensions."],
                 ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
-                ["Email and mobile apps", "Reduce dimensions for easier sharing and app-friendly assets."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -447,12 +457,12 @@ export default function ImageResizerPage() {
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>Resize images locally in the browser with total privacy.</li>
+                  <li>Dual resize modes: Exact Pixels (px) or Percentage Scaling (%).</li>
+                  <li>Percentage scaling scales collections uniformly without distorting individual aspect ratios.</li>
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
                   <li>Live progress bar with current item count, filename, and percentage.</li>
                   <li>One-click cancellation preserves all images resized up to that moment.</li>
                   <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
-                  <li>Apply consistent dimensions across multiple images simultaneously.</li>
-                  <li>Choose exact dimensions, presets, output format, mode, quality, and background.</li>
                   <li>Preview and download resized images without installing desktop software.</li>
                 </ul>
               </div>

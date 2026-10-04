@@ -6,6 +6,7 @@ import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-pa
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp"
 type ResizeMode = "contain" | "cover" | "stretch"
+type ResizeType = "dimensions" | "percentage"
 
 type ImageItem = {
   id: string
@@ -20,6 +21,9 @@ type ResizedImage = {
   size: number
   width: number
   height: number
+  originalWidth: number
+  originalHeight: number
+  scalePercent?: number
 }
 
 type ProgressState = {
@@ -42,9 +46,20 @@ const presets = [
   { label: "Square", width: 1080, height: 1080 },
 ]
 
+const percentagePresets = [
+  { label: "25% (Quarter)", value: 25 },
+  { label: "50% (Half)", value: 50 },
+  { label: "75%", value: 75 },
+  { label: "125%", value: 125 },
+  { label: "150%", value: 150 },
+  { label: "200% (2x)", value: 200 },
+]
+
 export function ImageResizerTool() {
   const [images, setImages] = useState<ImageItem[]>([])
   const [resizedImages, setResizedImages] = useState<ResizedImage[]>([])
+  const [resizeType, setResizeType] = useState<ResizeType>("dimensions")
+  const [scalePercent, setScalePercent] = useState(50)
   const [width, setWidth] = useState("800")
   const [height, setHeight] = useState("600")
   const [lockAspectRatio, setLockAspectRatio] = useState(true)
@@ -178,17 +193,27 @@ export function ImageResizerTool() {
   }
 
   async function resizeImages() {
-    const targetWidth = parseSize(width)
-    const targetHeight = parseSize(height)
-
     if (images.length === 0) {
       setMessage("Add images before resizing.")
       return
     }
 
-    if (!targetWidth || !targetHeight) {
-      setMessage("Enter a valid width and height.")
-      return
+    let targetWidth = 0
+    let targetHeight = 0
+
+    if (resizeType === "dimensions") {
+      targetWidth = parseSize(width)
+      targetHeight = parseSize(height)
+
+      if (!targetWidth || !targetHeight) {
+        setMessage("Enter a valid width and height.")
+        return
+      }
+    } else {
+      if (!scalePercent || scalePercent <= 0 || scalePercent > 1000) {
+        setMessage("Enter a scaling percentage between 1% and 1000%.")
+        return
+      }
     }
 
     abortRef.current = false
@@ -236,17 +261,19 @@ export function ImageResizerTool() {
         }
 
         try {
-          const resized = await resizeImage(
-            image.file,
+          const resized = await resizeImage({
+            file: image.file,
+            resizeType,
             targetWidth,
             targetHeight,
+            scalePercent,
             resizeMode,
-            selectedFormat.value,
-            selectedFormat.extension,
+            outputFormat: selectedFormat.value,
+            extension: selectedFormat.extension,
             quality,
             background,
             trackUrl,
-          )
+          })
           results.push(resized)
           // Live progressive update so resized images appear as soon as each finishes
           setResizedImages([...results])
@@ -319,52 +346,183 @@ export function ImageResizerTool() {
             onChange={handleFiles}
           />
 
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {presets.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => applyPreset(preset.width, preset.height)}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] transition hover:bg-white"
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <NumberField min="1" id="resize-width" label="Width" value={width} onChange={updateWidth} />
-            <NumberField min="1" id="resize-height" label="Height" value={height} onChange={updateHeight} />
-          </div>
-
-          <label className="mt-4 flex items-center gap-3 text-sm font-medium">
-            <input
-              type="checkbox"
-              checked={lockAspectRatio}
-              onChange={(event) => setLockAspectRatio(event.target.checked)}
-              className="h-4 w-4 accent-[var(--accent-rust)]"
-            />
-            Lock aspect ratio while editing dimensions
-          </label>
-
+          {/* Mode Switcher: Exact Dimensions vs Percentage Scaling */}
           <div className="mt-6">
-            <label htmlFor="resize-mode" className="block text-sm font-medium">
-              Resize mode
-            </label>
-            <select
-              id="resize-mode"
-              value={resizeMode}
-              onChange={(event) => {
-                setResizeMode(event.target.value as ResizeMode)
-                clearResizedImages()
-              }}
-              className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-            >
-              <option value="contain">Fit inside canvas</option>
-              <option value="cover">Fill and crop</option>
-              <option value="stretch">Stretch to exact size</option>
-            </select>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+              Resize Mode
+            </span>
+            <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--ink-900)]/5 p-1.5 border border-[var(--ink-900)]/10">
+              <button
+                type="button"
+                onClick={() => {
+                  setResizeType("dimensions")
+                  clearResizedImages()
+                }}
+                disabled={isResizing}
+                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
+                  resizeType === "dimensions"
+                    ? "bg-white text-[var(--ink-900)] shadow-sm"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                Exact Pixels (px)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResizeType("percentage")
+                  clearResizedImages()
+                }}
+                disabled={isResizing}
+                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
+                  resizeType === "percentage"
+                    ? "bg-white text-[var(--ink-900)] shadow-sm"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Percentage (%)
+              </button>
+            </div>
           </div>
+
+          {resizeType === "dimensions" ? (
+            <>
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => applyPreset(preset.width, preset.height)}
+                    className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] transition hover:bg-white"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <NumberField min="1" id="resize-width" label="Width (px)" value={width} onChange={updateWidth} />
+                <NumberField min="1" id="resize-height" label="Height (px)" value={height} onChange={updateHeight} />
+              </div>
+
+              <label className="mt-4 flex items-center gap-3 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={lockAspectRatio}
+                  onChange={(event) => setLockAspectRatio(event.target.checked)}
+                  className="h-4 w-4 accent-[var(--accent-rust)]"
+                />
+                Lock aspect ratio while editing dimensions
+              </label>
+
+              <div className="mt-5">
+                <label htmlFor="resize-mode" className="block text-sm font-medium">
+                  Fit & Crop Behavior
+                </label>
+                <select
+                  id="resize-mode"
+                  value={resizeMode}
+                  onChange={(event) => {
+                    setResizeMode(event.target.value as ResizeMode)
+                    clearResizedImages()
+                  }}
+                  className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
+                >
+                  <option value="contain">Fit inside canvas (preserve all)</option>
+                  <option value="cover">Fill canvas and crop overflow</option>
+                  <option value="stretch">Stretch to exact dimensions</option>
+                </select>
+              </div>
+            </>
+          ) : (
+            <div className="mt-5 space-y-4">
+              <div>
+                <span className="block text-xs font-semibold text-[var(--ink-700)]">
+                  Quick Percentage Presets
+                </span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {percentagePresets.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => {
+                        setScalePercent(preset.value)
+                        clearResizedImages()
+                      }}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                        scalePercent === preset.value
+                          ? "border-[var(--accent-rust)] bg-[var(--accent-rust)] text-white shadow-sm"
+                          : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="scale-percent-input" className="text-xs font-semibold text-[var(--ink-800)]">
+                    Scale Factor
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="scale-percent-input"
+                      type="number"
+                      min="1"
+                      max="1000"
+                      value={scalePercent}
+                      onChange={(e) => {
+                        const val = Number(e.target.value)
+                        if (Number.isFinite(val) && val > 0) {
+                          setScalePercent(Math.min(1000, Math.floor(val)))
+                          clearResizedImages()
+                        }
+                      }}
+                      className="w-20 rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-1.5 text-right font-mono text-sm font-semibold outline-none focus:border-[var(--accent-rust)]"
+                    />
+                    <span className="font-semibold text-sm text-[var(--ink-900)]">%</span>
+                  </div>
+                </div>
+
+                <input
+                  type="range"
+                  min="5"
+                  max="200"
+                  step="1"
+                  value={Math.min(scalePercent, 200)}
+                  onChange={(e) => {
+                    setScalePercent(Number(e.target.value))
+                    clearResizedImages()
+                  }}
+                  className="w-full accent-[var(--accent-rust)]"
+                />
+
+                <div className="flex justify-between text-[11px] font-mono text-[var(--ink-700)]/70">
+                  <span>5% (Tiny)</span>
+                  <span>50% (Half)</span>
+                  <span>100% (Original)</span>
+                  <span>150%</span>
+                  <span>200% (2x)</span>
+                </div>
+
+                <p className="text-xs text-[var(--ink-700)]/80">
+                  {scalePercent < 100
+                    ? `Scales all images down to ${scalePercent}% of their original resolution while keeping their natural aspect ratios intact.`
+                    : scalePercent === 100
+                    ? "Preserves 100% original dimensions (useful for format conversion or quality compression without resizing)."
+                    : `Upscales all images by ${scalePercent}%, proportionally enlarging original width and height.`}
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="mt-6">
             <label htmlFor="format" className="block text-sm font-medium">
@@ -407,9 +565,9 @@ export function ImageResizerTool() {
             />
           </div>
 
-          {resizeMode === "contain" || outputFormat === "image/jpeg" ? (
+          {(resizeType === "dimensions" && resizeMode === "contain") || outputFormat === "image/jpeg" ? (
             <label htmlFor="background" className="mt-6 block text-sm font-medium">
-              Background color
+              Background color {outputFormat === "image/jpeg" ? "(JPEG non-transparent matte)" : ""}
               <input
                 id="background"
                 type="color"
@@ -528,7 +686,8 @@ export function ImageResizerTool() {
                     key={image.id}
                     imageUrl={image.url}
                     title={image.fileName}
-                    subtitle={`${image.width} x ${image.height} / ${formatBytes(image.size)}`}
+                    subtitle={`${image.originalWidth}×${image.originalHeight} → ${image.width}×${image.height} / ${formatBytes(image.size)}`}
+                    badge={image.scalePercent ? `${image.scalePercent}%` : `${image.width}×${image.height}`}
                     actionLabel="Download"
                     onAction={() => downloadImage(image)}
                     disabled={isResizing}
@@ -546,6 +705,7 @@ function ImageCard({
   imageUrl,
   title,
   subtitle,
+  badge,
   actionLabel,
   onAction,
   disabled = false,
@@ -553,15 +713,21 @@ function ImageCard({
   imageUrl: string
   title: string
   subtitle: string
+  badge?: string
   actionLabel: string
   onAction: () => void
   disabled?: boolean
 }) {
   return (
     <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]">
-      <div className="aspect-[4/3] bg-white">
+      <div className="relative aspect-[4/3] bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
+        {badge ? (
+          <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--ink-900)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
+            {badge}
+          </span>
+        ) : null}
       </div>
       <div className="space-y-3 p-4">
         <div>
@@ -581,55 +747,94 @@ function ImageCard({
   )
 }
 
-async function resizeImage(
-  file: File,
-  targetWidth: number,
-  targetHeight: number,
-  resizeMode: ResizeMode,
-  outputFormat: OutputFormat,
-  extension: string,
-  quality: number,
-  background: string,
-  trackUrl: (url: string) => string,
-): Promise<ResizedImage> {
+async function resizeImage({
+  file,
+  resizeType,
+  targetWidth,
+  targetHeight,
+  scalePercent,
+  resizeMode,
+  outputFormat,
+  extension,
+  quality,
+  background,
+  trackUrl,
+}: {
+  file: File
+  resizeType: ResizeType
+  targetWidth: number
+  targetHeight: number
+  scalePercent: number
+  resizeMode: ResizeMode
+  outputFormat: OutputFormat
+  extension: string
+  quality: number
+  background: string
+  trackUrl: (url: string) => string
+}): Promise<ResizedImage> {
   let bitmap: ImageBitmap | null = null
   let canvas: HTMLCanvasElement | null = null
 
   try {
     bitmap = await createImageBitmap(file)
+    const origWidth = bitmap.width
+    const origHeight = bitmap.height
+
+    let finalWidth = targetWidth
+    let finalHeight = targetHeight
+
+    if (resizeType === "percentage") {
+      const scale = scalePercent / 100
+      finalWidth = Math.max(1, Math.round(origWidth * scale))
+      finalHeight = Math.max(1, Math.round(origHeight * scale))
+    }
+
     canvas = document.createElement("canvas")
-    canvas.width = targetWidth
-    canvas.height = targetHeight
+    canvas.width = finalWidth
+    canvas.height = finalHeight
 
     const context = canvas.getContext("2d", { willReadFrequently: false })
     if (!context) {
       throw new Error("Canvas is unavailable")
     }
 
-    if (resizeMode === "contain" || outputFormat === "image/jpeg") {
+    if ((resizeType === "dimensions" && resizeMode === "contain") || outputFormat === "image/jpeg") {
       context.fillStyle = background
-      context.fillRect(0, 0, targetWidth, targetHeight)
+      context.fillRect(0, 0, finalWidth, finalHeight)
     } else {
-      context.clearRect(0, 0, targetWidth, targetHeight)
+      context.clearRect(0, 0, finalWidth, finalHeight)
     }
 
     context.imageSmoothingEnabled = true
     context.imageSmoothingQuality = "high"
 
-    const drawBox = getDrawBox(bitmap.width, bitmap.height, targetWidth, targetHeight, resizeMode)
-    context.drawImage(bitmap, drawBox.x, drawBox.y, drawBox.width, drawBox.height)
+    if (resizeType === "percentage") {
+      context.drawImage(bitmap, 0, 0, finalWidth, finalHeight)
+    } else {
+      const drawBox = getDrawBox(origWidth, origHeight, finalWidth, finalHeight, resizeMode)
+      context.drawImage(bitmap, drawBox.x, drawBox.y, drawBox.width, drawBox.height)
+    }
     bitmap.close()
     bitmap = null
 
     const blob = await canvasToBlob(canvas, outputFormat, quality)
 
+    const filePrefix = stripExtension(file.name)
+    const outFileName =
+      resizeType === "percentage"
+        ? `${filePrefix}-${scalePercent}pct-${finalWidth}x${finalHeight}.${extension}`
+        : `${filePrefix}-${finalWidth}x${finalHeight}.${extension}`
+
     return {
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
-      fileName: `${stripExtension(file.name)}-${targetWidth}x${targetHeight}.${extension}`,
+      fileName: outFileName,
       url: trackUrl(URL.createObjectURL(blob)),
       size: blob.size,
-      width: targetWidth,
-      height: targetHeight,
+      width: finalWidth,
+      height: finalHeight,
+      originalWidth: origWidth,
+      originalHeight: origHeight,
+      scalePercent: resizeType === "percentage" ? scalePercent : undefined,
     }
   } finally {
     if (bitmap) {
