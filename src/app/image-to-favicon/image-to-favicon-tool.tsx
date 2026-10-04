@@ -4,6 +4,7 @@ import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
 import JSZip from "jszip"
+import { RealWorldMockups } from "./mockup-previews"
 
 type SourceImage = {
   file: File
@@ -494,6 +495,15 @@ export const metadata: Metadata = {
             </div>
           )}
         </ToolPanel>
+
+        <RealWorldMockups
+          faviconUrl={generatedIcons.find((i) => i.size === 32)?.url || faviconUrl}
+          appleTouchIconUrl={generatedIcons.find((i) => i.size === 180)?.url}
+          siteName={siteName}
+          shortName={shortName}
+          sourceImageUrl={sourceImage?.url}
+          hasGenerated={generatedIcons.length > 0}
+        />
 
         <ToolPanel>
           <PanelHeader

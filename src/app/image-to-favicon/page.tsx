@@ -6,11 +6,26 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA Manifest with ZIP Export"
+const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Real-World Mockups"
 const pageDescription =
-  "Generate a complete favicon suite online in your browser. Download favicon.ico, Apple Touch, Android Chrome PWA icons, site.webmanifest, and ready-to-paste HTML & Next.js tags in a 1-click ZIP package."
+  "Generate a complete favicon suite with interactive real-world mockups for browser tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks. Download multi-size favicon.ico, PWA assets, and ready-to-paste code in 1 click."
 
 const faqs = [
+  {
+    question: "Why should I test my favicon in both Light and Dark browser themes?",
+    answer:
+      "Modern operating systems and browsers dynamically switch between Light and Dark window themes. If your favicon contains dark artwork on a transparent background, it can vanish completely on a dark tab bar. Interactive mockups let you verify contrast before deploying.",
+  },
+  {
+    question: "How do favicons appear in Google Search (SERP) results?",
+    answer:
+      "Google displays a 16×16 circular or rounded favicon next to your website title and breadcrumb URL on both desktop and mobile search result pages. A crisp, recognizable icon improves brand trust and click-through rates.",
+  },
+  {
+    question: "What is an Apple Touch Icon and why does iOS preview matter?",
+    answer:
+      "When iPhone or iPad Safari users choose 'Add to Home Screen', iOS uses your 180×180 apple-touch-icon.png and masks it with Apple's continuous-curvature squircle. The iOS mockup lets you verify that logos have enough padding so artwork isn't clipped by the rounded corners.",
+  },
   {
     question: "How do I install the downloaded favicon package on my website?",
     answer:
@@ -255,6 +270,7 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Interactive mockups", "Simulate your favicon live inside Desktop Browser Tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks."],
                 ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
                 ["Browser-based processing", "Uses client-side HTML5 canvas rendering, JSZip compression, and Blob downloads without server uploads."],
                 ["Multi-size ICO generation", "Creates standard favicon.ico containing 16×16, 32×32, and 48×48 px resolutions in one file."],
@@ -262,7 +278,6 @@ export default function ImageToFaviconPage() {
                 ["Ready-to-paste snippets", "Instant 1-click copy for HTML <head>, Next.js App Router metadata, and JSON manifest."],
                 ["High-DPI & Mobile icons", "Generates 180×180 Apple Touch and 192×192 & 512×512 Android Chrome PWA launcher icons."],
                 ["Transparency & padding", "Maintain alpha transparency or choose a solid color, with 0%–30% customizable icon padding."],
-                ["Individual file downloads", "Download favicon.ico, any individual PNG resolution, or site.webmanifest separately if desired."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -315,7 +330,7 @@ export default function ImageToFaviconPage() {
               <li>Select a high-resolution logo or image file (PNG, SVG, JPG, or WebP).</li>
               <li>Adjust icon padding slider to prevent logos from touching canvas borders.</li>
               <li>Enable transparent background or pick a brand background fill color.</li>
-              <li>Configure your website / app name and short name for PWA manifest generation.</li>
+              <li>Check real-world interactive mockups across Light and Dark browser tabs, iOS home screen, and Google SERP.</li>
               <li>Click Generate Favicons to render all icon formats and container files.</li>
               <li>Download the 1-Click ZIP bundle or save individual icons, then copy the HTML or Next.js code snippet.</li>
             </ol>
@@ -363,6 +378,7 @@ export default function ImageToFaviconPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                  <li>Real-world interactive context mockups for Browser Tabs (Light & Dark mode), iOS Safari Home Screen, Google SERP, and Bookmarks Bar.</li>
                   <li>Download all 7 icon sizes, manifest, and setup instructions in a 1-click ZIP package without browser download blocks.</li>
                   <li>Ready-to-paste integration snippets for HTML5 &lt;head&gt; and Next.js App Router metadata.</li>
                   <li>Configurable PWA Web App Manifest (site.webmanifest) with custom app name and theme color.</li>
