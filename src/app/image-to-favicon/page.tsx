@@ -6,89 +6,70 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Free Online Favicon Generator"
+const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA Manifest with ZIP Export"
 const pageDescription =
-  "Convert an image to favicon files online in your browser. Generate favicon.ico plus PNG icons at 16, 32, 48, 180, 192, and 512 px with padding and background controls."
+  "Generate a complete favicon suite online in your browser. Download favicon.ico, Apple Touch, Android Chrome PWA icons, site.webmanifest, and ready-to-paste HTML & Next.js tags in a 1-click ZIP package."
 
 const faqs = [
   {
-    question: "What is a favicon?",
+    question: "How do I install the downloaded favicon package on my website?",
     answer:
-      "A favicon is a small website icon that browsers may show in tabs, bookmarks, history, and other user-interface locations.",
+      "Extract the downloaded ZIP package and move all files (favicon.ico, PNG icons, and site.webmanifest) directly into your website's root or public/ directory. Then paste the generated HTML <head> markup or Next.js metadata code into your layout.",
   },
   {
-    question: "How does Image to Favicon conversion work?",
+    question: "How do I configure favicons in Next.js App Router?",
     answer:
-      "This tool loads the selected image, draws it to canvas at several square sizes, exports PNG files, and packages 16, 32, and 48 px PNG images into favicon.ico.",
+      "Next.js App Router allows defining icon metadata in app/layout.tsx using the metadata.icons and metadata.manifest properties. Our Developer Suite tab provides the exact TypeScript code block ready to copy and paste.",
   },
   {
-    question: "Which image formats are supported?",
+    question: "What is site.webmanifest and why is it included?",
     answer:
-      "The file picker accepts image/* files that the browser can decode, commonly including PNG, JPG, WebP, SVG, GIF, and BMP depending on browser support.",
+      "A Web App Manifest is a JSON file that provides information about your web application to browsers, enabling Progressive Web App (PWA) installation, custom splash screens, and home screen launcher icons on mobile and desktop.",
+  },
+  {
+    question: "Why should I use the 1-Click ZIP package?",
+    answer:
+      "Modern web browsers often flag or block multiple simultaneous file downloads for security. The 1-click ZIP package cleanly bundles favicon.ico, all 6 PNG sizes, site.webmanifest, HTML tags, and installation instructions into one download.",
   },
   {
     question: "Does the tool generate ICO files?",
     answer:
-      "Yes. It generates favicon.ico containing 16, 32, and 48 px icon entries.",
+      "Yes. It generates a multi-resolution favicon.ico containing 16×16, 32×32, and 48×48 px icon entries in a single container file.",
   },
   {
     question: "Does it support PNG favicons?",
     answer:
-      "Yes. It generates PNG icon files at 16, 32, 48, 180, 192, and 512 px.",
+      "Yes. It generates standardized PNG icons at 16×16, 32×32, 48×48, 180×180 (Apple Touch), 192×192 (Android PWA), and 512×512 (PWA Splash) px.",
   },
   {
     question: "Can I use transparent images?",
     answer:
-      "Yes. Transparent background is enabled by default. You can also disable it and choose a solid background color.",
+      "Yes. Transparent background is preserved by default for PNGs and ICO. You can also disable transparency and pick any solid background color.",
   },
   {
     question: "Does it work on mobile devices?",
     answer:
-      "Yes. It uses standard browser file input, canvas, previews, and download links, so support depends on the mobile browser.",
+      "Yes. The generator runs completely client-side in standard mobile and desktop browsers with HTML5 canvas and Web Workers.",
   },
   {
     question: "Is my image uploaded to a server?",
     answer:
-      "The favicon generation runs in your browser. The selected image is not intentionally uploaded by this tool.",
+      "No. All image processing, canvas rasterization, and ZIP archiving execute locally in your browser. Your images and files never leave your device.",
   },
   {
     question: "Can I use the favicon commercially?",
     answer:
-      "The tool does not grant rights to the source image or logo. Use generated files only when you have the necessary permissions.",
+      "The tool does not claim any rights to your graphics or logos. You are free to use your generated favicon assets commercially provided you own the rights to the source artwork.",
   },
   {
-    question: "Can I replace my website favicon later?",
+    question: "Why does my favicon look blurry at small sizes?",
     answer:
-      "Yes. Replace the favicon files and update your HTML links or site assets as needed, then account for browser caching.",
+      "16×16 and 32×32 pixels have very little space. Intricate logos, thin lines, and small text lose detail. For best results, use bold, high-contrast shapes and sufficient padding.",
   },
   {
-    question: "Is this tool free?",
-    answer: "Yes. This is a free browser-based favicon generator.",
-  },
-  {
-    question: "Why does my favicon look blurry?",
+    question: "Why do browsers sometimes not show my updated favicon?",
     answer:
-      "Favicons are very small. Detailed images, thin text, low-resolution sources, or heavy scaling can reduce clarity.",
-  },
-  {
-    question: "Why is my favicon different from another generator?",
-    answer:
-      "Generators may use different sizes, padding, background handling, scaling filters, cropping rules, and ICO encoding methods.",
-  },
-  {
-    question: "Which favicon size should I use?",
-    answer:
-      "Use the generated files that match your site setup. This page creates a small favicon.ico plus common PNG icon sizes for browser and app-icon workflows.",
-  },
-  {
-    question: "Can I create a favicon from a logo?",
-    answer:
-      "Yes. Simple square or square-ish logos with strong contrast usually produce the clearest favicon results.",
-  },
-  {
-    question: "Does this tool support drag-and-drop?",
-    answer:
-      "No. This implementation uses a file picker upload control.",
+      "Browsers aggressively cache favicons. If your icon does not update after replacing files, perform a hard refresh (Ctrl + F5 or Cmd + Shift + R) or append a version query string such as /favicon.ico?v=2.",
   },
 ]
 
@@ -161,27 +142,27 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Choose image",
-        text: "Select a browser-readable image file.",
+        text: "Select a square-ish browser-readable image file.",
       },
       {
         "@type": "HowToStep",
-        name: "Adjust settings",
-        text: "Set icon padding and choose transparent or solid background handling.",
+        name: "Configure padding & PWA manifest",
+        text: "Set icon padding, background transparency, and site name for the PWA manifest.",
       },
       {
         "@type": "HowToStep",
-        name: "Generate files",
-        text: "Click Generate Favicons to create favicon.ico and PNG icon files.",
+        name: "Generate favicon suite",
+        text: "Click Generate Favicons to render favicon.ico, 6 PNG sizes, and site.webmanifest.",
       },
       {
         "@type": "HowToStep",
-        name: "Preview output",
-        text: "Review the source preview and generated icon previews.",
+        name: "Preview & inspect output",
+        text: "Review the source preview, scale checks, and transparent icon grid.",
       },
       {
         "@type": "HowToStep",
-        name: "Download",
-        text: "Download favicon.ico, individual PNG files, or all generated files.",
+        name: "1-Click ZIP export & copy code",
+        text: "Download the complete ZIP package and copy ready-to-paste HTML or Next.js metadata code.",
       },
     ],
   },
@@ -274,14 +255,14 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Image upload", "Accepts image/* files supported by the browser."],
-                ["Browser-based processing", "Uses browser image decoding, canvas rendering, and Blob downloads."],
-                ["Automatic resizing", "Generates fixed square icon sizes from the source image."],
-                ["Aspect ratio handling", "Scales the image to fit inside each padded square without cropping."],
-                ["Transparency control", "Keep transparency or apply a selected solid background color."],
-                ["ICO output", "Generates favicon.ico with 16, 32, and 48 px entries."],
-                ["PNG output", "Generates 16, 32, 48, 180, 192, and 512 px PNG files."],
-                ["Download controls", "Download favicon.ico, individual PNG files, or all generated files."],
+                ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
+                ["Browser-based processing", "Uses client-side HTML5 canvas rendering, JSZip compression, and Blob downloads without server uploads."],
+                ["Multi-size ICO generation", "Creates standard favicon.ico containing 16×16, 32×32, and 48×48 px resolutions in one file."],
+                ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
+                ["Ready-to-paste snippets", "Instant 1-click copy for HTML <head>, Next.js App Router metadata, and JSON manifest."],
+                ["High-DPI & Mobile icons", "Generates 180×180 Apple Touch and 192×192 & 512×512 Android Chrome PWA launcher icons."],
+                ["Transparency & padding", "Maintain alpha transparency or choose a solid color, with 0%–30% customizable icon padding."],
+                ["Individual file downloads", "Download favicon.ico, any individual PNG resolution, or site.webmanifest separately if desired."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -331,11 +312,12 @@ export default function ImageToFaviconPage() {
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to Favicon" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Choose a logo or image file.</li>
-              <li>Adjust icon padding if the artwork needs more or less empty space.</li>
-              <li>Keep transparency enabled or select a solid background color.</li>
-              <li>Click Generate Favicons.</li>
-              <li>Download favicon.ico, individual PNG icons, or all generated files.</li>
+              <li>Select a high-resolution logo or image file (PNG, SVG, JPG, or WebP).</li>
+              <li>Adjust icon padding slider to prevent logos from touching canvas borders.</li>
+              <li>Enable transparent background or pick a brand background fill color.</li>
+              <li>Configure your website / app name and short name for PWA manifest generation.</li>
+              <li>Click Generate Favicons to render all icon formats and container files.</li>
+              <li>Download the 1-Click ZIP bundle or save individual icons, then copy the HTML or Next.js code snippet.</li>
             </ol>
           </ToolPanel>
 
@@ -381,19 +363,18 @@ export default function ImageToFaviconPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Create favicon.ico and PNG icon files in the browser.</li>
-                  <li>Adjust padding and background handling before generation.</li>
-                  <li>Preview source and generated icon outputs before downloading.</li>
-                  <li>Download individual files or all generated favicon assets.</li>
+                  <li>Download all 7 icon sizes, manifest, and setup instructions in a 1-click ZIP package without browser download blocks.</li>
+                  <li>Ready-to-paste integration snippets for HTML5 &lt;head&gt; and Next.js App Router metadata.</li>
+                  <li>Configurable PWA Web App Manifest (site.webmanifest) with custom app name and theme color.</li>
+                  <li>All processing happens 100% locally in your browser with zero server uploads or latency.</li>
                 </ul>
               </div>
               <div>
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Very small favicon sizes cannot preserve every image detail.</li>
-                  <li>Complex photos and thin text may lose readability when reduced.</li>
-                  <li>Browser favicon selection and format support can vary.</li>
-                  <li>Drag-and-drop upload and copy actions are not implemented on this page.</li>
+                  <li>Very small 16×16 and 32×32 pixel icons cannot preserve intricate graphics or small typography.</li>
+                  <li>Complex photos with subtle gradients may lose contrast when scaled to tiny icon sizes.</li>
+                  <li>Browsers heavily cache favicons; updating may require a hard refresh (Ctrl+F5) or cache clear.</li>
                 </ul>
               </div>
               <div>
