@@ -130,6 +130,16 @@ const faqs = [
     answer:
       "We provide categorized templates for Social Media (Instagram, Facebook), Video & Streaming (YouTube, TikTok, Twitch), Web & Business (X/Twitter, LinkedIn, Favicon), HD & Displays (1080p, 1440p, 4K, Mobile Wallpaper), and E-Commerce (Amazon, Shopify, Etsy, eBay).",
   },
+  {
+    question: "Can I download all resized images at once as a ZIP archive?",
+    answer:
+      "Yes. Click 'Download All (ZIP)' to package every resized image into a single compressed .zip file in your browser. You can customize the archive filename before downloading.",
+  },
+  {
+    question: "Why is downloading as a ZIP archive recommended for batch resizing?",
+    answer:
+      "Downloading multiple files individually often triggers browser security prompts asking for permission to download multiple files, or can cause missed files. A single ZIP archive downloads cleanly in one click and preserves organized filenames without collisions.",
+  },
 ]
 
 const jsonLd = [
@@ -221,7 +231,7 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Download",
-        text: "Download one resized image or use Download All for multiple outputs.",
+        text: "Download individual resized images or package the entire batch into a compressed ZIP archive in one click with custom file naming.",
       },
     ],
   },
@@ -394,6 +404,7 @@ export default function ImageResizerPage() {
                 ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
                 ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
                 ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
+                ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
                 ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
                 ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
                 ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
@@ -419,7 +430,7 @@ export default function ImageResizerPage() {
               <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
               <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
-              <li>Preview the outputs and download individual images or use Download All.</li>
+              <li>Download outputs individually, or enter a custom archive name and click &ldquo;Download All (ZIP)&rdquo; to download all files at once.</li>
             </ol>
           </ToolPanel>
 
@@ -432,7 +443,7 @@ export default function ImageResizerPage() {
                 ["Scale badge", "Top-right badge clearly displays the applied percentage or final pixel dimensions."],
                 ["File size", "Input and output badges show total file sizes; each output card shows its size."],
                 ["Output format", "The downloaded file extension matches PNG, JPG, or WebP."],
-                ["Batch download", "Download All appears when more than one resized output exists."],
+                ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -473,6 +484,8 @@ export default function ImageResizerPage() {
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
                   <li>Live progress bar with current item count, filename, and percentage.</li>
                   <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
+                  <li>Automatic collision handling prevents duplicate filenames from overwriting in archives.</li>
                   <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
                   <li>Preview and download resized images without installing desktop software.</li>
                 </ul>

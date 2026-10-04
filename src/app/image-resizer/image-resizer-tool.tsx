@@ -3,6 +3,7 @@
 import { FilePicker, NumberField } from "@/components/form-controls"
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import JSZip from "jszip"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp"
 type ResizeMode = "contain" | "cover" | "stretch"
@@ -24,6 +25,7 @@ type ResizedImage = {
   originalWidth: number
   originalHeight: number
   scalePercent?: number
+  blob: Blob
 }
 
 type ProgressState = {
@@ -136,6 +138,8 @@ export function ImageResizerTool() {
   const [quality, setQuality] = useState(0.9)
   const [background, setBackground] = useState("#ffffff")
   const [isResizing, setIsResizing] = useState(false)
+  const [isZipping, setIsZipping] = useState(false)
+  const [zipFileName, setZipFileName] = useState("resized-images")
   const [progress, setProgress] = useState<ProgressState | null>(null)
   const [message, setMessage] = useState("Choose images, set a size, then resize them locally.")
 
@@ -411,6 +415,57 @@ export function ImageResizerTool() {
         downloadImage(image)
       }, index * 200)
     })
+  }
+
+  async function downloadAllAsZip() {
+    if (resizedImages.length === 0 || isZipping) return
+    setIsZipping(true)
+    setMessage("Packaging resized images into ZIP...")
+
+    try {
+      const zip = new JSZip()
+      const usedNames = new Set<string>()
+
+      for (const item of resizedImages) {
+        let name = item.fileName
+        if (usedNames.has(name.toLowerCase())) {
+          let counter = 2
+          const dotIndex = name.lastIndexOf(".")
+          const base = dotIndex === -1 ? name : name.slice(0, dotIndex)
+          const ext = dotIndex === -1 ? "" : name.slice(dotIndex)
+          while (usedNames.has(`${base}-${counter}${ext}`.toLowerCase())) {
+            counter++
+          }
+          name = `${base}-${counter}${ext}`
+        }
+        usedNames.add(name.toLowerCase())
+        zip.file(name, item.blob)
+      }
+
+      const zipBlob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      })
+
+      const baseName = zipFileName.trim() || "resized-images"
+      const cleanName = baseName.replace(/\.zip$/i, "")
+      const downloadUrl = URL.createObjectURL(zipBlob)
+      const link = document.createElement("a")
+      link.href = downloadUrl
+      link.download = `${cleanName}.zip`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 45000)
+
+      setMessage(`Downloaded "${cleanName}.zip" containing ${resizedImages.length} image${resizedImages.length === 1 ? "" : "s"}.`)
+    } catch (err) {
+      console.error("Failed to generate ZIP", err)
+      setMessage("Could not create ZIP archive. Try downloading files individually.")
+    } finally {
+      setIsZipping(false)
+    }
   }
 
   return (
@@ -831,15 +886,55 @@ export function ImageResizerTool() {
           <ToolPanel>
             <PanelHeader eyebrow="Output" title="Resized Images" badge={`${resizedImages.length} files / ${formatBytes(outputSize)}`} />
 
-            {resizedImages.length > 1 ? (
-              <button
-                type="button"
-                onClick={downloadAll}
-                disabled={isResizing}
-                className="mt-5 rounded-full bg-[var(--accent-gold)] px-5 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--accent-sand)] disabled:opacity-40"
-              >
-                Download All
-              </button>
+            {resizedImages.length > 0 ? (
+              <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex-1">
+                    <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-800)] mb-1">
+                      Archive File Name
+                    </label>
+                    <div className="relative flex items-center max-w-xs">
+                      <input
+                        id="zip-name"
+                        type="text"
+                        value={zipFileName}
+                        onChange={(e) => setZipFileName(e.target.value)}
+                        placeholder="resized-images"
+                        disabled={isZipping || isResizing}
+                        className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-[var(--accent-rust)]"
+                      />
+                      <span className="pointer-events-none absolute right-3 rounded bg-[var(--ink-900)]/8 px-1.5 py-0.5 text-xs font-mono font-medium text-[var(--ink-700)]">
+                        .zip
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={downloadAllAsZip}
+                      disabled={isZipping || isResizing}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <DownloadIcon className="h-4 w-4" />
+                      {isZipping ? "Creating ZIP..." : "Download All (ZIP)"}
+                    </button>
+                    {resizedImages.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={downloadAll}
+                        disabled={isZipping || isResizing}
+                        title="Download each resized image as a separate file"
+                        className="inline-flex items-center justify-center rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)] disabled:opacity-50"
+                      >
+                        Single Files
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <p className="mt-2 text-xs text-[var(--ink-700)]/70">
+                  Downloading as ZIP bundles all {resizedImages.length} files at once and prevents multiple browser download security popups.
+                </p>
+              </div>
             ) : null}
 
             {resizedImages.length === 0 ? (
@@ -1002,6 +1097,7 @@ async function resizeImage({
       originalWidth: origWidth,
       originalHeight: origHeight,
       scalePercent: resizeType === "percentage" ? scalePercent : undefined,
+      blob,
     }
   } finally {
     if (bitmap) {
@@ -1012,6 +1108,19 @@ async function resizeImage({
       canvas.height = 0
     }
   }
+}
+
+function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+      />
+    </svg>
+  )
 }
 
 function getDrawBox(
