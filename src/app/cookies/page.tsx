@@ -491,7 +491,7 @@ export default function CookiePolicyPage() {
                 </h4>
               </div>
               <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-                Settings &rarr; Privacy & Security &rarr; Cookies and Site Data &rarr; Manage Data &rarr; Search &quot;manjurul.com&quot; &rarr; Remove Selected.
+                Settings &rarr; Privacy & Security &rarr; Cookies and Site Data &rarr; Manage Data &rarr; Search &quot;{SITE_DOMAIN}&quot; &rarr; Remove Selected.
               </p>
             </div>
 
@@ -505,7 +505,7 @@ export default function CookiePolicyPage() {
                 </h4>
               </div>
               <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-                Safari Settings &rarr; Privacy &rarr; Manage Website Data &rarr; Remove data for &quot;manjurul.com&quot;.
+                Safari Settings &rarr; Privacy &rarr; Manage Website Data &rarr; Remove data for &quot;{SITE_DOMAIN}&quot;.
               </p>
             </div>
           </div>
