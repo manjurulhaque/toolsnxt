@@ -33,17 +33,82 @@ type ProgressState = {
   activeName: string
 }
 
+type AspectRatioPreset = {
+  id: string
+  label: string
+  ratioText: string
+  ratio: number
+  description: string
+}
+
+type PlatformTemplateCategory = "social" | "video" | "professional" | "display" | "ecommerce"
+
+type PlatformTemplate = {
+  name: string
+  category: PlatformTemplateCategory
+  width: number
+  height: number
+  badge: string
+  aspectRatio: string
+}
+
 const formatOptions: Array<{ label: string; value: OutputFormat; extension: string }> = [
   { label: "PNG", value: "image/png", extension: "png" },
   { label: "JPG", value: "image/jpeg", extension: "jpg" },
   { label: "WebP", value: "image/webp", extension: "webp" },
 ]
 
-const presets = [
-  { label: "Avatar", width: 512, height: 512 },
-  { label: "Social", width: 1200, height: 630 },
-  { label: "HD", width: 1280, height: 720 },
-  { label: "Square", width: 1080, height: 1080 },
+const ASPECT_RATIO_PRESETS: AspectRatioPreset[] = [
+  { id: "1:1", label: "1:1 Square", ratioText: "1:1", ratio: 1, description: "Square feed posts & avatars" },
+  { id: "16:9", label: "16:9 Widescreen", ratioText: "16:9", ratio: 16 / 9, description: "YouTube, presentations & TV" },
+  { id: "9:16", label: "9:16 Vertical", ratioText: "9:16", ratio: 9 / 16, description: "Reels, TikTok, Shorts & Stories" },
+  { id: "4:5", label: "4:5 Portrait", ratioText: "4:5", ratio: 4 / 5, description: "Instagram vertical feed post" },
+  { id: "4:3", label: "4:3 Classic", ratioText: "4:3", ratio: 4 / 3, description: "Standard photo & tablet display" },
+  { id: "3:2", label: "3:2 35mm DSLR", ratioText: "3:2", ratio: 3 / 2, description: "Standard 35mm camera format" },
+  { id: "2:1", label: "2:1 Header", ratioText: "2:1", ratio: 2 / 1, description: "Banners & panoramic headers" },
+]
+
+const PLATFORM_CATEGORIES: Array<{ id: PlatformTemplateCategory; label: string }> = [
+  { id: "social", label: "Social Media" },
+  { id: "video", label: "Video & Streaming" },
+  { id: "professional", label: "Web & Business" },
+  { id: "display", label: "HD & Displays" },
+  { id: "ecommerce", label: "E-Commerce" },
+]
+
+const PLATFORM_TEMPLATES: PlatformTemplate[] = [
+  // Social Media
+  { name: "Instagram Square", category: "social", width: 1080, height: 1080, badge: "1080×1080", aspectRatio: "1:1" },
+  { name: "Instagram Portrait", category: "social", width: 1080, height: 1350, badge: "1080×1350", aspectRatio: "4:5" },
+  { name: "Instagram Story / Reel", category: "social", width: 1080, height: 1920, badge: "1080×1920", aspectRatio: "9:16" },
+  { name: "Facebook Shared Post", category: "social", width: 1200, height: 630, badge: "1200×630", aspectRatio: "1.91:1" },
+  { name: "Facebook Cover", category: "social", width: 820, height: 312, badge: "820×312", aspectRatio: "2.6:1" },
+  { name: "Facebook Profile", category: "social", width: 500, height: 500, badge: "500×500", aspectRatio: "1:1" },
+
+  // Video & Streaming
+  { name: "YouTube Thumbnail", category: "video", width: 1280, height: 720, badge: "1280×720", aspectRatio: "16:9" },
+  { name: "YouTube Channel Banner", category: "video", width: 2560, height: 1440, badge: "2560×1440", aspectRatio: "16:9" },
+  { name: "TikTok / Shorts Cover", category: "video", width: 1080, height: 1920, badge: "1080×1920", aspectRatio: "9:16" },
+  { name: "Twitch Banner", category: "video", width: 1200, height: 480, badge: "1200×480", aspectRatio: "5:2" },
+
+  // Web & Business
+  { name: "X (Twitter) Header", category: "professional", width: 1500, height: 500, badge: "1500×500", aspectRatio: "3:1" },
+  { name: "X (Twitter) In-Stream", category: "professional", width: 1200, height: 675, badge: "1200×675", aspectRatio: "16:9" },
+  { name: "LinkedIn Cover Banner", category: "professional", width: 1584, height: 396, badge: "1584×396", aspectRatio: "4:1" },
+  { name: "LinkedIn Post Image", category: "professional", width: 1200, height: 627, badge: "1200×627", aspectRatio: "1.91:1" },
+  { name: "Favicon / App Icon", category: "professional", width: 512, height: 512, badge: "512×512", aspectRatio: "1:1" },
+
+  // Displays & Wallpapers
+  { name: "Full HD 1080p", category: "display", width: 1920, height: 1080, badge: "1920×1080", aspectRatio: "16:9" },
+  { name: "Quad HD 1440p", category: "display", width: 2560, height: 1440, badge: "2560×1440", aspectRatio: "16:9" },
+  { name: "4K Ultra HD", category: "display", width: 3840, height: 2160, badge: "3840×2160", aspectRatio: "16:9" },
+  { name: "Mobile Phone Wallpaper", category: "display", width: 1170, height: 2532, badge: "1170×2532", aspectRatio: "9:19.5" },
+
+  // E-Commerce
+  { name: "Amazon Product Image", category: "ecommerce", width: 2000, height: 2000, badge: "2000×2000", aspectRatio: "1:1" },
+  { name: "Shopify Standard Product", category: "ecommerce", width: 1024, height: 1024, badge: "1024×1024", aspectRatio: "1:1" },
+  { name: "Etsy Listing Photo", category: "ecommerce", width: 2000, height: 1600, badge: "2000×1600", aspectRatio: "5:4" },
+  { name: "eBay Product Photo", category: "ecommerce", width: 1600, height: 1600, badge: "1600×1600", aspectRatio: "1:1" },
 ]
 
 const percentagePresets = [
@@ -60,8 +125,11 @@ export function ImageResizerTool() {
   const [resizedImages, setResizedImages] = useState<ResizedImage[]>([])
   const [resizeType, setResizeType] = useState<ResizeType>("dimensions")
   const [scalePercent, setScalePercent] = useState(50)
-  const [width, setWidth] = useState("800")
-  const [height, setHeight] = useState("600")
+  const [selectedCategory, setSelectedCategory] = useState<PlatformTemplateCategory>("social")
+  const [activeRatioId, setActiveRatioId] = useState<string | null>(null)
+  const [activeTemplateName, setActiveTemplateName] = useState<string | null>(null)
+  const [width, setWidth] = useState("1080")
+  const [height, setHeight] = useState("1080")
   const [lockAspectRatio, setLockAspectRatio] = useState(true)
   const [resizeMode, setResizeMode] = useState<ResizeMode>("contain")
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp")
@@ -149,14 +217,29 @@ export function ImageResizerTool() {
     })
   }
 
-  function applyPreset(widthValue: number, heightValue: number) {
-    setWidth(String(widthValue))
-    setHeight(String(heightValue))
+  function applyAspectRatio(preset: AspectRatioPreset) {
+    setActiveRatioId(preset.id)
+    setActiveTemplateName(null)
+    setLockAspectRatio(true)
+
+    const currentW = parseSize(width) || 1080
+    const nextH = Math.max(1, Math.round(currentW / preset.ratio))
+    setHeight(String(nextH))
+    clearResizedImages()
+  }
+
+  function applyTemplate(template: PlatformTemplate) {
+    setActiveTemplateName(template.name)
+    setActiveRatioId(null)
+    setLockAspectRatio(true)
+    setWidth(String(template.width))
+    setHeight(String(template.height))
     clearResizedImages()
   }
 
   function updateWidth(nextWidth: string) {
     setWidth(nextWidth)
+    setActiveTemplateName(null)
 
     if (lockAspectRatio) {
       const currentWidth = parseSize(width)
@@ -173,6 +256,7 @@ export function ImageResizerTool() {
 
   function updateHeight(nextHeight: string) {
     setHeight(nextHeight)
+    setActiveTemplateName(null)
 
     if (lockAspectRatio) {
       const currentWidth = parseSize(width)
@@ -393,17 +477,100 @@ export function ImageResizerTool() {
 
           {resizeType === "dimensions" ? (
             <>
-              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {presets.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => applyPreset(preset.width, preset.height)}
-                    className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] transition hover:bg-white"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+              {/* Smart Aspect Ratio Presets */}
+              <div className="mt-5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--ink-700)]">
+                    Smart Aspect Ratio
+                  </span>
+                  {activeRatioId ? (
+                    <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--accent-rust)]">
+                      Locked to {activeRatioId}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ASPECT_RATIO_PRESETS.map((preset) => {
+                    const isSelected = activeRatioId === preset.id
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyAspectRatio(preset)}
+                        disabled={isResizing}
+                        className={`rounded-full border px-3 py-1 text-xs transition ${
+                          isSelected
+                            ? "border-[var(--accent-rust)] bg-[var(--accent-rust)] text-white shadow-sm font-semibold"
+                            : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white hover:border-[var(--ink-900)]/20"
+                        }`}
+                        title={preset.description}
+                      >
+                        {preset.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Categorized Platform Templates */}
+              <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/40 p-3.5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--ink-800)]">
+                    Platform Templates
+                  </span>
+                  {activeTemplateName ? (
+                    <span className="truncate max-w-[180px] rounded-full bg-[var(--ink-900)] px-2 py-0.5 text-[10px] font-medium text-white shadow-xs">
+                      {activeTemplateName}
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* Category Navigation Pills */}
+                <div className="flex flex-wrap gap-1 border-b border-[var(--ink-900)]/8 pb-2">
+                  {PLATFORM_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      disabled={isResizing}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+                        selectedCategory === cat.id
+                          ? "bg-[var(--ink-900)] text-white shadow-xs font-semibold"
+                          : "bg-white/80 text-[var(--ink-700)] hover:bg-white hover:text-[var(--ink-900)] border border-[var(--ink-900)]/5"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Templates in Active Category */}
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {PLATFORM_TEMPLATES.filter((tpl) => tpl.category === selectedCategory).map((template) => {
+                    const isSelected = activeTemplateName === template.name
+                    return (
+                      <button
+                        key={template.name}
+                        type="button"
+                        onClick={() => applyTemplate(template)}
+                        disabled={isResizing}
+                        className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
+                          isSelected
+                            ? "border-[var(--accent-rust)] bg-white ring-1.5 ring-[var(--accent-rust)] shadow-xs"
+                            : "border-[var(--ink-900)]/8 bg-white/90 hover:bg-white hover:border-[var(--ink-900)]/20 shadow-xs"
+                        }`}
+                      >
+                        <span className="truncate text-[11px] font-semibold text-[var(--ink-900)] w-full">
+                          {template.name}
+                        </span>
+                        <div className="mt-1 flex items-center justify-between w-full text-[10px] text-[var(--ink-700)]/80">
+                          <span className="font-mono">{template.badge}</span>
+                          <span className="font-semibold text-[var(--accent-rust)]">{template.aspectRatio}</span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">

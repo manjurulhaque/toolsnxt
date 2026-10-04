@@ -120,6 +120,16 @@ const faqs = [
     answer:
       "Percentage scaling is ideal when resizing a batch of mixed photos with different aspect ratios or orientations (landscape and portrait). It resizes all images uniformly without letterboxing or cropping any image edges.",
   },
+  {
+    question: "What smart aspect ratios are available?",
+    answer:
+      "The resizer includes instant presets for 1:1 (Square), 16:9 (Widescreen), 9:16 (Vertical Reels/TikTok/Shorts/Stories), 4:5 (Instagram portrait), 4:3 (Classic photo), 3:2 (35mm DSLR), and 2:1 (Panoramic headers). Selecting a ratio automatically locks the aspect ratio and recalculates dimensions.",
+  },
+  {
+    question: "What platform templates are supported?",
+    answer:
+      "We provide categorized templates for Social Media (Instagram, Facebook), Video & Streaming (YouTube, TikTok, Twitch), Web & Business (X/Twitter, LinkedIn, Favicon), HD & Displays (1080p, 1440p, 4K, Mobile Wallpaper), and E-Commerce (Amazon, Shopify, Etsy, eBay).",
+  },
 ]
 
 const jsonLd = [
@@ -382,11 +392,12 @@ export default function ImageResizerPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
+                ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
+                ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
                 ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
                 ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
                 ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
                 ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
-                ["Exact dimension presets", "Quickly apply common avatar, social, HD, and square pixel sizes."],
                 ["Fit & crop modes", "Choose contain (letterbox), cover (crop), or stretch in exact dimensions mode."],
                 ["Multiple output formats", "Export PNG, JPG, or WebP with custom compression quality."],
                 ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
@@ -404,7 +415,7 @@ export default function ImageResizerPage() {
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
               <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
-              <li>In Exact Pixels mode, enter target dimensions or select a preset (Avatar, Social, HD, Square).</li>
+              <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
               <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
               <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
