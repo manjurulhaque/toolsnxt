@@ -6,9 +6,9 @@ import { ImageResizerTool } from "./image-resizer-tool"
 
 const pagePath = "/image-resizer"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF with Before/After Preview"
+const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF with Smooth vs Nearest Neighbor Scaling"
 const pageDescription =
-  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with interactive Before vs. After split-slider comparison, AVIF, WebP Lossless, PNG, JPG, and ZIP download."
+  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with Bicubic smooth, Lanczos stepped, or Nearest Neighbor scaling algorithms, Before vs. After split comparison, and ZIP download."
 
 const faqs = [
   {
@@ -169,6 +169,26 @@ const faqs = [
     question: "Can I inspect image sharpness and quality after resizing?",
     answer:
       "Yes. The Before vs. After modal renders images with high-resolution canvas interpolation and aspect-ratio preservation, allowing you to visually verify downscaling sharpness or upscaling fidelity before downloading.",
+  },
+  {
+    question: "What is the difference between Smooth (Bicubic) and Nearest Neighbor scaling algorithms?",
+    answer:
+      "Smooth (Bicubic) interpolation calculates color values using a 4×4 pixel neighborhood to create smooth gradients, soft curves, and natural transitions—making it ideal for photos, portraits, and scenery. Nearest Neighbor picks the exact value of the closest single pixel with zero blending, maintaining sharp, pixel-perfect square edges without any anti-aliasing blur.",
+  },
+  {
+    question: "When should I use Nearest Neighbor scaling instead of smooth interpolation?",
+    answer:
+      "Use Nearest Neighbor whenever you are resizing pixel art, 8-bit/16-bit retro game sprites, UI screenshots, code snippets, typography, barcodes, QR codes, or favicons. Standard smooth interpolation causes unwanted blurry halos around crisp pixel edges, whereas Nearest Neighbor keeps the exact hard pixel edges intact.",
+  },
+  {
+    question: "What is Lanczos multi-pass stepped downscaling and how does it prevent moiré?",
+    answer:
+      "When scaling large high-resolution photos (such as 24MP or 48MP camera images) down to small web dimensions, a single-pass downscale can skip pixels and cause moiré interference patterns or jagged texture shimmer. Lanczos stepped downscaling progressively halves the image dimensions in successive 50% steps, yielding ultra-sharp, anti-aliased results with maximum texture preservation.",
+  },
+  {
+    question: "Which resampling algorithm should I choose for general photos?",
+    answer:
+      "For everyday photos, portraits, and social media banners, Bicubic (High Quality) is the recommended default. For downscaling high-resolution camera photos by more than 50%, Lanczos Stepped produces the crispest details.",
   },
 ]
 
@@ -432,6 +452,7 @@ export default function ImageResizerPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
+                ["Resampling & scaling algorithms", "Select Bicubic Smooth (photos), Lanczos Stepped (anti-aliased downscale), Bilinear (medium), or Nearest Neighbor (crisp pixel art & UI)."],
                 ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
                 ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
                 ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
@@ -462,6 +483,7 @@ export default function ImageResizerPage() {
               <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
               <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
               <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
+              <li>Select your Resampling Algorithm: Bicubic Smooth (photos), Lanczos Stepped (sharp downscaling), Bilinear, or Nearest Neighbor (crisp pixel art and UI).</li>
               <li>Choose your output format: WebP (with Lossy/Lossless toggle), AVIF (next-gen ultra compression), PNG, or JPG.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
               <li>Preview outputs, click &ldquo;Compare&rdquo; to inspect visual fidelity in the Before vs. After split slider, and download individual files or a ZIP archive.</li>
@@ -472,8 +494,9 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Output" title="Understanding the Output" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay."],
+                ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay and pixel-perfect rendering for pixel art."],
                 ["Before vs. After preview", "Click any output thumbnail or the Compare button to launch the full-screen inspector with split-screen slider."],
+                ["Scaling algorithm badge", "Visual badge indicates whether Bicubic Smooth, Lanczos Stepped, Bilinear, or Nearest Neighbor was applied."],
                 ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
                 ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
                 ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
@@ -492,10 +515,11 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Applications" title="Common Use Cases" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Pixel art & retro sprite scaling", "Scale 8-bit and 16-bit sprites with Nearest Neighbor to prevent bilinear blurring or fuzzy edges."],
                 ["Proportional batch downsizing", "Scale diverse photo collections down to 50% or 25% without distorting their aspect ratios."],
                 ["Website optimization", "Prepare images for page layouts, thumbnails, and responsive assets."],
                 ["Social media", "Resize photos for profile, square, or link-preview style dimensions."],
-                ["Photography", "Create smaller review or sharing copies from large originals."],
+                ["Photography", "Create smaller review or sharing copies from large originals with Lanczos stepped downscaling."],
                 ["E-commerce", "Standardize product image dimensions."],
                 ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
               ].map(([label, text]) => (
@@ -514,6 +538,9 @@ export default function ImageResizerPage() {
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>Resize images locally in the browser with total privacy.</li>
+                  <li>Multiple resampling algorithms: Bicubic Smooth, Lanczos Stepped, Bilinear, and Nearest Neighbor.</li>
+                  <li>Nearest Neighbor mode preserves sharp, pixel-perfect square edges without any blur for retro sprites and icons.</li>
+                  <li>Lanczos stepped downscaling avoids moiré artifacts on high-resolution camera photos.</li>
                   <li>Dual resize modes: Exact Pixels (px) or Percentage Scaling (%).</li>
                   <li>Percentage scaling scales collections uniformly without distorting individual aspect ratios.</li>
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>

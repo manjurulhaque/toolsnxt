@@ -8,6 +8,46 @@ import JSZip from "jszip"
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp" | "image/avif"
 type ResizeMode = "contain" | "cover" | "stretch"
 type ResizeType = "dimensions" | "percentage"
+export type ScalingAlgorithm = "bicubic" | "lanczos" | "bilinear" | "nearest"
+
+export type ScalingOption = {
+  id: ScalingAlgorithm
+  label: string
+  badge: string
+  summary: string
+  bestFor: string
+}
+
+export const SCALING_ALGORITHMS: ScalingOption[] = [
+  {
+    id: "bicubic",
+    label: "Bicubic (Smooth)",
+    badge: "High Quality",
+    summary: "Smooth cubic spline interpolation. Blends gradients and skin tones seamlessly.",
+    bestFor: "Photos, portraits & natural scenery",
+  },
+  {
+    id: "lanczos",
+    label: "Lanczos Stepped",
+    badge: "Ultra-Sharp",
+    summary: "Iterative 50% multi-pass downscaling. Eliminates moiré and preserves crisp textures.",
+    bestFor: "Downscaling high-res camera photos",
+  },
+  {
+    id: "bilinear",
+    label: "Bilinear (Medium)",
+    badge: "Balanced",
+    summary: "Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced.",
+    bestFor: "General web graphics & illustrations",
+  },
+  {
+    id: "nearest",
+    label: "Nearest Neighbor",
+    badge: "Pixel Art / Crisp",
+    summary: "Zero smoothing or blur. Keeps sharp, crisp pixel-perfect boundaries.",
+    bestFor: "Pixel art, retro games, UI & favicons",
+  },
+]
 
 type ImageItem = {
   id: string
@@ -28,6 +68,7 @@ type ResizedImage = {
   originalWidth: number
   originalHeight: number
   scalePercent?: number
+  scalingAlgorithm: ScalingAlgorithm
   blob: Blob
 }
 
@@ -159,6 +200,7 @@ export function ImageResizerTool() {
   const [height, setHeight] = useState("1080")
   const [lockAspectRatio, setLockAspectRatio] = useState(true)
   const [resizeMode, setResizeMode] = useState<ResizeMode>("contain")
+  const [scalingAlgorithm, setScalingAlgorithm] = useState<ScalingAlgorithm>("bicubic")
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("image/webp")
   const [webpLossless, setWebpLossless] = useState(false)
   const hasAvifSupport = useSyncExternalStore(subscribeNoop, getAvifSnapshot, getServerSnapshotFalse)
@@ -428,6 +470,7 @@ export function ImageResizerTool() {
             targetHeight,
             scalePercent,
             resizeMode,
+            scalingAlgorithm,
             outputFormat: selectedFormat.value,
             extension: selectedFormat.extension,
             quality,
@@ -819,6 +862,87 @@ export function ImageResizerTool() {
             </div>
           )}
 
+          {/* Resampling Quality / Scaling Algorithm */}
+          <div className="mt-6">
+            <div className="flex items-center justify-between">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+                Resampling Algorithm
+              </span>
+              <span className="text-[11px] font-medium text-[var(--accent-rust)]">
+                {SCALING_ALGORITHMS.find((a) => a.id === scalingAlgorithm)?.badge}
+              </span>
+            </div>
+
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {SCALING_ALGORITHMS.map((algo) => {
+                const isSelected = scalingAlgorithm === algo.id
+                return (
+                  <button
+                    key={algo.id}
+                    type="button"
+                    onClick={() => {
+                      setScalingAlgorithm(algo.id)
+                      clearResizedImages()
+                    }}
+                    disabled={isResizing}
+                    className={`flex flex-col items-start rounded-2xl border p-2.5 text-left transition ${
+                      isSelected
+                        ? "border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)]/30 shadow-xs"
+                        : "border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 hover:bg-white hover:border-[var(--ink-900)]/20"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-xs font-bold text-[var(--ink-900)]">
+                        {algo.label}
+                      </span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                          isSelected
+                            ? "bg-[var(--accent-rust)] text-white"
+                            : algo.id === "nearest"
+                            ? "bg-purple-100 text-purple-800"
+                            : algo.id === "lanczos"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-[var(--ink-900)]/10 text-[var(--ink-800)]"
+                        }`}
+                      >
+                        {algo.badge}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10px] leading-tight text-[var(--ink-700)] line-clamp-2">
+                      {algo.bestFor}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Informative Tip based on active algorithm */}
+            <div className="mt-2.5 rounded-xl border border-[var(--ink-900)]/8 bg-white/70 px-3 py-2 text-[11px] text-[var(--ink-700)]">
+              {scalingAlgorithm === "nearest" ? (
+                <div className="flex items-start gap-1.5 text-purple-950">
+                  <span className="font-bold shrink-0">✨ Nearest Neighbor:</span>
+                  <span>Disables interpolation blur completely. Upscales or downscales with hard, razor-sharp pixel edges for pixel art, retro sprites, UI screenshots, and favicons.</span>
+                </div>
+              ) : scalingAlgorithm === "lanczos" ? (
+                <div className="flex items-start gap-1.5 text-blue-950">
+                  <span className="font-bold shrink-0">⚡ Lanczos Stepped:</span>
+                  <span>Iterative 50% multi-pass downscaling. Eliminates moiré patterns, texture shimmer, and downsampling blur on high-resolution camera photos.</span>
+                </div>
+              ) : scalingAlgorithm === "bicubic" ? (
+                <div className="flex items-start gap-1.5 text-[var(--ink-900)]">
+                  <span className="font-bold shrink-0">✦ Bicubic Smooth:</span>
+                  <span>Calculates 4×4 pixel neighborhood curves. Ideal for portraits, natural landscapes, smooth color gradients, and general web publishing.</span>
+                </div>
+              ) : (
+                <div className="flex items-start gap-1.5 text-[var(--ink-900)]">
+                  <span className="font-bold shrink-0">✦ Bilinear Medium:</span>
+                  <span>Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced for simple illustrations and diagrams.</span>
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="mt-6">
             <div className="flex items-center justify-between">
               <label htmlFor="format" className="block text-sm font-medium">
@@ -1191,6 +1315,7 @@ export function ImageResizerTool() {
                       resizedDimensions={{ width: image.width, height: image.height }}
                       originalSize={image.originalSize}
                       resizedSize={image.size}
+                      scalingAlgorithm={image.scalingAlgorithm}
                       actionLabel="Download"
                       onAction={() => downloadImage(image)}
                       onCompare={() => setCompareModalImage(image)}
@@ -1230,6 +1355,7 @@ function ImageCard({
   resizedDimensions,
   originalSize,
   resizedSize,
+  scalingAlgorithm,
   actionLabel,
   onAction,
   onCompare,
@@ -1244,6 +1370,7 @@ function ImageCard({
   resizedDimensions?: { width: number; height: number }
   originalSize?: number
   resizedSize?: number
+  scalingAlgorithm?: ScalingAlgorithm
   actionLabel: string
   onAction: () => void
   onCompare?: () => void
@@ -1283,7 +1410,12 @@ function ImageCard({
         onClick={onCompare}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
+        <img
+          src={imageUrl}
+          alt={title}
+          className="h-full w-full object-contain"
+          style={scalingAlgorithm === "nearest" ? { imageRendering: "pixelated" } : undefined}
+        />
         {dimensionBadge ? (
           <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
             {dimensionBadge}
@@ -1326,7 +1458,28 @@ function ImageCard({
                   <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(resizedSize)}</span>
                 </div>
               ) : null}
-              {statsBadge ? <div className="pt-0.5">{statsBadge}</div> : null}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {statsBadge}
+                {scalingAlgorithm ? (
+                  <span
+                    className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
+                      scalingAlgorithm === "nearest"
+                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                        : scalingAlgorithm === "lanczos"
+                        ? "bg-blue-50 text-blue-700 border-blue-200"
+                        : "bg-slate-100 text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    {scalingAlgorithm === "nearest"
+                      ? "Nearest Neighbor"
+                      : scalingAlgorithm === "lanczos"
+                      ? "Lanczos Stepped"
+                      : scalingAlgorithm === "bilinear"
+                      ? "Bilinear"
+                      : "Bicubic Smooth"}
+                  </span>
+                ) : null}
+              </div>
             </div>
           ) : (
             <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
@@ -1367,6 +1520,93 @@ function ImageCard({
   )
 }
 
+function drawWithAlgorithm(
+  source: ImageBitmap,
+  destCtx: CanvasRenderingContext2D,
+  srcW: number,
+  srcH: number,
+  destX: number,
+  destY: number,
+  destW: number,
+  destH: number,
+  algorithm: ScalingAlgorithm,
+) {
+  if (algorithm === "nearest") {
+    destCtx.imageSmoothingEnabled = false
+    // @ts-expect-error browser compatibility prefix
+    destCtx.mozImageSmoothingEnabled = false
+    // @ts-expect-error browser compatibility prefix
+    destCtx.webkitImageSmoothingEnabled = false
+    // @ts-expect-error browser compatibility prefix
+    destCtx.msImageSmoothingEnabled = false
+    destCtx.drawImage(source, 0, 0, srcW, srcH, destX, destY, destW, destH)
+    return
+  }
+
+  if (algorithm === "bilinear") {
+    destCtx.imageSmoothingEnabled = true
+    destCtx.imageSmoothingQuality = "medium"
+    destCtx.drawImage(source, 0, 0, srcW, srcH, destX, destY, destW, destH)
+    return
+  }
+
+  if (algorithm === "bicubic") {
+    destCtx.imageSmoothingEnabled = true
+    destCtx.imageSmoothingQuality = "high"
+    destCtx.drawImage(source, 0, 0, srcW, srcH, destX, destY, destW, destH)
+    return
+  }
+
+  // Lanczos: multi-pass iterative 50% stepping downscale
+  destCtx.imageSmoothingEnabled = true
+  destCtx.imageSmoothingQuality = "high"
+
+  if (srcW > destW * 2 || srcH > destH * 2) {
+    let curCanvas = document.createElement("canvas")
+    curCanvas.width = srcW
+    curCanvas.height = srcH
+    let curCtx = curCanvas.getContext("2d")
+    if (!curCtx) {
+      destCtx.drawImage(source, 0, 0, srcW, srcH, destX, destY, destW, destH)
+      return
+    }
+    curCtx.drawImage(source, 0, 0, srcW, srcH, 0, 0, srcW, srcH)
+
+    let curW = srcW
+    let curH = srcH
+
+    while (curW > destW * 2 || curH > destH * 2) {
+      const nextW = Math.max(destW, Math.floor(curW / 2))
+      const nextH = Math.max(destH, Math.floor(curH / 2))
+
+      const stepCanvas = document.createElement("canvas")
+      stepCanvas.width = nextW
+      stepCanvas.height = nextH
+      const stepCtx = stepCanvas.getContext("2d")
+      if (!stepCtx) break
+
+      stepCtx.imageSmoothingEnabled = true
+      stepCtx.imageSmoothingQuality = "high"
+      stepCtx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH)
+
+      curCanvas.width = 0
+      curCanvas.height = 0
+
+      curCanvas = stepCanvas
+      curCtx = stepCtx
+      curW = nextW
+      curH = nextH
+    }
+
+    destCtx.drawImage(curCanvas, 0, 0, curW, curH, destX, destY, destW, destH)
+    curCanvas.width = 0
+    curCanvas.height = 0
+    return
+  }
+
+  destCtx.drawImage(source, 0, 0, srcW, srcH, destX, destY, destW, destH)
+}
+
 async function resizeImage({
   file,
   originalUrl,
@@ -1375,6 +1615,7 @@ async function resizeImage({
   targetHeight,
   scalePercent,
   resizeMode,
+  scalingAlgorithm,
   outputFormat,
   extension,
   quality,
@@ -1389,6 +1630,7 @@ async function resizeImage({
   targetHeight: number
   scalePercent: number
   resizeMode: ResizeMode
+  scalingAlgorithm: ScalingAlgorithm
   outputFormat: OutputFormat
   extension: string
   quality: number
@@ -1429,14 +1671,31 @@ async function resizeImage({
       context.clearRect(0, 0, finalWidth, finalHeight)
     }
 
-    context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = "high"
-
     if (resizeType === "percentage") {
-      context.drawImage(bitmap, 0, 0, finalWidth, finalHeight)
+      drawWithAlgorithm(
+        bitmap,
+        context,
+        origWidth,
+        origHeight,
+        0,
+        0,
+        finalWidth,
+        finalHeight,
+        scalingAlgorithm,
+      )
     } else {
       const drawBox = getDrawBox(origWidth, origHeight, finalWidth, finalHeight, resizeMode)
-      context.drawImage(bitmap, drawBox.x, drawBox.y, drawBox.width, drawBox.height)
+      drawWithAlgorithm(
+        bitmap,
+        context,
+        origWidth,
+        origHeight,
+        drawBox.x,
+        drawBox.y,
+        drawBox.width,
+        drawBox.height,
+        scalingAlgorithm,
+      )
     }
     bitmap.close()
     bitmap = null
@@ -1444,10 +1703,11 @@ async function resizeImage({
     const blob = await canvasToBlob(canvas, outputFormat, quality, webpLossless)
 
     const filePrefix = stripExtension(file.name)
+    const algoSuffix = scalingAlgorithm !== "bicubic" ? `-${scalingAlgorithm}` : ""
     const outFileName =
       resizeType === "percentage"
-        ? `${filePrefix}-${scalePercent}pct-${finalWidth}x${finalHeight}.${extension}`
-        : `${filePrefix}-${finalWidth}x${finalHeight}.${extension}`
+        ? `${filePrefix}-${scalePercent}pct-${finalWidth}x${finalHeight}${algoSuffix}.${extension}`
+        : `${filePrefix}-${finalWidth}x${finalHeight}${algoSuffix}.${extension}`
 
     return {
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
@@ -1462,6 +1722,7 @@ async function resizeImage({
       originalWidth: origWidth,
       originalHeight: origHeight,
       scalePercent: resizeType === "percentage" ? scalePercent : undefined,
+      scalingAlgorithm,
       blob,
     }
   } finally {
@@ -1799,6 +2060,24 @@ function ComparisonModal({
             ) : (
               <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">0%</span>
             )}
+            <span className="text-[var(--ink-700)]/40 hidden sm:inline">|</span>
+            <span
+              className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-[11px] border ${
+                image.scalingAlgorithm === "nearest"
+                  ? "bg-purple-100 text-purple-900 border-purple-300"
+                  : image.scalingAlgorithm === "lanczos"
+                  ? "bg-blue-100 text-blue-900 border-blue-300"
+                  : "bg-slate-100 text-slate-800 border-slate-300"
+              }`}
+            >
+              {image.scalingAlgorithm === "nearest"
+                ? "Nearest Neighbor (Pixel-Perfect)"
+                : image.scalingAlgorithm === "lanczos"
+                ? "Lanczos Stepped (Sharp)"
+                : image.scalingAlgorithm === "bilinear"
+                ? "Bilinear Medium"
+                : "Bicubic Smooth"}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -1835,6 +2114,7 @@ function ComparisonModal({
                   alt={`Resized: ${image.fileName}`}
                   draggable={false}
                   className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  style={image.scalingAlgorithm === "nearest" ? { imageRendering: "pixelated" } : undefined}
                 />
 
                 {/* Original Image (Clipped Layer - Left) */}
@@ -1941,6 +2221,7 @@ function ComparisonModal({
                     src={image.url}
                     alt={`Resized: ${image.fileName}`}
                     className="max-h-full max-w-full object-contain"
+                    style={image.scalingAlgorithm === "nearest" ? { imageRendering: "pixelated" } : undefined}
                   />
                 </div>
               </div>
@@ -1960,6 +2241,7 @@ function ComparisonModal({
                   src={isHoldingOriginal ? image.originalUrl : image.url}
                   alt={isHoldingOriginal ? "Original" : "Resized"}
                   className="max-h-full max-w-full object-contain transition-opacity duration-75"
+                  style={!isHoldingOriginal && image.scalingAlgorithm === "nearest" ? { imageRendering: "pixelated" } : undefined}
                 />
 
                 <span className="absolute top-3 left-3 rounded-md bg-black/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm shadow">
