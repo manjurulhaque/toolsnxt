@@ -5,6 +5,13 @@ import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-pa
 import { FilePicker } from "@/components/form-controls"
 import JSZip from "jszip"
 import { RealWorldMockups } from "./mockup-previews"
+import {
+  PixelInspectorCard,
+  ScalingAlgorithm,
+  SharpenLevel,
+  drawImageMultiPass,
+  applyMicroSharpening,
+} from "./pixel-inspector"
 
 type SourceImage = {
   file: File
@@ -96,6 +103,8 @@ export function ImageToFaviconTool() {
   const [contrastBorder, setContrastBorder] = useState<boolean>(false)
   const [borderColor, setBorderColor] = useState<string>("rgba(0, 0, 0, 0.15)")
   const [dropShadow, setDropShadow] = useState<boolean>(false)
+  const [scalingAlgorithm, setScalingAlgorithm] = useState<ScalingAlgorithm>("multipass")
+  const [sharpenLevel, setSharpenLevel] = useState<SharpenLevel>("subtle")
   const [cropMode, setCropMode] = useState<CropMode>("contain")
   const [zoom, setZoom] = useState<number>(1)
   const [panX, setPanX] = useState<number>(50)
@@ -292,6 +301,8 @@ export const metadata: Metadata = {
     setContrastBorder(false)
     setBorderColor("rgba(0, 0, 0, 0.15)")
     setDropShadow(false)
+    setScalingAlgorithm("multipass")
+    setSharpenLevel("subtle")
     setMessage("Selection cleared.")
   }
 
@@ -339,6 +350,8 @@ export const metadata: Metadata = {
             zoom,
             panX,
             panY,
+            scalingAlgorithm,
+            sharpenLevel,
           )
 
           return {
@@ -374,6 +387,8 @@ export const metadata: Metadata = {
             zoom,
             panX,
             panY,
+            scalingAlgorithm,
+            sharpenLevel,
           ),
         ),
       )
@@ -1071,6 +1086,97 @@ export const metadata: Metadata = {
           </div>
         </div>
 
+        {/* Downscaling & 16px Legibility */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Downscaling & Legibility
+            </span>
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+              {scalingAlgorithm === "multipass" ? "MIP-STEPPED" : scalingAlgorithm.toUpperCase()}
+            </span>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-medium text-[var(--ink-700)]">
+                Resampling Algorithm
+              </label>
+              <span className="text-[10px] font-semibold text-[var(--accent-rust)]">
+                {scalingAlgorithm === "multipass" ? "Anti-Aliased Sharp" : scalingAlgorithm === "bicubic" ? "Smooth" : "Crisp 8-Bit"}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { id: "multipass", label: "Multi-Pass", sub: "Lanczos-Stepped" },
+                { id: "bicubic", label: "Bicubic", sub: "Direct Smooth" },
+                { id: "nearest", label: "Nearest", sub: "Pixel Art / 8-bit" },
+              ].map((algo) => (
+                <button
+                  key={algo.id}
+                  type="button"
+                  onClick={() => {
+                    setScalingAlgorithm(algo.id as ScalingAlgorithm)
+                    clearOutput()
+                  }}
+                  className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
+                    scalingAlgorithm === algo.id
+                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <span className="text-xs font-semibold">{algo.label}</span>
+                  <span className="text-[10px] text-[var(--ink-700)]/70">{algo.sub}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-[var(--ink-700)]/70">
+              {scalingAlgorithm === "multipass"
+                ? "Progressively halves image resolution step-by-step. Eliminates moiré and prevents logo blur at 16×16."
+                : scalingAlgorithm === "bicubic"
+                ? "Standard browser bicubic smoothing. Suitable for photos and continuous gradients."
+                : "Zero smoothing or blur. Keeps sharp, crisp pixel boundaries for retro sprites and pixel art."}
+            </p>
+          </div>
+
+          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-medium text-[var(--ink-700)]">
+                Micro-Sharpening (16px & 32px)
+              </label>
+              <span className="text-[10px] text-[var(--ink-700)]/70">Adaptive 3×3 unsharp</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { id: "off", label: "Off" },
+                { id: "subtle", label: "Subtle" },
+                { id: "crisp", label: "Crisp" },
+                { id: "high", label: "High" },
+              ].map((lvl) => (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => {
+                    setSharpenLevel(lvl.id as SharpenLevel)
+                    clearOutput()
+                  }}
+                  className={`rounded-xl border py-1.5 text-center text-xs font-semibold transition ${
+                    sharpenLevel === lvl.id
+                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  {lvl.label}
+                  {lvl.id === "subtle" ? " ★" : ""}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-[var(--ink-700)]/70">
+              Enhances edge contrast specifically for tab-sized icons so letters and fine marks remain readable.
+            </p>
+          </div>
+        </div>
+
         {/* PWA Manifest Settings */}
         <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
           <div className="flex items-center justify-between">
@@ -1222,6 +1328,41 @@ export const metadata: Metadata = {
             </div>
           )}
         </ToolPanel>
+
+        <PixelInspectorCard
+          sourceImageUrl={sourceImage?.url}
+          sourceWidth={sourceImage?.width}
+          sourceHeight={sourceImage?.height}
+          cropMode={cropMode}
+          zoom={zoom}
+          panX={panX}
+          panY={panY}
+          padding={padding}
+          maskShape={maskShape}
+          borderRadius={borderRadius}
+          bgMode={bgMode}
+          solidColor={solidColor}
+          gradientColor1={gradientColor1}
+          gradientColor2={gradientColor2}
+          gradientAngle={gradientAngle}
+          contrastBorder={contrastBorder}
+          borderColor={borderColor}
+          dropShadow={dropShadow}
+          scalingAlgorithm={scalingAlgorithm}
+          sharpenLevel={sharpenLevel}
+          onUpdatePadding={(newPad) => {
+            setPadding(newPad)
+            clearOutput()
+          }}
+          onToggleBorder={() => {
+            setContrastBorder((prev) => !prev)
+            clearOutput()
+          }}
+          onSetSharpen={(lvl) => {
+            setSharpenLevel(lvl)
+            clearOutput()
+          }}
+        />
 
         <RealWorldMockups
           faviconUrl={generatedIcons.find((i) => i.size === 32)?.url || faviconUrl}
@@ -1653,6 +1794,8 @@ async function renderPng(
   zoom: number = 1,
   panX: number = 50,
   panY: number = 50,
+  scalingAlgorithm: ScalingAlgorithm = "multipass",
+  sharpenLevel: SharpenLevel = "subtle",
 ) {
   const canvas = document.createElement("canvas")
   canvas.width = size
@@ -1664,8 +1807,8 @@ async function renderPng(
   }
 
   context.clearRect(0, 0, size, size)
-  context.imageSmoothingEnabled = true
-  context.imageSmoothingQuality = "high"
+  context.imageSmoothingEnabled = scalingAlgorithm !== "nearest"
+  context.imageSmoothingQuality = scalingAlgorithm === "nearest" ? "low" : "high"
 
   const drawShapePath = (ctx: CanvasRenderingContext2D, inset: number = 0) => {
     const s = Math.max(1, size - inset * 2)
@@ -1758,7 +1901,7 @@ async function renderPng(
     const height = Math.max(1, Math.round(bitmap.height * scale))
     const x = Math.round((size - width) / 2)
     const y = Math.round((size - height) / 2)
-    context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, x, y, width, height)
+    drawImageMultiPass(context, bitmap, bitmap.width, bitmap.height, x, y, width, height, scalingAlgorithm)
   } else if (cropMode === "cover") {
     const sourceAspect = bitmap.width / bitmap.height
     let sx = 0
@@ -1776,7 +1919,15 @@ async function renderPng(
 
     const x = Math.round((size - availableSize) / 2)
     const y = Math.round((size - availableSize) / 2)
-    context.drawImage(bitmap, sx, sy, sw, sh, x, y, availableSize, availableSize)
+
+    const cropCanvas = document.createElement("canvas")
+    cropCanvas.width = sw
+    cropCanvas.height = sh
+    const cropCtx = cropCanvas.getContext("2d")
+    if (cropCtx) {
+      cropCtx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, sw, sh)
+      drawImageMultiPass(context, cropCanvas, sw, sh, x, y, availableSize, availableSize, scalingAlgorithm)
+    }
   } else {
     // "focus" / custom pan & zoom
     const minDim = Math.min(bitmap.width, bitmap.height)
@@ -1789,11 +1940,24 @@ async function renderPng(
 
     const x = Math.round((size - availableSize) / 2)
     const y = Math.round((size - availableSize) / 2)
-    context.drawImage(bitmap, sx, sy, cropSize, cropSize, x, y, availableSize, availableSize)
+
+    const focusCanvas = document.createElement("canvas")
+    focusCanvas.width = cropSize
+    focusCanvas.height = cropSize
+    const focusCtx = focusCanvas.getContext("2d")
+    if (focusCtx) {
+      focusCtx.drawImage(bitmap, sx, sy, cropSize, cropSize, 0, 0, cropSize, cropSize)
+      drawImageMultiPass(context, focusCanvas, cropSize, cropSize, x, y, availableSize, availableSize, scalingAlgorithm)
+    }
   }
 
   // Restore context after clipped image drawing
   context.restore()
+
+  // Apply micro-sharpening on tab-sized icons
+  if (size <= 48 && sharpenLevel !== "off") {
+    applyMicroSharpening(context, size, size, sharpenLevel)
+  }
 
   // Stroke contrast border if enabled
   if (contrastBorder) {

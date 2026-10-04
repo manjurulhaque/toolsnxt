@@ -6,11 +6,31 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Shape Masking & Gradients"
+const pageTitle = "Image to Favicon | Multi-Pass Downscaling, 16×16 Pixel Inspector & PWA"
 const pageDescription =
-  "Generate a complete favicon suite with shape masks (Apple squircle, circle, rounded), custom solid/gradient backgrounds, contrast borders, smart cropping, live mockups, and 1-click ZIP package download."
+  "Generate crisp, legible favicons with progressive multi-pass downscaling, adaptive micro-sharpening, live 1600% pixel grid inspection, shape masks, and 1-click ZIP export."
 
 const faqs = [
+  {
+    question: "Why do favicons look blurry at 16×16 and how does Multi-Pass downscaling fix it?",
+    answer:
+      "When a 1024×1024 image is scaled down to 16×16 in a single jump, standard browser bilinear filters discard over 99.9% of the pixel data, averaging colors into a muddy, indistinct blur. Our Multi-Pass algorithm progressively halves image dimensions step-by-step (1024 → 512 → 256 → 128 → 64 → 32 → 16). This preserves high-frequency edge information and eliminates moiré patterns, producing exceptionally sharp 16px and 32px icons.",
+  },
+  {
+    question: "What is Micro-Sharpening and when should I use it?",
+    answer:
+      "At 16×16 pixels, single-pixel lines in letters or symbols often become faint. Micro-Sharpening applies a 3×3 adaptive Laplacian convolution filter specifically to micro-sized outputs (16px, 32px, and 48px). It enhances edge contrast without creating halos or affecting transparent backgrounds, making tiny marks immediately recognizable in browser tabs.",
+  },
+  {
+    question: "How do I use the 16×16 Pixel Inspector to diagnose icon clarity?",
+    answer:
+      "The Pixel Inspector magnifies your 16×16 or 32×32 favicon at 1600% zoom with an optional pixel grid overlay. You can hover over any pixel to inspect its exact (X, Y) coordinates, RGB hex color, and alpha channel. It also provides an automated Legibility Report evaluating pixel fill ratio, edge contrast against light/dark themes, and actionable tips.",
+  },
+  {
+    question: "When should I use Nearest Neighbor resampling vs Multi-Pass Stepped?",
+    answer:
+      "Use Multi-Pass Stepped (default) for logos, vector graphics, typography, and photos where smooth anti-aliased edges are desired. Use Nearest Neighbor for retro pixel art, 8-bit sprites, and blocky monograms where you want zero interpolation blur and pure hard pixel borders.",
+  },
   {
     question: "How do Shape Masks (Circle, Squircle, Rounded) work in favicons?",
     answer:
@@ -302,11 +322,13 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Multi-pass progressive downscaling", "Iterative halving step-down algorithm eliminates aliasing and preserves crisp edges at 16×16 and 32×32."],
+                ["Adaptive micro-sharpening", "Specialized 3×3 Laplacian edge sharpening for 16px, 32px, and 48px outputs ensures letters and fine details stay legible."],
+                ["16×16 pixel inspector", "Inspect your favicon magnified at 1600% with pixel grid lines, hover coordinates, hex colors, and legibility diagnostics."],
                 ["Shape mask presets", "Square, Apple iOS squircle (22.5% superellipse), custom rounded corner slider (5%-50%), and 50% circle."],
                 ["Background styling modes", "Transparent alpha, custom solid color with brand swatches, and 2-color linear gradient with angle control & curated presets."],
                 ["Smart contrast border", "Optional perimeter stroke ensuring favicons remain legible on both dark and light browser chrome."],
                 ["Smart cropping & framing", "Fit entire logo (letterbox), square center crop (cover), or extract logomark symbols with custom zoom and pan."],
-                ["Non-square logo detection", "Automatically detects wide banners or tall graphics and recommends optimal square adaptation."],
                 ["Interactive mockups", "Simulate your favicon live inside Desktop Browser Tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks."],
                 ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
                 ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
