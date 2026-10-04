@@ -8,7 +8,7 @@ const pagePath = "/image-converter"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image Converter | Convert JPG, PNG, WebP & AVIF Online"
 const pageDescription =
-  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Transparency and custom background color control, live savings badges, next-gen AVIF, batch ZIP downloads, and memory safety."
+  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Interactive before vs. after comparison slider, transparency and background matte control, live savings badges, and batch ZIP downloads."
 
 const faqs = [
   {
@@ -30,6 +30,21 @@ const faqs = [
     question: "Which input image formats are supported?",
     answer:
       "The file picker accepts image files, and conversion depends on your browser's ability to decode the selected image through browser image APIs.",
+  },
+  {
+    question: "Can I preview and compare the converted image against the original?",
+    answer:
+      "Yes. Every converted image card includes a 'Compare' button and clickable thumbnail that opens an in-browser comparison modal. You can inspect your images using an interactive split-slider, side-by-side dual panels, or a peek/toggle button.",
+  },
+  {
+    question: "How does the Before vs. After split-slider work?",
+    answer:
+      "The split-slider overlays the original image and converted image with pixel-perfect alignment over a transparency checkerboard. Drag the slider divider left or right with your mouse, finger, or range bar to instantly inspect visual fidelity, compression artifacts, and edge sharpness.",
+  },
+  {
+    question: "Can I compare multiple converted images in the modal?",
+    answer:
+      "Yes. When converting multiple images, the modal header displays '‹' (Previous) and '›' (Next) navigation buttons and keyboard shortcuts (Alt + Arrow Keys) so you can flip through and compare every image in the batch without exiting the modal.",
   },
   {
     question: "Can I convert JPG to PNG?",
@@ -240,6 +255,11 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
+        name: "Compare Before vs. After",
+        text: "Click Compare on any image card to open the interactive split-slider modal, inspect pixel quality, or view side-by-side differences.",
+      },
+      {
+        "@type": "HowToStep",
         name: "Download or export ZIP",
         text: "Download individual converted images or click Download All (ZIP) to save all files at once in a single compressed archive.",
       },
@@ -324,6 +344,7 @@ export default function ImageConverterPage() {
                 ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
                 ["Live progress", "An animated progress bar shows the active file, current index, and percentage."],
                 ["Size comparison", "Inspect original vs. converted file sizes with color-coded savings badges."],
+                ["Before vs. after modal", "Open an interactive split-slider or side-by-side comparison modal to verify visual fidelity."],
                 ["Net compression stats", "View aggregate original total, converted total, and net space saved across the entire batch."],
                 ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
               ].map(([label, text]) => (
@@ -411,6 +432,7 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Before vs. After modal", "Interactive comparison dialog with split-slider, side-by-side, and peek modes, batch navigation, and direct downloads."],
                 ["Transparency & Matte control", "Preserve native alpha or flatten transparent images onto custom background colors."],
                 ["JPEG background fill", "Custom color picker and presets (white, black, cream, slate) to fill transparent areas when saving to JPEG."],
                 ["Checkerboard preview", "Live transparency checkerboard pattern on image preview cards to clearly distinguish transparent from solid areas."],
@@ -450,6 +472,7 @@ export default function ImageConverterPage() {
               <li>Enter a max width if you want to resize wider images.</li>
               <li>Click Convert Images and watch the live progress bar (you can cancel anytime).</li>
               <li>Inspect individual size reductions and aggregate net compression statistics.</li>
+              <li>Click Compare on any image card to open the interactive before/after split-slider modal.</li>
               <li>Download files individually or click Download All (ZIP) to save everything at once.</li>
             </ol>
           </ToolPanel>
@@ -459,6 +482,7 @@ export default function ImageConverterPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Converted image", "The output card shows the converted file preview over a transparency checkerboard."],
+                ["Compare button", "Click Compare or the thumbnail to open the before vs. after comparison modal with split-slider, side-by-side, and peek modes."],
                 ["Output format", "The file extension matches WebP, AVIF, PNG, or JPG."],
                 ["Before & after size", "Each card shows the original size strikethrough next to the new converted size."],
                 ["Savings badge", "Color-coded pill indicates percentage reduction (e.g., ↓ 68%) or expansion."],
