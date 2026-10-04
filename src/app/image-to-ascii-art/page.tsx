@@ -7,11 +7,21 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle =
-  "Image to ASCII Art | Dithering, Sobel Edge Detection, TrueColor RGB & Multi-Format Exporter"
+  "Image to ASCII Art & Braille Generator | 8× Braille Matrix, Dithering, TrueColor RGB & Multi-Format Exporter"
 const pageDescription =
-  "Convert photos into TrueColor RGB and monochrome ASCII art with Floyd-Steinberg and Atkinson error diffusion dithering, Sobel contour edge detection, live terminal simulation, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
+  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with 8× resolution Unicode Braille dot matrices, Floyd-Steinberg and Atkinson dithering, Sobel edge detection, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
 
 const faqs = [
+  {
+    question: "How does the Unicode Braille 8× Resolution Matrix work?",
+    answer:
+      "Unicode includes a dedicated 256-character block (U+2800 to U+28FF) representing 8-dot Braille cells structured as a 2×4 dot matrix. Instead of mapping one pixel to a whole character, our Braille generator samples 8 subpixels per character cell (2 wide by 4 tall). This provides 8× higher spatial resolution than standard ASCII, enabling clean curves, fine facial lines, and intricate logos to render sharply in standard monospace terminals.",
+  },
+  {
+    question: "Which extended character sets are available?",
+    answer:
+      "In addition to the 8× Braille Matrix, the tool provides Standard (10-level), Detailed 70 (high-fidelity), Block Shades (continuous unicode blocks  ░▒▓█), CP437 Halftone (vintage MS-DOS BBS graphics ▀▄▌▐), Cyber Katakana (Matrix digital rain ｦｱｳｴ...), Math & Science symbols (·±÷×√∫≈≠≡≤≥), Minimalist punctuation, Binary matrix (01), and Custom character strings with 1-click ramp inversion.",
+  },
   {
     question: "What is error diffusion dithering and why is it important for ASCII art?",
     answer:
@@ -305,6 +315,9 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["8× Braille Matrix Engine", "2×4 subpixel dot packing into Unicode Braille glyphs (U+2800..U+28FF) for 8× sharper spatial detail."],
+                ["9 Extended character sets", "Standard, Detailed 70, Braille 8×, Block Shades, CP437 MS-DOS Halftone, Cyber Katakana, Math & Science, Minimalist, and Binary."],
+                ["Custom ramp & 1-click invert", "Type any custom density string, invert character ordering, or insert preset symbol sets with 1 click."],
                 ["Error diffusion dithering", "Floyd-Steinberg (4-point), Atkinson (Macintosh 6-point), and Bayer 4×4 halftone matrices eliminate banding."],
                 ["Sobel edge detection & contours", "Extract outlines with directional text glyphs (/, \\, |, -, +) or overlay contours onto dithered shading."],
                 ["Luminance & tuning suite", "Fine-tune contrast (0.4x–2.6x), brightness offset (-60 to +60), gamma (0.5–2.2), and Laplacian unsharp sharpening."],
@@ -313,8 +326,6 @@ export default function ImageToAsciiArtPage() {
                 ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
                 ["Interactive terminal viewer", "macOS-style terminal container with live font size scaling and selectable background themes."],
                 ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x to keep shapes and faces proportional."],
-                ["Custom character ramps", "Choose from 5 built-in ramps or type custom character sets from dark to light."],
-                ["Markdown code snippet", "Instant 1-click copy for fenced code blocks formatted for GitHub READMEs."],
                 ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>

@@ -44,6 +44,7 @@ export function ImageToAsciiArtTool() {
   const [dither, setDither] = useState<DitherAlgorithm>("floyd-steinberg")
   const [edgeMode, setEdgeMode] = useState<EdgeMode>("none")
   const [edgeThreshold, setEdgeThreshold] = useState(35)
+  const [brailleThreshold, setBrailleThreshold] = useState(128)
   const [contrast, setContrast] = useState("1")
   const [brightness, setBrightness] = useState(0)
   const [gamma, setGamma] = useState(1.0)
@@ -96,6 +97,7 @@ export function ImageToAsciiArtTool() {
     setDither("floyd-steinberg")
     setEdgeMode("none")
     setEdgeThreshold(35)
+    setBrailleThreshold(128)
     setMessage("Tuning parameters reset to default studio values.")
   }
 
@@ -115,6 +117,7 @@ export function ImageToAsciiArtTool() {
 
       const result = await convertImageToAscii(image.url, {
         width: clampNumber(width, 24, 240, 100),
+        tone,
         toneChars: activeToneMap,
         invert,
         contrast: clampFloat(contrast, 0.4, 2.6, 1),
@@ -124,13 +127,15 @@ export function ImageToAsciiArtTool() {
         dither,
         edgeMode,
         edgeThreshold: clampNumber(String(edgeThreshold), 10, 95, 35),
+        brailleThreshold: clampNumber(String(brailleThreshold), 20, 240, 128),
         aspectRatioCorrection: aspectCorrection,
       })
 
       setAsciiResult(result)
       const ditherLabel = DITHER_OPTIONS[dither].label
+      const toneLabel = TONE_MAPS[tone]?.label || "Custom"
       const edgeLabel = edgeMode !== "none" ? ` • ${EDGE_MODES[edgeMode].label}` : ""
-      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars) with ${ditherLabel}${edgeLabel}.`)
+      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars) with ${toneLabel} • ${ditherLabel}${edgeLabel}.`)
     } catch (error) {
       console.error("Image to ASCII conversion failed", error)
       setMessage("Could not convert that image. Try a different file.")
@@ -336,38 +341,83 @@ export function ImageToAsciiArtTool() {
         <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Character Density Ramp
+              Character Density & Matrix Ramp
             </span>
             <span className="font-mono text-[10px] text-[var(--ink-700)]/70">
-              {TONE_MAPS[tone]?.chars.length} glyphs
+              {customToneChars ? `${customToneChars.length} custom chars` : `${TONE_MAPS[tone]?.chars.length} glyphs`}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {(Object.keys(TONE_MAPS) as Tone[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  setTone(t)
-                  setCustomToneChars("")
-                }}
-                className={`rounded-xl border p-2 text-left transition ${
-                  tone === t && !customToneChars
-                    ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                    : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
-                }`}
-              >
-                <div className="text-xs font-semibold text-[var(--ink-900)]">{TONE_MAPS[t].label}</div>
-                <div className="font-mono text-[10px] text-[var(--ink-700)]/70 truncate">{TONE_MAPS[t].chars}</div>
-              </button>
-            ))}
+            {(Object.keys(TONE_MAPS) as Tone[]).map((t) => {
+              const item = TONE_MAPS[t]
+              const isSelected = tone === t && !customToneChars
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setTone(t)
+                    setCustomToneChars("")
+                  }}
+                  className={`rounded-xl border p-2 text-left transition ${
+                    isSelected
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[var(--ink-900)]">{item.label}</span>
+                    {item.badge && (
+                      <span className="text-[9px] font-semibold text-[var(--accent-rust)] bg-[var(--accent-rust)]/10 px-1 py-0.5 rounded">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono text-[10px] text-[var(--ink-700)]/70 truncate mt-0.5">{item.chars}</div>
+                </button>
+              )
+            })}
           </div>
 
-          <div>
-            <label htmlFor="custom-tone" className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
-              Or Custom Character Ramp (from dark to light):
-            </label>
+          {/* Braille Special Threshold Slider */}
+          {tone === "braille" && !customToneChars && (
+            <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 space-y-2 mt-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-teal-900">Braille Dot Sensitivity:</span>
+                <span className="font-mono font-bold text-teal-700">{brailleThreshold}</span>
+              </div>
+              <input
+                type="range"
+                min="30"
+                max="220"
+                step="2"
+                value={brailleThreshold}
+                onChange={(e) => setBrailleThreshold(Number(e.target.value))}
+                className="w-full accent-teal-600"
+              />
+              <p className="text-[10px] text-teal-900/80 leading-normal">
+                Unicode Braille packs 8 subpixel dots (2×4 matrix <code>⠀</code>–<code>⣿</code>) per character cell for 8× higher resolution. Lower thresholds create delicate stippling; higher values add dense dot coverage.
+              </p>
+            </div>
+          )}
+
+          {/* Custom Character Ramp */}
+          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <label htmlFor="custom-tone" className="text-[11px] font-medium text-[var(--ink-700)]">
+                Or Custom Character Ramp (dark to light):
+              </label>
+              {customToneChars && (
+                <button
+                  type="button"
+                  onClick={() => setCustomToneChars((prev) => prev.split("").reverse().join(""))}
+                  className="text-[10px] font-semibold text-[var(--accent-rust)] hover:underline inline-flex items-center gap-1"
+                >
+                  <span>⇄ Invert Ramp</span>
+                </button>
+              )}
+            </div>
             <input
               id="custom-tone"
               type="text"
@@ -376,6 +426,24 @@ export function ImageToAsciiArtTool() {
               placeholder="e.g.  .:-=+*#%@"
               className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
             />
+            <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[10px]">
+              <span className="text-[var(--ink-700)]/70">Insert preset:</span>
+              {[
+                { name: "Punctuation", chars: " .,:;!?" },
+                { name: "Letters", chars: " .oO0@" },
+                { name: "Shades", chars: " ░▒▓█" },
+                { name: "Cross", chars: " ·+xX#" },
+              ].map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => setCustomToneChars(p.chars)}
+                  className="rounded-md border border-[var(--ink-900)]/10 bg-white/80 px-1.5 py-0.5 font-mono text-[var(--ink-800)] hover:bg-white"
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -989,7 +1057,7 @@ function TerminalCanvasViewer({
     result.lines.forEach((line, rowIdx) => {
       const y = pad + rowIdx * charHeight
       line.forEach((cell, colIdx) => {
-        if (cell.char === " " || cell.a === 0) return
+        if (cell.char === " " || cell.char === "⠀" || cell.a === 0) return
         const x = pad + colIdx * charWidth
 
         if (colorMode === "color") {

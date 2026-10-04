@@ -1,4 +1,14 @@
-export type Tone = "standard" | "dense" | "blocks" | "minimal" | "binary"
+export type Tone =
+  | "standard"
+  | "dense"
+  | "braille"
+  | "blocks"
+  | "geometric"
+  | "katakana"
+  | "math"
+  | "minimal"
+  | "binary"
+
 export type ColorMode = "color" | "monochrome" | "retro-matrix" | "retro-amber" | "cyberpunk"
 export type TerminalTheme = "obsidian" | "black" | "matrix" | "amber" | "paper"
 export type DitherAlgorithm = "none" | "floyd-steinberg" | "atkinson" | "bayer"
@@ -58,31 +68,60 @@ export const BAYER_4X4 = [
   [15, 7, 13, 5],
 ]
 
-export const TONE_MAPS: Record<Tone, { label: string; chars: string; desc: string }> = {
+export const TONE_MAPS: Record<Tone, { label: string; chars: string; desc: string; badge?: string }> = {
   standard: {
     label: "Standard",
     chars: " .:-=+*#%@",
     desc: "10-level balanced grayscale ramp",
+    badge: "Classic",
   },
   dense: {
-    label: "Detailed",
+    label: "Detailed 70",
     chars: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
-    desc: "70-character high-fidelity ramp",
+    desc: "70-character ultra high-fidelity ramp",
+    badge: "High-Fi",
+  },
+  braille: {
+    label: "Braille Matrix",
+    chars: "⠀⠁⠂⠃⠄⠅⠆⠇⠈⠉⠊⠋⠌⠍⠎⠏⠐⠑⠒⠓⠔⠕⠖⠗⠘⠙⠚⠛⠜⠝⠞⠟⠠⠡⠢⠣⠤⠥⠦⠧⠨⠩⠪⠫⠬⠭⠮⠯⠰⠱⠲⠳⠴⠵⠶⠷⠸⠹⠺⠻⠼⠽⠾⠿⡀⡁⡂⡃⡄⡅⡆⡇⡈⡉⡊⡋⡌⡍⡎⡏⡐⡑⡒⡓⡔⡕⡖⡗⡘⡙⡚⡛⡜⡝⡞⡟⡠⡡⡢⡣⡤⡥⡦⡧⡨⡩⡪⡫⡬⡭⡮⡯⡰⡱⡲⡳⡴⡵⡶⡷⡸⡹⡺⡻⡼⡽⡾⡿⢀⢁⢂⢃⢄⢅⢆⢇⢈⢉⢊⢋⢌⢍⢎⢏⢐⢑⢒⢓⢔⢕⢖⢗⢘⢙⢚⢛⢜⢝⢞⢟⢠⢡⢢⢣⢤⢥⢦⢧⢨⢩⢪⢫⢬⢭⢮⢯⢰⢱⢲⢳⢴⢵⢶⢷⢸⢹⢺⢻⢼⢽⢾⢿⣀⣁⣂⣃⣄⣅⣆⣇⣈⣉⣊⣋⣌⣍⣎⣏⣐⣑⣒⣓⣔⣕⣖⣗⣘⣙⣚⣛⣜⣝⣞⣟⣠⣡⣢⣣⣤⣥⣦⣧⣨⣩⣪⣫⣬⣭⣮⣯⣰⣱⣲⣳⣴⣵⣶⣷⣸⣹⣺⣻⣼⣽⣾⣿",
+    desc: "2×4 subpixel dot grid delivering 8× spatial detail",
+    badge: "8× Res",
   },
   blocks: {
     label: "Block Shades",
     chars: " ░▒▓█",
-    desc: "Unicode continuous density blocks",
+    desc: "Continuous density halftone shading blocks",
+    badge: "Unicode",
+  },
+  geometric: {
+    label: "CP437 Halftone",
+    chars: " ·░▒▓█▀▄▌▐",
+    desc: "Classic MS-DOS terminal & ANSI BBS geometry",
+    badge: "MS-DOS",
+  },
+  katakana: {
+    label: "Cyber Katakana",
+    chars: " ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ",
+    desc: "Retro anime & cyberpunk Matrix digital rain",
+    badge: "Cyber",
+  },
+  math: {
+    label: "Math & Science",
+    chars: " ·±÷×√∫≈≠≡≤≥∂∇∑∏∞",
+    desc: "Engineering, physics, and scientific notation",
+    badge: "LaTeX",
   },
   minimal: {
     label: "Minimalist",
     chars: " ·:;*#",
     desc: "Clean modern punctuation glyphs",
+    badge: "Clean",
   },
   binary: {
     label: "Binary Matrix",
     chars: " 01",
-    desc: "Cyberpunk 0 and 1 terminal code",
+    desc: "Cyberpunk 0 and 1 terminal machine code",
+    badge: "0101",
   },
 }
 
@@ -186,6 +225,7 @@ export function groupLineCells(line: AsciiCell[]): GroupedCell[] {
 
 export type ConvertImageOptions = {
   width: number
+  tone?: Tone
   toneChars: string
   invert: boolean
   contrast: number
@@ -195,6 +235,7 @@ export type ConvertImageOptions = {
   dither?: DitherAlgorithm
   edgeMode?: EdgeMode
   edgeThreshold?: number
+  brailleThreshold?: number
   aspectRatioCorrection?: number
 }
 
@@ -204,6 +245,268 @@ export async function convertImageToAscii(
 ): Promise<AsciiResult> {
   const image = await loadImage(url)
   const naturalAspect = image.naturalHeight / image.naturalWidth
+
+  // SPECIAL MODE: Unicode Braille 2x4 Subpixel Dot Matrix (8x Spatial Resolution)
+  if (options.tone === "braille") {
+    const outputWidth = options.width
+    const sampleWidth = outputWidth * 2
+    const fontAspect = options.aspectRatioCorrection ?? 0.48
+    let sampleHeight = Math.max(4, Math.round(outputWidth * naturalAspect * fontAspect * 4))
+    sampleHeight = Math.ceil(sampleHeight / 4) * 4
+    const outputHeight = sampleHeight / 4
+
+    const canvas = document.createElement("canvas")
+    canvas.width = sampleWidth
+    canvas.height = sampleHeight
+
+    const context = canvas.getContext("2d", { willReadFrequently: true })
+    if (!context) throw new Error("Canvas is unavailable")
+
+    context.drawImage(image, 0, 0, sampleWidth, sampleHeight)
+    const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data
+
+    const totalSubpixels = sampleWidth * sampleHeight
+    const baseLum = new Float32Array(totalSubpixels)
+    const brightness = options.brightness ?? 0
+    const contrast = options.contrast
+    const gamma = options.gamma ?? 1
+    const invert = options.invert
+
+    for (let sy = 0; sy < sampleHeight; sy++) {
+      for (let sx = 0; sx < sampleWidth; sx++) {
+        const idx = (sy * sampleWidth + sx) * 4
+        const r = pixels[idx]
+        const g = pixels[idx + 1]
+        const b = pixels[idx + 2]
+        const a = pixels[idx + 3] / 255
+
+        let lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) * a + 255 * (1 - a)
+        if (brightness !== 0) lum = lum + brightness
+        if (contrast !== 1) lum = (lum - 128) * contrast + 128
+        if (gamma !== 1 && gamma > 0) {
+          const norm = clamp(lum, 0, 255) / 255
+          lum = 255 * Math.pow(norm, 1 / gamma)
+        }
+        if (invert) lum = 255 - lum
+        baseLum[sy * sampleWidth + sx] = clamp(lum, 0, 255)
+      }
+    }
+
+    let processLum = baseLum
+    const sharpen = options.sharpen ?? 0
+    if (sharpen > 0) {
+      processLum = new Float32Array(totalSubpixels)
+      const factor = (sharpen / 100) * 0.75
+      for (let sy = 0; sy < sampleHeight; sy++) {
+        for (let sx = 0; sx < sampleWidth; sx++) {
+          const center = baseLum[sy * sampleWidth + sx]
+          const top = sy > 0 ? baseLum[(sy - 1) * sampleWidth + sx] : center
+          const bottom = sy < sampleHeight - 1 ? baseLum[(sy + 1) * sampleWidth + sx] : center
+          const left = sx > 0 ? baseLum[sy * sampleWidth + (sx - 1)] : center
+          const right = sx < sampleWidth - 1 ? baseLum[sy * sampleWidth + (sx + 1)] : center
+          const lap = 4 * center - top - bottom - left - right
+          processLum[sy * sampleWidth + sx] = clamp(center + factor * lap, 0, 255)
+        }
+      }
+    }
+
+    const edgeMode = options.edgeMode ?? "none"
+    const edgeThreshold = options.edgeThreshold ?? 35
+    const edgeDotGrid = new Uint8Array(totalSubpixels)
+
+    if (edgeMode !== "none") {
+      for (let sy = 0; sy < sampleHeight; sy++) {
+        const y0 = Math.max(0, sy - 1)
+        const y1 = sy
+        const y2 = Math.min(sampleHeight - 1, sy + 1)
+
+        for (let sx = 0; sx < sampleWidth; sx++) {
+          const x0 = Math.max(0, sx - 1)
+          const x1 = sx
+          const x2 = Math.min(sampleWidth - 1, sx + 1)
+
+          const p00 = baseLum[y0 * sampleWidth + x0]
+          const p01 = baseLum[y0 * sampleWidth + x1]
+          const p02 = baseLum[y0 * sampleWidth + x2]
+          const p10 = baseLum[y1 * sampleWidth + x0]
+          const p12 = baseLum[y1 * sampleWidth + x2]
+          const p20 = baseLum[y2 * sampleWidth + x0]
+          const p21 = baseLum[y2 * sampleWidth + x1]
+          const p22 = baseLum[y2 * sampleWidth + x2]
+
+          const gx = (p02 + 2 * p12 + p22) - (p00 + 2 * p10 + p20)
+          const gy = (p20 + 2 * p21 + p22) - (p00 + 2 * p01 + p02)
+          const mag = Math.sqrt(gx * gx + gy * gy) / 4
+
+          if (mag >= edgeThreshold) {
+            edgeDotGrid[sy * sampleWidth + sx] = 1
+          }
+        }
+      }
+    }
+
+    const dotGrid = new Uint8Array(totalSubpixels)
+    const brailleThreshold = options.brailleThreshold ?? 128
+    const dither = options.dither ?? "none"
+
+    if (dither === "bayer") {
+      for (let sy = 0; sy < sampleHeight; sy++) {
+        for (let sx = 0; sx < sampleWidth; sx++) {
+          const idx = sy * sampleWidth + sx
+          const bayerVal = BAYER_4X4[sy % 4][sx % 4]
+          const shifted = processLum[idx] + (bayerVal / 16 - 0.5) * 64
+          const isEdge = edgeDotGrid[idx] === 1
+
+          if (edgeMode === "edges-only") {
+            dotGrid[idx] = isEdge ? 1 : 0
+          } else if (edgeMode === "sobel-overlay" && isEdge) {
+            dotGrid[idx] = 1
+          } else {
+            dotGrid[idx] = shifted < brailleThreshold ? 1 : 0
+          }
+        }
+      }
+    } else if (dither === "floyd-steinberg" || dither === "atkinson") {
+      const ditherBuf = new Float32Array(processLum)
+      for (let sy = 0; sy < sampleHeight; sy++) {
+        for (let sx = 0; sx < sampleWidth; sx++) {
+          const idx = sy * sampleWidth + sx
+          const val = ditherBuf[idx]
+          const isEdge = edgeDotGrid[idx] === 1
+
+          let dotOn = false
+          if (edgeMode === "edges-only") {
+            dotOn = isEdge
+          } else if (edgeMode === "sobel-overlay" && isEdge) {
+            dotOn = true
+          } else {
+            dotOn = val < brailleThreshold
+          }
+
+          dotGrid[idx] = dotOn ? 1 : 0
+          const target = dotOn ? 0 : 255
+          const err = val - target
+
+          if (dither === "floyd-steinberg") {
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx + 1, sy, err, 7 / 16)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx - 1, sy + 1, err, 3 / 16)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx, sy + 1, err, 5 / 16)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx + 1, sy + 1, err, 1 / 16)
+          } else {
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx + 1, sy, err, 1 / 8)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx + 2, sy, err, 1 / 8)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx - 1, sy + 1, err, 1 / 8)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx, sy + 1, err, 1 / 8)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx + 1, sy + 1, err, 1 / 8)
+            addDitherError(ditherBuf, sampleWidth, sampleHeight, sx, sy + 2, err, 1 / 8)
+          }
+        }
+      }
+    } else {
+      for (let i = 0; i < totalSubpixels; i++) {
+        const isEdge = edgeDotGrid[i] === 1
+        if (edgeMode === "edges-only") {
+          dotGrid[i] = isEdge ? 1 : 0
+        } else if (edgeMode === "sobel-overlay" && isEdge) {
+          dotGrid[i] = 1
+        } else {
+          dotGrid[i] = processLum[i] < brailleThreshold ? 1 : 0
+        }
+      }
+    }
+
+    const lines: AsciiLine[] = []
+    const plainTextLines: string[] = []
+
+    for (let cy = 0; cy < outputHeight; cy++) {
+      const row: AsciiCell[] = []
+      let plainRow = ""
+
+      for (let cx = 0; cx < outputWidth; cx++) {
+        let mask = 0
+        let rSum = 0
+        let gSum = 0
+        let bSum = 0
+        let aSum = 0
+        let activeCount = 0
+
+        let totalR = 0
+        let totalG = 0
+        let totalB = 0
+        let totalA = 0
+
+        for (let dy = 0; dy < 4; dy++) {
+          for (let dx = 0; dx < 2; dx++) {
+            const sx = cx * 2 + dx
+            const sy = cy * 4 + dy
+            const sIdx = sy * sampleWidth + sx
+            const pIdx = sIdx * 4
+
+            const pr = pixels[pIdx]
+            const pg = pixels[pIdx + 1]
+            const pb = pixels[pIdx + 2]
+            const pa = pixels[pIdx + 3] / 255
+
+            totalR += pr
+            totalG += pg
+            totalB += pb
+            totalA += pa
+
+            if (dotGrid[sIdx] === 1) {
+              activeCount++
+              rSum += pr
+              gSum += pg
+              bSum += pb
+              aSum += pa
+
+              // Unicode Braille 2x4 dot standard bit offsets
+              if (dx === 0 && dy === 0) mask |= 0x01
+              else if (dx === 0 && dy === 1) mask |= 0x02
+              else if (dx === 0 && dy === 2) mask |= 0x04
+              else if (dx === 1 && dy === 0) mask |= 0x08
+              else if (dx === 1 && dy === 1) mask |= 0x10
+              else if (dx === 1 && dy === 2) mask |= 0x20
+              else if (dx === 0 && dy === 3) mask |= 0x40
+              else if (dx === 1 && dy === 3) mask |= 0x80
+            }
+          }
+        }
+
+        const char = mask === 0 ? "⠀" : String.fromCharCode(0x2800 + mask)
+
+        let r = 0, g = 0, b = 0, a = 0
+        if (activeCount > 0) {
+          r = Math.round(rSum / activeCount)
+          g = Math.round(gSum / activeCount)
+          b = Math.round(bSum / activeCount)
+          a = aSum / activeCount
+        } else {
+          r = Math.round(totalR / 8)
+          g = Math.round(totalG / 8)
+          b = Math.round(totalB / 8)
+          a = totalA / 8
+        }
+
+        row.push({ char, r, g, b, a })
+        plainRow += char
+      }
+
+      lines.push(row)
+      plainTextLines.push(plainRow.trimEnd())
+    }
+
+    const text = plainTextLines.join("\n")
+    return {
+      text,
+      lines,
+      width: outputWidth,
+      height: outputHeight,
+      charCount: text.length,
+      lineCount: lines.length,
+    }
+  }
+
+  // STANDARD / EXTENDED CHARACTER RAMP MODE
   const fontAspect = options.aspectRatioCorrection ?? 0.48
   const outputWidth = options.width
   const outputHeight = Math.max(1, Math.round(outputWidth * naturalAspect * fontAspect))
@@ -316,7 +619,6 @@ export async function convertImageToAscii(
         const mag = Math.sqrt(gx * gx + gy * gy) / 4
 
         if (mag >= edgeThreshold) {
-          // Tangent angle perpendicular to gradient (edge contour direction)
           const angle = ((Math.atan2(gy, gx) * (180 / Math.PI) + 90) % 180 + 180) % 180
 
           let glyph = "-"
@@ -372,7 +674,6 @@ export async function convertImageToAscii(
       } else if (edgeMode === "sobel-overlay" && edgeGlyph) {
         char = edgeGlyph
       } else {
-        // Tone quantization with selected dithering algorithm
         if (dither === "bayer") {
           const bayerVal = BAYER_4X4[y % 4][x % 4]
           const spread = 255 / toneMaxIndex
@@ -413,7 +714,6 @@ export async function convertImageToAscii(
           addDitherError(ditherBuffer, outputWidth, outputHeight, x + 1, y + 1, err, 1 / 8)
           addDitherError(ditherBuffer, outputWidth, outputHeight, x, y + 2, err, 1 / 8)
         } else {
-          // Direct threshold quantization
           const val = clamp(ditherBuffer[idx], 0, 255)
           const toneIndex = Math.min(
             toneMaxIndex,
@@ -477,7 +777,11 @@ export function toAnsiString(lines: AsciiLine[]): string {
       const groups = groupLineCells(line)
       return groups
         .map((g) => {
-          if (g.a < 0.05 || g.text.trim().length === 0) {
+          if (
+            g.a < 0.05 ||
+            g.text.trim().length === 0 ||
+            g.text.replace(/[\s⠀]/g, "").length === 0
+          ) {
             return g.text
           }
           return `\x1b[38;2;${g.r};${g.g};${g.b}m${g.text}\x1b[0m`
@@ -571,13 +875,13 @@ export async function asciiToPngBlob(
     ctx.fillRect(0, 0, canvas.width, canvas.height)
   }
 
-  ctx.font = `${fontSize}px Courier New, Consolas, monospace`
+  ctx.font = `${fontSize}px 'Courier New', Courier, Consolas, monospace`
   ctx.textBaseline = "top"
 
   result.lines.forEach((line, rowIdx) => {
     const y = padding + rowIdx * charHeight
     line.forEach((cell, colIdx) => {
-      if (cell.char === " " || cell.a === 0) return
+      if (cell.char === " " || cell.char === "⠀" || cell.a === 0) return
       const x = padding + colIdx * charWidth
 
       if (colorMode === "color") {
@@ -626,7 +930,7 @@ export function asciiToSvg(
     const y = 20 + rowIdx * charHeight
     let rowContent = `    <text y="${y.toFixed(1)}">`
     line.forEach((cell, colIdx) => {
-      if (cell.char === " " || cell.a === 0) {
+      if (cell.char === " " || cell.char === "⠀" || cell.a === 0) {
         rowContent += " "
         return
       }
