@@ -6,55 +6,65 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to ASCII Art | Convert Pictures to Text Art Online"
+const pageTitle = "Image to ASCII Art | TrueColor RGB, ANSI Terminal, PNG & SVG Exporter"
 const pageDescription =
-  "Convert images to ASCII art online in your browser. Upload a picture, adjust width, tone map, contrast, and inversion, then copy or download text art."
+  "Convert pictures into TrueColor RGB and classic monochrome ASCII text art online. Preview live in an interactive terminal viewer and export to TXT, HTML, ANSI, PNG, and SVG."
 
 const faqs = [
   {
+    question: "How does TrueColor (24-bit RGB) ASCII art work?",
+    answer:
+      "Unlike classic monochrome ASCII art that only maps pixel brightness to characters, TrueColor ASCII art samples the full 24-bit red, green, and blue color channels from each pixel. The characters then carry individual RGB styling in the interactive terminal, HTML export, SVG vector, and rendered PNG.",
+  },
+  {
+    question: "How do I use the exported ANSI escape sequences in Linux or macOS terminals?",
+    answer:
+      "Download the `.ansi` file and output it directly in your terminal using `cat filename.ansi`. Modern terminal emulators (iTerm2, Alacritty, Kitty, Windows Terminal, GNOME Terminal) support 24-bit TrueColor escape sequences `\\x1b[38;2;R;G;Bm`, displaying colorful text banners directly in your shell or MOTD.",
+  },
+  {
+    question: "Can I download ASCII art as a rendered PNG image or scalable SVG vector?",
+    answer:
+      "Yes. The 1-Click Multi-Format Export Suite lets you render your ASCII art directly to a high-resolution `.png` image (perfect for sharing on Discord, X/Twitter, or Reddit) or download an editable `.svg` vector text graphic with crisp typography.",
+  },
+  {
+    question: "What is the standalone Color HTML export?",
+    answer:
+      "The Color Webpage (`.html`) download generates a self-contained HTML file featuring dark canvas styling, embedded monospace typography, and grouped colored `<span>` tags. You can double-click to view it in any browser or embed it into web apps.",
+  },
+  {
+    question: "How does the Font Aspect Ratio Stretch slider work?",
+    answer:
+      "Monospace fonts are naturally taller than they are wide (often with a 1:2 or 0.48:1 aspect ratio). Our slider lets you fine-tune this ratio between 0.38 and 0.65 so circular logos, faces, and vehicles maintain their natural proportions across different system fonts.",
+  },
+  {
     question: "What is ASCII art?",
     answer:
-      "ASCII art is an image-like design made from text characters rather than pixels.",
+      "ASCII art is an image-like graphic design formed from text characters rather than traditional bitmap pixels.",
   },
   {
     question: "How does image-to-ASCII conversion work?",
     answer:
-      "This tool draws the image to a canvas, samples pixels, calculates brightness, and maps each brightness value to a character in the selected tone map.",
+      "This tool draws your image to a canvas, samples pixel color and perceptual luminance (0.2126R + 0.7152G + 0.0722B), applies contrast adjustments, and maps each pixel to the matching character in your selected tone ramp.",
   },
   {
     question: "Which image formats are supported?",
     answer:
-      "The file picker accepts image files that the browser can read through image/*. Common formats may include JPG, PNG, WebP, GIF, BMP, and others depending on browser support.",
+      "The file picker accepts all standard browser formats including JPG, PNG, WebP, SVG, GIF, BMP, and AVIF.",
   },
   {
     question: "Does the tool work on mobile devices?",
     answer:
-      "Yes. It uses standard browser image input, controls, preview, and text output, so support depends on the mobile browser and image size.",
+      "Yes. The generator runs completely client-side in standard mobile and desktop browsers with HTML5 canvas and Web APIs.",
   },
   {
     question: "Is my image uploaded to a server?",
     answer:
-      "The conversion runs in your browser. The selected image is not intentionally uploaded by this tool.",
+      "No. All image processing, pixel sampling, canvas rendering, and file exports execute locally in your browser. Your images never leave your device.",
   },
   {
-    question: "Can I copy the generated ASCII art?",
+    question: "Can I use custom characters for the ASCII ramp?",
     answer:
-      "Yes. Generate the output and use Copy Art to copy the text to your clipboard.",
-  },
-  {
-    question: "Can I download the output?",
-    answer:
-      "Yes. Download TXT saves the generated ASCII art as ascii-art.txt.",
-  },
-  {
-    question: "Why does my ASCII art not look like the original image?",
-    answer:
-      "ASCII art is an approximation. Output depends on image contrast, cropping, selected width, tone map, text font, and the implemented brightness mapping.",
-  },
-  {
-    question: "Can I convert color images?",
-    answer:
-      "Yes. Color images can be uploaded, but this implementation outputs monochrome character art based on brightness values.",
+      "Yes. In addition to Standard, Detailed (70 chars), Block Shades, and Binary presets, you can enter any custom string of characters in the Custom Character Ramp field.",
   },
   {
     question: "Does the tool support Unicode characters?",
@@ -255,12 +265,12 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Method" title="How ASCII Art Conversion Works" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Choose image", "Upload one browser-readable image through the file picker."],
-                ["Preview source", "The selected image is shown in the Source Image panel."],
-                ["Scale to width", "The output width is clamped between 24 and 220 characters."],
-                ["Sample pixels", "The image is drawn to a canvas and pixel data is read with getImageData."],
-                ["Map brightness", "Red, green, blue, and alpha values are converted to brightness and mapped to the selected tone map."],
-                ["Generate text", "The output appears as monochrome text that can be copied or downloaded."],
+                ["Choose image", "Upload any browser-readable image file through the file picker."],
+                ["Scale to width", "The output grid is configured from 24 to 240 columns with live aspect stretch correction."],
+                ["Sample RGB & Alpha", "Pixels are sampled on a high-speed canvas to extract 24-bit color and perceptual luminance."],
+                ["Map character tone", "Brightness is mapped to characters via Standard, Detailed, Block Shades, Binary, or custom ramps."],
+                ["Render interactive terminal", "Displays the art in a live terminal simulator with selectable CRT themes and font sizing."],
+                ["Export multi-formats", "One-click download as Plain Text, Color HTML, Rendered PNG, Scalable SVG, or ANSI shell code."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -274,14 +284,14 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Image upload", "Accepts image/* files supported by the browser image decoder."],
-                ["Source preview", "Displays the selected image before conversion."],
-                ["Adjustable width", "Set output width from 24 to 220 characters."],
-                ["Tone maps", "Choose Standard, Detailed, or Block shade mapping."],
-                ["Contrast control", "Adjust contrast from 0.4x to 2.6x."],
-                ["Invert brightness", "Reverse light and dark mapping with a checkbox."],
-                ["Copy output", "Copy generated ASCII art to the clipboard."],
-                ["Download TXT", "Download the output as ascii-art.txt."],
+                ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
+                ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
+                ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
+                ["Interactive terminal viewer", "macOS-style terminal container with live font size scaling and selectable background themes."],
+                ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x to keep shapes and faces proportional."],
+                ["Custom character ramps", "Choose from 5 built-in ramps or type custom character sets from dark to light."],
+                ["Markdown code snippet", "Instant 1-click copy for fenced code blocks formatted for GitHub READMEs."],
+                ["100% Client-side privacy", "All pixel sampling and text encoding execute entirely in your browser with zero server uploads."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>

@@ -1,40 +1,51 @@
 "use client"
 
-import { ChangeEvent, useMemo, useState } from "react"
+import { ChangeEvent, useEffect, useRef, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
-import { copyToClipboard, downloadTextFile } from "@/lib/browser-actions"
-
-type Tone = "standard" | "dense" | "blocks"
-
-const toneMaps: Record<Tone, string> = {
-  standard: " .:-=+*#%@",
-  dense: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
-  blocks: " ░▒▓█",
-}
+import { copyToClipboard, downloadBlob, downloadTextFile } from "@/lib/browser-actions"
+import {
+  AsciiResult,
+  ColorMode,
+  TerminalTheme,
+  Tone,
+  TONE_MAPS,
+  TERMINAL_THEMES,
+  convertImageToAscii,
+  toAnsiString,
+  toHtmlDocument,
+  toHtmlSnippet,
+  asciiToPngBlob,
+  asciiToSvg,
+} from "./ascii-export"
 
 type ImageItem = {
   name: string
   url: string
+  width?: number
+  height?: number
+  size?: number
 }
+
+type ViewTab = "terminal" | "raw" | "export"
 
 export function ImageToAsciiArtTool() {
   const [image, setImage] = useState<ImageItem | null>(null)
-  const [asciiArt, setAsciiArt] = useState("")
+  const [asciiResult, setAsciiResult] = useState<AsciiResult | null>(null)
   const [width, setWidth] = useState("100")
   const [tone, setTone] = useState<Tone>("standard")
+  const [customToneChars, setCustomToneChars] = useState("")
+  const [colorMode, setColorMode] = useState<ColorMode>("color")
+  const [terminalTheme, setTerminalTheme] = useState<TerminalTheme>("obsidian")
   const [invert, setInvert] = useState(false)
   const [contrast, setContrast] = useState("1")
+  const [aspectCorrection, setAspectCorrection] = useState(0.48)
+  const [fontSize, setFontSize] = useState(10)
+  const [viewTab, setViewTab] = useState<ViewTab>("terminal")
   const [isConverting, setIsConverting] = useState(false)
-  const [message, setMessage] = useState("Choose an image to turn it into ASCII art.")
-
-  const stats = useMemo(() => {
-    const lines = asciiArt ? asciiArt.split("\n").length : 0
-    return {
-      lines,
-      characters: asciiArt.length,
-    }
-  }, [asciiArt])
+  const [isExportingPng, setIsExportingPng] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [message, setMessage] = useState("Choose an image to generate TrueColor and monochrome ASCII art.")
 
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -48,14 +59,20 @@ export function ImageToAsciiArtTool() {
       URL.revokeObjectURL(image.url)
     }
 
-    const nextImage = {
-      name: file.name,
-      url: URL.createObjectURL(file),
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      setImage({
+        name: file.name,
+        url: objectUrl,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        size: file.size,
+      })
+      setAsciiResult(null)
+      setMessage(`${file.name} (${img.naturalWidth}×${img.naturalHeight}) ready. Click "Generate ASCII" or tune parameters.`)
     }
-
-    setImage(nextImage)
-    setAsciiArt("")
-    setMessage(`${file.name} loaded.`)
+    img.src = objectUrl
     event.target.value = ""
   }
 
@@ -66,18 +83,23 @@ export function ImageToAsciiArtTool() {
     }
 
     setIsConverting(true)
-    setMessage("Converting image...")
+    setMessage("Sampling image and generating ASCII matrix...")
 
     try {
-      const nextAsciiArt = await imageUrlToAscii(image.url, {
-        width: clampNumber(width, 24, 220, 100),
-        toneMap: toneMaps[tone],
+      const activeToneMap = customToneChars.trim()
+        ? customToneChars
+        : TONE_MAPS[tone]?.chars || TONE_MAPS.standard.chars
+
+      const result = await convertImageToAscii(image.url, {
+        width: clampNumber(width, 24, 240, 100),
+        toneChars: activeToneMap,
         invert,
         contrast: clampFloat(contrast, 0.4, 2.6, 1),
+        aspectRatioCorrection: aspectCorrection,
       })
 
-      setAsciiArt(nextAsciiArt)
-      setMessage("ASCII art generated.")
+      setAsciiResult(result)
+      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars).`)
     } catch (error) {
       console.error("Image to ASCII conversion failed", error)
       setMessage("Could not convert that image. Try a different file.")
@@ -86,267 +108,758 @@ export function ImageToAsciiArtTool() {
     }
   }
 
-  async function copyAsciiArt() {
-    if (!asciiArt) {
-      setMessage("Generate ASCII art before copying.")
-      return
-    }
+  function handleCopy(text: string, key: string, label: string) {
+    copyToClipboard(text, `Copied ${label} to clipboard!`)
+    setCopiedKey(key)
+    setTimeout(() => setCopiedKey(null), 2500)
+  }
 
+  function downloadPlainText() {
+    if (!asciiResult) return
+    downloadTextFile(asciiResult.text, `${sanitizeFileName(image?.name || "ascii")}.txt`)
+  }
+
+  function downloadHtmlDoc() {
+    if (!asciiResult) return
+    const themeBg = TERMINAL_THEMES[terminalTheme].bg
+    const html = toHtmlDocument(
+      asciiResult.lines,
+      image?.name || "ASCII Art",
+      themeBg,
+      colorMode,
+    )
+    downloadTextFile(html, `${sanitizeFileName(image?.name || "ascii")}.html`, "text/html;charset=utf-8")
+  }
+
+  function downloadAnsiFile() {
+    if (!asciiResult) return
+    const ansi = toAnsiString(asciiResult.lines)
+    downloadTextFile(ansi, `${sanitizeFileName(image?.name || "ascii")}.ansi`)
+  }
+
+  async function downloadPngImage() {
+    if (!asciiResult) return
+    setIsExportingPng(true)
     try {
-      await copyToClipboard(asciiArt)
-      setMessage("ASCII art copied.")
-    } catch {
-      setMessage("Copy failed. Select the art and copy it manually.")
+      const themeBg = TERMINAL_THEMES[terminalTheme].bg
+      const blob = await asciiToPngBlob(asciiResult, colorMode, themeBg, Math.max(12, fontSize * 1.4))
+      downloadBlob(blob, `${sanitizeFileName(image?.name || "ascii")}-ascii.png`)
+    } catch (err) {
+      console.error("Failed to render PNG", err)
+      setMessage("Failed to export PNG image.")
+    } finally {
+      setIsExportingPng(false)
     }
   }
 
-  function downloadAsciiArt() {
-    if (!asciiArt) {
-      setMessage("Generate ASCII art before downloading.")
-      return
-    }
-
-    downloadTextFile(asciiArt, "ascii-art.txt")
-    setMessage("ASCII art downloaded.")
+  function downloadSvgFile() {
+    if (!asciiResult) return
+    const themeBg = TERMINAL_THEMES[terminalTheme].bg
+    const svg = asciiToSvg(asciiResult, colorMode, themeBg, Math.max(10, fontSize))
+    downloadTextFile(svg, `${sanitizeFileName(image?.name || "ascii")}.svg`, "image/svg+xml;charset=utf-8")
   }
 
   function clearImage() {
     if (image) {
       URL.revokeObjectURL(image.url)
     }
-
     setImage(null)
-    setAsciiArt("")
+    setAsciiResult(null)
     setMessage("Image cleared.")
   }
 
   return (
     <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Image tool" title="Image to ASCII Art">
-            Convert an image into copyable text art in your browser. Developers, designers,
-            artists, students, terminal users, hobbyists, and content creators can tune width,
-            contrast, tone density, and brightness inversion to create retro text graphics,
-            documentation art, and experiments from browser-readable images.
-          </ToolIntro>
+      <ToolPanel>
+        <ToolIntro eyebrow="Creative Tool" title="Image to ASCII Art & Exporter">
+          Convert any photo, logo, or artwork into TrueColor RGB or classic monochrome ASCII text art with real-time terminal simulation and 1-click exports for HTML, ANSI, PNG, and SVG.
+        </ToolIntro>
 
-          <FilePicker
-            className="mt-6"
-            label="Choose image"
-            description="Select or drag & drop JPG, PNG, WebP, GIF, or BMP images"
-            accept="image/*"
-            onChange={handleFile}
-            selectedFileName={image?.name}
-            onClear={clearImage}
-          />
+        <FilePicker
+          className="mt-6"
+          label="Choose image"
+          description="Select or drag & drop PNG, JPG, WebP, SVG, or GIF"
+          accept="image/*"
+          onChange={handleFile}
+          selectedFileName={image?.name}
+          selectedFileSize={image?.size}
+          onClear={clearImage}
+        />
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <label htmlFor="ascii-width" className="block">
-              <span className="text-sm font-medium">Output width</span>
-              <input
-                id="ascii-width"
-                type="number"
-                min="24"
-                max="220"
-                value={width}
-                onChange={(event) => setWidth(event.target.value)}
-                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-              />
-            </label>
-
-            <label htmlFor="tone-map" className="block">
-              <span className="text-sm font-medium">Tone map</span>
-              <select
-                id="tone-map"
-                value={tone}
-                onChange={(event) => setTone(event.target.value as Tone)}
-                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-              >
-                <option value="standard">Standard</option>
-                <option value="dense">Detailed</option>
-                <option value="blocks">Block shade</option>
-              </select>
-            </label>
+        {/* Resolution & Grid Sizing */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Output Width & Columns
+            </span>
+            <span className="font-mono text-xs font-bold text-[var(--accent-rust)]">
+              {width} cols
+            </span>
           </div>
 
-          <div className="mt-6 space-y-3">
-            <label htmlFor="contrast" className="block text-sm font-medium">
-              Contrast: {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
-            </label>
+          <div className="flex items-center gap-3">
             <input
-              id="contrast"
               type="range"
-              min="0.4"
-              max="2.6"
-              step="0.1"
-              value={clampFloat(contrast, 0.4, 2.6, 1)}
-              onChange={(event) => setContrast(event.target.value)}
+              min="24"
+              max="240"
+              step="4"
+              value={width}
+              onChange={(e) => setWidth(e.target.value)}
               className="w-full accent-[var(--accent-rust)]"
+            />
+            <input
+              type="number"
+              min="24"
+              max="240"
+              value={width}
+              onChange={(e) => setWidth(e.target.value)}
+              className="w-20 rounded-xl border border-[var(--ink-900)]/12 bg-white px-2.5 py-1 text-center font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
             />
           </div>
 
-          <label className="mt-5 flex items-center gap-3 rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-medium">
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+            <span className="text-[var(--ink-700)]/70">Presets:</span>
+            {[
+              { label: "40 (Mobile)", val: "40" },
+              { label: "80 (Terminal)", val: "80" },
+              { label: "120 (Standard)", val: "120" },
+              { label: "160 (High-Res)", val: "160" },
+              { label: "200 (Poster)", val: "200" },
+            ].map((p) => (
+              <button
+                key={p.val}
+                type="button"
+                onClick={() => setWidth(p.val)}
+                className={`rounded-md px-2 py-0.5 font-medium transition ${
+                  width === p.val
+                    ? "bg-[var(--accent-rust)] text-white shadow-2xs"
+                    : "border border-[var(--ink-900)]/10 bg-white text-[var(--ink-800)] hover:border-[var(--ink-900)]/30"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Character Aspect Correction */}
+          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ink-700)]">Font Aspect Stretch:</span>
+              <span className="font-mono font-semibold text-[var(--accent-rust)]">{aspectCorrection.toFixed(2)}x</span>
+            </div>
+            <input
+              type="range"
+              min="0.38"
+              max="0.65"
+              step="0.01"
+              value={aspectCorrection}
+              onChange={(e) => setAspectCorrection(Number(e.target.value))}
+              className="w-full accent-[var(--accent-rust)]"
+            />
+            <p className="text-[10px] text-[var(--ink-700)]/70">
+              Adjusts vertical character height so circular logos and portraits do not look squashed or stretched.
+            </p>
+          </div>
+        </div>
+
+        {/* Color Mode Selector */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Color Styling Mode
+            </span>
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+              {colorMode.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              { id: "color", label: "TrueColor RGB", sub: "24-bit original", icon: "🌈" },
+              { id: "monochrome", label: "Monochrome", sub: "Classic ASCII", icon: "⚪" },
+              { id: "retro-matrix", label: "Phosphor Green", sub: "1982 CRT", icon: "🟢" },
+              { id: "retro-amber", label: "Amber CRT", sub: "Warm vintage", icon: "🟠" },
+              { id: "cyberpunk", label: "Cyberpunk", sub: "Cyan & Magenta", icon: "⚡" },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setColorMode(m.id as ColorMode)}
+                className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                  colorMode === m.id
+                    ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                    : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs">{m.icon}</span>
+                  <span className="text-xs font-bold text-[var(--ink-900)]">{m.label}</span>
+                </div>
+                <span className="mt-0.5 text-[10px] text-[var(--ink-700)]/70">{m.sub}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Character Tone Ramp */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Character Density Ramp
+            </span>
+            <span className="font-mono text-[10px] text-[var(--ink-700)]/70">
+              {TONE_MAPS[tone]?.chars.length} glyphs
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            {(Object.keys(TONE_MAPS) as Tone[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  setTone(t)
+                  setCustomToneChars("")
+                }}
+                className={`rounded-xl border p-2 text-left transition ${
+                  tone === t && !customToneChars
+                    ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                    : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                }`}
+              >
+                <div className="text-xs font-semibold text-[var(--ink-900)]">{TONE_MAPS[t].label}</div>
+                <div className="font-mono text-[10px] text-[var(--ink-700)]/70 truncate">{TONE_MAPS[t].chars}</div>
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label htmlFor="custom-tone" className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
+              Or Custom Character Ramp (from dark to light):
+            </label>
+            <input
+              id="custom-tone"
+              type="text"
+              value={customToneChars}
+              onChange={(e) => setCustomToneChars(e.target.value)}
+              placeholder="e.g.  .:-=+*#%@"
+              className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
+            />
+          </div>
+        </div>
+
+        {/* Contrast & Invert */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Contrast & Luminance
+            </span>
+            <span className="font-mono font-bold text-[var(--accent-rust)]">
+              {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min="0.4"
+            max="2.6"
+            step="0.1"
+            value={clampFloat(contrast, 0.4, 2.6, 1)}
+            onChange={(event) => setContrast(event.target.value)}
+            className="w-full accent-[var(--accent-rust)]"
+          />
+
+          <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer">
             <input
               type="checkbox"
               checked={invert}
               onChange={(event) => setInvert(event.target.checked)}
-              className="h-4 w-4 accent-[var(--accent-rust)]"
+              className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
             />
-            Invert brightness
+            <span>Invert Brightness (Negative text mapping)</span>
           </label>
+        </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={convertImage}
-              disabled={!image || isConverting}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isConverting ? "Converting..." : "Generate ASCII"}
-            </button>
-            <button
-              type="button"
-              onClick={clearImage}
-              disabled={!image || isConverting}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Clear
-            </button>
+        {/* Terminal Background Theme */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+            Terminal Canvas Background
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(TERMINAL_THEMES) as TerminalTheme[]).map((th) => {
+              const item = TERMINAL_THEMES[th]
+              const isSelected = terminalTheme === th
+              return (
+                <button
+                  key={th}
+                  type="button"
+                  onClick={() => setTerminalTheme(th)}
+                  className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                    isSelected
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)] text-[var(--ink-900)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:bg-white"
+                  }`}
+                >
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-black/20"
+                    style={{ backgroundColor: item.bg }}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
           </div>
+        </div>
 
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">
-              {message}
-            </InfoBox>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={convertImage}
+            disabled={!image || isConverting}
+            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45 shadow-sm"
+          >
+            {isConverting ? "Generating ASCII..." : "Generate ASCII"}
+          </button>
+          <button
+            type="button"
+            onClick={clearImage}
+            disabled={!image || isConverting}
+            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Clear
+          </button>
+        </div>
+
+        <div role="status" aria-live="polite">
+          <InfoBox className="mt-6">
+            {message}
+          </InfoBox>
+        </div>
+      </ToolPanel>
+
+      <div className="space-y-6">
+        {/* Source Image Panel */}
+        <ToolPanel>
+          <PanelHeader
+            eyebrow="Preview"
+            title="Source Image"
+            badge={
+              image
+                ? `${image.width}×${image.height} px • ${formatBytes(image.size || 0)}`
+                : "No file"
+            }
+          />
+
+          <div className="mt-5 flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image.url} alt={image.name} className="max-h-[380px] w-full object-contain" />
+            ) : (
+              <p className="text-center text-sm text-[var(--ink-700)]">
+                Your selected image will appear here.
+              </p>
+            )}
           </div>
         </ToolPanel>
 
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Preview" title="Source Image" badge={image ? image.name : "No file"} />
+        {/* ASCII Art Interactive Terminal & Output */}
+        <ToolPanel>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+                Output Studio
+              </span>
+              <h2 className="text-base sm:text-lg font-bold text-[var(--ink-900)]">
+                ASCII Terminal & Export
+              </h2>
+            </div>
 
-            <div className="mt-6 flex min-h-[260px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-              {image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={image.url} alt={image.name} className="max-h-[420px] w-full object-contain" />
-              ) : (
-                <p className="text-center text-sm text-[var(--ink-700)]">
-                  Your selected image will appear here.
-                </p>
+            {/* View Tab Switcher */}
+            <div className="flex items-center rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/60 p-1 shadow-2xs gap-1">
+              <button
+                type="button"
+                onClick={() => setViewTab("terminal")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewTab === "terminal"
+                    ? "bg-white text-[var(--ink-900)] shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                🖥️ Terminal View
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewTab("raw")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewTab === "raw"
+                    ? "bg-white text-[var(--ink-900)] shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                📝 Raw Text
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewTab("export")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewTab === "export"
+                    ? "bg-white text-[var(--ink-900)] shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                📦 Export Suite
+              </button>
+            </div>
+          </div>
+
+          {asciiResult ? (
+            <div className="mt-4 space-y-4">
+              {/* Terminal View Sub-tab */}
+              {viewTab === "terminal" && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-[11px] text-[var(--ink-700)]/80">
+                        {asciiResult.width}×{asciiResult.height} • {asciiResult.charCount.toLocaleString()} chars
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-medium text-[var(--ink-700)]">Font Size:</span>
+                      <input
+                        type="range"
+                        min="6"
+                        max="18"
+                        step="1"
+                        value={fontSize}
+                        onChange={(e) => setFontSize(Number(e.target.value))}
+                        className="w-24 accent-[var(--accent-rust)]"
+                      />
+                      <span className="font-mono text-[11px] font-semibold text-[var(--accent-rust)]">{fontSize}px</span>
+                    </div>
+                  </div>
+
+                  <TerminalCanvasViewer
+                    result={asciiResult}
+                    colorMode={colorMode}
+                    theme={terminalTheme}
+                    fontSize={fontSize}
+                  />
+                </div>
               )}
+
+              {/* Raw Text Sub-tab */}
+              {viewTab === "raw" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-[var(--ink-700)]">
+                    <span>Monochrome Plain Monospace Text</span>
+                    <span className="font-mono">{asciiResult.lineCount} lines</span>
+                  </div>
+                  <textarea
+                    value={asciiResult.text}
+                    readOnly
+                    rows={18}
+                    className="w-full resize-y whitespace-pre overflow-auto rounded-2xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-4 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-[10px] outline-none"
+                    aria-label="Raw ASCII text"
+                  />
+                </div>
+              )}
+
+              {/* 1-Click Multi-Format Export Suite */}
+              <div className="space-y-3 border-t border-[var(--ink-900)]/8 pt-4">
+                <span className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-800)]">
+                  1-Click Multi-Format Export Suite
+                </span>
+
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {/* Plain Text Download */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Plain Text</span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-700">.txt</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        Unformatted monospace text file for editors or terminal cat.
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={downloadPlainText}
+                        className="flex-1 rounded-lg bg-[var(--ink-900)] py-1.5 text-center text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
+                      >
+                        Download TXT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(asciiResult.text, "txt", "Plain Text")}
+                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                        title="Copy text"
+                      >
+                        {copiedKey === "txt" ? "✓" : "Copy"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Standalone Color HTML */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Color Webpage</span>
+                        <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-mono text-blue-700 font-semibold">.html</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        Self-contained HTML file with embedded styling & colored spans.
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={downloadHtmlDoc}
+                        className="flex-1 rounded-lg bg-blue-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-blue-700"
+                      >
+                        Download HTML
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(toHtmlSnippet(asciiResult.lines, colorMode), "html", "Color HTML")}
+                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                        title="Copy HTML snippet"
+                      >
+                        {copiedKey === "html" ? "✓" : "Copy"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Rendered Image PNG */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Rendered Image</span>
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-mono text-emerald-700 font-semibold">.png</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        High-resolution canvas rasterization for Discord, X, and Reddit.
+                      </p>
+                    </div>
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={downloadPngImage}
+                        disabled={isExportingPng}
+                        className="w-full rounded-lg bg-emerald-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        {isExportingPng ? "Rendering..." : "Download PNG"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Scalable Vector SVG */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Vector Graphic</span>
+                        <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[10px] font-mono text-purple-700 font-semibold">.svg</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        Scalable text vectors with embedded font metrics for Figma/Illustrator.
+                      </p>
+                    </div>
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={downloadSvgFile}
+                        className="w-full rounded-lg bg-purple-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-purple-700"
+                      >
+                        Download SVG
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Terminal ANSI */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Terminal ANSI</span>
+                        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-mono text-amber-800 font-semibold">.ansi</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        24-bit TrueColor escape sequences for bash, zsh, and shell MOTD.
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={downloadAnsiFile}
+                        className="flex-1 rounded-lg bg-amber-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-amber-700"
+                      >
+                        Download ANSI
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(toAnsiString(asciiResult.lines), "ansi", "ANSI Code")}
+                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                        title="Copy ANSI"
+                      >
+                        {copiedKey === "ansi" ? "✓" : "Copy"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Markdown Code Block */}
+                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--ink-900)]">Markdown Snippet</span>
+                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-mono text-gray-700 font-semibold">.md</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
+                        Fenced monospace code block formatted for GitHub READMEs.
+                      </p>
+                    </div>
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy("```\n" + asciiResult.text + "\n```", "md", "Markdown Block")}
+                        className="w-full rounded-lg bg-slate-800 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-slate-700"
+                      >
+                        {copiedKey === "md" ? "✓ Copied to Clipboard!" : "Copy Markdown"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="ASCII Art" badge={`${stats.lines} lines / ${stats.characters} chars`} />
-
-            <textarea
-              value={asciiArt}
-              readOnly
-              rows={18}
-              className="mt-6 w-full resize-y whitespace-pre overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-[8px] leading-[8px] outline-none sm:text-[10px] sm:leading-[10px]"
-              aria-label="Generated ASCII art"
-              placeholder="ASCII art will appear here..."
-            />
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={copyAsciiArt}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-              >
-                Copy Art
-              </button>
-              <button
-                type="button"
-                onClick={downloadAsciiArt}
-                className="rounded-full bg-[var(--accent-gold)] px-5 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--accent-sand)]"
-              >
-                Download TXT
-              </button>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 p-10 text-center text-sm text-[var(--ink-700)]">
+              {image ? 'Click "Generate ASCII" to process the image.' : "Upload an image to preview and export ASCII art."}
             </div>
-          </ToolPanel>
-        </div>
+          )}
+        </ToolPanel>
+      </div>
     </>
   )
 }
 
-async function imageUrlToAscii(
-  url: string,
-  options: {
-    width: number
-    toneMap: string
-    invert: boolean
-    contrast: number
-  },
-) {
-  const image = await loadImage(url)
-  const aspectRatio = image.naturalHeight / image.naturalWidth
-  const outputWidth = options.width
-  const outputHeight = Math.max(1, Math.round(outputWidth * aspectRatio * 0.48))
-  const canvas = document.createElement("canvas")
-  canvas.width = outputWidth
-  canvas.height = outputHeight
+function TerminalCanvasViewer({
+  result,
+  colorMode,
+  theme,
+  fontSize,
+}: {
+  result: AsciiResult
+  colorMode: ColorMode
+  theme: TerminalTheme
+  fontSize: number
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const themeConfig = TERMINAL_THEMES[theme]
 
-  const context = canvas.getContext("2d", { willReadFrequently: true })
-  if (!context) {
-    throw new Error("Canvas is unavailable")
-  }
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || !result) return
 
-  context.drawImage(image, 0, 0, outputWidth, outputHeight)
-  const pixels = context.getImageData(0, 0, outputWidth, outputHeight).data
-  const lines: string[] = []
+    const charWidth = fontSize * 0.6
+    const charHeight = fontSize * 1.05
+    const pad = 16
 
-  for (let y = 0; y < outputHeight; y += 1) {
-    let line = ""
+    const totalWidth = Math.ceil(result.width * charWidth + pad * 2)
+    const totalHeight = Math.ceil(result.height * charHeight + pad * 2)
 
-    for (let x = 0; x < outputWidth; x += 1) {
-      const index = (y * outputWidth + x) * 4
-      const alpha = pixels[index + 3] / 255
-      const red = pixels[index]
-      const green = pixels[index + 1]
-      const blue = pixels[index + 2]
-      const brightness = (0.2126 * red + 0.7152 * green + 0.0722 * blue) * alpha + 255 * (1 - alpha)
-      const adjusted = adjustContrast(options.invert ? 255 - brightness : brightness, options.contrast)
-      const toneIndex = Math.round((adjusted / 255) * (options.toneMap.length - 1))
-      line += options.toneMap[toneIndex]
-    }
+    canvas.width = totalWidth
+    canvas.height = totalHeight
 
-    lines.push(line.trimEnd())
-  }
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
 
-  return lines.join("\n")
+    ctx.fillStyle = themeConfig.bg
+    ctx.fillRect(0, 0, totalWidth, totalHeight)
+
+    ctx.font = `${fontSize}px 'Courier New', Courier, Consolas, monospace`
+    ctx.textBaseline = "top"
+
+    result.lines.forEach((line, rowIdx) => {
+      const y = pad + rowIdx * charHeight
+      line.forEach((cell, colIdx) => {
+        if (cell.char === " " || cell.a === 0) return
+        const x = pad + colIdx * charWidth
+
+        if (colorMode === "color") {
+          ctx.fillStyle = `rgba(${cell.r}, ${cell.g}, ${cell.b}, ${cell.a})`
+        } else if (colorMode === "retro-matrix") {
+          ctx.fillStyle = "#22c55e"
+        } else if (colorMode === "retro-amber") {
+          ctx.fillStyle = "#f59e0b"
+        } else if (colorMode === "cyberpunk") {
+          const ratio = (colIdx + rowIdx) / (result.width + result.height)
+          ctx.fillStyle = ratio < 0.5 ? "#06b6d4" : "#ec4899"
+        } else {
+          ctx.fillStyle = themeConfig.text
+        }
+
+        ctx.fillText(cell.char, x, y)
+      })
+    })
+  }, [result, colorMode, theme, fontSize, themeConfig])
+
+  return (
+    <div
+      className="overflow-hidden rounded-2xl border shadow-md transition-colors"
+      style={{
+        backgroundColor: themeConfig.bg,
+        borderColor: themeConfig.border,
+      }}
+    >
+      {/* macOS Terminal Bar */}
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-500/80 inline-block" />
+          <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
+          <span className="h-2.5 w-2.5 rounded-full bg-green-500/80 inline-block" />
+          <span className="ml-2 font-mono text-[10px] text-slate-400">
+            terminal ~ {result.width}×{result.height} ({colorMode})
+          </span>
+        </div>
+        <span
+          className="rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+          style={{
+            backgroundColor: `${themeConfig.text}15`,
+            color: themeConfig.text,
+          }}
+        >
+          {themeConfig.badge}
+        </span>
+      </div>
+
+      {/* Terminal Viewport */}
+      <div className="max-h-[500px] overflow-auto p-1 scrollbar-thin">
+        <canvas ref={canvasRef} className="block select-text" />
+      </div>
+    </div>
+  )
 }
 
-function loadImage(url: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error("Image could not load"))
-    image.src = url
-  })
-}
-
-function adjustContrast(value: number, contrast: number) {
-  return Math.min(Math.max((value - 128) * contrast + 128, 0), 255)
+function sanitizeFileName(name: string) {
+  return name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_") || "ascii-art"
 }
 
 function clampNumber(value: string, min: number, max: number, fallback: number) {
   const numericValue = Number(value)
-
-  if (!Number.isFinite(numericValue)) {
-    return fallback
-  }
-
+  if (!Number.isFinite(numericValue)) return fallback
   return Math.min(Math.max(Math.floor(numericValue), min), max)
 }
 
 function clampFloat(value: string, min: number, max: number, fallback: number) {
   const numericValue = Number(value)
-
-  if (!Number.isFinite(numericValue)) {
-    return fallback
-  }
-
+  if (!Number.isFinite(numericValue)) return fallback
   return Math.min(Math.max(numericValue, min), max)
+}
+
+function formatBytes(bytes: number) {
+  if (bytes === 0) return "0 B"
+  const units = ["B", "KB", "MB", "GB"]
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  const v = bytes / 1024 ** i
+  return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`
 }
