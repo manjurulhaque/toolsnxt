@@ -17,8 +17,10 @@ type ImageItem = {
 type ConvertedImage = {
   id: string
   fileName: string
+  originalName: string
   url: string
   size: number
+  originalSize: number
   blob: Blob
 }
 
@@ -100,6 +102,17 @@ export function ImageConverterTool() {
     () => convertedImages.reduce((sum, image) => sum + image.size, 0),
     [convertedImages],
   )
+
+  const totalOriginalConvertedSize = useMemo(
+    () => convertedImages.reduce((sum, image) => sum + image.originalSize, 0),
+    [convertedImages],
+  )
+
+  const netSavingsBytes = totalOriginalConvertedSize - convertedSize
+  const netSavingsPercent =
+    totalOriginalConvertedSize > 0
+      ? Math.round((Math.abs(netSavingsBytes) / totalOriginalConvertedSize) * 100)
+      : 0
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
@@ -543,7 +556,65 @@ export function ImageConverterTool() {
           </ToolPanel>
 
           <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Converted Images" badge={`${convertedImages.length} files / ${formatBytes(convertedSize)}`} />
+            <PanelHeader
+              eyebrow="Output"
+              title="Converted Images"
+              badge={`${convertedImages.length} files / ${formatBytes(convertedSize)}${
+                convertedImages.length > 0
+                  ? netSavingsBytes > 0
+                    ? ` (-${netSavingsPercent}%)`
+                    : netSavingsBytes < 0
+                    ? ` (+${netSavingsPercent}%)`
+                    : ""
+                  : ""
+              }`}
+            />
+
+            {convertedImages.length > 0 ? (
+              <div className="mt-5 grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
+                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Original Total</span>
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    {formatBytes(totalOriginalConvertedSize)}
+                  </span>
+                </div>
+                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Converted Total</span>
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    {formatBytes(convertedSize)}
+                  </span>
+                </div>
+                <div
+                  className={`rounded-xl p-2.5 sm:p-3 border ${
+                    netSavingsBytes > 0
+                      ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+                      : netSavingsBytes < 0
+                      ? "bg-amber-50/90 border-amber-200 text-amber-950"
+                      : "bg-[var(--page-cream)]/70 border-[var(--ink-900)]/8 text-[var(--ink-900)]"
+                  }`}
+                >
+                  <span
+                    className={`block text-[11px] font-semibold ${
+                      netSavingsBytes >= 0 ? "text-emerald-800" : "text-amber-800"
+                    }`}
+                  >
+                    {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
+                  </span>
+                  <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
+                    <span className={netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"}>
+                      {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] font-medium ${
+                        netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"
+                      }`}
+                    >
+                      ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
             {convertedImages.length > 1 ? (
               <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
@@ -595,7 +666,7 @@ export function ImageConverterTool() {
 
             {convertedImages.length === 0 ? (
               <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-                Converted files will appear here with instant download and ZIP packaging.
+                Converted files will appear here with file size savings, instant download, and ZIP packaging.
               </div>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -604,7 +675,8 @@ export function ImageConverterTool() {
                     key={image.id}
                     imageUrl={image.url}
                     title={image.fileName}
-                    subtitle={formatBytes(image.size)}
+                    originalSize={image.originalSize}
+                    convertedSize={image.size}
                     actionLabel="Download"
                     onAction={() => downloadImage(image)}
                   />
@@ -621,27 +693,70 @@ function ImageCard({
   imageUrl,
   title,
   subtitle,
+  originalSize,
+  convertedSize,
   actionLabel,
   onAction,
   disabled = false,
 }: {
   imageUrl: string
   title: string
-  subtitle: string
+  subtitle?: string
+  originalSize?: number
+  convertedSize?: number
   actionLabel: string
   onAction: () => void
   disabled?: boolean
 }) {
+  let statsBadge: React.ReactNode = null
+  if (originalSize !== undefined && convertedSize !== undefined && originalSize > 0) {
+    const diff = convertedSize - originalSize
+    const percent = Math.round((Math.abs(diff) / originalSize) * 100)
+    if (diff < 0) {
+      statsBadge = (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+          <span>↓ {percent}%</span>
+          <span className="text-[10px] font-normal opacity-80">(-{formatBytes(Math.abs(diff))})</span>
+        </span>
+      )
+    } else if (diff > 0) {
+      statsBadge = (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+          <span>↑ +{percent}%</span>
+          <span className="text-[10px] font-normal opacity-80">(+{formatBytes(diff)})</span>
+        </span>
+      )
+    } else {
+      statsBadge = (
+        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+          0% change
+        </span>
+      )
+    }
+  }
+
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]">
+    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
       <div className="aspect-[4/3] bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
       </div>
       <div className="space-y-3 p-4">
         <div>
-          <p className="truncate text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+          <p className="truncate text-sm font-semibold text-[var(--ink-900)]" title={title}>
+            {title}
+          </p>
+          {originalSize !== undefined && convertedSize !== undefined ? (
+            <div className="mt-1.5 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-700)]/85">
+                <span className="line-through opacity-65">{formatBytes(originalSize)}</span>
+                <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(convertedSize)}</span>
+              </div>
+              <div>{statsBadge}</div>
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+          )}
         </div>
         <button
           type="button"
@@ -696,6 +811,8 @@ async function convertImage(
     return {
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
       fileName: `${stripExtension(file.name)}.${extension}`,
+      originalName: file.name,
+      originalSize: file.size,
       url: trackUrl(URL.createObjectURL(blob)),
       size: blob.size,
       blob,

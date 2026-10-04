@@ -8,7 +8,7 @@ const pagePath = "/image-converter"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image Converter | Convert JPG, PNG, WebP & AVIF Online"
 const pageDescription =
-  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Next-gen AVIF and lossless WebP support, batch ZIP downloads, quality control, and memory-safe processing."
+  "Convert images online to WebP, AVIF, PNG, or JPG in your browser. Real-time file size savings badges, next-gen AVIF and lossless WebP support, batch ZIP downloads, and memory-safe processing."
 
 const faqs = [
   {
@@ -95,6 +95,21 @@ const faqs = [
     question: "Can I cancel a batch conversion while it is running?",
     answer:
       "Yes. A live progress bar and Cancel button let you stop the conversion queue at any point. Any images already converted up to that moment remain available for preview and download.",
+  },
+  {
+    question: "How are file size savings and badges calculated?",
+    answer:
+      "The converter compares each converted file's final byte size against its original source file. Cards display an emerald savings badge (e.g. ↓ 68% (-1.2 MB)) when file size decreases, or an amber badge if format expansion occurs (e.g. converting a compressed JPEG into an uncompressed PNG).",
+  },
+  {
+    question: "Why does converting a JPG to PNG sometimes increase the file size?",
+    answer:
+      "JPEG uses lossy discrete cosine transform compression that discards imperceptible visual information to achieve compact file sizes. PNG is a lossless format that preserves every single pixel's exact color and alpha channel. Converting a JPG into PNG decodes the photo into raw pixels and re-saves it losslessly, which typically requires more storage bytes.",
+  },
+  {
+    question: "What does the Net Compression Summary bar show?",
+    answer:
+      "When you convert images, the summary bar displays the aggregate total of all original input files, the total size of all converted outputs, and the net overall space saved (or increased) across the entire batch.",
   },
   {
     question: "Is the converter free?",
@@ -196,17 +211,22 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Select output format",
-        text: "Choose PNG, JPG, or WebP.",
+        text: "Choose WebP, AVIF, PNG, or JPG.",
       },
       {
         "@type": "HowToStep",
         name: "Adjust settings",
-        text: "Set quality for JPG or WebP and optionally enter a maximum width.",
+        text: "Set quality for JPG, AVIF, or WebP, toggle lossless mode, and optionally enter a maximum width.",
       },
       {
         "@type": "HowToStep",
         name: "Convert with live progress",
         text: "Click Convert Images to process files sequentially with a live progress bar, crash prevention, and cancel option.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Review file size savings",
+        text: "Inspect original vs. converted file sizes, percentage reduction badges, and aggregate net compression stats.",
       },
       {
         "@type": "HowToStep",
@@ -286,12 +306,14 @@ export default function ImageConverterPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Upload images", "Choose one or more browser-readable image files."],
-                ["Select output format", "Convert to PNG, JPG, or WebP."],
-                ["Adjust quality", "Use the quality slider for JPG and WebP output."],
+                ["Select output format", "Convert to WebP, AVIF, PNG, or JPG."],
+                ["Adjust quality", "Use the quality slider for JPG, AVIF, and WebP, or toggle WebP Lossless mode."],
                 ["Resize by max width", "Optionally limit width while preserving the original aspect ratio."],
                 ["Sequential queue", "Images are processed one by one to ensure responsive UI and prevent browser OOM crashes."],
                 ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
                 ["Live progress", "An animated progress bar shows the active file, current index, and percentage."],
+                ["Size comparison", "Inspect original vs. converted file sizes with color-coded savings badges."],
+                ["Net compression stats", "View aggregate original total, converted total, and net space saved across the entire batch."],
                 ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -378,6 +400,9 @@ export default function ImageConverterPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["File size comparison", "Instant before-and-after byte size display on every converted image card."],
+                ["Savings badges", "Color-coded reduction badges showing percentage and exact byte savings (or expansion)."],
+                ["Net compression stats", "Aggregate summary bar showing original total, converted total, and net space saved across all images."],
                 ["Next-Gen AVIF output", "Export to AVIF for ultra-compact file sizes on supported browsers."],
                 ["WebP Lossless mode", "Switch between Lossy compression and Lossless mode for exact pixel fidelity."],
                 ["Sequential queue", "Converts images one by one with micro-task yields to keep the browser responsive."],
@@ -409,6 +434,7 @@ export default function ImageConverterPage() {
               <li>Adjust quality for JPG, AVIF, or WebP if needed.</li>
               <li>Enter a max width if you want to resize wider images.</li>
               <li>Click Convert Images and watch the live progress bar (you can cancel anytime).</li>
+              <li>Inspect individual size reductions and aggregate net compression statistics.</li>
               <li>Download files individually or click Download All (ZIP) to save everything at once.</li>
             </ol>
           </ToolPanel>
@@ -418,10 +444,12 @@ export default function ImageConverterPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Converted image", "The output card shows the converted file preview."],
-                ["Output format", "The file extension matches PNG, JPG, or WebP."],
-                ["File size", "Each card shows the converted file size."],
+                ["Output format", "The file extension matches WebP, AVIF, PNG, or JPG."],
+                ["Before & after size", "Each card shows the original size strikethrough next to the new converted size."],
+                ["Savings badge", "Color-coded pill indicates percentage reduction (e.g., ↓ 68%) or expansion."],
+                ["Net compression stats", "Summary bar calculates total original bytes, converted bytes, and overall savings."],
                 ["Resolution", "Resolution remains original unless max width resizes the image."],
-                ["Download option", "Each converted image has a Download button."],
+                ["Download option", "Each converted image has an individual Download button."],
                 ["ZIP package", "Download All (ZIP) packages all files into one .zip archive."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -457,19 +485,19 @@ export default function ImageConverterPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Converts images locally in the browser.</li>
-                  <li>Supports PNG, JPG, and WebP output.</li>
-                  <li>Handles multiple files in one conversion run.</li>
-                  <li>Includes previews, file sizes, quality control, and optional max-width resizing.</li>
+                  <li>Converts images locally in the browser with memory-safe buffer management.</li>
+                  <li>Supports WebP (lossy/lossless), AVIF, PNG, and JPG output formats.</li>
+                  <li>Real-time file size comparison badges and net space savings statistics.</li>
+                  <li>Sequential queue processing with cancellation and batch ZIP archiving.</li>
                 </ul>
               </div>
               <div>
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Only PNG, JPG, and WebP output formats are implemented.</li>
-                  <li>Lossy output may reduce visual quality.</li>
-                  <li>JPG output does not preserve transparency.</li>
-                  <li>Animation, metadata, and vector data are not preserved as separate features.</li>
+                  <li>AVIF output availability depends on native browser canvas encoder support.</li>
+                  <li>Lossy output may reduce visual quality at lower compression levels.</li>
+                  <li>JPG output does not preserve transparency and uses a white background.</li>
+                  <li>Animation, EXIF camera metadata, and vector data are not retained.</li>
                 </ul>
               </div>
               <div>
@@ -543,7 +571,7 @@ export default function ImageConverterPage() {
                 ["JPEG", "A widely supported lossy image format often used for photographs."],
                 ["PNG", "A lossless raster format that can support transparency."],
                 ["WebP", "A modern web image format supporting lossy and lossless compression."],
-                ["AVIF", "A modern compressed image format not provided as an output here."],
+                ["AVIF", "A modern, highly efficient compressed image format based on AV1 with transparency and wide color gamut support."],
                 ["GIF", "A palette-based image format often associated with simple animation."],
                 ["TIFF", "A flexible image format often used in scanning, publishing, and archives."],
                 ["BMP", "A bitmap image format commonly associated with Windows."],
