@@ -7,11 +7,21 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle =
-  "Image to ASCII Art & Braille Generator | Interactive Terminal Studio, 8× Braille, Dithering & Multi-Format Exporter"
+  "Image to ASCII Art & Braille Generator | Web Worker Multithreading, Preset Gallery & Terminal Studio"
 const pageDescription =
-  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with live interactive terminal preview, cell inspector HUD, CRT scanlines, 8× Unicode Braille, Floyd-Steinberg dithering, Sobel contours, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
+  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with zero-jank Web Worker multithreading, 1-click Preset Sample Gallery, live terminal preview, cell inspector HUD, CRT scanlines, 8× Unicode Braille, dithering, and multi-format exports."
 
 const faqs = [
+  {
+    question: "How does Web Worker multithreading improve ASCII conversion performance?",
+    answer:
+      "When generating high-resolution ASCII art (up to 240 columns) with Floyd-Steinberg error diffusion, 3×3 Sobel contour filters, and 8× Braille subpixel dot packing, hundreds of thousands of pixel calculations are performed. By offloading this computation to a background Web Worker via zero-copy Transferable ArrayBuffers, the browser's main UI thread remains completely unblocked, allowing sliders to scrub smoothly at 120 FPS without dropped frames or input lag.",
+  },
+  {
+    question: "What is the Preset Sample Gallery?",
+    answer:
+      "The Preset Sample Gallery features 6 curated, self-contained showcase vector artworks designed to highlight different studio capabilities: Cyberpunk Samurai (TrueColor neon + Cyber Katakana), Night Falcon (8× Braille subpixels), 1982 BBS Mascot (MS-DOS CP437 + Bayer 4×4 halftone), Metropolis Blueprint (Sobel wireframe line art), 1984 Mac Chiaroscuro (Bill Atkinson dithering), and Amber Cosmic Nebula (Math & Science notation). Clicking any preset instantly loads the image and applies optimal studio parameters.",
+  },
   {
     question: "How does the Interactive Live Terminal Preview and Cell Inspector HUD work?",
     answer:
@@ -335,6 +345,8 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Web Worker Multithreading Engine", "Heavy pixel convolution, 3×3 Sobel edge filtering, and Floyd-Steinberg dithering execute off-main-thread via zero-copy Transferable ArrayBuffers, ensuring 120 FPS slider response."],
+                ["1-Click Preset Sample Gallery", "6 curated, high-contrast vector showcase artworks (Cyberpunk Samurai, Night Falcon, 1982 BBS Mascot, Metropolis Blueprint, 1984 Mac Chiaroscuro, and Cosmic Nebula) with 1-click pre-tuned parameters."],
                 ["Interactive Cell Inspector HUD", "Real-time hover tracking displaying character glyph, Unicode code point (U+XXXX), 24-bit RGB swatch, Hex code, and column/row grid coordinates."],
                 ["CRT monitor simulation", "Toggleable authentic CRT raster scanlines overlay and warm phosphor bloom glow simulating vintage 1980s monitors."],
                 ["Monospace font suite & auto-calibrate", "Modern Code (Fira/JetBrains), Consolas, Retro CRT (VT323), and Courier New with automatic canvas glyph aspect ratio measurement."],

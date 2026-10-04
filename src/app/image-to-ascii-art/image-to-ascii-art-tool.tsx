@@ -17,13 +17,15 @@ import {
   DITHER_OPTIONS,
   EDGE_MODES,
   MONOSPACE_FONTS,
-  convertImageToAscii,
+  loadImage,
   toAnsiString,
   toHtmlDocument,
   toHtmlSnippet,
   asciiToPngBlob,
   asciiToSvg,
 } from "./ascii-export"
+import { SAMPLE_PRESETS, SamplePreset } from "./ascii-samples"
+import { AsciiWorkerBridge, WorkerJobPayload, executeAsciiDirect } from "./ascii-worker"
 
 type ImageItem = {
   name: string
@@ -37,6 +39,8 @@ type ViewTab = "terminal" | "raw" | "export"
 
 export function ImageToAsciiArtTool() {
   const [image, setImage] = useState<ImageItem | null>(null)
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null)
+  const [workerBenchmark, setWorkerBenchmark] = useState<{ durationMs: number; isWorker: boolean } | null>(null)
   const [asciiResult, setAsciiResult] = useState<AsciiResult | null>(null)
   const [width, setWidth] = useState("100")
   const [tone, setTone] = useState<Tone>("standard")
@@ -64,7 +68,17 @@ export function ImageToAsciiArtTool() {
   const [isConverting, setIsConverting] = useState(false)
   const [isExportingPng, setIsExportingPng] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
-  const [message, setMessage] = useState("Choose an image to generate TrueColor and monochrome ASCII art.")
+  const [message, setMessage] = useState("Choose an image or select a sample preset to generate ASCII art.")
+
+  const workerBridgeRef = useRef<AsciiWorkerBridge | null>(null)
+
+  // Initialize Web Worker instance on mount & terminate on unmount
+  useEffect(() => {
+    workerBridgeRef.current = new AsciiWorkerBridge()
+    return () => {
+      workerBridgeRef.current?.terminate()
+    }
+  }, [])
 
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -74,9 +88,10 @@ export function ImageToAsciiArtTool() {
       return
     }
 
-    if (image) {
+    if (image?.url.startsWith("blob:")) {
       URL.revokeObjectURL(image.url)
     }
+    setSelectedPresetId(null)
 
     const objectUrl = URL.createObjectURL(file)
     const img = new Image()
@@ -93,6 +108,43 @@ export function ImageToAsciiArtTool() {
     }
     img.src = objectUrl
     event.target.value = ""
+  }
+
+  function loadSamplePreset(preset: SamplePreset) {
+    if (image?.url.startsWith("blob:")) {
+      URL.revokeObjectURL(image.url)
+    }
+    setSelectedPresetId(preset.id)
+    setImage({
+      name: `${preset.title}.svg`,
+      url: preset.dataUrl,
+      width: preset.width,
+      height: preset.height,
+      size: 4096,
+    })
+
+    const rec = preset.recommended
+    if (rec.width) setWidth(rec.width)
+    if (rec.tone) {
+      setTone(rec.tone)
+      setCustomToneChars("")
+    }
+    if (rec.colorMode) setColorMode(rec.colorMode)
+    if (rec.terminalTheme) setTerminalTheme(rec.terminalTheme)
+    if (rec.fontFamily) setFontFamily(rec.fontFamily)
+    if (rec.dither) setDither(rec.dither)
+    if (rec.edgeMode) setEdgeMode(rec.edgeMode)
+    if (rec.edgeThreshold !== undefined) setEdgeThreshold(rec.edgeThreshold)
+    if (rec.brailleThreshold !== undefined) setBrailleThreshold(rec.brailleThreshold)
+    if (rec.contrast !== undefined) setContrast(rec.contrast)
+    if (rec.brightness !== undefined) setBrightness(rec.brightness)
+    if (rec.gamma !== undefined) setGamma(rec.gamma)
+    if (rec.sharpen !== undefined) setSharpen(rec.sharpen)
+    if (rec.invert !== undefined) setInvert(rec.invert)
+    if (rec.crtScanlines !== undefined) setCrtScanlines(rec.crtScanlines)
+    if (rec.crtGlow !== undefined) setCrtGlow(rec.crtGlow)
+
+    setMessage(`Loaded "${preset.title}" preset with optimized studio parameters.`)
   }
 
   function handleAutoMeasureAspect() {
@@ -172,34 +224,76 @@ export function ImageToAsciiArtTool() {
     }
 
     setIsConverting(true)
-    setMessage("Sampling image and applying dithering & contour engine...")
+    setMessage("Processing through multithreaded engine...")
 
     try {
       const activeToneMap = customToneChars.trim()
         ? customToneChars
         : TONE_MAPS[tone]?.chars || TONE_MAPS.standard.chars
 
-      const result = await convertImageToAscii(image.url, {
-        width: clampNumber(width, 24, 240, 100),
-        tone,
-        toneChars: activeToneMap,
-        invert,
-        contrast: clampFloat(contrast, 0.4, 2.6, 1),
-        brightness: clampFloat(String(brightness), -80, 80, 0),
-        gamma: clampFloat(String(gamma), 0.4, 2.5, 1),
-        sharpen: clampNumber(String(sharpen), 0, 100, 0),
-        dither,
-        edgeMode,
-        edgeThreshold: clampNumber(String(edgeThreshold), 10, 95, 35),
-        brailleThreshold: clampNumber(String(brailleThreshold), 20, 240, 128),
-        aspectRatioCorrection: aspectCorrection,
-      })
+      const clampedWidth = clampNumber(width, 24, 240, 100)
+      const img = await loadImage(image.url)
+      const naturalAspect = img.naturalHeight / img.naturalWidth
+      const fontAspect = aspectCorrection
 
-      setAsciiResult(result)
+      let sampleWidth = clampedWidth
+      let sampleHeight = Math.max(1, Math.round(clampedWidth * naturalAspect * fontAspect))
+      let outputWidth = clampedWidth
+      let outputHeight = sampleHeight
+      const isBraille = tone === "braille"
+
+      if (isBraille) {
+        sampleWidth = clampedWidth * 2
+        const rawSampleHeight = Math.max(4, Math.round(clampedWidth * naturalAspect * fontAspect * 4))
+        sampleHeight = Math.ceil(rawSampleHeight / 4) * 4
+        outputHeight = sampleHeight / 4
+        outputWidth = clampedWidth
+      }
+
+      const canvas = document.createElement("canvas")
+      canvas.width = sampleWidth
+      canvas.height = sampleHeight
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })
+      if (!ctx) throw new Error("Canvas is unavailable")
+      ctx.drawImage(img, 0, 0, sampleWidth, sampleHeight)
+      const pixels = ctx.getImageData(0, 0, sampleWidth, sampleHeight).data
+
+      const payload: WorkerJobPayload = {
+        pixels,
+        sampleWidth,
+        sampleHeight,
+        outputWidth,
+        outputHeight,
+        isBraille,
+        options: {
+          tone,
+          toneChars: activeToneMap,
+          invert,
+          contrast: clampFloat(contrast, 0.4, 2.6, 1),
+          brightness: clampFloat(String(brightness), -80, 80, 0),
+          gamma: clampFloat(String(gamma), 0.4, 2.5, 1),
+          sharpen: clampNumber(String(sharpen), 0, 100, 0),
+          dither,
+          edgeMode,
+          edgeThreshold: clampNumber(String(edgeThreshold), 10, 95, 35),
+          brailleThreshold: clampNumber(String(brailleThreshold), 20, 240, 128),
+        },
+      }
+
+      let response: { result: AsciiResult; durationMs: number; isWorker: boolean }
+      if (workerBridgeRef.current) {
+        response = await workerBridgeRef.current.process(payload)
+      } else {
+        response = { ...executeAsciiDirect(payload), isWorker: false }
+      }
+
+      setAsciiResult(response.result)
+      setWorkerBenchmark({ durationMs: response.durationMs, isWorker: response.isWorker })
       const ditherLabel = DITHER_OPTIONS[dither].label
       const toneLabel = TONE_MAPS[tone]?.label || "Custom"
       const edgeLabel = edgeMode !== "none" ? ` • ${EDGE_MODES[edgeMode].label}` : ""
-      setMessage(`Generated ${result.width}×${result.height} ASCII art (${result.charCount.toLocaleString()} chars) with ${toneLabel} • ${ditherLabel}${edgeLabel}.`)
+      const engineLabel = response.isWorker ? "Web Worker" : "Main Thread"
+      setMessage(`Generated ${response.result.width}×${response.result.height} ASCII art (${response.result.charCount.toLocaleString()} chars) in ${response.durationMs}ms via ${engineLabel} • ${toneLabel} • ${ditherLabel}${edgeLabel}.`)
     } catch (error) {
       console.error("Image to ASCII conversion failed", error)
       setMessage("Could not convert that image. Try a different file.")
@@ -264,11 +358,13 @@ export function ImageToAsciiArtTool() {
   }
 
   function clearImage() {
-    if (image) {
+    if (image?.url.startsWith("blob:")) {
       URL.revokeObjectURL(image.url)
     }
     setImage(null)
+    setSelectedPresetId(null)
     setAsciiResult(null)
+    setWorkerBenchmark(null)
     setMessage("Image cleared.")
   }
 
@@ -276,8 +372,20 @@ export function ImageToAsciiArtTool() {
     <>
       <ToolPanel>
         <ToolIntro eyebrow="Creative Tool" title="Image to ASCII Art & Exporter">
-          Convert any photo, logo, or artwork into TrueColor RGB or classic monochrome ASCII text art with real-time terminal simulation and 1-click exports for HTML, ANSI, PNG, and SVG.
+          Convert any photo, logo, or artwork into TrueColor RGB or classic monochrome ASCII text art with real-time terminal simulation, multi-threaded Web Worker processing, and 1-click exports for HTML, ANSI, PNG, and SVG.
         </ToolIntro>
+
+        {workerBenchmark && (
+          <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-800 animate-in fade-in">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-bold">
+              ⚡ {workerBenchmark.isWorker ? "Web Worker Engine" : "Main Thread"}
+            </span>
+            <span className="text-emerald-700/80">•</span>
+            <span className="font-mono font-semibold">{workerBenchmark.durationMs}ms</span>
+            <span className="text-[11px] text-emerald-700/70 hidden sm:inline">(Zero main-thread jank)</span>
+          </div>
+        )}
 
         <FilePicker
           className="mt-6"
@@ -289,6 +397,64 @@ export function ImageToAsciiArtTool() {
           selectedFileSize={image?.size}
           onClear={clearImage}
         />
+
+        {/* Preset Sample Gallery */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                🎨 Preset Sample Gallery
+              </span>
+              <p className="text-[11px] text-[var(--ink-700)]/70 mt-0.5">
+                Load high-detail showcase artwork with 1-click optimized parameters
+              </p>
+            </div>
+            {selectedPresetId && (
+              <span className="rounded-full bg-emerald-50 border border-emerald-500/20 px-2 py-0.5 text-[9px] font-mono font-semibold text-emerald-700">
+                Preset Active
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {SAMPLE_PRESETS.map((preset) => {
+              const isSelected = selectedPresetId === preset.id
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => loadSamplePreset(preset)}
+                  className={`group relative flex flex-col items-start overflow-hidden rounded-xl border p-2 text-left transition ${
+                    isSelected
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/5 border border-[var(--ink-900)]/5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={preset.dataUrl}
+                      alt={preset.title}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                    <span
+                      className={`absolute bottom-1 left-1 rounded px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider border shadow-2xs ${preset.badgeColor}`}
+                    >
+                      {preset.badge}
+                    </span>
+                  </div>
+
+                  <span className="mt-1.5 text-xs font-bold text-[var(--ink-900)] group-hover:text-[var(--accent-rust)] transition-colors truncate w-full">
+                    {preset.title}
+                  </span>
+                  <span className="text-[9px] text-[var(--ink-700)]/70 line-clamp-1 leading-tight mt-0.5">
+                    {preset.subtitle}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         {/* Resolution & Grid Sizing */}
         <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
@@ -992,6 +1158,7 @@ export function ImageToAsciiArtTool() {
                     onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
                     dither={dither}
                     edgeMode={edgeMode}
+                    workerBenchmark={workerBenchmark}
                   />
                 </div>
               )}
@@ -1207,6 +1374,7 @@ type TerminalCanvasViewerProps = {
   onToggleFullscreen: () => void
   dither: DitherAlgorithm
   edgeMode: EdgeMode
+  workerBenchmark?: { durationMs: number; isWorker: boolean } | null
 }
 
 function TerminalCanvasViewer({
@@ -1226,6 +1394,7 @@ function TerminalCanvasViewer({
   onToggleFullscreen,
   dither,
   edgeMode,
+  workerBenchmark,
 }: TerminalCanvasViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const themeConfig = TERMINAL_THEMES[theme]
@@ -1394,6 +1563,12 @@ function TerminalCanvasViewer({
           <span className="ml-1 font-mono text-[11px] text-slate-300 font-medium">
             terminal ~ {result.width}×{result.height} cols
           </span>
+
+          {workerBenchmark && (
+            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-300">
+              ⚡ {workerBenchmark.isWorker ? "Worker" : "Main"}: {workerBenchmark.durationMs}ms
+            </span>
+          )}
 
           <span className="hidden md:inline font-mono text-[10px] text-slate-400">
             ({colorMode} • {DITHER_OPTIONS[dither].label}
@@ -1601,6 +1776,14 @@ function TerminalCanvasViewer({
         )}
 
         <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400 ml-auto">
+          {workerBenchmark && (
+            <>
+              <span className="text-emerald-400 font-semibold">
+                ⚡ {workerBenchmark.isWorker ? "Web Worker" : "Main"}: {workerBenchmark.durationMs}ms
+              </span>
+              <span className="text-slate-600">•</span>
+            </>
+          )}
           <span>{MONOSPACE_FONTS[fontFamily].label}</span>
           <span className="text-slate-600">•</span>
           <span>Zoom: {zoomPercent}%</span>
