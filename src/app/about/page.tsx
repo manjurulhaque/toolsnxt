@@ -37,11 +37,6 @@ const STATS: LegalStat[] = [
     value: "100% Free",
     description: "No accounts, no paywalls, no subscriptions, and no trial limits.",
   },
-  {
-    label: "Standards",
-    value: "WCAG 2.1 AA",
-    description: "Designed for full screen reader and keyboard accessibility.",
-  },
 ]
 
 const TOC: TableOfContentsItem[] = [
