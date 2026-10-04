@@ -13,6 +13,33 @@ export type ColorMode = "color" | "monochrome" | "retro-matrix" | "retro-amber" 
 export type TerminalTheme = "obsidian" | "black" | "matrix" | "amber" | "paper"
 export type DitherAlgorithm = "none" | "floyd-steinberg" | "atkinson" | "bayer"
 export type EdgeMode = "none" | "sobel-overlay" | "edges-only"
+export type MonospaceFont = "modern" | "consolas" | "retro" | "courier"
+
+export const MONOSPACE_FONTS: Record<
+  MonospaceFont,
+  { label: string; family: string; desc: string }
+> = {
+  modern: {
+    label: "Modern Code",
+    family: "'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
+    desc: "Clean contemporary monospace typography",
+  },
+  consolas: {
+    label: "Consolas",
+    family: "Consolas, 'Lucida Console', Monaco, monospace",
+    desc: "Standard Windows developer terminal typeface",
+  },
+  retro: {
+    label: "Retro CRT",
+    family: "'VT323', 'Courier New', monospace",
+    desc: "Classic 1980s DEC VT100 phosphor terminal style",
+  },
+  courier: {
+    label: "Courier New",
+    family: "'Courier New', Courier, monospace",
+    desc: "Classic typewriter and unix teleprinter standard",
+  },
+}
 
 export const DITHER_OPTIONS: Record<
   DitherAlgorithm,
@@ -814,6 +841,7 @@ export function toHtmlDocument(
   title = "ASCII Art",
   bgColor = "#0f172a",
   colorMode: ColorMode = "color",
+  fontFamily = "'Courier New', Courier, Consolas, monospace",
 ): string {
   const bodyRows = toHtmlSnippet(lines, colorMode)
 
@@ -833,7 +861,7 @@ export function toHtmlDocument(
       align-items: center;
       min-height: 100vh;
       box-sizing: border-box;
-      font-family: 'Courier New', Courier, Consolas, monospace;
+      font-family: ${fontFamily};
     }
     pre {
       font-size: 11px;
@@ -856,6 +884,7 @@ export async function asciiToPngBlob(
   colorMode: ColorMode,
   bgColor: string = "#0f172a",
   fontSize: number = 14,
+  fontFamily: string = "'Courier New', Courier, Consolas, monospace",
 ): Promise<Blob> {
   const charWidth = fontSize * 0.6
   const charHeight = fontSize * 1.05
@@ -875,7 +904,7 @@ export async function asciiToPngBlob(
     ctx.fillRect(0, 0, canvas.width, canvas.height)
   }
 
-  ctx.font = `${fontSize}px 'Courier New', Courier, Consolas, monospace`
+  ctx.font = `${fontSize}px ${fontFamily}`
   ctx.textBaseline = "top"
 
   result.lines.forEach((line, rowIdx) => {
@@ -914,6 +943,7 @@ export function asciiToSvg(
   colorMode: ColorMode,
   bgColor: string = "#0f172a",
   fontSize: number = 12,
+  fontFamily: string = "Courier New, Consolas, monospace",
 ): string {
   const charWidth = fontSize * 0.6
   const charHeight = fontSize * 1.05
@@ -924,7 +954,7 @@ export function asciiToSvg(
   if (bgColor !== "transparent") {
     content += `  <rect width="100%" height="100%" fill="${bgColor}"/>\n`
   }
-  content += `  <g font-family="Courier New, Consolas, monospace" font-size="${fontSize}px" xml:space="preserve">\n`
+  content += `  <g font-family="${escapeXml(fontFamily)}" font-size="${fontSize}px" xml:space="preserve">\n`
 
   result.lines.forEach((line, rowIdx) => {
     const y = 20 + rowIdx * charHeight

@@ -7,11 +7,31 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle =
-  "Image to ASCII Art & Braille Generator | 8× Braille Matrix, Dithering, TrueColor RGB & Multi-Format Exporter"
+  "Image to ASCII Art & Braille Generator | Interactive Terminal Studio, 8× Braille, Dithering & Multi-Format Exporter"
 const pageDescription =
-  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with 8× resolution Unicode Braille dot matrices, Floyd-Steinberg and Atkinson dithering, Sobel edge detection, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
+  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with live interactive terminal preview, cell inspector HUD, CRT scanlines, 8× Unicode Braille, Floyd-Steinberg dithering, Sobel contours, and multi-format exports (TXT, HTML, ANSI, PNG, SVG)."
 
 const faqs = [
+  {
+    question: "How does the Interactive Live Terminal Preview and Cell Inspector HUD work?",
+    answer:
+      "The live terminal preview renders your ASCII art onto a high-performance canvas with interactive mouse tracking. Hovering over any character cell highlights it in real-time and populates the Cell Inspector HUD bar with the exact character glyph, Unicode code point (e.g. U+0023, U+28FF), 24-bit RGB swatch, Hex color code, perceptual luminance, and exact column/row grid coordinates.",
+  },
+  {
+    question: "How does CRT monitor simulation (Scanlines & Phosphor Bloom) work?",
+    answer:
+      "When enabled, CRT Scanlines overlays a vintage 1980s cathode-ray tube raster gradient with corner vignette over the terminal viewport, simulating physical phosphors. Phosphor Bloom applies a subtle luminous halo (canvas shadow blur) around colored text glyphs, replicating the warm glow of green, amber, or color CRT monitors without affecting export sharpness.",
+  },
+  {
+    question: "What monospace typefaces are supported and how does Font Aspect Auto-Calibration work?",
+    answer:
+      "You can choose between Modern Code (Fira Code/Cascadia/JetBrains Mono), Consolas, Retro CRT (VT323), and Courier New. Because different fonts and OS platforms render characters at different width-to-height ratios, the Auto-Calibrate button measures glyph metrics on an offscreen canvas to calculate the exact physical aspect ratio, perfectly preventing circular distortion on logos and portraits.",
+  },
+  {
+    question: "Does the generator update automatically as sliders change?",
+    answer:
+      "Yes. When the ⚡ Live Auto-Update toggle is checked, all slider adjustments (columns, contrast, brightness, gamma, sharpen, dithering, edge threshold, and aspect stretch) automatically trigger a debounced re-render (~160ms) so you can preview changes in real time. You can also uncheck it for manual generation on lower-power devices.",
+  },
   {
     question: "How does the Unicode Braille 8× Resolution Matrix work?",
     answer:
@@ -315,6 +335,11 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Interactive Cell Inspector HUD", "Real-time hover tracking displaying character glyph, Unicode code point (U+XXXX), 24-bit RGB swatch, Hex code, and column/row grid coordinates."],
+                ["CRT monitor simulation", "Toggleable authentic CRT raster scanlines overlay and warm phosphor bloom glow simulating vintage 1980s monitors."],
+                ["Monospace font suite & auto-calibrate", "Modern Code (Fira/JetBrains), Consolas, Retro CRT (VT323), and Courier New with automatic canvas glyph aspect ratio measurement."],
+                ["Razor-sharp zoom & fullscreen studio", "Native font-scaled re-rasterization up to 250% with zero blurry interpolation, plus immersive fullscreen modal view (Esc to exit)."],
+                ["⚡ Live auto-update mode", "Debounced 160ms instant re-rendering as sliders (columns, contrast, dithering, edge thresholds) are adjusted."],
                 ["8× Braille Matrix Engine", "2×4 subpixel dot packing into Unicode Braille glyphs (U+2800..U+28FF) for 8× sharper spatial detail."],
                 ["9 Extended character sets", "Standard, Detailed 70, Braille 8×, Block Shades, CP437 MS-DOS Halftone, Cyber Katakana, Math & Science, Minimalist, and Binary."],
                 ["Custom ramp & 1-click invert", "Type any custom density string, invert character ordering, or insert preset symbol sets with 1 click."],
@@ -324,8 +349,7 @@ export default function ImageToAsciiArtPage() {
                 ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
                 ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
                 ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
-                ["Interactive terminal viewer", "macOS-style terminal container with live font size scaling and selectable background themes."],
-                ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x to keep shapes and faces proportional."],
+                ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x or auto-calibrate to keep shapes and faces proportional."],
                 ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
