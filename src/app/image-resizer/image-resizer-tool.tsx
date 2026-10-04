@@ -18,6 +18,8 @@ type ImageItem = {
 type ResizedImage = {
   id: string
   fileName: string
+  originalName: string
+  originalSize: number
   url: string
   size: number
   width: number
@@ -195,6 +197,30 @@ export function ImageResizerTool() {
     () => resizedImages.reduce((sum, image) => sum + image.size, 0),
     [resizedImages],
   )
+
+  const totalOriginalSize = useMemo(
+    () => resizedImages.reduce((sum, image) => sum + image.originalSize, 0),
+    [resizedImages],
+  )
+
+  const netSavingsBytes = totalOriginalSize - outputSize
+  const netSavingsPercent =
+    totalOriginalSize > 0
+      ? Math.round((Math.abs(netSavingsBytes) / totalOriginalSize) * 100)
+      : 0
+
+  const totalInputPixels = useMemo(
+    () => resizedImages.reduce((sum, image) => sum + image.originalWidth * image.originalHeight, 0),
+    [resizedImages],
+  )
+  const totalOutputPixels = useMemo(
+    () => resizedImages.reduce((sum, image) => sum + image.width * image.height, 0),
+    [resizedImages],
+  )
+  const netPixelChangePercent =
+    totalInputPixels > 0
+      ? Math.round((Math.abs(totalInputPixels - totalOutputPixels) / totalInputPixels) * 100)
+      : 0
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
@@ -981,7 +1007,86 @@ export function ImageResizerTool() {
           </ToolPanel>
 
           <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Resized Images" badge={`${resizedImages.length} files / ${formatBytes(outputSize)}`} />
+            <PanelHeader
+              eyebrow="Output"
+              title="Resized Images"
+              badge={`${resizedImages.length} files / ${formatBytes(outputSize)}${
+                resizedImages.length > 0
+                  ? netSavingsBytes > 0
+                    ? ` (-${netSavingsPercent}%)`
+                    : netSavingsBytes < 0
+                    ? ` (+${netSavingsPercent}%)`
+                    : ""
+                  : ""
+              }`}
+            />
+
+            {resizedImages.length > 0 ? (
+              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
+                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Original Total</span>
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    {formatBytes(totalOriginalSize)}
+                  </span>
+                </div>
+                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Resized Total</span>
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    {formatBytes(outputSize)}
+                  </span>
+                </div>
+                <div
+                  className={`rounded-xl p-2.5 sm:p-3 border ${
+                    netSavingsBytes > 0
+                      ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+                      : netSavingsBytes < 0
+                      ? "bg-amber-50/90 border-amber-200 text-amber-950"
+                      : "bg-[var(--page-cream)]/70 border-[var(--ink-900)]/8 text-[var(--ink-900)]"
+                  }`}
+                >
+                  <span
+                    className={`block text-[11px] font-semibold ${
+                      netSavingsBytes >= 0 ? "text-emerald-800" : "text-amber-800"
+                    }`}
+                  >
+                    {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
+                  </span>
+                  <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
+                    <span className={netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"}>
+                      {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] font-medium ${
+                        netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"
+                      }`}
+                    >
+                      ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
+                    </span>
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Pixel Delta</span>
+                  <span className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    <span
+                      className={
+                        totalOutputPixels < totalInputPixels
+                          ? "text-emerald-700 font-bold"
+                          : totalOutputPixels > totalInputPixels
+                          ? "text-amber-700 font-bold"
+                          : ""
+                      }
+                    >
+                      {totalOutputPixels < totalInputPixels
+                        ? `↓ -${netPixelChangePercent}%`
+                        : totalOutputPixels > totalInputPixels
+                        ? `↑ +${netPixelChangePercent}%`
+                        : "0%"}
+                    </span>
+                    <span className="text-[10px] text-[var(--ink-700)]/70 font-normal">pixels</span>
+                  </span>
+                </div>
+              </div>
+            ) : null}
 
             {resizedImages.length > 0 ? (
               <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
@@ -1036,22 +1141,39 @@ export function ImageResizerTool() {
 
             {resizedImages.length === 0 ? (
               <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-                Resized files will appear here with download buttons.
+                Resized files will appear here with dimension badges, file size savings, and instant download.
               </div>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {resizedImages.map((image) => (
-                  <ImageCard
-                    key={image.id}
-                    imageUrl={image.url}
-                    title={image.fileName}
-                    subtitle={`${image.originalWidth}×${image.originalHeight} → ${image.width}×${image.height} / ${formatBytes(image.size)}`}
-                    badge={image.scalePercent ? `${image.scalePercent}%` : `${image.width}×${image.height}`}
-                    actionLabel="Download"
-                    onAction={() => downloadImage(image)}
-                    disabled={isResizing}
-                  />
-                ))}
+                {resizedImages.map((image) => {
+                  const origPixels = image.originalWidth * image.originalHeight
+                  const newPixels = image.width * image.height
+                  const pixelDiff = newPixels - origPixels
+                  const pixelPercent = origPixels > 0 ? Math.round((Math.abs(pixelDiff) / origPixels) * 100) : 0
+                  const dimensionBadge =
+                    newPixels < origPixels
+                      ? `↓ -${pixelPercent}% px`
+                      : newPixels > origPixels
+                      ? `↑ +${pixelPercent}% px`
+                      : "1:1 px"
+
+                  return (
+                    <ImageCard
+                      key={image.id}
+                      imageUrl={image.url}
+                      title={image.fileName}
+                      badge={image.scalePercent ? `${image.scalePercent}%` : `${image.width}×${image.height}`}
+                      dimensionBadge={dimensionBadge}
+                      originalDimensions={{ width: image.originalWidth, height: image.originalHeight }}
+                      resizedDimensions={{ width: image.width, height: image.height }}
+                      originalSize={image.originalSize}
+                      resizedSize={image.size}
+                      actionLabel="Download"
+                      onAction={() => downloadImage(image)}
+                      disabled={isResizing}
+                    />
+                  )
+                })}
               </div>
             )}
           </ToolPanel>
@@ -1065,23 +1187,65 @@ function ImageCard({
   title,
   subtitle,
   badge,
+  dimensionBadge,
+  originalDimensions,
+  resizedDimensions,
+  originalSize,
+  resizedSize,
   actionLabel,
   onAction,
   disabled = false,
 }: {
   imageUrl: string
   title: string
-  subtitle: string
+  subtitle?: string
   badge?: string
+  dimensionBadge?: string
+  originalDimensions?: { width: number; height: number }
+  resizedDimensions?: { width: number; height: number }
+  originalSize?: number
+  resizedSize?: number
   actionLabel: string
   onAction: () => void
   disabled?: boolean
 }) {
+  let statsBadge: React.ReactNode = null
+  if (originalSize !== undefined && resizedSize !== undefined && originalSize > 0) {
+    const diff = resizedSize - originalSize
+    const percent = Math.round((Math.abs(diff) / originalSize) * 100)
+    if (diff < 0) {
+      statsBadge = (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+          <span>↓ -{percent}%</span>
+          <span className="text-[10px] font-normal opacity-80">(-{formatBytes(Math.abs(diff))})</span>
+        </span>
+      )
+    } else if (diff > 0) {
+      statsBadge = (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+          <span>↑ +{percent}%</span>
+          <span className="text-[10px] font-normal opacity-80">(+{formatBytes(diff)})</span>
+        </span>
+      )
+    } else {
+      statsBadge = (
+        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+          0% size change
+        </span>
+      )
+    }
+  }
+
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]">
+    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
       <div className="relative aspect-[4/3] bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
+        {dimensionBadge ? (
+          <span className="absolute top-2.5 left-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
+            {dimensionBadge}
+          </span>
+        ) : null}
         {badge ? (
           <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--ink-900)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
             {badge}
@@ -1090,8 +1254,32 @@ function ImageCard({
       </div>
       <div className="space-y-3 p-4">
         <div>
-          <p className="truncate text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+          <p className="truncate text-sm font-semibold text-[var(--ink-900)]" title={title}>
+            {title}
+          </p>
+
+          {originalDimensions && resizedDimensions ? (
+            <div className="mt-2 space-y-1.5 border-t border-[var(--ink-900)]/6 pt-2">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-[var(--ink-700)]/75">
+                  {originalDimensions.width}×{originalDimensions.height}
+                </span>
+                <span className="text-[var(--accent-rust)] font-bold">→</span>
+                <span className="font-semibold text-[var(--ink-900)]">
+                  {resizedDimensions.width}×{resizedDimensions.height}
+                </span>
+              </div>
+              {originalSize !== undefined && resizedSize !== undefined ? (
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-700)]/85 pt-0.5">
+                  <span className="line-through opacity-65">{formatBytes(originalSize)}</span>
+                  <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(resizedSize)}</span>
+                </div>
+              ) : null}
+              {statsBadge ? <div className="pt-0.5">{statsBadge}</div> : null}
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+          )}
         </div>
         <button
           type="button"
@@ -1189,6 +1377,8 @@ async function resizeImage({
     return {
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
       fileName: outFileName,
+      originalName: file.name,
+      originalSize: file.size,
       url: trackUrl(URL.createObjectURL(blob)),
       size: blob.size,
       width: finalWidth,

@@ -150,6 +150,16 @@ const faqs = [
     answer:
       "Downloading multiple files individually often triggers browser security prompts asking for permission to download multiple files, or can cause missed files. A single ZIP archive downloads cleanly in one click and preserves organized filenames without collisions.",
   },
+  {
+    question: "How are the dimension and file size comparisons calculated?",
+    answer:
+      "The tool compares the original uncompressed pixel dimensions and original file size against the resized canvas dimensions and exported file size. It displays live percentage badges (e.g. ↓ -75% px, ↓ -82% size) on each card and summarizes overall net bandwidth and storage savings in a top-level stats dashboard.",
+  },
+  {
+    question: "Can resizing an image increase its file size?",
+    answer:
+      "Yes, upscaling pixel dimensions or converting a highly compressed JPEG into a lossless PNG can occasionally increase file size. The resizer alerts you with clear visual delta badges (↑ +% in amber) so you always know the exact impact on file size.",
+  },
 ]
 
 const jsonLd = [
@@ -415,6 +425,8 @@ export default function ImageResizerPage() {
                 ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
                 ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
                 ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
+                ["Dimension & size comparison badges", "Per-card visual deltas for pixel count and file size with strike-through original sizes and color-coded savings badges."],
+                ["Net compression & storage stats", "Dashboard summary of total input vs output size, net space saved, and overall pixel density change."],
                 ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
                 ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
                 ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
@@ -450,10 +462,10 @@ export default function ImageResizerPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Resized image", "The output card shows the resized image preview."],
-                ["Width and height", "The subtitle shows original dimensions transforming into final dimensions."],
-                ["Scale badge", "Top-right badge clearly displays the applied percentage or final pixel dimensions."],
-                ["File size", "Input and output badges show total file sizes; each output card shows its size."],
-                ["Output format", "The downloaded file extension matches PNG, JPG, or WebP."],
+                ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
+                ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
+                ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
+                ["Output format", "The downloaded file extension matches PNG, JPG, WebP, or AVIF."],
                 ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
@@ -495,6 +507,8 @@ export default function ImageResizerPage() {
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
                   <li>Live progress bar with current item count, filename, and percentage.</li>
                   <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Instant dimension and file size comparison badges with color-coded reduction percentages.</li>
+                  <li>Comprehensive net space savings dashboard tracking total storage saved across batch operations.</li>
                   <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>
                   <li>WebP Lossless mode preserves 100% pixel fidelity while saving ~26% file size compared to PNG.</li>
                   <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
