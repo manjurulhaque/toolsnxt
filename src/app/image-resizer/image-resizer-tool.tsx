@@ -1,7 +1,7 @@
 "use client"
 
 import { FilePicker, NumberField } from "@/components/form-controls"
-import { ChangeEvent, useMemo, useState } from "react"
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp"
@@ -20,6 +20,13 @@ type ResizedImage = {
   size: number
   width: number
   height: number
+}
+
+type ProgressState = {
+  current: number
+  total: number
+  percent: number
+  activeName: string
 }
 
 const formatOptions: Array<{ label: string; value: OutputFormat; extension: string }> = [
@@ -46,7 +53,29 @@ export function ImageResizerTool() {
   const [quality, setQuality] = useState(0.9)
   const [background, setBackground] = useState("#ffffff")
   const [isResizing, setIsResizing] = useState(false)
+  const [progress, setProgress] = useState<ProgressState | null>(null)
   const [message, setMessage] = useState("Choose images, set a size, then resize them locally.")
+
+  const activeUrlsRef = useRef<Set<string>>(new Set())
+  const abortRef = useRef(false)
+
+  function trackUrl(url: string) {
+    activeUrlsRef.current.add(url)
+    return url
+  }
+
+  function revokeUrl(url: string) {
+    activeUrlsRef.current.delete(url)
+    URL.revokeObjectURL(url)
+  }
+
+  useEffect(() => {
+    const urls = activeUrlsRef.current
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      urls.clear()
+    }
+  }, [])
 
   const selectedSize = useMemo(
     () => images.reduce((sum, image) => sum + image.file.size, 0),
@@ -70,7 +99,7 @@ export function ImageResizerTool() {
     const nextImages = selectedFiles.map((file) => ({
       id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
       file,
-      url: URL.createObjectURL(file),
+      url: trackUrl(URL.createObjectURL(file)),
     }))
 
     setImages((currentImages) => [...currentImages, ...nextImages])
@@ -83,7 +112,7 @@ export function ImageResizerTool() {
     setImages((currentImages) => {
       const image = currentImages.find((item) => item.id === id)
       if (image) {
-        URL.revokeObjectURL(image.url)
+        revokeUrl(image.url)
       }
 
       return currentImages.filter((item) => item.id !== id)
@@ -92,7 +121,7 @@ export function ImageResizerTool() {
   }
 
   function clearImages() {
-    images.forEach((image) => URL.revokeObjectURL(image.url))
+    images.forEach((image) => revokeUrl(image.url))
     setImages([])
     clearResizedImages()
     setMessage("Selection cleared.")
@@ -100,7 +129,7 @@ export function ImageResizerTool() {
 
   function clearResizedImages() {
     setResizedImages((currentImages) => {
-      currentImages.forEach((image) => URL.revokeObjectURL(image.url))
+      currentImages.forEach((image) => revokeUrl(image.url))
       return []
     })
   }
@@ -143,6 +172,11 @@ export function ImageResizerTool() {
     clearResizedImages()
   }
 
+  function cancelResizing() {
+    abortRef.current = true
+    setMessage("Stopping resizing queue...")
+  }
+
   async function resizeImages() {
     const targetWidth = parseSize(width)
     const targetHeight = parseSize(height)
@@ -157,15 +191,52 @@ export function ImageResizerTool() {
       return
     }
 
+    abortRef.current = false
     setIsResizing(true)
-    setMessage("Resizing images...")
     clearResizedImages()
+
+    const total = images.length
+    const results: ResizedImage[] = []
+    let failedCount = 0
+
+    setProgress({
+      current: 1,
+      total,
+      percent: 0,
+      activeName: images[0]?.file.name ?? "",
+    })
+    setMessage(`Starting sequential resizing for ${total} image${total === 1 ? "" : "s"}...`)
 
     try {
       const selectedFormat = formatOptions.find((format) => format.value === outputFormat) ?? formatOptions[0]
-      const nextImages = await Promise.all(
-        images.map((image) =>
-          resizeImage(
+
+      for (let i = 0; i < total; i++) {
+        if (abortRef.current) {
+          setMessage(`Resizing stopped by user. ${results.length} of ${total} images resized.`)
+          break
+        }
+
+        const image = images[i]
+        const currentNum = i + 1
+        const percent = Math.round((i / total) * 100)
+
+        setProgress({
+          current: currentNum,
+          total,
+          percent,
+          activeName: image.file.name,
+        })
+
+        // Yield execution to browser main thread so UI stays 100% responsive and cancel clicks register immediately
+        await new Promise((resolve) => setTimeout(resolve, 0))
+
+        if (abortRef.current) {
+          setMessage(`Resizing stopped by user. ${results.length} of ${total} images resized.`)
+          break
+        }
+
+        try {
+          const resized = await resizeImage(
             image.file,
             targetWidth,
             targetHeight,
@@ -174,17 +245,42 @@ export function ImageResizerTool() {
             selectedFormat.extension,
             quality,
             background,
-          ),
-        ),
-      )
+            trackUrl,
+          )
+          results.push(resized)
+          // Live progressive update so resized images appear as soon as each finishes
+          setResizedImages([...results])
+        } catch (err) {
+          failedCount++
+          console.warn(`Failed to resize image ${image.file.name}:`, err)
+        }
 
-      setResizedImages(nextImages)
-      setMessage(`${nextImages.length} image${nextImages.length === 1 ? "" : "s"} resized.`)
+        const completedPercent = Math.round((currentNum / total) * 100)
+        setProgress({
+          current: currentNum,
+          total,
+          percent: completedPercent,
+          activeName: image.file.name,
+        })
+      }
+
+      if (!abortRef.current) {
+        if (failedCount > 0) {
+          setMessage(
+            `Resized ${results.length} of ${total} images. (${failedCount} file${failedCount === 1 ? "" : "s"} could not be decoded).`,
+          )
+        } else {
+          setMessage(
+            `Successfully resized all ${results.length} image${results.length === 1 ? "" : "s"}. Ready to download!`,
+          )
+        }
+      }
     } catch (error) {
       console.error("Image resize failed", error)
       setMessage("Something went wrong while resizing. Try a different image file.")
     } finally {
       setIsResizing(false)
+      setProgress(null)
     }
   }
 
@@ -192,11 +288,18 @@ export function ImageResizerTool() {
     const link = document.createElement("a")
     link.href = image.url
     link.download = image.fileName
+    document.body.appendChild(link)
     link.click()
+    link.remove()
   }
 
   function downloadAll() {
-    resizedImages.forEach((image) => downloadImage(image))
+    if (resizedImages.length === 0) return
+    resizedImages.forEach((image, index) => {
+      setTimeout(() => {
+        downloadImage(image)
+      }, index * 200)
+    })
   }
 
   return (
@@ -321,14 +424,24 @@ export function ImageResizerTool() {
           ) : null}
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={resizeImages}
-              disabled={images.length === 0 || isResizing}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isResizing ? "Resizing..." : "Resize Images"}
-            </button>
+            {isResizing ? (
+              <button
+                type="button"
+                onClick={cancelResizing}
+                className="rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
+              >
+                Cancel Resizing ({progress?.percent ?? 0}%)
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={resizeImages}
+                disabled={images.length === 0}
+                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Resize Images
+              </button>
+            )}
             <button
               type="button"
               onClick={clearImages}
@@ -338,6 +451,27 @@ export function ImageResizerTool() {
               Clear
             </button>
           </div>
+
+          {isResizing && progress ? (
+            <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm animate-in fade-in duration-200">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-900)]">
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 rounded-full bg-[var(--accent-rust)] animate-ping" />
+                  Resizing {progress.current} of {progress.total}
+                </span>
+                <span className="font-mono text-[var(--accent-rust)]">{progress.percent}%</span>
+              </div>
+              <p className="mt-1.5 truncate text-xs text-[var(--ink-700)]/75">
+                {progress.activeName}
+              </p>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--ink-900)]/8">
+                <div
+                  className="h-full rounded-full bg-[var(--accent-rust)] transition-all duration-300 ease-out"
+                  style={{ width: `${progress.percent}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
 
           <div role="status" aria-live="polite">
             <InfoBox className="mt-6">{message}</InfoBox>
@@ -376,7 +510,8 @@ export function ImageResizerTool() {
               <button
                 type="button"
                 onClick={downloadAll}
-                className="mt-5 rounded-full bg-[var(--accent-gold)] px-5 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--accent-sand)]"
+                disabled={isResizing}
+                className="mt-5 rounded-full bg-[var(--accent-gold)] px-5 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--accent-sand)] disabled:opacity-40"
               >
                 Download All
               </button>
@@ -396,6 +531,7 @@ export function ImageResizerTool() {
                     subtitle={`${image.width} x ${image.height} / ${formatBytes(image.size)}`}
                     actionLabel="Download"
                     onAction={() => downloadImage(image)}
+                    disabled={isResizing}
                   />
                 ))}
               </div>
@@ -454,40 +590,55 @@ async function resizeImage(
   extension: string,
   quality: number,
   background: string,
+  trackUrl: (url: string) => string,
 ): Promise<ResizedImage> {
-  const bitmap = await createImageBitmap(file)
-  const canvas = document.createElement("canvas")
-  canvas.width = targetWidth
-  canvas.height = targetHeight
+  let bitmap: ImageBitmap | null = null
+  let canvas: HTMLCanvasElement | null = null
 
-  const context = canvas.getContext("2d")
-  if (!context) {
-    throw new Error("Canvas is unavailable")
-  }
+  try {
+    bitmap = await createImageBitmap(file)
+    canvas = document.createElement("canvas")
+    canvas.width = targetWidth
+    canvas.height = targetHeight
 
-  if (resizeMode === "contain" || outputFormat === "image/jpeg") {
-    context.fillStyle = background
-    context.fillRect(0, 0, targetWidth, targetHeight)
-  } else {
-    context.clearRect(0, 0, targetWidth, targetHeight)
-  }
+    const context = canvas.getContext("2d", { willReadFrequently: false })
+    if (!context) {
+      throw new Error("Canvas is unavailable")
+    }
 
-  context.imageSmoothingEnabled = true
-  context.imageSmoothingQuality = "high"
+    if (resizeMode === "contain" || outputFormat === "image/jpeg") {
+      context.fillStyle = background
+      context.fillRect(0, 0, targetWidth, targetHeight)
+    } else {
+      context.clearRect(0, 0, targetWidth, targetHeight)
+    }
 
-  const drawBox = getDrawBox(bitmap.width, bitmap.height, targetWidth, targetHeight, resizeMode)
-  context.drawImage(bitmap, drawBox.x, drawBox.y, drawBox.width, drawBox.height)
-  bitmap.close()
+    context.imageSmoothingEnabled = true
+    context.imageSmoothingQuality = "high"
 
-  const blob = await canvasToBlob(canvas, outputFormat, quality)
+    const drawBox = getDrawBox(bitmap.width, bitmap.height, targetWidth, targetHeight, resizeMode)
+    context.drawImage(bitmap, drawBox.x, drawBox.y, drawBox.width, drawBox.height)
+    bitmap.close()
+    bitmap = null
 
-  return {
-    id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
-    fileName: `${stripExtension(file.name)}-${targetWidth}x${targetHeight}.${extension}`,
-    url: URL.createObjectURL(blob),
-    size: blob.size,
-    width: targetWidth,
-    height: targetHeight,
+    const blob = await canvasToBlob(canvas, outputFormat, quality)
+
+    return {
+      id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
+      fileName: `${stripExtension(file.name)}-${targetWidth}x${targetHeight}.${extension}`,
+      url: trackUrl(URL.createObjectURL(blob)),
+      size: blob.size,
+      width: targetWidth,
+      height: targetHeight,
+    }
+  } finally {
+    if (bitmap) {
+      bitmap.close()
+    }
+    if (canvas) {
+      canvas.width = 0
+      canvas.height = 0
+    }
   }
 }
 

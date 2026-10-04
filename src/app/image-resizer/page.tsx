@@ -95,6 +95,21 @@ const faqs = [
     answer:
       "Upscaling spreads existing pixels over a larger area. Smoothing can reduce jagged edges, but it cannot add real source detail.",
   },
+  {
+    question: "How does the sequential processing queue prevent browser crashes?",
+    answer:
+      "Unlike traditional tools that process all images simultaneously with Promise.all and overwhelm device RAM/GPU, our sequential queue processes one image at a time, yields to the browser main thread via micro-tasks, and frees memory immediately after each image.",
+  },
+  {
+    question: "Can I stop or cancel resizing while it is running?",
+    answer:
+      "Yes. Click the Cancel Resizing button at any point during a batch. The process stops immediately without freezing your browser, and all images resized up to that moment remain available for preview and download.",
+  },
+  {
+    question: "How does memory safety prevent browser tabs from running out of memory?",
+    answer:
+      "Every canvas buffer and ImageBitmap is explicitly closed and zeroed in a try...finally block, and object URLs are actively tracked and revoked on removal or component unmount to eliminate memory leaks.",
+  },
 ]
 
 const jsonLd = [
@@ -181,7 +196,7 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Resize",
-        text: "Click Resize Images to generate resized files.",
+        text: "Click Resize Images to run the sequential processing queue with a live animated progress bar and instant cancellation support.",
       },
       {
         "@type": "HowToStep",
@@ -357,6 +372,9 @@ export default function ImageResizerPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Batch resizing", "Resize multiple selected images with the same settings."],
+                ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
+                ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
+                ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
                 ["Custom dimensions", "Set exact width and height values."],
                 ["Preset dimensions", "Quickly apply common avatar, social, HD, and square sizes."],
                 ["Resize modes", "Choose contain, cover, or stretch."],
@@ -379,7 +397,8 @@ export default function ImageResizerPage() {
               <li>Keep aspect ratio locked while editing dimensions if you want proportional values.</li>
               <li>Select contain, cover, or stretch mode.</li>
               <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
-              <li>Click Resize Images, preview the outputs, and download them.</li>
+              <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
+              <li>Preview the outputs and download individual images or use Download All.</li>
             </ol>
           </ToolPanel>
 
@@ -427,8 +446,12 @@ export default function ImageResizerPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Resize images locally in the browser.</li>
-                  <li>Apply the same settings to multiple images.</li>
+                  <li>Resize images locally in the browser with total privacy.</li>
+                  <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
+                  <li>Live progress bar with current item count, filename, and percentage.</li>
+                  <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
+                  <li>Apply consistent dimensions across multiple images simultaneously.</li>
                   <li>Choose exact dimensions, presets, output format, mode, quality, and background.</li>
                   <li>Preview and download resized images without installing desktop software.</li>
                 </ul>
