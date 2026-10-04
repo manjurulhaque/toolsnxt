@@ -21,31 +21,31 @@ export type ScalingOption = {
 export const SCALING_ALGORITHMS: ScalingOption[] = [
   {
     id: "bicubic",
-    label: "Bicubic (Smooth)",
+    label: "Bicubic Smooth",
     badge: "High Quality",
     summary: "Smooth cubic spline interpolation. Blends gradients and skin tones seamlessly.",
-    bestFor: "Photos, portraits & natural scenery",
+    bestFor: "Photos, portraits & natural gradients",
   },
   {
     id: "lanczos",
     label: "Lanczos Stepped",
     badge: "Ultra-Sharp",
     summary: "Iterative 50% multi-pass downscaling. Eliminates moiré and preserves crisp textures.",
-    bestFor: "Downscaling high-res camera photos",
+    bestFor: "Downscaling high-res photos & textures",
   },
   {
     id: "bilinear",
-    label: "Bilinear (Medium)",
+    label: "Bilinear",
     badge: "Balanced",
     summary: "Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced.",
-    bestFor: "General web graphics & illustrations",
+    bestFor: "Standard web graphics & illustrations",
   },
   {
     id: "nearest",
     label: "Nearest Neighbor",
-    badge: "Pixel Art / Crisp",
+    badge: "Pixel Art",
     summary: "Zero smoothing or blur. Keeps sharp, crisp pixel-perfect boundaries.",
-    bestFor: "Pixel art, retro games, UI & favicons",
+    bestFor: "Zero blur for sprites, UI & favicons",
   },
 ]
 
@@ -864,16 +864,16 @@ export function ImageResizerTool() {
 
           {/* Resampling Quality / Scaling Algorithm */}
           <div className="mt-6">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
                 Resampling Algorithm
               </span>
-              <span className="text-[11px] font-medium text-[var(--accent-rust)]">
+              <span className="shrink-0 text-[11px] font-medium text-[var(--accent-rust)]">
                 {SCALING_ALGORITHMS.find((a) => a.id === scalingAlgorithm)?.badge}
               </span>
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {SCALING_ALGORITHMS.map((algo) => {
                 const isSelected = scalingAlgorithm === algo.id
                 return (
@@ -885,18 +885,18 @@ export function ImageResizerTool() {
                       clearResizedImages()
                     }}
                     disabled={isResizing}
-                    className={`flex flex-col items-start rounded-2xl border p-2.5 text-left transition ${
+                    className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)]/30 shadow-xs"
+                        ? "border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)]/25 shadow-xs"
                         : "border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 hover:bg-white hover:border-[var(--ink-900)]/20"
                     }`}
                   >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-bold text-[var(--ink-900)]">
+                    <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                      <span className="truncate text-xs font-bold text-[var(--ink-900)]" title={algo.label}>
                         {algo.label}
                       </span>
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           isSelected
                             ? "bg-[var(--accent-rust)] text-white"
                             : algo.id === "nearest"
@@ -909,7 +909,7 @@ export function ImageResizerTool() {
                         {algo.badge}
                       </span>
                     </div>
-                    <p className="mt-1 text-[10px] leading-tight text-[var(--ink-700)] line-clamp-2">
+                    <p className="mt-1 text-[11px] leading-snug text-[var(--ink-700)] break-words">
                       {algo.bestFor}
                     </p>
                   </button>
@@ -918,26 +918,34 @@ export function ImageResizerTool() {
             </div>
 
             {/* Informative Tip based on active algorithm */}
-            <div className="mt-2.5 rounded-xl border border-[var(--ink-900)]/8 bg-white/70 px-3 py-2 text-[11px] text-[var(--ink-700)]">
+            <div className="mt-2.5 rounded-xl border border-[var(--ink-900)]/8 bg-white/70 p-3 text-[11px] text-[var(--ink-700)]">
               {scalingAlgorithm === "nearest" ? (
-                <div className="flex items-start gap-1.5 text-purple-950">
-                  <span className="font-bold shrink-0">✨ Nearest Neighbor:</span>
-                  <span>Disables interpolation blur completely. Upscales or downscales with hard, razor-sharp pixel edges for pixel art, retro sprites, UI screenshots, and favicons.</span>
+                <div className="flex items-start gap-2 min-w-0">
+                  <span className="font-bold shrink-0 text-purple-950">✨ Nearest Neighbor:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-purple-950">
+                    Disables interpolation blur completely. Preserves crisp, pixel-perfect boundaries for pixel art, retro sprites, UI screenshots, and favicons.
+                  </span>
                 </div>
               ) : scalingAlgorithm === "lanczos" ? (
-                <div className="flex items-start gap-1.5 text-blue-950">
-                  <span className="font-bold shrink-0">⚡ Lanczos Stepped:</span>
-                  <span>Iterative 50% multi-pass downscaling. Eliminates moiré patterns, texture shimmer, and downsampling blur on high-resolution camera photos.</span>
+                <div className="flex items-start gap-2 min-w-0">
+                  <span className="font-bold shrink-0 text-blue-950">⚡ Lanczos Stepped:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-blue-950">
+                    Iterative 50% multi-pass downscaling. Eliminates moiré patterns and texture shimmer when downscaling high-resolution camera photos.
+                  </span>
                 </div>
               ) : scalingAlgorithm === "bicubic" ? (
-                <div className="flex items-start gap-1.5 text-[var(--ink-900)]">
-                  <span className="font-bold shrink-0">✦ Bicubic Smooth:</span>
-                  <span>Calculates 4×4 pixel neighborhood curves. Ideal for portraits, natural landscapes, smooth color gradients, and general web publishing.</span>
+                <div className="flex items-start gap-2 min-w-0">
+                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bicubic Smooth:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                    Calculates 4×4 pixel neighborhood curves. Ideal for portraits, natural landscapes, smooth gradients, and general web publishing.
+                  </span>
                 </div>
               ) : (
-                <div className="flex items-start gap-1.5 text-[var(--ink-900)]">
-                  <span className="font-bold shrink-0">✦ Bilinear Medium:</span>
-                  <span>Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced for simple illustrations and diagrams.</span>
+                <div className="flex items-start gap-2 min-w-0">
+                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bilinear Medium:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                    Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced for simple illustrations and diagrams.
+                  </span>
                 </div>
               )}
             </div>
@@ -2062,7 +2070,7 @@ function ComparisonModal({
             )}
             <span className="text-[var(--ink-700)]/40 hidden sm:inline">|</span>
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-[11px] border ${
+              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-semibold text-[11px] border ${
                 image.scalingAlgorithm === "nearest"
                   ? "bg-purple-100 text-purple-900 border-purple-300"
                   : image.scalingAlgorithm === "lanczos"
@@ -2071,11 +2079,11 @@ function ComparisonModal({
               }`}
             >
               {image.scalingAlgorithm === "nearest"
-                ? "Nearest Neighbor (Pixel-Perfect)"
+                ? "Nearest Neighbor"
                 : image.scalingAlgorithm === "lanczos"
-                ? "Lanczos Stepped (Sharp)"
+                ? "Lanczos Stepped"
                 : image.scalingAlgorithm === "bilinear"
-                ? "Bilinear Medium"
+                ? "Bilinear"
                 : "Bicubic Smooth"}
             </span>
           </div>
