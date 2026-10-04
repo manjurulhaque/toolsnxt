@@ -18,6 +18,7 @@ interface RealWorldMockupsProps {
   zoom?: number
   panX?: number
   panY?: number
+  containerStyle?: CSSProperties
 }
 
 export function RealWorldMockups({
@@ -31,6 +32,7 @@ export function RealWorldMockups({
   zoom = 1,
   panX = 50,
   panY = 50,
+  containerStyle,
 }: RealWorldMockupsProps) {
   const [mode, setMode] = useState<MockupMode>("browser")
   const [theme, setTheme] = useState<MockupTheme>("light")
@@ -215,6 +217,7 @@ export function RealWorldMockups({
             domain={cleanDomain}
             theme={theme}
             imageStyle={previewFrameStyle}
+            containerStyle={!hasGenerated ? containerStyle : undefined}
           />
         )}
 
@@ -223,6 +226,7 @@ export function RealWorldMockups({
             iconUrl={activeAppleIconUrl}
             shortName={displayShortName}
             imageStyle={previewFrameStyle}
+            containerStyle={!hasGenerated ? containerStyle : undefined}
           />
         )}
 
@@ -234,6 +238,7 @@ export function RealWorldMockups({
             theme={theme}
             device={serpDevice}
             imageStyle={previewFrameStyle}
+            containerStyle={!hasGenerated ? containerStyle : undefined}
           />
         )}
 
@@ -244,6 +249,7 @@ export function RealWorldMockups({
             domain={cleanDomain}
             theme={theme}
             imageStyle={previewFrameStyle}
+            containerStyle={!hasGenerated ? containerStyle : undefined}
           />
         )}
       </div>
@@ -269,9 +275,10 @@ interface BrowserTabMockupProps {
   domain: string
   theme: MockupTheme
   imageStyle?: CSSProperties
+  containerStyle?: CSSProperties
 }
 
-function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle }: BrowserTabMockupProps) {
+function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle, containerStyle }: BrowserTabMockupProps) {
   const isDark = theme === "dark"
 
   const bgWindow = isDark ? "bg-[#1e2022]" : "bg-[#dfe1e5]"
@@ -304,12 +311,15 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle }: Brow
             className={`flex items-center gap-2 rounded-t-xl px-3.5 py-2 text-xs font-semibold shadow-xs max-w-[210px] sm:max-w-[240px] truncate ${bgActiveTab} ${textActiveTab}`}
           >
             {iconUrl ? (
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+              <span
+                className="flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden"
+                style={containerStyle}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={iconUrl}
                   alt="Favicon"
-                  className="h-4 w-4 object-contain image-render-auto"
+                  className="h-full w-full object-contain image-render-auto"
                   style={imageStyle}
                 />
               </span>
@@ -397,9 +407,10 @@ interface IosHomeScreenMockupProps {
   iconUrl: string
   shortName: string
   imageStyle?: CSSProperties
+  containerStyle?: CSSProperties
 }
 
-function IosHomeScreenMockup({ iconUrl, shortName, imageStyle }: IosHomeScreenMockupProps) {
+function IosHomeScreenMockup({ iconUrl, shortName, imageStyle, containerStyle }: IosHomeScreenMockupProps) {
   return (
     <div className="relative w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 p-5 sm:p-7 text-white select-none font-sans">
       {/* iOS Status Bar */}
@@ -445,10 +456,14 @@ function IosHomeScreenMockup({ iconUrl, shortName, imageStyle }: IosHomeScreenMo
           <div className="group relative">
             <div
               className="h-14 w-14 sm:h-16 sm:w-16 rounded-[22%] bg-white p-2 shadow-[0_6px_20px_rgba(0,0,0,0.35)] ring-1 ring-white/20 transition transform group-hover:scale-105 flex items-center justify-center overflow-hidden"
-              style={{
-                backgroundImage: "repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%)",
-                backgroundSize: "8px 8px",
-              }}
+              style={
+                containerStyle
+                  ? { ...containerStyle, borderRadius: "22%" }
+                  : {
+                      backgroundImage: "repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%)",
+                      backgroundSize: "8px 8px",
+                    }
+              }
             >
               {iconUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -564,9 +579,10 @@ interface GoogleSerpMockupProps {
   theme: MockupTheme
   device: "desktop" | "mobile"
   imageStyle?: CSSProperties
+  containerStyle?: CSSProperties
 }
 
-function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle }: GoogleSerpMockupProps) {
+function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle, containerStyle }: GoogleSerpMockupProps) {
   const isDark = theme === "dark"
   const isMobile = device === "mobile"
 
@@ -597,7 +613,8 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle
         {/* Header line with Favicon, Site Name, and Breadcrumbs */}
         <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border p-1 ${borderFavicon}`}
+            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border p-1 overflow-hidden ${borderFavicon}`}
+            style={containerStyle ? { ...containerStyle, borderRadius: "9999px" } : undefined}
           >
             {iconUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -674,9 +691,10 @@ interface BookmarksBarMockupProps {
   domain: string
   theme: MockupTheme
   imageStyle?: CSSProperties
+  containerStyle?: CSSProperties
 }
 
-function BookmarksBarMockup({ iconUrl, siteName, theme, imageStyle }: BookmarksBarMockupProps) {
+function BookmarksBarMockup({ iconUrl, siteName, theme, imageStyle, containerStyle }: BookmarksBarMockupProps) {
   const isDark = theme === "dark"
 
   const bgBar = isDark ? "bg-[#292a2d]" : "bg-[#f1f3f4]"
@@ -694,13 +712,18 @@ function BookmarksBarMockup({ iconUrl, siteName, theme, imageStyle }: BookmarksB
           className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold shadow-2xs transition ${bgItem} ${textItem}`}
         >
           {iconUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={iconUrl}
-              alt="Favicon bookmark"
-              className="h-3.5 w-3.5 object-contain shrink-0 image-render-auto"
-              style={imageStyle}
-            />
+            <span
+              className="flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden"
+              style={containerStyle}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={iconUrl}
+                alt="Favicon bookmark"
+                className="h-full w-full object-contain shrink-0 image-render-auto"
+                style={imageStyle}
+              />
+            </span>
           ) : (
             <span className="text-[10px]">🌐</span>
           )}

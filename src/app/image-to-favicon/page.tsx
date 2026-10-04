@@ -6,11 +6,31 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Smart Cropping"
+const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Shape Masking & Gradients"
 const pageDescription =
-  "Generate a complete favicon suite with smart cropping & non-square logo adaptation, live mockups (Light/Dark tabs, iOS, SERP), and 1-click ZIP package download. Fast, private, and client-side."
+  "Generate a complete favicon suite with shape masks (Apple squircle, circle, rounded), custom solid/gradient backgrounds, contrast borders, smart cropping, live mockups, and 1-click ZIP package download."
 
 const faqs = [
+  {
+    question: "How do Shape Masks (Circle, Squircle, Rounded) work in favicons?",
+    answer:
+      "Modern web design favors geometric shape containers for logos. The tool allows you to mask your icon into a Circle (50% radius, ideal for avatar marks), an Apple-style continuous Squircle (~22.5% radius), a custom Rounded rectangle with adjustable corner radius, or a standard Full Square. The canvas sub-pixel clipping ensures smooth anti-aliased edges at all resolutions.",
+  },
+  {
+    question: "When should I use a Gradient background vs Transparent for my favicon?",
+    answer:
+      "Transparent backgrounds are ideal when your logo mark is high-contrast and works equally well on light and dark browser tabs. Gradient backgrounds (using our 2-color linear generator with angle control or curated presets) give your favicon a vibrant, modern app-icon appearance that stands out boldly in bookmarks, browser tabs, and mobile home screens.",
+  },
+  {
+    question: "What is a Smart Contrast Border and why is it useful on dark browser tabs?",
+    answer:
+      "Because users alternate between light and dark OS themes, dark favicons can disappear entirely into dark tab headers, while white icons can blend into light tabs. The Smart Contrast Border adds an elegant, sub-pixel stroke around your shape mask so the icon's silhouette remains distinct on any browser background.",
+  },
+  {
+    question: "How does the Apple iOS squircle curvature differ from standard rounded corners?",
+    answer:
+      "Apple's iOS app icons use a continuous-curvature superellipse (squircle) rather than a simple circular arc. This produces smoother corner transitions that seamlessly blend into the straight edges without noticeable tangent discontinuities. Our squircle mask replicates this curvature for Apple Touch and PWA icons.",
+  },
   {
     question: "How does the tool handle wide horizontal logos and banners?",
     answer:
@@ -262,11 +282,13 @@ export default function ImageToFaviconPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Choose image", "Select one browser-readable image file through the file picker."],
-                ["Preview source", "The selected image and small preview sizes appear before generation."],
-                ["Apply padding", "Padding is calculated as a percentage of each square output size."],
-                ["Handle background", "Transparent background clears the canvas; solid background fills it with the selected color."],
-                ["Render PNG icons", "The image is scaled with high smoothing into 16, 32, 48, 180, 192, and 512 px PNG outputs."],
-                ["Create ICO", "The ICO file contains PNG image data for 16, 32, and 48 px entries."],
+                ["Preview source", "The selected image, framing scale check, and live mockups update in real-time."],
+                ["Shape masking", "Apply Square, Apple Squircle, Custom Rounded, or Circular clipping path."],
+                ["Background styling", "Choose transparent alpha, solid brand palette, or a multi-angle 2-color linear gradient."],
+                ["Apply padding", "Padding is calculated as a percentage of each square output size to prevent border clipping."],
+                ["Smart contrast border", "Optional 1px sub-pixel stroke guarantees icon visibility across light & dark tabs."],
+                ["Render PNG icons", "The icon is rasterized via Path2D into 16, 32, 48, 180, 192, and 512 px PNG outputs."],
+                ["Create ICO", "The multi-resolution ICO file bundles PNG image data for 16, 32, and 48 px entries."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -280,14 +302,14 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Shape mask presets", "Square, Apple iOS squircle (22.5% superellipse), custom rounded corner slider (5%-50%), and 50% circle."],
+                ["Background styling modes", "Transparent alpha, custom solid color with brand swatches, and 2-color linear gradient with angle control & curated presets."],
+                ["Smart contrast border", "Optional perimeter stroke ensuring favicons remain legible on both dark and light browser chrome."],
                 ["Smart cropping & framing", "Fit entire logo (letterbox), square center crop (cover), or extract logomark symbols with custom zoom and pan."],
                 ["Non-square logo detection", "Automatically detects wide banners or tall graphics and recommends optimal square adaptation."],
                 ["Interactive mockups", "Simulate your favicon live inside Desktop Browser Tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks."],
                 ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
-                ["Browser-based processing", "Uses client-side HTML5 canvas rendering, JSZip compression, and Blob downloads without server uploads."],
-                ["Multi-size ICO generation", "Creates standard favicon.ico containing 16×16, 32×32, and 48×48 px resolutions in one file."],
                 ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
-                ["Ready-to-paste snippets", "Instant 1-click copy for HTML <head>, Next.js App Router metadata, and JSON manifest."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -338,12 +360,13 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Use" title="How to Use Image to Favicon" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Select a logo or graphic file (PNG, SVG, JPG, or WebP).</li>
-              <li>If uploading a non-square logo, select Fit Entire, Square Crop, or Extract Symbol to frame your icon.</li>
-              <li>Adjust icon padding slider to prevent logos from touching canvas borders.</li>
-              <li>Enable transparent background or pick a brand background fill color.</li>
-              <li>Check real-world interactive mockups across Light and Dark browser tabs, iOS home screen, and Google SERP.</li>
-              <li>Click Generate Favicons to render all icon formats and container files.</li>
-              <li>Download the 1-Click ZIP bundle or save individual icons, then copy the HTML or Next.js code snippet.</li>
+              <li>If uploading a non-square logo, select Fit Entire, Square Crop, or Extract Symbol to isolate your logomark.</li>
+              <li>Choose a shape mask preset: Square, Apple Squircle, Custom Rounded, or Circle.</li>
+              <li>Select background fill: Transparent, Solid Color (with brand swatches), or Linear Gradient (with angle and color presets).</li>
+              <li>Optionally toggle Smart Contrast Border to ensure visibility on both light and dark browser tab bars.</li>
+              <li>Adjust icon padding slider to give the artwork breathing room away from the perimeter.</li>
+              <li>Preview real-world appearance live across Light/Dark tabs, iOS home screen, Google SERP, and Bookmarks.</li>
+              <li>Click Generate Favicons to rasterize all resolutions, then download the complete ZIP package or individual icons.</li>
             </ol>
           </ToolPanel>
 

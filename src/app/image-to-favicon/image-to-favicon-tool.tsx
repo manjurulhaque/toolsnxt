@@ -15,6 +15,37 @@ type SourceImage = {
 }
 
 export type CropMode = "contain" | "cover" | "focus"
+export type MaskShape = "square" | "squircle" | "rounded" | "circle"
+export type BgMode = "transparent" | "solid" | "gradient"
+
+const SOLID_COLOR_PRESETS = [
+  { label: "White", value: "#ffffff" },
+  { label: "Obsidian", value: "#18181b" },
+  { label: "Slate", value: "#334155" },
+  { label: "Warm Cream", value: "#fdfbf7" },
+  { label: "Brand Rust", value: "#c2410c" },
+  { label: "Indigo", value: "#4f46e5" },
+  { label: "Sky Blue", value: "#0284c7" },
+  { label: "Emerald", value: "#059669" },
+  { label: "Amber", value: "#d97706" },
+  { label: "Rose", value: "#e11d48" },
+]
+
+const GRADIENT_PRESETS = [
+  { label: "Indigo Wave", from: "#4f46e5", to: "#06b6d4", angle: 135 },
+  { label: "Sunset Glow", from: "#f43f5e", to: "#f59e0b", angle: 135 },
+  { label: "Emerald Mint", from: "#059669", to: "#34d399", angle: 135 },
+  { label: "Obsidian Dark", from: "#18181b", to: "#3f3f46", angle: 135 },
+  { label: "Royal Purple", from: "#7c3aed", to: "#db2777", angle: 135 },
+  { label: "Ocean Deep", from: "#0f172a", to: "#2563eb", angle: 135 },
+]
+
+const BORDER_COLOR_PRESETS = [
+  { label: "Subtle Dark", value: "rgba(0, 0, 0, 0.15)" },
+  { label: "Subtle Light", value: "rgba(255, 255, 255, 0.3)" },
+  { label: "Slate", value: "#94a3b8" },
+  { label: "Brand Rust", value: "#c2410c" },
+]
 
 type IconConfig = {
   size: number
@@ -55,8 +86,16 @@ export function ImageToFaviconTool() {
   const [faviconBytes, setFaviconBytes] = useState(0)
   const [faviconBlob, setFaviconBlob] = useState<Blob | null>(null)
   const [padding, setPadding] = useState(8)
-  const [background, setBackground] = useState("#ffffff")
-  const [transparentBackground, setTransparentBackground] = useState(true)
+  const [maskShape, setMaskShape] = useState<MaskShape>("square")
+  const [borderRadius, setBorderRadius] = useState<number>(20)
+  const [bgMode, setBgMode] = useState<BgMode>("transparent")
+  const [solidColor, setSolidColor] = useState<string>("#ffffff")
+  const [gradientColor1, setGradientColor1] = useState<string>("#4f46e5")
+  const [gradientColor2, setGradientColor2] = useState<string>("#06b6d4")
+  const [gradientAngle, setGradientAngle] = useState<number>(135)
+  const [contrastBorder, setContrastBorder] = useState<boolean>(false)
+  const [borderColor, setBorderColor] = useState<string>("rgba(0, 0, 0, 0.15)")
+  const [dropShadow, setDropShadow] = useState<boolean>(false)
   const [cropMode, setCropMode] = useState<CropMode>("contain")
   const [zoom, setZoom] = useState<number>(1)
   const [panX, setPanX] = useState<number>(50)
@@ -85,9 +124,53 @@ export function ImageToFaviconTool() {
     return { objectFit: "contain", objectPosition: "center" }
   }, [cropMode, zoom, panX, panY])
 
+  const containerPreviewStyle = useMemo((): React.CSSProperties => {
+    let br = "0px"
+    if (maskShape === "circle") br = "50%"
+    else if (maskShape === "squircle") br = "22.5%"
+    else if (maskShape === "rounded") br = `${borderRadius}%`
+
+    let bg = "transparent"
+    let bgImg = undefined
+    if (bgMode === "solid") {
+      bg = solidColor
+    } else if (bgMode === "gradient") {
+      bgImg = `linear-gradient(${gradientAngle}deg, ${gradientColor1}, ${gradientColor2})`
+    }
+
+    const borderVal = contrastBorder ? `1px solid ${borderColor}` : undefined
+    const shadowVal = dropShadow ? "0 4px 12px rgba(0, 0, 0, 0.18)" : undefined
+
+    return {
+      borderRadius: br,
+      backgroundColor: bg,
+      backgroundImage: bgImg,
+      border: borderVal,
+      boxShadow: shadowVal,
+      overflow: "hidden",
+    }
+  }, [
+    maskShape,
+    borderRadius,
+    bgMode,
+    solidColor,
+    gradientColor1,
+    gradientColor2,
+    gradientAngle,
+    contrastBorder,
+    borderColor,
+    dropShadow,
+  ])
+
+  const effectiveThemeColor = useMemo(() => {
+    if (bgMode === "solid") return solidColor
+    if (bgMode === "gradient") return gradientColor1
+    return "#ffffff"
+  }, [bgMode, solidColor, gradientColor1])
+
   const manifestJsonString = useMemo(() => {
-    return generateManifestJson(siteName, shortName, transparentBackground ? "#ffffff" : background)
-  }, [siteName, shortName, transparentBackground, background])
+    return generateManifestJson(siteName, shortName, effectiveThemeColor)
+  }, [siteName, shortName, effectiveThemeColor])
 
   const manifestBytes = useMemo(() => {
     return new TextEncoder().encode(manifestJsonString).length
@@ -99,15 +182,8 @@ export function ImageToFaviconTool() {
   )
 
   const htmlSnippet = useMemo(() => {
-    const col = transparentBackground ? "#ffffff" : background
-    return `<!-- Favicon & App Icons -->
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="${col}">`
-  }, [transparentBackground, background])
+    return generateHtmlSnippet(effectiveThemeColor)
+  }, [effectiveThemeColor])
 
   const nextJsSnippet = useMemo(() => {
     const safeTitle = siteName.trim() || "My Website"
@@ -201,6 +277,21 @@ export const metadata: Metadata = {
 
     clearOutput()
     setSourceImage(null)
+    setCropMode("contain")
+    setZoom(1)
+    setPanX(50)
+    setPanY(50)
+    setPadding(8)
+    setMaskShape("square")
+    setBorderRadius(20)
+    setBgMode("transparent")
+    setSolidColor("#ffffff")
+    setGradientColor1("#4f46e5")
+    setGradientColor2("#06b6d4")
+    setGradientAngle(135)
+    setContrastBorder(false)
+    setBorderColor("rgba(0, 0, 0, 0.15)")
+    setDropShadow(false)
     setMessage("Selection cleared.")
   }
 
@@ -234,7 +325,16 @@ export const metadata: Metadata = {
             bitmap,
             config.size,
             padding,
-            transparentBackground ? null : background,
+            maskShape,
+            borderRadius,
+            bgMode,
+            solidColor,
+            gradientColor1,
+            gradientColor2,
+            gradientAngle,
+            contrastBorder,
+            borderColor,
+            dropShadow,
             cropMode,
             zoom,
             panX,
@@ -260,7 +360,16 @@ export const metadata: Metadata = {
             bitmap,
             size,
             padding,
-            transparentBackground ? null : background,
+            maskShape,
+            borderRadius,
+            bgMode,
+            solidColor,
+            gradientColor1,
+            gradientColor2,
+            gradientAngle,
+            contrastBorder,
+            borderColor,
+            dropShadow,
             cropMode,
             zoom,
             panX,
@@ -321,7 +430,7 @@ export const metadata: Metadata = {
         zip.file(icon.fileName, icon.blob)
       })
 
-      const themeCol = transparentBackground ? "#ffffff" : background
+      const themeCol = effectiveThemeColor
       const manifestContent = generateManifestJson(siteName, shortName, themeCol)
       zip.file("site.webmanifest", manifestContent)
 
@@ -374,7 +483,7 @@ export const metadata: Metadata = {
   }
 
   function downloadManifestFile() {
-    const themeCol = transparentBackground ? "#ffffff" : background
+    const themeCol = effectiveThemeColor
     const content = generateManifestJson(siteName, shortName, themeCol)
     const blob = new Blob([content], { type: "application/manifest+json" })
     const url = URL.createObjectURL(blob)
@@ -623,35 +732,343 @@ export const metadata: Metadata = {
           ) : null}
         </div>
 
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-          <label className="flex items-center gap-3 text-sm font-medium">
-            <input
-              type="checkbox"
-              checked={transparentBackground}
-              onChange={(event) => {
-                setTransparentBackground(event.target.checked)
-                clearOutput()
-              }}
-              className="h-4 w-4 accent-[var(--accent-rust)]"
-            />
-            Transparent background
-          </label>
+        {/* Shape Masking & Background Styling */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Shape Mask & Background
+            </span>
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+              {maskShape.toUpperCase()} • {bgMode.toUpperCase()}
+            </span>
+          </div>
 
-          {!transparentBackground ? (
-            <label htmlFor="background" className="mt-4 block text-sm font-medium">
-              Background color
-              <input
-                id="background"
-                type="color"
-                value={background}
-                onChange={(event) => {
-                  setBackground(event.target.value)
-                  clearOutput()
-                }}
-                className="mt-2 h-11 w-full rounded-xl border border-[var(--ink-900)]/10 bg-white p-1"
-              />
+          {/* Shape Selector */}
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-700)] mb-1.5">
+              Icon Shape Mask
             </label>
-          ) : null}
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { id: "square", label: "Square" },
+                { id: "squircle", label: "Squircle" },
+                { id: "rounded", label: "Rounded" },
+                { id: "circle", label: "Circle" },
+              ].map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setMaskShape(s.id as MaskShape)
+                    clearOutput()
+                  }}
+                  className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
+                    maskShape === s.id
+                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 border-2 border-current transition-all ${
+                      s.id === "circle"
+                        ? "rounded-full"
+                        : s.id === "squircle"
+                        ? "rounded-[5px]"
+                        : s.id === "rounded"
+                        ? "rounded-[3px]"
+                        : "rounded-none"
+                    }`}
+                  />
+                  <span className="mt-1 text-xs font-semibold leading-tight">{s.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {maskShape === "rounded" && (
+              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[var(--ink-700)]">Corner Radius</span>
+                  <span className="font-mono font-semibold text-[var(--accent-rust)]">{borderRadius}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="50"
+                  step="1"
+                  value={borderRadius}
+                  onChange={(e) => {
+                    setBorderRadius(Number(e.target.value))
+                    clearOutput()
+                  }}
+                  className="w-full accent-[var(--accent-rust)]"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Background Mode Selector */}
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-700)] mb-1.5">
+              Background Fill Mode
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { id: "transparent", label: "Transparent", sub: "Preserve Alpha" },
+                { id: "solid", label: "Solid Color", sub: "Brand Palette" },
+                { id: "gradient", label: "Gradient", sub: "Modern 2-Color" },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setBgMode(m.id as BgMode)
+                    clearOutput()
+                  }}
+                  className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
+                    bgMode === m.id
+                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <span className="text-xs font-semibold">{m.label}</span>
+                  <span className="text-[10px] text-[var(--ink-700)]/70">{m.sub}</span>
+                </button>
+              ))}
+            </div>
+
+            {bgMode === "solid" && (
+              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-3">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={solidColor}
+                    onChange={(e) => {
+                      setSolidColor(e.target.value)
+                      clearOutput()
+                    }}
+                    className="h-9 w-12 cursor-pointer rounded-lg border border-[var(--ink-900)]/10 p-0.5"
+                  />
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      value={solidColor}
+                      onChange={(e) => {
+                        setSolidColor(e.target.value)
+                        clearOutput()
+                      }}
+                      className="w-full rounded-lg border border-[var(--ink-900)]/12 px-2.5 py-1 font-mono text-xs text-[var(--ink-900)] outline-none focus:border-[var(--accent-rust)]"
+                      placeholder="#ffffff"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/80 mb-1.5">
+                    Quick Brand Swatches:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SOLID_COLOR_PRESETS.map((p) => (
+                      <button
+                        key={p.value}
+                        type="button"
+                        onClick={() => {
+                          setSolidColor(p.value)
+                          clearOutput()
+                        }}
+                        title={p.label}
+                        className={`h-6 w-6 rounded-full border border-black/15 transition-transform hover:scale-110 active:scale-95 ${
+                          solidColor.toLowerCase() === p.value.toLowerCase()
+                            ? "ring-2 ring-[var(--accent-rust)] ring-offset-1"
+                            : ""
+                        }`}
+                        style={{ backgroundColor: p.value }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {bgMode === "gradient" && (
+              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
+                      Color 1 (Start)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={gradientColor1}
+                        onChange={(e) => {
+                          setGradientColor1(e.target.value)
+                          clearOutput()
+                        }}
+                        className="h-8 w-10 cursor-pointer rounded-md border border-[var(--ink-900)]/10 p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={gradientColor1}
+                        onChange={(e) => {
+                          setGradientColor1(e.target.value)
+                          clearOutput()
+                        }}
+                        className="w-full rounded-md border border-[var(--ink-900)]/12 px-2 py-1 font-mono text-[11px] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
+                      Color 2 (End)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={gradientColor2}
+                        onChange={(e) => {
+                          setGradientColor2(e.target.value)
+                          clearOutput()
+                        }}
+                        className="h-8 w-10 cursor-pointer rounded-md border border-[var(--ink-900)]/10 p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={gradientColor2}
+                        onChange={(e) => {
+                          setGradientColor2(e.target.value)
+                          clearOutput()
+                        }}
+                        className="w-full rounded-md border border-[var(--ink-900)]/12 px-2 py-1 font-mono text-[11px] outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="font-medium text-[var(--ink-700)]">Gradient Angle</span>
+                    <span className="font-mono font-semibold text-[var(--accent-rust)]">{gradientAngle}°</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    step="5"
+                    value={gradientAngle}
+                    onChange={(e) => {
+                      setGradientAngle(Number(e.target.value))
+                      clearOutput()
+                    }}
+                    className="w-full accent-[var(--accent-rust)]"
+                  />
+                  <div className="mt-1 flex justify-between gap-1 text-[10px] font-mono text-[var(--ink-700)]/70">
+                    <button type="button" onClick={() => { setGradientAngle(45); clearOutput() }} className="hover:text-[var(--accent-rust)]">45°</button>
+                    <button type="button" onClick={() => { setGradientAngle(90); clearOutput() }} className="hover:text-[var(--accent-rust)]">90°</button>
+                    <button type="button" onClick={() => { setGradientAngle(135); clearOutput() }} className="hover:text-[var(--accent-rust)]">135°</button>
+                    <button type="button" onClick={() => { setGradientAngle(180); clearOutput() }} className="hover:text-[var(--accent-rust)]">180°</button>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/80 mb-1.5">
+                    Curated Gradient Presets:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GRADIENT_PRESETS.map((gp) => (
+                      <button
+                        key={gp.label}
+                        type="button"
+                        onClick={() => {
+                          setGradientColor1(gp.from)
+                          setGradientColor2(gp.to)
+                          setGradientAngle(gp.angle)
+                          clearOutput()
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ink-900)]/10 bg-white px-2 py-1 text-[11px] font-medium transition hover:border-[var(--ink-900)]/30 hover:shadow-2xs"
+                      >
+                        <span
+                          className="h-3 w-3 rounded-full border border-black/10 shrink-0"
+                          style={{
+                            backgroundImage: `linear-gradient(${gp.angle}deg, ${gp.from}, ${gp.to})`,
+                          }}
+                        />
+                        <span>{gp.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Contrast Border & Shadow */}
+          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-[var(--ink-800)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={contrastBorder}
+                  onChange={(e) => {
+                    setContrastBorder(e.target.checked)
+                    clearOutput()
+                  }}
+                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                />
+                <span>Smart Contrast Border (1px)</span>
+              </label>
+              <span className="text-[10px] text-[var(--ink-700)]/70">Ensures tab visibility</span>
+            </div>
+
+            {contrastBorder && (
+              <div className="ml-6 flex items-center gap-2">
+                <span className="text-[11px] text-[var(--ink-700)]">Border Color:</span>
+                <div className="flex items-center gap-1.5">
+                  {BORDER_COLOR_PRESETS.map((bp) => (
+                    <button
+                      key={bp.label}
+                      type="button"
+                      onClick={() => {
+                        setBorderColor(bp.value)
+                        clearOutput()
+                      }}
+                      title={bp.label}
+                      className={`h-5 w-5 rounded-full border border-black/20 ${
+                        borderColor === bp.value ? "ring-2 ring-[var(--accent-rust)] ring-offset-1" : ""
+                      }`}
+                      style={{ backgroundColor: bp.value }}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={borderColor.startsWith("#") ? borderColor : "#cbd5e1"}
+                    onChange={(e) => {
+                      setBorderColor(e.target.value)
+                      clearOutput()
+                    }}
+                    className="h-5 w-6 cursor-pointer rounded border border-black/20 p-0"
+                    title="Custom color"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-[var(--ink-800)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={dropShadow}
+                  onChange={(e) => {
+                    setDropShadow(e.target.checked)
+                    clearOutput()
+                  }}
+                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                />
+                <span>Subtle Depth Shadow</span>
+              </label>
+              <span className="text-[10px] text-[var(--ink-700)]/70">iOS & PWA presence</span>
+            </div>
+          </div>
         </div>
 
         {/* PWA Manifest Settings */}
@@ -759,13 +1176,21 @@ export const metadata: Metadata = {
                     backgroundSize: "16px 16px",
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sourceImage.url}
-                    alt={sourceImage.file.name}
-                    className="max-h-full max-w-full transition-all duration-150"
-                    style={framingPreviewStyle}
-                  />
+                  <div
+                    className="flex h-full w-full items-center justify-center transition-all duration-150"
+                    style={{
+                      ...containerPreviewStyle,
+                      padding: `${padding}%`,
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sourceImage.url}
+                      alt={sourceImage.file.name}
+                      className="max-h-full max-w-full transition-all duration-150"
+                      style={framingPreviewStyle}
+                    />
+                  </div>
                 </div>
                 <div className="rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5 flex flex-col justify-between">
                   <div>
@@ -783,9 +1208,9 @@ export const metadata: Metadata = {
                   <div className="mt-4 border-t border-[var(--ink-900)]/6 pt-4">
                     <span className="block text-xs font-semibold text-[var(--ink-800)]">Framing Scale Check:</span>
                     <div className="mt-2.5 flex items-center gap-3">
-                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" imageStyle={framingPreviewStyle} />
-                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-12 w-12" label="48px" imageStyle={framingPreviewStyle} />
-                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-16 w-16" label="64px" imageStyle={framingPreviewStyle} />
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-12 w-12" label="48px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-16 w-16" label="64px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
                     </div>
                   </div>
                 </div>
@@ -809,6 +1234,7 @@ export const metadata: Metadata = {
           zoom={zoom}
           panX={panX}
           panY={panY}
+          containerStyle={containerPreviewStyle}
         />
 
         <ToolPanel>
@@ -1143,11 +1569,13 @@ function IconPreview({
   sizeClass,
   label,
   imageStyle,
+  containerStyle,
 }: {
   imageUrl: string
   sizeClass: string
   label: string
   imageStyle?: React.CSSProperties
+  containerStyle?: React.CSSProperties
 }) {
   return (
     <div className="flex flex-col items-center gap-1">
@@ -1158,8 +1586,13 @@ function IconPreview({
           backgroundSize: "8px 8px",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" className="h-full w-full object-contain" style={imageStyle} />
+        <div
+          className="flex h-full w-full items-center justify-center overflow-hidden transition-all duration-150"
+          style={containerStyle}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imageUrl} alt="" className="h-full w-full object-contain" style={imageStyle} />
+        </div>
       </span>
       <span className="font-mono text-[10px] text-[var(--ink-700)]/70">{label}</span>
     </div>
@@ -1206,7 +1639,16 @@ async function renderPng(
   bitmap: ImageBitmap,
   size: number,
   paddingPercent: number,
-  background: string | null,
+  maskShape: MaskShape = "square",
+  borderRadiusPercent: number = 20,
+  bgMode: BgMode = "transparent",
+  solidColor: string = "#ffffff",
+  gradientColor1: string = "#4f46e5",
+  gradientColor2: string = "#06b6d4",
+  gradientAngle: number = 135,
+  contrastBorder: boolean = false,
+  borderColor: string = "rgba(0, 0, 0, 0.15)",
+  dropShadow: boolean = false,
   cropMode: CropMode = "contain",
   zoom: number = 1,
   panX: number = 50,
@@ -1221,18 +1663,94 @@ async function renderPng(
     throw new Error("Canvas is unavailable")
   }
 
-  if (background) {
-    context.fillStyle = background
-    context.fillRect(0, 0, size, size)
-  } else {
-    context.clearRect(0, 0, size, size)
+  context.clearRect(0, 0, size, size)
+  context.imageSmoothingEnabled = true
+  context.imageSmoothingQuality = "high"
+
+  const drawShapePath = (ctx: CanvasRenderingContext2D, inset: number = 0) => {
+    const s = Math.max(1, size - inset * 2)
+    const x = inset
+    const y = inset
+    ctx.beginPath()
+
+    if (maskShape === "circle") {
+      ctx.arc(size / 2, size / 2, s / 2, 0, Math.PI * 2)
+    } else if (maskShape === "squircle") {
+      const r = s * 0.225
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, s, s, r)
+      } else {
+        ctx.moveTo(x + r, y)
+        ctx.lineTo(x + s - r, y)
+        ctx.quadraticCurveTo(x + s, y, x + s, y + r)
+        ctx.lineTo(x + s, y + s - r)
+        ctx.quadraticCurveTo(x + s, y + s, x + s - r, y + s)
+        ctx.lineTo(x + r, y + s)
+        ctx.quadraticCurveTo(x, y + s, x, y + s - r)
+        ctx.lineTo(x, y + r)
+        ctx.quadraticCurveTo(x, y, x + r, y)
+        ctx.closePath()
+      }
+    } else if (maskShape === "rounded") {
+      const r = s * (borderRadiusPercent / 100)
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, s, s, r)
+      } else {
+        ctx.moveTo(x + r, y)
+        ctx.lineTo(x + s - r, y)
+        ctx.quadraticCurveTo(x + s, y, x + s, y + r)
+        ctx.lineTo(x + s, y + s - r)
+        ctx.quadraticCurveTo(x + s, y + s, x + s - r, y + s)
+        ctx.lineTo(x + r, y + s)
+        ctx.quadraticCurveTo(x, y + s, x, y + s - r)
+        ctx.lineTo(x, y + r)
+        ctx.quadraticCurveTo(x, y, x + r, y)
+        ctx.closePath()
+      }
+    } else {
+      ctx.rect(x, y, s, s)
+    }
   }
+
+  // Apply drop shadow on background fill if enabled
+  if (dropShadow && bgMode !== "transparent") {
+    context.shadowColor = "rgba(0, 0, 0, 0.25)"
+    context.shadowBlur = Math.max(1, Math.round(size * 0.05))
+    context.shadowOffsetY = Math.max(1, Math.round(size * 0.03))
+  }
+
+  // Draw background if not transparent
+  if (bgMode === "solid") {
+    drawShapePath(context, 0)
+    context.fillStyle = solidColor
+    context.fill()
+  } else if (bgMode === "gradient") {
+    drawShapePath(context, 0)
+    const angleRad = (gradientAngle * Math.PI) / 180
+    const half = size / 2
+    const dx = Math.cos(angleRad) * half
+    const dy = Math.sin(angleRad) * half
+    const grad = context.createLinearGradient(half - dx, half - dy, half + dx, half + dy)
+    grad.addColorStop(0, gradientColor1)
+    grad.addColorStop(1, gradientColor2)
+    context.fillStyle = grad
+    context.fill()
+  }
+
+  // Reset shadow for clipping & inner image drawing
+  if (dropShadow) {
+    context.shadowColor = "transparent"
+    context.shadowBlur = 0
+    context.shadowOffsetY = 0
+  }
+
+  // Save context state & clip to shape path for image
+  context.save()
+  drawShapePath(context, 0)
+  context.clip()
 
   const padding = Math.round(size * (paddingPercent / 100))
   const availableSize = Math.max(1, size - padding * 2)
-
-  context.imageSmoothingEnabled = true
-  context.imageSmoothingQuality = "high"
 
   if (cropMode === "contain") {
     const scale = Math.min(availableSize / bitmap.width, availableSize / bitmap.height)
@@ -1272,6 +1790,19 @@ async function renderPng(
     const x = Math.round((size - availableSize) / 2)
     const y = Math.round((size - availableSize) / 2)
     context.drawImage(bitmap, sx, sy, cropSize, cropSize, x, y, availableSize, availableSize)
+  }
+
+  // Restore context after clipped image drawing
+  context.restore()
+
+  // Stroke contrast border if enabled
+  if (contrastBorder) {
+    const strokeWidth = Math.max(1, Math.round(size / 32))
+    const halfStroke = strokeWidth / 2
+    drawShapePath(context, halfStroke)
+    context.lineWidth = strokeWidth
+    context.strokeStyle = borderColor
+    context.stroke()
   }
 
   return canvasToBlob(canvas, "image/png")
