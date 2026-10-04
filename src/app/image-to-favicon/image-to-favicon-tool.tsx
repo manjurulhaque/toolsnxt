@@ -9,7 +9,12 @@ import { RealWorldMockups } from "./mockup-previews"
 type SourceImage = {
   file: File
   url: string
+  width: number
+  height: number
+  aspectRatio: number
 }
+
+export type CropMode = "contain" | "cover" | "focus"
 
 type IconConfig = {
   size: number
@@ -52,6 +57,10 @@ export function ImageToFaviconTool() {
   const [padding, setPadding] = useState(8)
   const [background, setBackground] = useState("#ffffff")
   const [transparentBackground, setTransparentBackground] = useState(true)
+  const [cropMode, setCropMode] = useState<CropMode>("contain")
+  const [zoom, setZoom] = useState<number>(1)
+  const [panX, setPanX] = useState<number>(50)
+  const [panY, setPanY] = useState<number>(50)
   const [isGenerating, setIsGenerating] = useState(false)
   const [isZipping, setIsZipping] = useState(false)
   const [zipFileName, setZipFileName] = useState("favicon-package")
@@ -59,7 +68,22 @@ export function ImageToFaviconTool() {
   const [shortName, setShortName] = useState("Website")
   const [codeTab, setCodeTab] = useState<CodeTab>("html")
   const [copiedTab, setCopiedTab] = useState<string | null>(null)
-  const [message, setMessage] = useState("Choose a square-ish image, then generate favicon files locally.")
+  const [message, setMessage] = useState("Choose an image or logo, then preview framing and generate favicon files.")
+
+  const framingPreviewStyle = useMemo((): React.CSSProperties => {
+    if (cropMode === "cover") {
+      return { objectFit: "cover", objectPosition: "center" }
+    }
+    if (cropMode === "focus") {
+      return {
+        objectFit: "cover",
+        objectPosition: `${panX}% ${panY}%`,
+        transform: zoom > 1 ? `scale(${zoom})` : undefined,
+        transformOrigin: `${panX}% ${panY}%`,
+      }
+    }
+    return { objectFit: "contain", objectPosition: "center" }
+  }, [cropMode, zoom, panX, panY])
 
   const manifestJsonString = useMemo(() => {
     return generateManifestJson(siteName, shortName, transparentBackground ? "#ffffff" : background)
@@ -129,11 +153,44 @@ export const metadata: Metadata = {
       setShortName(cleanSiteName.split(" ")[0] || "Website")
     }
 
-    setSourceImage({
-      file: selectedFile,
-      url: URL.createObjectURL(selectedFile),
-    })
-    setMessage(`${selectedFile.name} selected.`)
+    const objectUrl = URL.createObjectURL(selectedFile)
+    const img = new Image()
+    img.onload = () => {
+      const w = img.naturalWidth
+      const h = img.naturalHeight
+      const aspect = w / h
+      setSourceImage({
+        file: selectedFile,
+        url: objectUrl,
+        width: w,
+        height: h,
+        aspectRatio: aspect,
+      })
+
+      if (aspect > 1.35) {
+        setCropMode("focus")
+        setPanX(12) // Focus left symbol by default for wide logos
+        setZoom(1.1)
+        setMessage(`Wide logo detected (${w}×${h}, ${aspect.toFixed(2)}:1). Auto-focused on the left logomark to prevent blur.`)
+      } else if (aspect < 0.75) {
+        setCropMode("cover")
+        setMessage(`Tall image detected (${w}×${h}). Square center crop selected.`)
+      } else {
+        setCropMode("contain")
+        setMessage(`${selectedFile.name} (${w}×${h}) selected.`)
+      }
+    }
+    img.onerror = () => {
+      setSourceImage({
+        file: selectedFile,
+        url: objectUrl,
+        width: 0,
+        height: 0,
+        aspectRatio: 1,
+      })
+      setMessage(`${selectedFile.name} selected.`)
+    }
+    img.src = objectUrl
     event.target.value = ""
   }
 
@@ -173,7 +230,16 @@ export const metadata: Metadata = {
       const bitmap = await createImageBitmap(sourceImage.file)
       const nextIcons: GeneratedIcon[] = await Promise.all(
         ICON_CONFIGS.map(async (config) => {
-          const blob = await renderPng(bitmap, config.size, padding, transparentBackground ? null : background)
+          const blob = await renderPng(
+            bitmap,
+            config.size,
+            padding,
+            transparentBackground ? null : background,
+            cropMode,
+            zoom,
+            panX,
+            panY,
+          )
 
           return {
             size: config.size,
@@ -189,7 +255,18 @@ export const metadata: Metadata = {
       )
 
       const icoPngs = await Promise.all(
-        icoSizes.map((size) => renderPng(bitmap, size, padding, transparentBackground ? null : background)),
+        icoSizes.map((size) =>
+          renderPng(
+            bitmap,
+            size,
+            padding,
+            transparentBackground ? null : background,
+            cropMode,
+            zoom,
+            panX,
+            panY,
+          ),
+        ),
       )
       const icoBlob = await createIco(icoPngs)
 
@@ -356,6 +433,196 @@ export const metadata: Metadata = {
           />
         </div>
 
+        {/* Smart Cropping & Non-Square Adaptation */}
+        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Cropping & Framing
+            </span>
+            {sourceImage && sourceImage.aspectRatio !== 1 ? (
+              <span className="rounded-full bg-amber-500/15 text-amber-800 px-2 py-0.5 text-[10px] font-bold">
+                {sourceImage.aspectRatio > 1.05 ? "Wide Logo" : "Tall Graphic"} ({sourceImage.width}×{sourceImage.height})
+              </span>
+            ) : (
+              <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-700)]">
+                Square Output
+              </span>
+            )}
+          </div>
+
+          {/* Mode Selector */}
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--ink-900)]/10 bg-white p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => {
+                setCropMode("contain")
+                clearOutput()
+              }}
+              className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
+                cropMode === "contain"
+                  ? "bg-[var(--ink-900)] text-white shadow-xs"
+                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+              }`}
+            >
+              Fit Entire
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCropMode("cover")
+                clearOutput()
+              }}
+              className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
+                cropMode === "cover"
+                  ? "bg-[var(--ink-900)] text-white shadow-xs"
+                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+              }`}
+            >
+              Square Crop
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCropMode("focus")
+                clearOutput()
+              }}
+              className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
+                cropMode === "focus"
+                  ? "bg-[var(--ink-900)] text-white shadow-xs"
+                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+              }`}
+            >
+              Extract Symbol
+            </button>
+          </div>
+
+          {/* Mode Explanation */}
+          <p className="text-[11px] text-[var(--ink-700)]/80 leading-relaxed">
+            {cropMode === "contain" && "Preserves entire source image with proportional letterboxing. Ideal for square logos."}
+            {cropMode === "cover" && "Fills square bounds by cropping excess edges around center. Great for avatars and icons."}
+            {cropMode === "focus" && "Zoom and pan to extract just the logomark or icon symbol from a wide website banner."}
+          </p>
+
+          {/* Focus & Zoom Fine-tuning Controls */}
+          {cropMode === "focus" ? (
+            <div className="pt-2 border-t border-[var(--ink-900)]/6 space-y-3">
+              {/* Quick Symbol Presets */}
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-[10px] font-semibold text-[var(--ink-700)]">Quick Focus:</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanX(5)
+                    setPanY(50)
+                    setZoom(1.1)
+                    clearOutput()
+                  }}
+                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                >
+                  👈 Left Symbol
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanX(50)
+                    setPanY(50)
+                    setZoom(1.0)
+                    clearOutput()
+                  }}
+                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                >
+                  🎯 Center
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanX(95)
+                    setPanY(50)
+                    setZoom(1.1)
+                    clearOutput()
+                  }}
+                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                >
+                  👉 Right
+                </button>
+              </div>
+
+              {/* Zoom Slider */}
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="crop-zoom" className="font-medium text-[var(--ink-700)]">
+                    Zoom Level
+                  </label>
+                  <span className="font-mono text-[11px] text-[var(--ink-800)]">{zoom.toFixed(1)}x</span>
+                </div>
+                <input
+                  id="crop-zoom"
+                  type="range"
+                  min="1"
+                  max="3"
+                  step="0.1"
+                  value={zoom}
+                  onChange={(e) => {
+                    setZoom(Number(e.target.value))
+                    clearOutput()
+                  }}
+                  className="w-full accent-[var(--accent-rust)]"
+                />
+              </div>
+
+              {/* Horizontal Pan Slider */}
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="crop-pan-x" className="font-medium text-[var(--ink-700)]">
+                    Horizontal Pan
+                  </label>
+                  <span className="font-mono text-[11px] text-[var(--ink-800)]">
+                    {panX <= 25 ? "Left" : panX >= 75 ? "Right" : "Center"} ({panX}%)
+                  </span>
+                </div>
+                <input
+                  id="crop-pan-x"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={panX}
+                  onChange={(e) => {
+                    setPanX(Number(e.target.value))
+                    clearOutput()
+                  }}
+                  className="w-full accent-[var(--accent-rust)]"
+                />
+              </div>
+
+              {/* Vertical Pan Slider */}
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="crop-pan-y" className="font-medium text-[var(--ink-700)]">
+                    Vertical Pan
+                  </label>
+                  <span className="font-mono text-[11px] text-[var(--ink-800)]">
+                    {panY <= 25 ? "Top" : panY >= 75 ? "Bottom" : "Center"} ({panY}%)
+                  </span>
+                </div>
+                <input
+                  id="crop-pan-y"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={panY}
+                  onChange={(e) => {
+                    setPanY(Number(e.target.value))
+                    clearOutput()
+                  }}
+                  className="w-full accent-[var(--accent-rust)]"
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+
         <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
           <label className="flex items-center gap-3 text-sm font-medium">
             <input
@@ -458,33 +725,68 @@ export const metadata: Metadata = {
 
       <div className="space-y-6">
         <ToolPanel>
-          <PanelHeader eyebrow="Preview" title="Source Image" badge={sourceImage ? formatBytes(sourceImage.file.size) : "No file"} />
+          <PanelHeader
+            eyebrow="Preview"
+            title="Source Image"
+            badge={
+              sourceImage
+                ? `${sourceImage.width}×${sourceImage.height} • ${formatBytes(sourceImage.file.size)}`
+                : "No file"
+            }
+          />
 
           {sourceImage ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_0.8fr]">
-              <div
-                className="grid aspect-square place-items-center rounded-[1.4rem] border border-[var(--ink-900)]/8 p-5"
-                style={{
-                  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
-                  backgroundSize: "16px 16px",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={sourceImage.url}
-                  alt={sourceImage.file.name}
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <div className="rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-                <p className="truncate text-sm font-semibold">{sourceImage.file.name}</p>
-                <p className="mt-1 text-xs text-[var(--ink-700)]">{formatBytes(sourceImage.file.size)}</p>
-                <div className="mt-4 border-t border-[var(--ink-900)]/6 pt-4">
-                  <span className="block text-xs font-semibold text-[var(--ink-800)]">Quick Scale Check:</span>
-                  <div className="mt-2.5 flex items-center gap-3">
-                    <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" />
-                    <IconPreview imageUrl={sourceImage.url} sizeClass="h-12 w-12" label="48px" />
-                    <IconPreview imageUrl={sourceImage.url} sizeClass="h-16 w-16" label="64px" />
+            <div className="mt-6 space-y-4">
+              {sourceImage.aspectRatio !== 1 && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 rounded-xl border border-amber-500/20 bg-amber-50/60 px-3.5 py-2 text-xs text-amber-900">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">⚠️</span>
+                    <span>
+                      <strong>{sourceImage.aspectRatio > 1.05 ? "Wide Logo" : "Tall Graphic"} Detected:</strong> ({sourceImage.width}×{sourceImage.height}, {sourceImage.aspectRatio.toFixed(2)}:1).
+                    </span>
+                  </div>
+                  <span className="font-semibold text-amber-800">
+                    Mode: {cropMode === "contain" ? "Fit Entire (Letterbox)" : cropMode === "cover" ? "Square Crop" : "Extract Symbol"}
+                  </span>
+                </div>
+              )}
+
+              <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr]">
+                <div
+                  className="grid aspect-square place-items-center rounded-[1.4rem] border border-[var(--ink-900)]/8 p-5 overflow-hidden"
+                  style={{
+                    backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+                    backgroundSize: "16px 16px",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sourceImage.url}
+                    alt={sourceImage.file.name}
+                    className="max-h-full max-w-full transition-all duration-150"
+                    style={framingPreviewStyle}
+                  />
+                </div>
+                <div className="rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5 flex flex-col justify-between">
+                  <div>
+                    <p className="truncate text-sm font-semibold">{sourceImage.file.name}</p>
+                    <p className="mt-1 text-xs text-[var(--ink-700)]">
+                      {sourceImage.width} × {sourceImage.height} px • {formatBytes(sourceImage.file.size)}
+                    </p>
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-900)]/6 px-2 py-0.5 text-[11px] font-mono text-[var(--ink-800)]">
+                      <span>Aspect: {sourceImage.aspectRatio.toFixed(2)}:1</span>
+                      <span>•</span>
+                      <span>{cropMode === "contain" ? "Fit" : cropMode === "cover" ? "Cover" : "Symbol"}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 border-t border-[var(--ink-900)]/6 pt-4">
+                    <span className="block text-xs font-semibold text-[var(--ink-800)]">Framing Scale Check:</span>
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" imageStyle={framingPreviewStyle} />
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-12 w-12" label="48px" imageStyle={framingPreviewStyle} />
+                      <IconPreview imageUrl={sourceImage.url} sizeClass="h-16 w-16" label="64px" imageStyle={framingPreviewStyle} />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -503,6 +805,10 @@ export const metadata: Metadata = {
           shortName={shortName}
           sourceImageUrl={sourceImage?.url}
           hasGenerated={generatedIcons.length > 0}
+          cropMode={cropMode}
+          zoom={zoom}
+          panX={panX}
+          panY={panY}
         />
 
         <ToolPanel>
@@ -832,18 +1138,28 @@ export const metadata: Metadata = {
   )
 }
 
-function IconPreview({ imageUrl, sizeClass, label }: { imageUrl: string; sizeClass: string; label: string }) {
+function IconPreview({
+  imageUrl,
+  sizeClass,
+  label,
+  imageStyle,
+}: {
+  imageUrl: string
+  sizeClass: string
+  label: string
+  imageStyle?: React.CSSProperties
+}) {
   return (
     <div className="flex flex-col items-center gap-1">
       <span
-        className={`grid place-items-center rounded-lg border border-[var(--ink-900)]/10 p-1 shadow-2xs ${sizeClass}`}
+        className={`grid place-items-center rounded-lg border border-[var(--ink-900)]/10 p-1 shadow-2xs overflow-hidden ${sizeClass}`}
         style={{
           backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
           backgroundSize: "8px 8px",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" className="h-full w-full object-contain" />
+        <img src={imageUrl} alt="" className="h-full w-full object-contain" style={imageStyle} />
       </span>
       <span className="font-mono text-[10px] text-[var(--ink-700)]/70">{label}</span>
     </div>
@@ -891,6 +1207,10 @@ async function renderPng(
   size: number,
   paddingPercent: number,
   background: string | null,
+  cropMode: CropMode = "contain",
+  zoom: number = 1,
+  panX: number = 50,
+  panY: number = 50,
 ) {
   const canvas = document.createElement("canvas")
   canvas.width = size
@@ -910,15 +1230,49 @@ async function renderPng(
 
   const padding = Math.round(size * (paddingPercent / 100))
   const availableSize = Math.max(1, size - padding * 2)
-  const scale = Math.min(availableSize / bitmap.width, availableSize / bitmap.height)
-  const width = Math.max(1, Math.round(bitmap.width * scale))
-  const height = Math.max(1, Math.round(bitmap.height * scale))
-  const x = Math.round((size - width) / 2)
-  const y = Math.round((size - height) / 2)
 
   context.imageSmoothingEnabled = true
   context.imageSmoothingQuality = "high"
-  context.drawImage(bitmap, x, y, width, height)
+
+  if (cropMode === "contain") {
+    const scale = Math.min(availableSize / bitmap.width, availableSize / bitmap.height)
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const x = Math.round((size - width) / 2)
+    const y = Math.round((size - height) / 2)
+    context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, x, y, width, height)
+  } else if (cropMode === "cover") {
+    const sourceAspect = bitmap.width / bitmap.height
+    let sx = 0
+    let sy = 0
+    let sw = bitmap.width
+    let sh = bitmap.height
+
+    if (sourceAspect > 1) {
+      sw = bitmap.height
+      sx = (bitmap.width - bitmap.height) / 2
+    } else if (sourceAspect < 1) {
+      sh = bitmap.width
+      sy = (bitmap.height - bitmap.width) / 2
+    }
+
+    const x = Math.round((size - availableSize) / 2)
+    const y = Math.round((size - availableSize) / 2)
+    context.drawImage(bitmap, sx, sy, sw, sh, x, y, availableSize, availableSize)
+  } else {
+    // "focus" / custom pan & zoom
+    const minDim = Math.min(bitmap.width, bitmap.height)
+    const effectiveZoom = Math.max(1, zoom)
+    const cropSize = Math.max(1, Math.round(minDim / effectiveZoom))
+    const maxX = Math.max(0, bitmap.width - cropSize)
+    const maxY = Math.max(0, bitmap.height - cropSize)
+    const sx = Math.max(0, Math.min(bitmap.width - cropSize, Math.round((panX / 100) * maxX)))
+    const sy = Math.max(0, Math.min(bitmap.height - cropSize, Math.round((panY / 100) * maxY)))
+
+    const x = Math.round((size - availableSize) / 2)
+    const y = Math.round((size - availableSize) / 2)
+    context.drawImage(bitmap, sx, sy, cropSize, cropSize, x, y, availableSize, availableSize)
+  }
 
   return canvasToBlob(canvas, "image/png")
 }

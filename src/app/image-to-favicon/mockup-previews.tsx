@@ -1,10 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { CSSProperties, useMemo, useState } from "react"
 import { ToolPanel } from "@/components/tool-page"
 
 export type MockupMode = "browser" | "ios" | "serp" | "bookmarks"
 export type MockupTheme = "light" | "dark"
+export type MockupCropMode = "contain" | "cover" | "focus"
 
 interface RealWorldMockupsProps {
   faviconUrl: string
@@ -13,6 +14,10 @@ interface RealWorldMockupsProps {
   shortName: string
   sourceImageUrl?: string
   hasGenerated: boolean
+  cropMode?: MockupCropMode
+  zoom?: number
+  panX?: number
+  panY?: number
 }
 
 export function RealWorldMockups({
@@ -22,10 +27,30 @@ export function RealWorldMockups({
   shortName,
   sourceImageUrl,
   hasGenerated,
+  cropMode = "contain",
+  zoom = 1,
+  panX = 50,
+  panY = 50,
 }: RealWorldMockupsProps) {
   const [mode, setMode] = useState<MockupMode>("browser")
   const [theme, setTheme] = useState<MockupTheme>("light")
   const [serpDevice, setSerpDevice] = useState<"desktop" | "mobile">("desktop")
+
+  const previewFrameStyle = useMemo((): CSSProperties | undefined => {
+    if (hasGenerated) return undefined
+    if (cropMode === "cover") {
+      return { objectFit: "cover", objectPosition: "center" }
+    }
+    if (cropMode === "focus") {
+      return {
+        objectFit: "cover",
+        objectPosition: `${panX}% ${panY}%`,
+        transform: zoom > 1 ? `scale(${zoom})` : undefined,
+        transformOrigin: `${panX}% ${panY}%`,
+      }
+    }
+    return { objectFit: "contain", objectPosition: "center" }
+  }, [hasGenerated, cropMode, zoom, panX, panY])
 
   const cleanDomain = useMemo(() => {
     const raw = siteName.toLowerCase().replace(/[^a-z0-9]/g, "")
@@ -189,6 +214,7 @@ export function RealWorldMockups({
             siteName={displayTitle}
             domain={cleanDomain}
             theme={theme}
+            imageStyle={previewFrameStyle}
           />
         )}
 
@@ -196,6 +222,7 @@ export function RealWorldMockups({
           <IosHomeScreenMockup
             iconUrl={activeAppleIconUrl}
             shortName={displayShortName}
+            imageStyle={previewFrameStyle}
           />
         )}
 
@@ -206,6 +233,7 @@ export function RealWorldMockups({
             domain={cleanDomain}
             theme={theme}
             device={serpDevice}
+            imageStyle={previewFrameStyle}
           />
         )}
 
@@ -215,6 +243,7 @@ export function RealWorldMockups({
             siteName={displayTitle}
             domain={cleanDomain}
             theme={theme}
+            imageStyle={previewFrameStyle}
           />
         )}
       </div>
@@ -239,9 +268,10 @@ interface BrowserTabMockupProps {
   siteName: string
   domain: string
   theme: MockupTheme
+  imageStyle?: CSSProperties
 }
 
-function BrowserTabMockup({ iconUrl, siteName, domain, theme }: BrowserTabMockupProps) {
+function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle }: BrowserTabMockupProps) {
   const isDark = theme === "dark"
 
   const bgWindow = isDark ? "bg-[#1e2022]" : "bg-[#dfe1e5]"
@@ -280,6 +310,7 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme }: BrowserTabMockup
                   src={iconUrl}
                   alt="Favicon"
                   className="h-4 w-4 object-contain image-render-auto"
+                  style={imageStyle}
                 />
               </span>
             ) : (
@@ -365,9 +396,10 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme }: BrowserTabMockup
 interface IosHomeScreenMockupProps {
   iconUrl: string
   shortName: string
+  imageStyle?: CSSProperties
 }
 
-function IosHomeScreenMockup({ iconUrl, shortName }: IosHomeScreenMockupProps) {
+function IosHomeScreenMockup({ iconUrl, shortName, imageStyle }: IosHomeScreenMockupProps) {
   return (
     <div className="relative w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 p-5 sm:p-7 text-white select-none font-sans">
       {/* iOS Status Bar */}
@@ -424,6 +456,7 @@ function IosHomeScreenMockup({ iconUrl, shortName }: IosHomeScreenMockupProps) {
                   src={iconUrl}
                   alt={`${shortName} home icon`}
                   className="h-full w-full object-contain"
+                  style={imageStyle}
                 />
               ) : (
                 <span className="text-xl">✨</span>
@@ -530,9 +563,10 @@ interface GoogleSerpMockupProps {
   domain: string
   theme: MockupTheme
   device: "desktop" | "mobile"
+  imageStyle?: CSSProperties
 }
 
-function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device }: GoogleSerpMockupProps) {
+function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle }: GoogleSerpMockupProps) {
   const isDark = theme === "dark"
   const isMobile = device === "mobile"
 
@@ -571,6 +605,7 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device }: GoogleSe
                 src={iconUrl}
                 alt="SERP Favicon"
                 className="h-4 w-4 sm:h-5 sm:w-5 object-contain image-render-auto"
+                style={imageStyle}
               />
             ) : (
               <span className="text-xs">🌐</span>
@@ -638,9 +673,10 @@ interface BookmarksBarMockupProps {
   siteName: string
   domain: string
   theme: MockupTheme
+  imageStyle?: CSSProperties
 }
 
-function BookmarksBarMockup({ iconUrl, siteName, theme }: BookmarksBarMockupProps) {
+function BookmarksBarMockup({ iconUrl, siteName, theme, imageStyle }: BookmarksBarMockupProps) {
   const isDark = theme === "dark"
 
   const bgBar = isDark ? "bg-[#292a2d]" : "bg-[#f1f3f4]"
@@ -663,6 +699,7 @@ function BookmarksBarMockup({ iconUrl, siteName, theme }: BookmarksBarMockupProp
               src={iconUrl}
               alt="Favicon bookmark"
               className="h-3.5 w-3.5 object-contain shrink-0 image-render-auto"
+              style={imageStyle}
             />
           ) : (
             <span className="text-[10px]">🌐</span>

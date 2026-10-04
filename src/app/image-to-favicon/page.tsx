@@ -6,11 +6,21 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Real-World Mockups"
+const pageTitle = "Image to Favicon | Generate favicon.ico, Apple Touch & PWA with Smart Cropping"
 const pageDescription =
-  "Generate a complete favicon suite with interactive real-world mockups for browser tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks. Download multi-size favicon.ico, PWA assets, and ready-to-paste code in 1 click."
+  "Generate a complete favicon suite with smart cropping & non-square logo adaptation, live mockups (Light/Dark tabs, iOS, SERP), and 1-click ZIP package download. Fast, private, and client-side."
 
 const faqs = [
+  {
+    question: "How does the tool handle wide horizontal logos and banners?",
+    answer:
+      "Uploading a 3:1 or 16:9 banner logo in standard generators squashes it into a tiny, illegible 4px blur at 16×16. Our Smart Cropping suite gives you 3 options: 'Fit Entire' (letterbox), 'Square Crop' (center cover), or 'Extract Symbol' (focus on the left logomark with custom zoom and pan).",
+  },
+  {
+    question: "How do I extract just the icon or symbol from my company logo?",
+    answer:
+      "Select 'Extract Symbol' mode under Cropping & Framing. Use the quick presets (Left Symbol, Center, Right) or fine-tune with the Zoom and Pan sliders. The live preview updates in real time so you can isolate your logomark without needing image editing software.",
+  },
   {
     question: "Why should I test my favicon in both Light and Dark browser themes?",
     answer:
@@ -270,14 +280,14 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Smart cropping & framing", "Fit entire logo (letterbox), square center crop (cover), or extract logomark symbols with custom zoom and pan."],
+                ["Non-square logo detection", "Automatically detects wide banners or tall graphics and recommends optimal square adaptation."],
                 ["Interactive mockups", "Simulate your favicon live inside Desktop Browser Tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks."],
                 ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
                 ["Browser-based processing", "Uses client-side HTML5 canvas rendering, JSZip compression, and Blob downloads without server uploads."],
                 ["Multi-size ICO generation", "Creates standard favicon.ico containing 16×16, 32×32, and 48×48 px resolutions in one file."],
                 ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
                 ["Ready-to-paste snippets", "Instant 1-click copy for HTML <head>, Next.js App Router metadata, and JSON manifest."],
-                ["High-DPI & Mobile icons", "Generates 180×180 Apple Touch and 192×192 & 512×512 Android Chrome PWA launcher icons."],
-                ["Transparency & padding", "Maintain alpha transparency or choose a solid color, with 0%–30% customizable icon padding."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -327,7 +337,8 @@ export default function ImageToFaviconPage() {
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to Favicon" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Select a high-resolution logo or image file (PNG, SVG, JPG, or WebP).</li>
+              <li>Select a logo or graphic file (PNG, SVG, JPG, or WebP).</li>
+              <li>If uploading a non-square logo, select Fit Entire, Square Crop, or Extract Symbol to frame your icon.</li>
               <li>Adjust icon padding slider to prevent logos from touching canvas borders.</li>
               <li>Enable transparent background or pick a brand background fill color.</li>
               <li>Check real-world interactive mockups across Light and Dark browser tabs, iOS home screen, and Google SERP.</li>
@@ -378,6 +389,8 @@ export default function ImageToFaviconPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                  <li>Smart non-square logo adaptation: prevents wide banner logos from shrinking into unreadable smudges at 16×16.</li>
+                  <li>Symbol extractor with pan & zoom sliders to isolate brand logomarks directly in the browser.</li>
                   <li>Real-world interactive context mockups for Browser Tabs (Light & Dark mode), iOS Safari Home Screen, Google SERP, and Bookmarks Bar.</li>
                   <li>Download all 7 icon sizes, manifest, and setup instructions in a 1-click ZIP package without browser download blocks.</li>
                   <li>Ready-to-paste integration snippets for HTML5 &lt;head&gt; and Next.js App Router metadata.</li>
