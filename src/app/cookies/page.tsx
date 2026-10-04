@@ -116,7 +116,7 @@ export default function CookiePolicyPage() {
 
       <LegalPageLayout
         title="Cookie & Web Storage Policy"
-        subtitle="Complete transparency regarding how we store your preferences locally in your browser. We do not use third-party advertising cookies, cross-site trackers, or invasive fingerprinting."
+        subtitle="Complete transparency regarding how we store your preferences locally in your browser, how third-party advertising partners like Google AdSense may use cookies, and our commitment to cookieless analytics without invasive fingerprinting."
         currentPath="/cookies"
         effectiveDate={LEGAL_EFFECTIVE_DATE}
         lastReviewedDate="October 2026"
