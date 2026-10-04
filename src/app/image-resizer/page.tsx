@@ -6,9 +6,9 @@ import { ImageResizerTool } from "./image-resizer-tool"
 
 const pagePath = "/image-resizer"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image Resizer | Resize JPG, PNG and WebP Online"
+const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF Online"
 const pageDescription =
-  "Resize images online for free in your browser. Batch resize browser-readable images with width, height, aspect-ratio lock, contain, cover, stretch, quality, and download controls."
+  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with AVIF, WebP Lossless, PNG, JPG, aspect-ratio lock, quality, and ZIP download."
 
 const faqs = [
   {
@@ -29,7 +29,17 @@ const faqs = [
   {
     question: "What output image formats are supported?",
     answer:
-      "The implemented output formats are PNG, JPG, and WebP.",
+      "The implemented output formats are WebP (lossy and lossless), AVIF (next-gen ultra compression), PNG (lossless), and JPG.",
+  },
+  {
+    question: "What is WebP Lossless mode and when should I use it?",
+    answer:
+      "WebP Lossless mode preserves 100% pixel fidelity with alpha transparency while generating files that are typically 26% smaller than standard PNGs. It is ideal for graphics, screenshots, logos, and illustrations where crisp pixel edges are required.",
+  },
+  {
+    question: "What are the benefits of the next-gen AVIF format?",
+    answer:
+      "AVIF (AV1 Image File Format) is a modern open image format that delivers up to 50% smaller file sizes than standard JPEG at equivalent visual quality. It supports full alpha transparency and HDR color depth.",
   },
   {
     question: "What input image formats are supported?",
@@ -154,7 +164,7 @@ const jsonLd = [
       name: SITE_NAME,
       url: SITE_URL,
     },
-    about: ["Image Resizer", "Resize Image", "Resize JPG", "Resize PNG"],
+    about: ["Image Resizer", "Resize Image", "Resize JPG", "Resize PNG", "Resize WebP", "Resize AVIF"],
   },
   {
     "@context": "https://schema.org",
@@ -221,7 +231,7 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Choose resize settings",
-        text: "Set aspect-ratio editing, resize mode, output format, quality, and background where available.",
+        text: "Select output format (WebP, AVIF, PNG, or JPG), toggle WebP Lossless or lossy mode, and adjust quality and background fill where available.",
       },
       {
         "@type": "HowToStep",
@@ -324,8 +334,8 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
             <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
               <p>
-                Output formats are PNG, JPG, and WebP. Input accepts files whose MIME type starts
-                with
+                Output formats are WebP (lossy &amp; lossless), AVIF (next-gen ultra compression), PNG (lossless),
+                and JPG. Input accepts files whose MIME type starts with
                 <code className="mx-1 rounded bg-[var(--page-cream)] px-1">image/</code>
                 and depends on browser decoding through
                 <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>.
@@ -333,7 +343,7 @@ export default function ImageResizerPage() {
                 images.
               </p>
               <InfoBox>
-                This page does not output AVIF, GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
+                This page does not output GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
                 perform vector conversion or OCR.
               </InfoBox>
             </div>
@@ -404,6 +414,7 @@ export default function ImageResizerPage() {
                 ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
                 ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
                 ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
+                ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
                 ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
                 ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
                 ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
@@ -428,7 +439,7 @@ export default function ImageResizerPage() {
               <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
               <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
               <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
-              <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
+              <li>Choose your output format: WebP (with Lossy/Lossless toggle), AVIF (next-gen ultra compression), PNG, or JPG.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
               <li>Download outputs individually, or enter a custom archive name and click &ldquo;Download All (ZIP)&rdquo; to download all files at once.</li>
             </ol>
@@ -484,6 +495,8 @@ export default function ImageResizerPage() {
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
                   <li>Live progress bar with current item count, filename, and percentage.</li>
                   <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>
+                  <li>WebP Lossless mode preserves 100% pixel fidelity while saving ~26% file size compared to PNG.</li>
                   <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
                   <li>Automatic collision handling prevents duplicate filenames from overwriting in archives.</li>
                   <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
@@ -494,7 +507,7 @@ export default function ImageResizerPage() {
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>Input depends on browser-readable image formats.</li>
-                  <li>Only PNG, JPG, and WebP output formats are implemented.</li>
+                  <li>Only PNG, JPG, WebP, and AVIF output formats are supported.</li>
                   <li>Enlarging images cannot restore lost detail.</li>
                   <li>Very large images may take more browser memory and processing time.</li>
                 </ul>
