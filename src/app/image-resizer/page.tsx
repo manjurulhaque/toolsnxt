@@ -6,9 +6,9 @@ import { ImageResizerTool } from "./image-resizer-tool"
 
 const pagePath = "/image-resizer"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF Online"
+const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF with Before/After Preview"
 const pageDescription =
-  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with AVIF, WebP Lossless, PNG, JPG, aspect-ratio lock, quality, and ZIP download."
+  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with interactive Before vs. After split-slider comparison, AVIF, WebP Lossless, PNG, JPG, and ZIP download."
 
 const faqs = [
   {
@@ -159,6 +159,16 @@ const faqs = [
     question: "Can resizing an image increase its file size?",
     answer:
       "Yes, upscaling pixel dimensions or converting a highly compressed JPEG into a lossless PNG can occasionally increase file size. The resizer alerts you with clear visual delta badges (↑ +% in amber) so you always know the exact impact on file size.",
+  },
+  {
+    question: "How does the Before vs. After comparison preview work?",
+    answer:
+      "Click 'Compare' or click any resized image card to open a full-screen comparison modal. You can inspect your changes using an interactive Split Slider (drag to reveal before vs after), Side-by-Side dual view, or Toggle/Peek mode, with full transparency checkerboard support and keyboard navigation (Alt+Arrows and Escape).",
+  },
+  {
+    question: "Can I inspect image sharpness and quality after resizing?",
+    answer:
+      "Yes. The Before vs. After modal renders images with high-resolution canvas interpolation and aspect-ratio preservation, allowing you to visually verify downscaling sharpness or upscaling fidelity before downloading.",
   },
 ]
 
@@ -425,6 +435,7 @@ export default function ImageResizerPage() {
                 ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
                 ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
                 ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
+                ["Before vs. After comparison modal", "Interactive full-screen inspector with draggable split slider, side-by-side view, and instant hold-to-peek toggle."],
                 ["Dimension & size comparison badges", "Per-card visual deltas for pixel count and file size with strike-through original sizes and color-coded savings badges."],
                 ["Net compression & storage stats", "Dashboard summary of total input vs output size, net space saved, and overall pixel density change."],
                 ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
@@ -453,7 +464,7 @@ export default function ImageResizerPage() {
               <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
               <li>Choose your output format: WebP (with Lossy/Lossless toggle), AVIF (next-gen ultra compression), PNG, or JPG.</li>
               <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
-              <li>Download outputs individually, or enter a custom archive name and click &ldquo;Download All (ZIP)&rdquo; to download all files at once.</li>
+              <li>Preview outputs, click &ldquo;Compare&rdquo; to inspect visual fidelity in the Before vs. After split slider, and download individual files or a ZIP archive.</li>
             </ol>
           </ToolPanel>
 
@@ -461,7 +472,8 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Output" title="Understanding the Output" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Resized image", "The output card shows the resized image preview."],
+                ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay."],
+                ["Before vs. After preview", "Click any output thumbnail or the Compare button to launch the full-screen inspector with split-screen slider."],
                 ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
                 ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
                 ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
@@ -507,6 +519,7 @@ export default function ImageResizerPage() {
                   <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
                   <li>Live progress bar with current item count, filename, and percentage.</li>
                   <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Interactive full-screen Before vs. After inspector with draggable split slider and side-by-side comparison.</li>
                   <li>Instant dimension and file size comparison badges with color-coded reduction percentages.</li>
                   <li>Comprehensive net space savings dashboard tracking total storage saved across batch operations.</li>
                   <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>

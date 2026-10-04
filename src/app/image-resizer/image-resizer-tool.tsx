@@ -1,7 +1,7 @@
 "use client"
 
 import { FilePicker, NumberField } from "@/components/form-controls"
-import { ChangeEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import JSZip from "jszip"
 
@@ -20,6 +20,7 @@ type ResizedImage = {
   fileName: string
   originalName: string
   originalSize: number
+  originalUrl: string
   url: string
   size: number
   width: number
@@ -148,6 +149,7 @@ const getServerSnapshotFalse = () => false
 export function ImageResizerTool() {
   const [images, setImages] = useState<ImageItem[]>([])
   const [resizedImages, setResizedImages] = useState<ResizedImage[]>([])
+  const [compareModalImage, setCompareModalImage] = useState<ResizedImage | null>(null)
   const [resizeType, setResizeType] = useState<ResizeType>("dimensions")
   const [scalePercent, setScalePercent] = useState(50)
   const [selectedCategory, setSelectedCategory] = useState<PlatformTemplateCategory>("social")
@@ -222,6 +224,24 @@ export function ImageResizerTool() {
       ? Math.round((Math.abs(totalInputPixels - totalOutputPixels) / totalInputPixels) * 100)
       : 0
 
+  const currentModalIndex = compareModalImage
+    ? resizedImages.findIndex((img) => img.id === compareModalImage.id)
+    : -1
+  const hasPrevModal = currentModalIndex > 0
+  const hasNextModal = currentModalIndex >= 0 && currentModalIndex < resizedImages.length - 1
+
+  const handlePrevModal = useCallback(() => {
+    if (currentModalIndex > 0) {
+      setCompareModalImage(resizedImages[currentModalIndex - 1])
+    }
+  }, [currentModalIndex, resizedImages])
+
+  const handleNextModal = useCallback(() => {
+    if (currentModalIndex >= 0 && currentModalIndex < resizedImages.length - 1) {
+      setCompareModalImage(resizedImages[currentModalIndex + 1])
+    }
+  }, [currentModalIndex, resizedImages])
+
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
       file.type.startsWith("image/"),
@@ -259,11 +279,13 @@ export function ImageResizerTool() {
   function clearImages() {
     images.forEach((image) => revokeUrl(image.url))
     setImages([])
+    setCompareModalImage(null)
     clearResizedImages()
     setMessage("Selection cleared.")
   }
 
   function clearResizedImages() {
+    setCompareModalImage(null)
     setResizedImages((currentImages) => {
       currentImages.forEach((image) => revokeUrl(image.url))
       return []
@@ -400,6 +422,7 @@ export function ImageResizerTool() {
         try {
           const resized = await resizeImage({
             file: image.file,
+            originalUrl: image.url,
             resizeType,
             targetWidth,
             targetHeight,
@@ -1170,6 +1193,7 @@ export function ImageResizerTool() {
                       resizedSize={image.size}
                       actionLabel="Download"
                       onAction={() => downloadImage(image)}
+                      onCompare={() => setCompareModalImage(image)}
                       disabled={isResizing}
                     />
                   )
@@ -1178,6 +1202,20 @@ export function ImageResizerTool() {
             )}
           </ToolPanel>
         </div>
+
+      {compareModalImage ? (
+        <ComparisonModal
+          image={compareModalImage}
+          index={currentModalIndex}
+          total={resizedImages.length}
+          hasPrev={hasPrevModal}
+          hasNext={hasNextModal}
+          onPrev={handlePrevModal}
+          onNext={handleNextModal}
+          onClose={() => setCompareModalImage(null)}
+          onDownload={() => downloadImage(compareModalImage)}
+        />
+      ) : null}
     </>
   )
 }
@@ -1194,6 +1232,7 @@ function ImageCard({
   resizedSize,
   actionLabel,
   onAction,
+  onCompare,
   disabled = false,
 }: {
   imageUrl: string
@@ -1207,6 +1246,7 @@ function ImageCard({
   resizedSize?: number
   actionLabel: string
   onAction: () => void
+  onCompare?: () => void
   disabled?: boolean
 }) {
   let statsBadge: React.ReactNode = null
@@ -1238,7 +1278,10 @@ function ImageCard({
 
   return (
     <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
-      <div className="relative aspect-[4/3] bg-white">
+      <div
+        className={`relative aspect-[4/3] bg-white ${onCompare ? "cursor-pointer group" : ""}`}
+        onClick={onCompare}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt={title} className="h-full w-full object-contain" />
         {dimensionBadge ? (
@@ -1250,6 +1293,14 @@ function ImageCard({
           <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--ink-900)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
             {badge}
           </span>
+        ) : null}
+        {onCompare ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100 backdrop-blur-[1px]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-md">
+              <CompareIcon className="h-3.5 w-3.5" />
+              Compare Before / After
+            </span>
+          </div>
         ) : null}
       </div>
       <div className="space-y-3 p-4">
@@ -1281,14 +1332,36 @@ function ImageCard({
             <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onAction}
-          disabled={disabled}
-          className="w-full rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-        >
-          {actionLabel}
-        </button>
+        {onCompare ? (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onAction}
+              disabled={disabled}
+              className="w-full rounded-full bg-[var(--ink-900)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:opacity-40"
+            >
+              {actionLabel}
+            </button>
+            <button
+              type="button"
+              onClick={onCompare}
+              disabled={disabled}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--ink-900)]/12 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 disabled:opacity-40"
+            >
+              <CompareIcon className="h-3.5 w-3.5" />
+              Compare
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onAction}
+            disabled={disabled}
+            className="w-full rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+          >
+            {actionLabel}
+          </button>
+        )}
       </div>
     </article>
   )
@@ -1296,6 +1369,7 @@ function ImageCard({
 
 async function resizeImage({
   file,
+  originalUrl,
   resizeType,
   targetWidth,
   targetHeight,
@@ -1309,6 +1383,7 @@ async function resizeImage({
   trackUrl,
 }: {
   file: File
+  originalUrl: string
   resizeType: ResizeType
   targetWidth: number
   targetHeight: number
@@ -1379,6 +1454,7 @@ async function resizeImage({
       fileName: outFileName,
       originalName: file.name,
       originalSize: file.size,
+      originalUrl,
       url: trackUrl(URL.createObjectURL(blob)),
       size: blob.size,
       width: finalWidth,
@@ -1489,3 +1565,433 @@ function formatBytes(bytes: number) {
 function stripExtension(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "")
 }
+
+function CompareIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M12 3v18" />
+      <path d="m8 9-3 3 3 3" />
+      <path d="m16 9 3 3-3 3" />
+    </svg>
+  )
+}
+
+function ComparisonModal({
+  image,
+  index,
+  total,
+  hasPrev,
+  hasNext,
+  onPrev,
+  onNext,
+  onClose,
+  onDownload,
+}: {
+  image: ResizedImage
+  index: number
+  total: number
+  hasPrev: boolean
+  hasNext: boolean
+  onPrev: () => void
+  onNext: () => void
+  onClose: () => void
+  onDownload: () => void
+}) {
+  const [viewMode, setViewMode] = useState<"slider" | "sideBySide" | "peek">("slider")
+  const [sliderPos, setSliderPos] = useState(50)
+  const [isHoldingOriginal, setIsHoldingOriginal] = useState(false)
+  const sliderContainerRef = useRef<HTMLDivElement>(null)
+  const isDraggingRef = useRef(false)
+
+  // Keyboard navigation & escape listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose()
+      } else if (e.key === "ArrowLeft" && hasPrev && e.altKey) {
+        onPrev()
+      } else if (e.key === "ArrowRight" && hasNext && e.altKey) {
+        onNext()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [hasPrev, hasNext, onPrev, onNext, onClose])
+
+  const updateSliderFromClientX = useCallback((clientX: number) => {
+    if (!sliderContainerRef.current) return
+    const rect = sliderContainerRef.current.getBoundingClientRect()
+    const x = Math.max(0, Math.min(clientX - rect.left, rect.width))
+    const percent = Math.round((x / rect.width) * 100)
+    setSliderPos(percent)
+  }, [])
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = true
+    e.currentTarget.setPointerCapture(e.pointerId)
+    updateSliderFromClientX(e.clientX)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return
+    updateSliderFromClientX(e.clientX)
+  }
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = false
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+  }
+
+  const origPixels = image.originalWidth * image.originalHeight
+  const newPixels = image.width * image.height
+  const pixelDiff = newPixels - origPixels
+  const pixelPercent = origPixels > 0 ? Math.round((Math.abs(pixelDiff) / origPixels) * 100) : 0
+
+  const diffBytes = image.size - image.originalSize
+  const diffPercent =
+    image.originalSize > 0
+      ? Math.round((Math.abs(diffBytes) / image.originalSize) * 100)
+      : 0
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/75 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="compare-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex flex-col w-full max-w-5xl h-[92vh] max-h-[900px] overflow-hidden rounded-[1.6rem] border border-[var(--ink-900)]/12 bg-[var(--page-cream)] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/90 px-4 py-3 sm:px-6 backdrop-blur-md">
+          <div className="min-w-0 flex items-center gap-3">
+            <h2 id="compare-modal-title" className="truncate text-sm sm:text-base font-semibold text-[var(--ink-900)]">
+              {image.originalName} → {image.fileName}
+            </h2>
+            {total > 1 ? (
+              <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
+                {index + 1} of {total}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* View Mode Tabs */}
+            <div className="flex rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setViewMode("slider")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewMode === "slider"
+                    ? "bg-[var(--ink-900)] text-white shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                Split Slider
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("sideBySide")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewMode === "sideBySide"
+                    ? "bg-[var(--ink-900)] text-white shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                Side by Side
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("peek")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  viewMode === "peek"
+                    ? "bg-[var(--ink-900)] text-white shadow-xs"
+                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                }`}
+              >
+                Toggle / Peek
+              </button>
+            </div>
+
+            {/* Prev / Next */}
+            {total > 1 ? (
+              <div className="flex items-center gap-1 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={onPrev}
+                  disabled={!hasPrev}
+                  title="Previous image (Alt + Left Arrow)"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={onNext}
+                  disabled={!hasNext}
+                  title="Next image (Alt + Right Arrow)"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  ›
+                </button>
+              </div>
+            ) : null}
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-[var(--ink-700)] transition hover:bg-slate-200/80 hover:text-[var(--ink-900)]"
+              aria-label="Close comparison preview"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        {/* Comparison Stats Subheader */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/80 px-4 py-2 sm:px-6 text-xs">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-mono">
+            <span className="text-[var(--ink-700)]">
+              Dimensions: <strong className="text-[var(--ink-900)]">{image.originalWidth}×{image.originalHeight}</strong> → <strong className="text-[var(--ink-900)]">{image.width}×{image.height}</strong>
+            </span>
+            {newPixels < origPixels ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                ↓ -{pixelPercent}% px
+              </span>
+            ) : newPixels > origPixels ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                ↑ +{pixelPercent}% px
+              </span>
+            ) : (
+              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">1:1 px</span>
+            )}
+            <span className="text-[var(--ink-700)]/40 hidden sm:inline">|</span>
+            <span className="text-[var(--ink-700)]">
+              Size: <span className="line-through opacity-70">{formatBytes(image.originalSize)}</span> → <strong className="text-[var(--ink-900)]">{formatBytes(image.size)}</strong>
+            </span>
+            {diffBytes < 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                ↓ -{diffPercent}% (-{formatBytes(Math.abs(diffBytes))})
+              </span>
+            ) : diffBytes > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                ↑ +{diffPercent}% (+{formatBytes(diffBytes)})
+              </span>
+            ) : (
+              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">0%</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onDownload}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-900)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ink-800)]"
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              Download Resized
+            </button>
+          </div>
+        </div>
+
+        {/* Main Canvas / Viewer Area */}
+        <div className="relative flex-1 overflow-auto bg-slate-900/5 p-3 sm:p-5 flex items-center justify-center">
+          {viewMode === "slider" ? (
+            <div className="relative flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
+              <div
+                ref={sliderContainerRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                className="relative h-full max-h-[62vh] w-full max-w-4xl cursor-ew-resize select-none overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
+                style={{
+                  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+                  backgroundSize: "16px 16px",
+                }}
+              >
+                {/* Resized Image (Base Layer - Right / Behind) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image.url}
+                  alt={`Resized: ${image.fileName}`}
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                />
+
+                {/* Original Image (Clipped Layer - Left) */}
+                <div
+                  className="absolute inset-0 h-full w-full overflow-hidden"
+                  style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.originalUrl}
+                    alt={`Original: ${image.originalName}`}
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  />
+                </div>
+
+                {/* Floating Badges */}
+                <span className="pointer-events-none absolute top-3 left-3 z-20 rounded-md bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
+                  Before ({image.originalWidth}×{image.originalHeight})
+                </span>
+                <span className="pointer-events-none absolute top-3 right-3 z-20 rounded-md bg-[var(--ink-900)]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
+                  After ({image.width}×{image.height})
+                </span>
+
+                {/* Divider Line & Handle */}
+                <div
+                  className="pointer-events-none absolute top-0 bottom-0 z-30 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.4)]"
+                  style={{ left: `${sliderPos}%` }}
+                >
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[var(--ink-900)] shadow-lg border border-black/10 text-xs font-bold">
+                    ‹›
+                  </div>
+                </div>
+              </div>
+
+              {/* Slider Range Bar */}
+              <div className="mt-3 flex w-full max-w-md items-center gap-3 px-2">
+                <span className="text-[11px] font-semibold text-[var(--ink-700)]">Before</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={sliderPos}
+                  onChange={(e) => setSliderPos(Number(e.target.value))}
+                  aria-label="Split slider percentage"
+                  className="w-full accent-[var(--accent-rust)] cursor-pointer"
+                />
+                <span className="text-[11px] font-semibold text-[var(--ink-700)]">After</span>
+                <span className="font-mono text-xs text-[var(--ink-900)] font-semibold w-9 text-right">
+                  {sliderPos}%
+                </span>
+              </div>
+            </div>
+          ) : viewMode === "sideBySide" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full h-full max-h-[70vh] max-w-5xl">
+              {/* Left: Original */}
+              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
+                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[var(--ink-900)]">Before (Original)</span>
+                  <span className="font-mono text-[var(--ink-700)]">
+                    {image.originalWidth}×{image.originalHeight} / {formatBytes(image.originalSize)}
+                  </span>
+                </div>
+                <div
+                  className="relative flex-1 flex items-center justify-center p-2 min-h-[220px]"
+                  style={{
+                    backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+                    backgroundSize: "16px 16px",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.originalUrl}
+                    alt={`Original: ${image.originalName}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+              </div>
+
+              {/* Right: Resized */}
+              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
+                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[var(--ink-900)]">After (Resized)</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-[var(--ink-700)]">
+                      {image.width}×{image.height} / {formatBytes(image.size)}
+                    </span>
+                    {diffBytes < 0 ? (
+                      <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-800">
+                        -{diffPercent}%
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <div
+                  className="relative flex-1 flex items-center justify-center p-2 min-h-[220px]"
+                  style={{
+                    backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+                    backgroundSize: "16px 16px",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.url}
+                    alt={`Resized: ${image.fileName}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Peek / Toggle Mode */
+            <div className="flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
+              <div
+                className="relative h-full max-h-[60vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
+                style={{
+                  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+                  backgroundSize: "16px 16px",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={isHoldingOriginal ? image.originalUrl : image.url}
+                  alt={isHoldingOriginal ? "Original" : "Resized"}
+                  className="max-h-full max-w-full object-contain transition-opacity duration-75"
+                />
+
+                <span className="absolute top-3 left-3 rounded-md bg-black/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm shadow">
+                  Showing: {isHoldingOriginal ? `Original (${image.originalWidth}×${image.originalHeight})` : `Resized (${image.width}×${image.height})`}
+                </span>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onMouseDown={() => setIsHoldingOriginal(true)}
+                  onMouseUp={() => setIsHoldingOriginal(false)}
+                  onMouseLeave={() => setIsHoldingOriginal(false)}
+                  onTouchStart={() => setIsHoldingOriginal(true)}
+                  onTouchEnd={() => setIsHoldingOriginal(false)}
+                  className="rounded-xl border border-[var(--ink-900)]/15 bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-900)] shadow-xs transition active:bg-[var(--accent-rust)] active:text-white select-none cursor-pointer"
+                >
+                  Press &amp; Hold to Peek Original
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsHoldingOriginal((v) => !v)}
+                  className="rounded-xl bg-[var(--page-cream)] px-4 py-2 text-xs font-semibold text-[var(--ink-800)] border border-[var(--ink-900)]/10 hover:bg-white"
+                >
+                  Toggle View ({isHoldingOriginal ? "Switch to Resized" : "Switch to Original"})
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
