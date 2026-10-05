@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { LegalPageLayout, type LegalStat, type TableOfContentsItem } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
+import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_TOOL_COUNT, SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: `Contact & Support | ${SITE_NAME}`,
@@ -323,7 +323,7 @@ export default function ContactPage() {
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             We are dedicated to ensuring digital accessibility for all users, including individuals with visual,
-            auditory, motor, or cognitive disabilities. We aim to conform with WCAG 2.1 AA guidelines across all 52 tools.
+            auditory, motor, or cognitive disabilities. We aim to conform with WCAG 2.1 AA guidelines across all {SITE_TOOL_COUNT} tools.
             If you encounter accessibility barriers, keyboard navigation traps, or screen reader difficulties, please
             let us know so we can implement remediations promptly.
           </p>
