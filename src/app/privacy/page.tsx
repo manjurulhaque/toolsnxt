@@ -29,7 +29,7 @@ const STATS: LegalStat[] = [
   },
   {
     label: "Ad Transparency",
-    value: "AdSense Compliant",
+    value: "Fully Disclosed",
     description: "Full disclosure of third-party advertising cookies and user opt-out controls.",
   },
   {

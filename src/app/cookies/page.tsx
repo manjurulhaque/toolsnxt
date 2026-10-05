@@ -24,7 +24,7 @@ import {
 
 export const metadata: Metadata = {
   title: `Cookie & Web Storage Policy | ${SITE_NAME}`,
-  description: `Discover how ${SITE_NAME} uses local browser storage for favorites and recents, alongside our Google AdSense and third-party advertising cookie disclosures.`,
+  description: `Discover how ${SITE_NAME} uses local browser storage for favorites and recents, alongside our third-party advertising cookie disclosures.`,
   alternates: {
     canonical: `${SITE_URL}/cookies`,
   },
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 const STATS: LegalStat[] = [
   {
     label: "Ad Transparency",
-    value: "AdSense Compliant",
+    value: "Fully Disclosed",
     description: "Full disclosure of third-party advertising cookies and user opt-out controls.",
     icon: <ShieldCheckIcon className="h-4 w-4" />,
   },
@@ -111,7 +111,7 @@ export default function CookiePolicyPage() {
 
       <LegalPageLayout
         title="Cookie & Web Storage Policy"
-        subtitle="Complete transparency regarding how we store your preferences locally in your browser, how third-party advertising partners like Google AdSense may use cookies, and our commitment to cookieless analytics without invasive fingerprinting."
+        subtitle="Complete transparency regarding how we store your preferences locally in your browser, how third-party advertising partners may use cookies, and our commitment to cookieless analytics without invasive fingerprinting."
         currentPath="/cookies"
         effectiveDate={LEGAL_EFFECTIVE_DATE}
         lastReviewedDate="October 2026"
