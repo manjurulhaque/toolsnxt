@@ -5,7 +5,7 @@ import { tools } from "@/lib/tools"
 export const dynamic = "force-static"
 export const revalidate = 86400
 
-const legalLastModified = new Date("2026-07-02T00:00:00.000Z")
+const legalLastModified = new Date("2026-10-01T00:00:00.000Z")
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const currentDate = new Date()

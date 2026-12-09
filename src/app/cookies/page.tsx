@@ -3,7 +3,6 @@ import Link from "next/link"
 import { LegalPageLayout, type LegalStat, type TableOfContentsItem } from "@/components/legal-page-layout"
 import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site"
 import {
-  ActivityIcon,
   BrowserChromeIcon,
   BrowserFirefoxIcon,
   BrowserSafariIcon,
@@ -11,25 +10,21 @@ import {
   CheckCircleIcon,
   ClockHistoryIcon,
   CloudOffIcon,
-  CompareArrowsIcon,
   CookieIcon,
   DatabaseIcon,
   ExternalLinkIcon,
-  HandStopIcon,
   KeyIcon,
   MailIcon,
-  MegaphoneIcon,
   ShieldCheckIcon,
   ShieldLockIcon,
   SlidersIcon,
-  SparklesIcon,
   StarIcon,
   TrashIcon,
 } from "@/components/icons"
 
 export const metadata: Metadata = {
   title: `Cookie & Web Storage Policy | ${SITE_NAME}`,
-  description: `Discover how ${SITE_NAME} uses local browser storage for favorites and recents, alongside our Google AdSense and third-party advertising cookie disclosures.`,
+  description: `Discover how ${SITE_NAME} uses local browser storage for favorites and recents, alongside our third-party advertising cookie disclosures.`,
   alternates: {
     canonical: `${SITE_URL}/cookies`,
   },
@@ -43,7 +38,7 @@ export const metadata: Metadata = {
 const STATS: LegalStat[] = [
   {
     label: "Ad Transparency",
-    value: "AdSense Compliant",
+    value: "Fully Disclosed",
     description: "Full disclosure of third-party advertising cookies and user opt-out controls.",
     icon: <ShieldCheckIcon className="h-4 w-4" />,
   },
@@ -116,7 +111,7 @@ export default function CookiePolicyPage() {
 
       <LegalPageLayout
         title="Cookie & Web Storage Policy"
-        subtitle="Complete transparency regarding how we store your preferences locally in your browser. We do not use third-party advertising cookies, cross-site trackers, or invasive fingerprinting."
+        subtitle="Complete transparency regarding how we store your preferences locally in your browser, how third-party advertising partners may use cookies, and our commitment to cookieless analytics without invasive fingerprinting."
         currentPath="/cookies"
         effectiveDate={LEGAL_EFFECTIVE_DATE}
         lastReviewedDate="October 2026"
@@ -125,18 +120,13 @@ export default function CookiePolicyPage() {
       >
         {/* Section 1 */}
         <section id="overview" className="scroll-mt-28 space-y-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <SparklesIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              1
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 1
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Overview & Core Philosophy
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Overview & Core Philosophy
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             At {SITE_NAME}, we believe that using utility software should not come at the expense of your digital privacy.
@@ -160,18 +150,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 2 */}
         <section id="cookies-vs-storage" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <CompareArrowsIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              2
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 2
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Understanding Cookies vs. Modern HTML5 Web Storage
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Understanding Cookies vs. Modern HTML5 Web Storage
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             To understand how your data is handled, it is helpful to distinguish between traditional HTTP cookies and
@@ -217,18 +202,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 3 */}
         <section id="inventory" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <KeyIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              3
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 3
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Complete Inventory of Client Storage Keys
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Complete Inventory of Client Storage Keys
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             Here is an exhaustive list of every browser storage key utilized by {SITE_NAME}:
@@ -291,18 +271,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 4 */}
         <section id="advertising-policy" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <MegaphoneIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              4
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 4
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Third-Party Advertising Cookies & Google AdSense
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Third-Party Advertising Cookies & Google AdSense
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             To support the ongoing hosting, maintenance, and development of our free in-browser utility suite, we may
@@ -398,18 +373,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 5 */}
         <section id="analytics" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <ActivityIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              5
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 5
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Cookieless Performance Telemetry
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Cookieless Performance Telemetry
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             We use Vercel Web Analytics to monitor aggregate traffic patterns (such as popular tools and page load latency).
@@ -437,18 +407,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 6 */}
         <section id="management-guide" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <SlidersIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              6
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 6
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                How to Inspect, Clear & Disable Browser Storage
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              How to Inspect, Clear & Disable Browser Storage
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             You maintain absolute control over the data saved in your browser:
@@ -495,7 +460,7 @@ export default function CookiePolicyPage() {
                 </h4>
               </div>
               <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-                Settings &rarr; Privacy & Security &rarr; Cookies and Site Data &rarr; Manage Data &rarr; Search &quot;manjurul.com&quot; &rarr; Remove Selected.
+                Settings &rarr; Privacy & Security &rarr; Cookies and Site Data &rarr; Manage Data &rarr; Search &quot;{SITE_DOMAIN}&quot; &rarr; Remove Selected.
               </p>
             </div>
 
@@ -509,7 +474,7 @@ export default function CookiePolicyPage() {
                 </h4>
               </div>
               <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-                Safari Settings &rarr; Privacy &rarr; Manage Website Data &rarr; Remove data for &quot;manjurul.com&quot;.
+                Safari Settings &rarr; Privacy &rarr; Manage Website Data &rarr; Remove data for &quot;{SITE_DOMAIN}&quot;.
               </p>
             </div>
           </div>
@@ -517,18 +482,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 7 */}
         <section id="privacy-signals" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <HandStopIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              7
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 7
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Do Not Track (DNT) & Global Privacy Control (GPC)
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Do Not Track (DNT) & Global Privacy Control (GPC)
+            </h2>
           </div>
           <div className="flex items-start gap-4 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-5 shadow-xs">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
@@ -547,18 +507,13 @@ export default function CookiePolicyPage() {
 
         {/* Section 8 */}
         <section id="updates-contact" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-              <MailIcon className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
+              8
             </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                Section 8
-              </span>
-              <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-                Policy Revisions & Inquiries
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
+              Policy Revisions & Inquiries
+            </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             Should we ever introduce new client-side features that utilize additional web storage keys, this document

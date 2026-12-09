@@ -6,55 +6,126 @@ import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
 
 const pagePath = "/image-to-ascii-art"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to ASCII Art | Convert Pictures to Text Art Online"
+const pageTitle =
+  "Image to ASCII Art & Braille Generator | Web Worker Multithreading, Preset Gallery & Terminal Studio"
 const pageDescription =
-  "Convert images to ASCII art online in your browser. Upload a picture, adjust width, tone map, contrast, and inversion, then copy or download text art."
+  "Convert photos into TrueColor RGB and monochrome ASCII and Braille art with zero-jank Web Worker multithreading, 1-click Preset Sample Gallery, live terminal preview, cell inspector HUD, CRT scanlines, 8× Unicode Braille, dithering, and multi-format exports."
 
 const faqs = [
   {
+    question: "How does Web Worker multithreading improve ASCII conversion performance?",
+    answer:
+      "When generating high-resolution ASCII art (up to 240 columns) with Floyd-Steinberg error diffusion, 3×3 Sobel contour filters, and 8× Braille subpixel dot packing, hundreds of thousands of pixel calculations are performed. By offloading this computation to a background Web Worker via zero-copy Transferable ArrayBuffers, the browser's main UI thread remains completely unblocked, allowing sliders to scrub smoothly at 120 FPS without dropped frames or input lag.",
+  },
+  {
+    question: "What is the Preset Sample Gallery?",
+    answer:
+      "The Preset Sample Gallery features 6 curated, self-contained showcase vector artworks designed to highlight different studio capabilities: Cyberpunk Samurai (TrueColor neon + Cyber Katakana), Night Falcon (8× Braille subpixels), 1982 BBS Mascot (MS-DOS CP437 + Bayer 4×4 halftone), Metropolis Blueprint (Sobel wireframe line art), 1984 Mac Chiaroscuro (Bill Atkinson dithering), and Amber Cosmic Nebula (Math & Science notation). Clicking any preset instantly loads the image and applies optimal studio parameters.",
+  },
+  {
+    question: "How does the Interactive Live Terminal Preview and Cell Inspector HUD work?",
+    answer:
+      "The live terminal preview renders your ASCII art onto a high-performance canvas with interactive mouse tracking. Hovering over any character cell highlights it in real-time and populates the Cell Inspector HUD bar with the exact character glyph, Unicode code point (e.g. U+0023, U+28FF), 24-bit RGB swatch, Hex color code, perceptual luminance, and exact column/row grid coordinates.",
+  },
+  {
+    question: "How does CRT monitor simulation (Scanlines & Phosphor Bloom) work?",
+    answer:
+      "When enabled, CRT Scanlines overlays a vintage 1980s cathode-ray tube raster gradient with corner vignette over the terminal viewport, simulating physical phosphors. Phosphor Bloom applies a subtle luminous halo (canvas shadow blur) around colored text glyphs, replicating the warm glow of green, amber, or color CRT monitors without affecting export sharpness.",
+  },
+  {
+    question: "What monospace typefaces are supported and how does Font Aspect Auto-Calibration work?",
+    answer:
+      "You can choose between Modern Code (Fira Code/Cascadia/JetBrains Mono), Consolas, Retro CRT (VT323), and Courier New. Because different fonts and OS platforms render characters at different width-to-height ratios, the Auto-Calibrate button measures glyph metrics on an offscreen canvas to calculate the exact physical aspect ratio, perfectly preventing circular distortion on logos and portraits.",
+  },
+  {
+    question: "Does the generator update automatically as sliders change?",
+    answer:
+      "Yes. When the ⚡ Live Auto-Update toggle is checked, all slider adjustments (columns, contrast, brightness, gamma, sharpen, dithering, edge threshold, and aspect stretch) automatically trigger a debounced re-render (~160ms) so you can preview changes in real time. You can also uncheck it for manual generation on lower-power devices.",
+  },
+  {
+    question: "How does the Unicode Braille 8× Resolution Matrix work?",
+    answer:
+      "Unicode includes a dedicated 256-character block (U+2800 to U+28FF) representing 8-dot Braille cells structured as a 2×4 dot matrix. Instead of mapping one pixel to a whole character, our Braille generator samples 8 subpixels per character cell (2 wide by 4 tall). This provides 8× higher spatial resolution than standard ASCII, enabling clean curves, fine facial lines, and intricate logos to render sharply in standard monospace terminals.",
+  },
+  {
+    question: "Which extended character sets are available?",
+    answer:
+      "In addition to the 8× Braille Matrix, the tool provides Standard (10-level), Detailed 70 (high-fidelity), Block Shades (continuous unicode blocks  ░▒▓█), CP437 Halftone (vintage MS-DOS BBS graphics ▀▄▌▐), Cyber Katakana (Matrix digital rain ｦｱｳｴ...), Math & Science symbols (·±÷×√∫≈≠≡≤≥), Minimalist punctuation, Binary matrix (01), and Custom character strings with 1-click ramp inversion.",
+  },
+  {
+    question: "What is error diffusion dithering and why is it important for ASCII art?",
+    answer:
+      "Standard threshold quantization forces pixels into a discrete set of characters, causing harsh stair-stepped luminance banding across gradients, skin tones, and soft shadows. Error diffusion dithering (like Floyd-Steinberg and Atkinson) computes the rounding error at each pixel and diffuses fractions of that error to adjacent unprocessed neighbors. This creates organic halftone textures that preserve smooth lighting transitions and deep shadows without banding.",
+  },
+  {
+    question: "What is the difference between Floyd-Steinberg, Atkinson, and Bayer dithering?",
+    answer:
+      "Floyd-Steinberg distributes 100% of quantization error across 4 neighboring cells (7/16 right, 3/16 down-left, 5/16 down, 1/16 down-right), maximizing tonal fidelity on portraits and soft lighting. Atkinson dithering (pioneered by Bill Atkinson for the 1984 Apple Macintosh) distributes 3/4 of the error across 6 neighbors while discarding 1/4, preserving high contrast, pristine highlights, and deep blacks. Bayer 4×4 uses an ordered matrix to produce retro newspaper or Game Boy-style crosshatch patterns.",
+  },
+  {
+    question: "How does Sobel contour & edge detection work in ASCII art?",
+    answer:
+      "The Sobel filter computes horizontal and vertical luminance gradients across 3×3 pixel neighborhoods to determine edge magnitude and contour angle. When edge mode is active, outlines and silhouettes are drawn using directional line characters (/, \\, |, -, +) aligned with the contour direction, turning photos and vector logos into architectural line drawings or enhanced character outlines.",
+  },
+  {
+    question: "How do the Gamma and Sharpening tuning controls improve ASCII quality?",
+    answer:
+      "Gamma correction non-linearly brightens midtones without clipping highlights, bringing out hidden shadow details in dark photos. Laplacian unsharp sharpening boosts high-frequency edges before quantization, ensuring eyes, text, and hair outlines snap into sharp definition.",
+  },
+  {
+    question: "How does TrueColor (24-bit RGB) ASCII art work?",
+    answer:
+      "Unlike classic monochrome ASCII art that only maps pixel brightness to characters, TrueColor ASCII art samples the full 24-bit red, green, and blue color channels from each pixel. The characters then carry individual RGB styling in the interactive terminal, HTML export, SVG vector, and rendered PNG.",
+  },
+  {
+    question: "How do I use the exported ANSI escape sequences in Linux or macOS terminals?",
+    answer:
+      "Download the `.ansi` file and output it directly in your terminal using `cat filename.ansi`. Modern terminal emulators (iTerm2, Alacritty, Kitty, Windows Terminal, GNOME Terminal) support 24-bit TrueColor escape sequences `\\x1b[38;2;R;G;Bm`, displaying colorful text banners directly in your shell or MOTD.",
+  },
+  {
+    question: "Can I download ASCII art as a rendered PNG image or scalable SVG vector?",
+    answer:
+      "Yes. The 1-Click Multi-Format Export Suite lets you render your ASCII art directly to a high-resolution `.png` image (perfect for sharing on Discord, X/Twitter, or Reddit) or download an editable `.svg` vector text graphic with crisp typography.",
+  },
+  {
+    question: "What is the standalone Color HTML export?",
+    answer:
+      "The Color Webpage (`.html`) download generates a self-contained HTML file featuring dark canvas styling, embedded monospace typography, and grouped colored `<span>` tags. You can double-click to view it in any browser or embed it into web apps.",
+  },
+  {
+    question: "How does the Font Aspect Ratio Stretch slider work?",
+    answer:
+      "Monospace fonts are naturally taller than they are wide (often with a 1:2 or 0.48:1 aspect ratio). Our slider lets you fine-tune this ratio between 0.38 and 0.65 so circular logos, faces, and vehicles maintain their natural proportions across different system fonts.",
+  },
+  {
     question: "What is ASCII art?",
     answer:
-      "ASCII art is an image-like design made from text characters rather than pixels.",
+      "ASCII art is an image-like graphic design formed from text characters rather than traditional bitmap pixels.",
   },
   {
     question: "How does image-to-ASCII conversion work?",
     answer:
-      "This tool draws the image to a canvas, samples pixels, calculates brightness, and maps each brightness value to a character in the selected tone map.",
+      "This tool draws your image to a canvas, samples pixel color and perceptual luminance (0.2126R + 0.7152G + 0.0722B), applies contrast adjustments, and maps each pixel to the matching character in your selected tone ramp.",
   },
   {
     question: "Which image formats are supported?",
     answer:
-      "The file picker accepts image files that the browser can read through image/*. Common formats may include JPG, PNG, WebP, GIF, BMP, and others depending on browser support.",
+      "The file picker accepts all standard browser formats including JPG, PNG, WebP, SVG, GIF, BMP, and AVIF.",
   },
   {
     question: "Does the tool work on mobile devices?",
     answer:
-      "Yes. It uses standard browser image input, controls, preview, and text output, so support depends on the mobile browser and image size.",
+      "Yes. The generator runs completely client-side in standard mobile and desktop browsers with HTML5 canvas and Web APIs.",
   },
   {
     question: "Is my image uploaded to a server?",
     answer:
-      "The conversion runs in your browser. The selected image is not intentionally uploaded by this tool.",
+      "No. All image processing, pixel sampling, canvas rendering, and file exports execute locally in your browser. Your images never leave your device.",
   },
   {
-    question: "Can I copy the generated ASCII art?",
+    question: "Can I use custom characters for the ASCII ramp?",
     answer:
-      "Yes. Generate the output and use Copy Art to copy the text to your clipboard.",
-  },
-  {
-    question: "Can I download the output?",
-    answer:
-      "Yes. Download TXT saves the generated ASCII art as ascii-art.txt.",
-  },
-  {
-    question: "Why does my ASCII art not look like the original image?",
-    answer:
-      "ASCII art is an approximation. Output depends on image contrast, cropping, selected width, tone map, text font, and the implemented brightness mapping.",
-  },
-  {
-    question: "Can I convert color images?",
-    answer:
-      "Yes. Color images can be uploaded, but this implementation outputs monochrome character art based on brightness values.",
+      "Yes. In addition to Standard, Detailed (70 chars), Block Shades, and Binary presets, you can enter any custom string of characters in the Custom Character Ramp field.",
   },
   {
     question: "Does the tool support Unicode characters?",
@@ -255,12 +326,12 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Method" title="How ASCII Art Conversion Works" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Choose image", "Upload one browser-readable image through the file picker."],
-                ["Preview source", "The selected image is shown in the Source Image panel."],
-                ["Scale to width", "The output width is clamped between 24 and 220 characters."],
-                ["Sample pixels", "The image is drawn to a canvas and pixel data is read with getImageData."],
-                ["Map brightness", "Red, green, blue, and alpha values are converted to brightness and mapped to the selected tone map."],
-                ["Generate text", "The output appears as monochrome text that can be copied or downloaded."],
+                ["Choose image", "Upload any browser-readable image file through the file picker."],
+                ["Scale to width", "The output grid is configured from 24 to 240 columns with live aspect stretch correction."],
+                ["Sample RGB & Alpha", "Pixels are sampled on a high-speed canvas to extract 24-bit color and perceptual luminance."],
+                ["Map character tone", "Brightness is mapped to characters via Standard, Detailed, Block Shades, Binary, or custom ramps."],
+                ["Render interactive terminal", "Displays the art in a live terminal simulator with selectable CRT themes and font sizing."],
+                ["Export multi-formats", "One-click download as Plain Text, Color HTML, Rendered PNG, Scalable SVG, or ANSI shell code."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -274,14 +345,24 @@ export default function ImageToAsciiArtPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Image upload", "Accepts image/* files supported by the browser image decoder."],
-                ["Source preview", "Displays the selected image before conversion."],
-                ["Adjustable width", "Set output width from 24 to 220 characters."],
-                ["Tone maps", "Choose Standard, Detailed, or Block shade mapping."],
-                ["Contrast control", "Adjust contrast from 0.4x to 2.6x."],
-                ["Invert brightness", "Reverse light and dark mapping with a checkbox."],
-                ["Copy output", "Copy generated ASCII art to the clipboard."],
-                ["Download TXT", "Download the output as ascii-art.txt."],
+                ["Web Worker Multithreading Engine", "Heavy pixel convolution, 3×3 Sobel edge filtering, and Floyd-Steinberg dithering execute off-main-thread via zero-copy Transferable ArrayBuffers, ensuring 120 FPS slider response."],
+                ["1-Click Preset Sample Gallery", "6 curated, high-contrast vector showcase artworks (Cyberpunk Samurai, Night Falcon, 1982 BBS Mascot, Metropolis Blueprint, 1984 Mac Chiaroscuro, and Cosmic Nebula) with 1-click pre-tuned parameters."],
+                ["Interactive Cell Inspector HUD", "Real-time hover tracking displaying character glyph, Unicode code point (U+XXXX), 24-bit RGB swatch, Hex code, and column/row grid coordinates."],
+                ["CRT monitor simulation", "Toggleable authentic CRT raster scanlines overlay and warm phosphor bloom glow simulating vintage 1980s monitors."],
+                ["Monospace font suite & auto-calibrate", "Modern Code (Fira/JetBrains), Consolas, Retro CRT (VT323), and Courier New with automatic canvas glyph aspect ratio measurement."],
+                ["Razor-sharp zoom & fullscreen studio", "Native font-scaled re-rasterization up to 250% with zero blurry interpolation, plus immersive fullscreen modal view (Esc to exit)."],
+                ["⚡ Live auto-update mode", "Debounced 160ms instant re-rendering as sliders (columns, contrast, dithering, edge thresholds) are adjusted."],
+                ["8× Braille Matrix Engine", "2×4 subpixel dot packing into Unicode Braille glyphs (U+2800..U+28FF) for 8× sharper spatial detail."],
+                ["9 Extended character sets", "Standard, Detailed 70, Braille 8×, Block Shades, CP437 MS-DOS Halftone, Cyber Katakana, Math & Science, Minimalist, and Binary."],
+                ["Custom ramp & 1-click invert", "Type any custom density string, invert character ordering, or insert preset symbol sets with 1 click."],
+                ["Error diffusion dithering", "Floyd-Steinberg (4-point), Atkinson (Macintosh 6-point), and Bayer 4×4 halftone matrices eliminate banding."],
+                ["Sobel edge detection & contours", "Extract outlines with directional text glyphs (/, \\, |, -, +) or overlay contours onto dithered shading."],
+                ["Luminance & tuning suite", "Fine-tune contrast (0.4x–2.6x), brightness offset (-60 to +60), gamma (0.5–2.2), and Laplacian unsharp sharpening."],
+                ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
+                ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
+                ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
+                ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x or auto-calibrate to keep shapes and faces proportional."],
+                ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -390,10 +471,10 @@ export default function ImageToAsciiArtPage() {
               <div>
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>ASCII art cannot preserve every image detail.</li>
-                  <li>Output quality depends on source image quality, contrast, and selected settings.</li>
-                  <li>Small output widths reduce detail.</li>
-                  <li>Drag-and-drop upload, color ASCII, and live auto-conversion are not implemented.</li>
+                  <li>ASCII art approximates smooth gradients using discrete text glyphs.</li>
+                  <li>Output fidelity depends on input resolution, lighting, and selected column width.</li>
+                  <li>Extremely narrow output widths (&lt;40 cols) will simplify complex subjects into silhouettes.</li>
+                  <li>Displaying ANSI files requires a terminal emulator that supports TrueColor escape codes.</li>
                 </ul>
               </div>
               <div>

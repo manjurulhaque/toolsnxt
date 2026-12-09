@@ -6,89 +6,135 @@ import { ImageToFaviconTool } from "./image-to-favicon-tool"
 
 const pagePath = "/image-to-favicon"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image to Favicon | Free Online Favicon Generator"
+const pageTitle = "Image to Favicon | Multi-Pass Downscaling, 16×16 Pixel Inspector & PWA"
 const pageDescription =
-  "Convert an image to favicon files online in your browser. Generate favicon.ico plus PNG icons at 16, 32, 48, 180, 192, and 512 px with padding and background controls."
+  "Generate crisp, legible favicons with progressive multi-pass downscaling, adaptive micro-sharpening, live 1600% pixel grid inspection, shape masks, and 1-click ZIP export."
 
 const faqs = [
   {
-    question: "What is a favicon?",
+    question: "Why do favicons look blurry at 16×16 and how does Multi-Pass downscaling fix it?",
     answer:
-      "A favicon is a small website icon that browsers may show in tabs, bookmarks, history, and other user-interface locations.",
+      "When a 1024×1024 image is scaled down to 16×16 in a single jump, standard browser bilinear filters discard over 99.9% of the pixel data, averaging colors into a muddy, indistinct blur. Our Multi-Pass algorithm progressively halves image dimensions step-by-step (1024 → 512 → 256 → 128 → 64 → 32 → 16). This preserves high-frequency edge information and eliminates moiré patterns, producing exceptionally sharp 16px and 32px icons.",
   },
   {
-    question: "How does Image to Favicon conversion work?",
+    question: "What is Micro-Sharpening and when should I use it?",
     answer:
-      "This tool loads the selected image, draws it to canvas at several square sizes, exports PNG files, and packages 16, 32, and 48 px PNG images into favicon.ico.",
+      "At 16×16 pixels, single-pixel lines in letters or symbols often become faint. Micro-Sharpening applies a 3×3 adaptive Laplacian convolution filter specifically to micro-sized outputs (16px, 32px, and 48px). It enhances edge contrast without creating halos or affecting transparent backgrounds, making tiny marks immediately recognizable in browser tabs.",
   },
   {
-    question: "Which image formats are supported?",
+    question: "How do I use the 16×16 Pixel Inspector to diagnose icon clarity?",
     answer:
-      "The file picker accepts image/* files that the browser can decode, commonly including PNG, JPG, WebP, SVG, GIF, and BMP depending on browser support.",
+      "The Pixel Inspector magnifies your 16×16 or 32×32 favicon at 1600% zoom with an optional pixel grid overlay. You can hover over any pixel to inspect its exact (X, Y) coordinates, RGB hex color, and alpha channel. It also provides an automated Legibility Report evaluating pixel fill ratio, edge contrast against light/dark themes, and actionable tips.",
+  },
+  {
+    question: "When should I use Nearest Neighbor resampling vs Multi-Pass Stepped?",
+    answer:
+      "Use Multi-Pass Stepped (default) for logos, vector graphics, typography, and photos where smooth anti-aliased edges are desired. Use Nearest Neighbor for retro pixel art, 8-bit sprites, and blocky monograms where you want zero interpolation blur and pure hard pixel borders.",
+  },
+  {
+    question: "How do Shape Masks (Circle, Squircle, Rounded) work in favicons?",
+    answer:
+      "Modern web design favors geometric shape containers for logos. The tool allows you to mask your icon into a Circle (50% radius, ideal for avatar marks), an Apple-style continuous Squircle (~22.5% radius), a custom Rounded rectangle with adjustable corner radius, or a standard Full Square. The canvas sub-pixel clipping ensures smooth anti-aliased edges at all resolutions.",
+  },
+  {
+    question: "When should I use a Gradient background vs Transparent for my favicon?",
+    answer:
+      "Transparent backgrounds are ideal when your logo mark is high-contrast and works equally well on light and dark browser tabs. Gradient backgrounds (using our 2-color linear generator with angle control or curated presets) give your favicon a vibrant, modern app-icon appearance that stands out boldly in bookmarks, browser tabs, and mobile home screens.",
+  },
+  {
+    question: "What is a Smart Contrast Border and why is it useful on dark browser tabs?",
+    answer:
+      "Because users alternate between light and dark OS themes, dark favicons can disappear entirely into dark tab headers, while white icons can blend into light tabs. The Smart Contrast Border adds an elegant, sub-pixel stroke around your shape mask so the icon's silhouette remains distinct on any browser background.",
+  },
+  {
+    question: "How does the Apple iOS squircle curvature differ from standard rounded corners?",
+    answer:
+      "Apple's iOS app icons use a continuous-curvature superellipse (squircle) rather than a simple circular arc. This produces smoother corner transitions that seamlessly blend into the straight edges without noticeable tangent discontinuities. Our squircle mask replicates this curvature for Apple Touch and PWA icons.",
+  },
+  {
+    question: "How does the tool handle wide horizontal logos and banners?",
+    answer:
+      "Uploading a 3:1 or 16:9 banner logo in standard generators squashes it into a tiny, illegible 4px blur at 16×16. Our Smart Cropping suite gives you 3 options: 'Fit Entire' (letterbox), 'Square Crop' (center cover), or 'Extract Symbol' (focus on the left logomark with custom zoom and pan).",
+  },
+  {
+    question: "How do I extract just the icon or symbol from my company logo?",
+    answer:
+      "Select 'Extract Symbol' mode under Cropping & Framing. Use the quick presets (Left Symbol, Center, Right) or fine-tune with the Zoom and Pan sliders. The live preview updates in real time so you can isolate your logomark without needing image editing software.",
+  },
+  {
+    question: "Why should I test my favicon in both Light and Dark browser themes?",
+    answer:
+      "Modern operating systems and browsers dynamically switch between Light and Dark window themes. If your favicon contains dark artwork on a transparent background, it can vanish completely on a dark tab bar. Interactive mockups let you verify contrast before deploying.",
+  },
+  {
+    question: "How do favicons appear in Google Search (SERP) results?",
+    answer:
+      "Google displays a 16×16 circular or rounded favicon next to your website title and breadcrumb URL on both desktop and mobile search result pages. A crisp, recognizable icon improves brand trust and click-through rates.",
+  },
+  {
+    question: "What is an Apple Touch Icon and why does iOS preview matter?",
+    answer:
+      "When iPhone or iPad Safari users choose 'Add to Home Screen', iOS uses your 180×180 apple-touch-icon.png and masks it with Apple's continuous-curvature squircle. The iOS mockup lets you verify that logos have enough padding so artwork isn't clipped by the rounded corners.",
+  },
+  {
+    question: "How do I install the downloaded favicon package on my website?",
+    answer:
+      "Extract the downloaded ZIP package and move all files (favicon.ico, PNG icons, and site.webmanifest) directly into your website's root or public/ directory. Then paste the generated HTML <head> markup or Next.js metadata code into your layout.",
+  },
+  {
+    question: "How do I configure favicons in Next.js App Router?",
+    answer:
+      "Next.js App Router allows defining icon metadata in app/layout.tsx using the metadata.icons and metadata.manifest properties. Our Developer Suite tab provides the exact TypeScript code block ready to copy and paste.",
+  },
+  {
+    question: "What is site.webmanifest and why is it included?",
+    answer:
+      "A Web App Manifest is a JSON file that provides information about your web application to browsers, enabling Progressive Web App (PWA) installation, custom splash screens, and home screen launcher icons on mobile and desktop.",
+  },
+  {
+    question: "Why should I use the 1-Click ZIP package?",
+    answer:
+      "Modern web browsers often flag or block multiple simultaneous file downloads for security. The 1-click ZIP package cleanly bundles favicon.ico, all 6 PNG sizes, site.webmanifest, HTML tags, and installation instructions into one download.",
   },
   {
     question: "Does the tool generate ICO files?",
     answer:
-      "Yes. It generates favicon.ico containing 16, 32, and 48 px icon entries.",
+      "Yes. It generates a multi-resolution favicon.ico containing 16×16, 32×32, and 48×48 px icon entries in a single container file.",
   },
   {
     question: "Does it support PNG favicons?",
     answer:
-      "Yes. It generates PNG icon files at 16, 32, 48, 180, 192, and 512 px.",
+      "Yes. It generates standardized PNG icons at 16×16, 32×32, 48×48, 180×180 (Apple Touch), 192×192 (Android PWA), and 512×512 (PWA Splash) px.",
   },
   {
     question: "Can I use transparent images?",
     answer:
-      "Yes. Transparent background is enabled by default. You can also disable it and choose a solid background color.",
+      "Yes. Transparent background is preserved by default for PNGs and ICO. You can also disable transparency and pick any solid background color.",
   },
   {
     question: "Does it work on mobile devices?",
     answer:
-      "Yes. It uses standard browser file input, canvas, previews, and download links, so support depends on the mobile browser.",
+      "Yes. The generator runs completely client-side in standard mobile and desktop browsers with HTML5 canvas and Web Workers.",
   },
   {
     question: "Is my image uploaded to a server?",
     answer:
-      "The favicon generation runs in your browser. The selected image is not intentionally uploaded by this tool.",
+      "No. All image processing, canvas rasterization, and ZIP archiving execute locally in your browser. Your images and files never leave your device.",
   },
   {
     question: "Can I use the favicon commercially?",
     answer:
-      "The tool does not grant rights to the source image or logo. Use generated files only when you have the necessary permissions.",
+      "The tool does not claim any rights to your graphics or logos. You are free to use your generated favicon assets commercially provided you own the rights to the source artwork.",
   },
   {
-    question: "Can I replace my website favicon later?",
+    question: "Why does my favicon look blurry at small sizes?",
     answer:
-      "Yes. Replace the favicon files and update your HTML links or site assets as needed, then account for browser caching.",
+      "16×16 and 32×32 pixels have very little space. Intricate logos, thin lines, and small text lose detail. For best results, use bold, high-contrast shapes and sufficient padding.",
   },
   {
-    question: "Is this tool free?",
-    answer: "Yes. This is a free browser-based favicon generator.",
-  },
-  {
-    question: "Why does my favicon look blurry?",
+    question: "Why do browsers sometimes not show my updated favicon?",
     answer:
-      "Favicons are very small. Detailed images, thin text, low-resolution sources, or heavy scaling can reduce clarity.",
-  },
-  {
-    question: "Why is my favicon different from another generator?",
-    answer:
-      "Generators may use different sizes, padding, background handling, scaling filters, cropping rules, and ICO encoding methods.",
-  },
-  {
-    question: "Which favicon size should I use?",
-    answer:
-      "Use the generated files that match your site setup. This page creates a small favicon.ico plus common PNG icon sizes for browser and app-icon workflows.",
-  },
-  {
-    question: "Can I create a favicon from a logo?",
-    answer:
-      "Yes. Simple square or square-ish logos with strong contrast usually produce the clearest favicon results.",
-  },
-  {
-    question: "Does this tool support drag-and-drop?",
-    answer:
-      "No. This implementation uses a file picker upload control.",
+      "Browsers aggressively cache favicons. If your icon does not update after replacing files, perform a hard refresh (Ctrl + F5 or Cmd + Shift + R) or append a version query string such as /favicon.ico?v=2.",
   },
 ]
 
@@ -161,27 +207,27 @@ const jsonLd = [
       {
         "@type": "HowToStep",
         name: "Choose image",
-        text: "Select a browser-readable image file.",
+        text: "Select a square-ish browser-readable image file.",
       },
       {
         "@type": "HowToStep",
-        name: "Adjust settings",
-        text: "Set icon padding and choose transparent or solid background handling.",
+        name: "Configure padding & PWA manifest",
+        text: "Set icon padding, background transparency, and site name for the PWA manifest.",
       },
       {
         "@type": "HowToStep",
-        name: "Generate files",
-        text: "Click Generate Favicons to create favicon.ico and PNG icon files.",
+        name: "Generate favicon suite",
+        text: "Click Generate Favicons to render favicon.ico, 6 PNG sizes, and site.webmanifest.",
       },
       {
         "@type": "HowToStep",
-        name: "Preview output",
-        text: "Review the source preview and generated icon previews.",
+        name: "Preview & inspect output",
+        text: "Review the source preview, scale checks, and transparent icon grid.",
       },
       {
         "@type": "HowToStep",
-        name: "Download",
-        text: "Download favicon.ico, individual PNG files, or all generated files.",
+        name: "1-Click ZIP export & copy code",
+        text: "Download the complete ZIP package and copy ready-to-paste HTML or Next.js metadata code.",
       },
     ],
   },
@@ -256,11 +302,13 @@ export default function ImageToFaviconPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Choose image", "Select one browser-readable image file through the file picker."],
-                ["Preview source", "The selected image and small preview sizes appear before generation."],
-                ["Apply padding", "Padding is calculated as a percentage of each square output size."],
-                ["Handle background", "Transparent background clears the canvas; solid background fills it with the selected color."],
-                ["Render PNG icons", "The image is scaled with high smoothing into 16, 32, 48, 180, 192, and 512 px PNG outputs."],
-                ["Create ICO", "The ICO file contains PNG image data for 16, 32, and 48 px entries."],
+                ["Preview source", "The selected image, framing scale check, and live mockups update in real-time."],
+                ["Shape masking", "Apply Square, Apple Squircle, Custom Rounded, or Circular clipping path."],
+                ["Background styling", "Choose transparent alpha, solid brand palette, or a multi-angle 2-color linear gradient."],
+                ["Apply padding", "Padding is calculated as a percentage of each square output size to prevent border clipping."],
+                ["Smart contrast border", "Optional 1px sub-pixel stroke guarantees icon visibility across light & dark tabs."],
+                ["Render PNG icons", "The icon is rasterized via Path2D into 16, 32, 48, 180, 192, and 512 px PNG outputs."],
+                ["Create ICO", "The multi-resolution ICO file bundles PNG image data for 16, 32, and 48 px entries."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -274,14 +322,16 @@ export default function ImageToFaviconPage() {
             <PanelHeader eyebrow="Features" title="Supported Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Image upload", "Accepts image/* files supported by the browser."],
-                ["Browser-based processing", "Uses browser image decoding, canvas rendering, and Blob downloads."],
-                ["Automatic resizing", "Generates fixed square icon sizes from the source image."],
-                ["Aspect ratio handling", "Scales the image to fit inside each padded square without cropping."],
-                ["Transparency control", "Keep transparency or apply a selected solid background color."],
-                ["ICO output", "Generates favicon.ico with 16, 32, and 48 px entries."],
-                ["PNG output", "Generates 16, 32, 48, 180, 192, and 512 px PNG files."],
-                ["Download controls", "Download favicon.ico, individual PNG files, or all generated files."],
+                ["Multi-pass progressive downscaling", "Iterative halving step-down algorithm eliminates aliasing and preserves crisp edges at 16×16 and 32×32."],
+                ["Adaptive micro-sharpening", "Specialized 3×3 Laplacian edge sharpening for 16px, 32px, and 48px outputs ensures letters and fine details stay legible."],
+                ["16×16 pixel inspector", "Inspect your favicon magnified at 1600% with pixel grid lines, hover coordinates, hex colors, and legibility diagnostics."],
+                ["Shape mask presets", "Square, Apple iOS squircle (22.5% superellipse), custom rounded corner slider (5%-50%), and 50% circle."],
+                ["Background styling modes", "Transparent alpha, custom solid color with brand swatches, and 2-color linear gradient with angle control & curated presets."],
+                ["Smart contrast border", "Optional perimeter stroke ensuring favicons remain legible on both dark and light browser chrome."],
+                ["Smart cropping & framing", "Fit entire logo (letterbox), square center crop (cover), or extract logomark symbols with custom zoom and pan."],
+                ["Interactive mockups", "Simulate your favicon live inside Desktop Browser Tabs (Light & Dark), iOS Home Screen, Google SERP, and Bookmarks."],
+                ["1-Click ZIP bundle", "Package favicon.ico, 6 PNG sizes, site.webmanifest, HTML markup, and README into a single download archive."],
+                ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -331,11 +381,14 @@ export default function ImageToFaviconPage() {
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to Favicon" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Choose a logo or image file.</li>
-              <li>Adjust icon padding if the artwork needs more or less empty space.</li>
-              <li>Keep transparency enabled or select a solid background color.</li>
-              <li>Click Generate Favicons.</li>
-              <li>Download favicon.ico, individual PNG icons, or all generated files.</li>
+              <li>Select a logo or graphic file (PNG, SVG, JPG, or WebP).</li>
+              <li>If uploading a non-square logo, select Fit Entire, Square Crop, or Extract Symbol to isolate your logomark.</li>
+              <li>Choose a shape mask preset: Square, Apple Squircle, Custom Rounded, or Circle.</li>
+              <li>Select background fill: Transparent, Solid Color (with brand swatches), or Linear Gradient (with angle and color presets).</li>
+              <li>Optionally toggle Smart Contrast Border to ensure visibility on both light and dark browser tab bars.</li>
+              <li>Adjust icon padding slider to give the artwork breathing room away from the perimeter.</li>
+              <li>Preview real-world appearance live across Light/Dark tabs, iOS home screen, Google SERP, and Bookmarks.</li>
+              <li>Click Generate Favicons to rasterize all resolutions, then download the complete ZIP package or individual icons.</li>
             </ol>
           </ToolPanel>
 
@@ -381,19 +434,21 @@ export default function ImageToFaviconPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Create favicon.ico and PNG icon files in the browser.</li>
-                  <li>Adjust padding and background handling before generation.</li>
-                  <li>Preview source and generated icon outputs before downloading.</li>
-                  <li>Download individual files or all generated favicon assets.</li>
+                  <li>Smart non-square logo adaptation: prevents wide banner logos from shrinking into unreadable smudges at 16×16.</li>
+                  <li>Symbol extractor with pan & zoom sliders to isolate brand logomarks directly in the browser.</li>
+                  <li>Real-world interactive context mockups for Browser Tabs (Light & Dark mode), iOS Safari Home Screen, Google SERP, and Bookmarks Bar.</li>
+                  <li>Download all 7 icon sizes, manifest, and setup instructions in a 1-click ZIP package without browser download blocks.</li>
+                  <li>Ready-to-paste integration snippets for HTML5 &lt;head&gt; and Next.js App Router metadata.</li>
+                  <li>Configurable PWA Web App Manifest (site.webmanifest) with custom app name and theme color.</li>
+                  <li>All processing happens 100% locally in your browser with zero server uploads or latency.</li>
                 </ul>
               </div>
               <div>
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Very small favicon sizes cannot preserve every image detail.</li>
-                  <li>Complex photos and thin text may lose readability when reduced.</li>
-                  <li>Browser favicon selection and format support can vary.</li>
-                  <li>Drag-and-drop upload and copy actions are not implemented on this page.</li>
+                  <li>Very small 16×16 and 32×32 pixel icons cannot preserve intricate graphics or small typography.</li>
+                  <li>Complex photos with subtle gradients may lose contrast when scaled to tiny icon sizes.</li>
+                  <li>Browsers heavily cache favicons; updating may require a hard refresh (Ctrl+F5) or cache clear.</li>
                 </ul>
               </div>
               <div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { LegalPageLayout, type LegalStat, type TableOfContentsItem } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
+import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_TOOL_COUNT, SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: `About Us | Mission & In-Browser Technology | ${SITE_NAME}`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const STATS: LegalStat[] = [
   {
     label: "Utilities",
-    value: "52 Tools",
+    value: `${SITE_TOOL_COUNT} Tools`,
     description: "Covering document processing, media, developer tools, and math.",
   },
   {
@@ -30,24 +30,19 @@ const STATS: LegalStat[] = [
   {
     label: "Offline Support",
     value: "100% PWA",
-    description: "Background Service Worker caches all 52 tools for full offline usage.",
+    description: `Background Service Worker caches all ${SITE_TOOL_COUNT} tools for full offline usage.`,
   },
   {
     label: "Pricing",
     value: "100% Free",
     description: "No accounts, no paywalls, no subscriptions, and no trial limits.",
   },
-  {
-    label: "Standards",
-    value: "WCAG 2.1 AA",
-    description: "Designed for full screen reader and keyboard accessibility.",
-  },
 ]
 
 const TOC: TableOfContentsItem[] = [
   { id: "mission", title: "1. Our Mission & Purpose" },
   { id: "zero-server-tech", title: "2. The Zero-Server Technology Architecture" },
-  { id: "domains", title: "3. Scope of Our 52 Browser Utilities" },
+  { id: "domains", title: `3. Scope of Our ${SITE_TOOL_COUNT} Browser Utilities` },
   { id: "editorial-standards", title: "4. Editorial Standards & Formula Accuracy" },
   { id: "accessibility-commitment", title: "5. Digital Accessibility & WCAG Standards" },
   { id: "publisher-contact", title: "6. Publisher Transparency & Contact Channels" },
@@ -151,7 +146,7 @@ export default function AboutPage() {
               data centers globally, resulting in sub-50ms page load times across North America, Europe, Asia, and worldwide.
             </li>
             <li>
-              <strong>Full Offline PWA Service Worker:</strong> Our background Service Worker caches all 52 utility tools,
+              <strong>Full Offline PWA Service Worker:</strong> Our background Service Worker caches all {SITE_TOOL_COUNT} utility tools,
               application scripts, and stylesheets locally. Once visited, the entire platform remains 100% functional without an
               internet connection, making it ideal for travel, offline fieldwork, or airplane productivity.
             </li>
@@ -165,7 +160,7 @@ export default function AboutPage() {
               3
             </span>
             <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              Scope of Our 52 Browser Utilities
+              Scope of Our {SITE_TOOL_COUNT} Browser Utilities
             </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">

@@ -8,7 +8,7 @@ const pagePath = "/image-to-pdf"
 const pageUrl = `${SITE_URL}${pagePath}`
 const pageTitle = "Image to PDF Converter | Convert JPG, PNG, WebP and GIF Online"
 const pageDescription =
-  "Convert images to PDF online in your browser. Combine JPG, PNG, WebP, GIF, and other browser-supported image files into a downloadable PDF."
+  "Convert images to PDF online in your browser. Combine JPG, PNG, WebP, and GIF into a single merged PDF or export separate PDFs packaged in a ZIP archive."
 
 const faqs = [
   {
@@ -19,11 +19,61 @@ const faqs = [
   {
     question: "How does this Image to PDF Converter work?",
     answer:
-      "It loads selected images in the browser, draws each image to a canvas, encodes each page as JPEG data, builds a PDF file, and downloads it.",
+      "It loads selected images in the browser, processes them with pdf-lib, formats each page with your chosen page size (A4, Letter, Legal, or Fit), orientation, and margins, and downloads the PDF file.",
   },
   {
     question: "Is this Image to PDF Converter free?",
     answer: "Yes. This is a free online image to PDF converter.",
+  },
+  {
+    question: "Can I choose between a single merged PDF and separate PDFs in a ZIP?",
+    answer:
+      "Yes. Under Conversion mode, choose 'Single Merged PDF' to bundle all images sequentially into one multi-page PDF document, or choose 'Separate PDFs in ZIP (1 PDF per image)' to export each image into an independent single-page PDF packaged inside a compressed .zip archive.",
+  },
+  {
+    question: "Can I choose the page size and orientation?",
+    answer:
+      "Yes. You can select standard document sizes like A4, US Letter, or US Legal, or preserve original dimensions with Fit to Image. Orientation can be set to Auto (matching each image's aspect ratio), Portrait, or Landscape.",
+  },
+  {
+    question: "Can I add page margins?",
+    answer:
+      "Yes. You can choose between No margin (0 mm), Small (5 mm), Normal (12 mm), or Large (20 mm) margins.",
+  },
+  {
+    question: "Can I rotate images before converting?",
+    answer:
+      "Yes. You can rotate individual images 90° clockwise or counter-clockwise using the buttons on each card, or click Rotate All to turn all pages at once.",
+  },
+  {
+    question: "Can I customize the output PDF filename?",
+    answer:
+      "Yes. Type your chosen filename into the Output filename field before clicking Download PDF or Download ZIP.",
+  },
+  {
+    question: "Can I reorder or sort images automatically?",
+    answer:
+      "Yes. You can drag and drop cards to rearrange pages visually, use the Up and Down buttons, or use the Name (A → Z), Name (Z → A), and Reverse buttons in the toolbar to automatically sort pages.",
+  },
+  {
+    question: "Can I duplicate an image page?",
+    answer:
+      "Yes. Click Copy on any image card to duplicate that page in the PDF sequence.",
+  },
+  {
+    question: "Can I add page numbers to the PDF?",
+    answer:
+      "Yes. You can select from multiple page numbering formats like 'Page 1 of 5', '1 / 5', or simple numbers '1, 2, 3...', and place them at the bottom center, bottom right, or bottom left of each page.",
+  },
+  {
+    question: "Can I add a watermark or footer note to the pages?",
+    answer:
+      "Yes. You can enter any custom watermark or note. Choose between a semi-transparent diagonal watermark across the center of each page or a discreet footer note aligned at the bottom margin.",
+  },
+  {
+    question: "Can I convert images to grayscale or document scan mode?",
+    answer:
+      "Yes. You can choose Full Color (Original), Grayscale (neutral black-and-white), Document Scan (enhanced text contrast with whitened paper backgrounds to eliminate phone camera shadows and yellow tints), or Monochrome (high-contrast binary black-and-white for stamps and signatures).",
   },
   {
     question: "Which image formats are supported?",
@@ -36,9 +86,9 @@ const faqs = [
       "Yes. Select multiple images and the converter creates one PDF with one page for each image.",
   },
   {
-    question: "Can I reorder images?",
+    question: "Can I convert images into separate PDF files instead of one merged document?",
     answer:
-      "Yes. Use the Up and Down buttons on each selected image card to change the PDF page order.",
+      "Yes. In the Conversion mode dropdown, select 'Separate PDFs in ZIP (1 PDF per image)'. Each image is processed with your chosen settings (orientation, margins, background, scan mode, watermark) into a standalone 1-page PDF, and all PDFs are downloaded together in a single ZIP file.",
   },
   {
     question: "Can I remove an image before converting?",
@@ -46,9 +96,24 @@ const faqs = [
       "Yes. Use Remove on a selected image card, or Clear to remove the whole selection.",
   },
   {
+    question: "Can I preview the PDF or separate PDFs before downloading?",
+    answer:
+      "Yes. Click 'Preview PDF' (or 'Preview PDFs') to inspect rendered output in an interactive modal. When converting to separate PDFs, the viewer lets you browse through each generated PDF with Next/Previous buttons, open any file in a new tab, or download individual files.",
+  },
+  {
+    question: "Can I keep transparent backgrounds from PNG or WebP images?",
+    answer:
+      "Yes. Select 'Transparent (Preserve Alpha)' in the Page background dropdown. The tool embeds lossless PNG images with an alpha channel so transparent areas remain transparent in the resulting PDF.",
+  },
+  {
+    question: "Can I choose between lossless PNG and compressed JPEG output?",
+    answer:
+      "Yes. You can choose 'Lossless PNG' for razor-sharp text, line art, and diagrams with zero compression artifacts, 'Compressed JPEG' with customizable quality for smaller file sizes, or 'Auto' which selects PNG for transparent graphics and JPEG for photos.",
+  },
+  {
     question: "Will image quality change?",
     answer:
-      "The tool converts pages to JPEG using the selected image quality value, so quality and file size can change based on that setting.",
+      "If you choose Lossless PNG, image fidelity is 100% preserved with zero compression artifacts. If you select JPEG, quality and file size can be adjusted using the quality slider.",
   },
   {
     question: "Does it work on mobile devices?",
@@ -63,12 +128,12 @@ const faqs = [
   {
     question: "Can I print the generated PDF?",
     answer:
-      "The tool downloads a PDF that can usually be opened in a PDF reader and printed from that reader.",
+      "Yes. By choosing standard page sizes like A4 or US Letter with margins, the downloaded PDF is ready for printing from any PDF reader.",
   },
   {
     question: "Does it support large images?",
     answer:
-      "Large images may work, but very large files can use substantial browser memory and may create large PDFs.",
+      "Large images work and are processed sequentially to keep browser memory usage stable.",
   },
   {
     question: "Is there a file size limit?",
@@ -88,7 +153,7 @@ const faqs = [
   {
     question: "Is the generated PDF compatible with Adobe Reader?",
     answer:
-      "The file is written as a basic PDF 1.4 document with JPEG image pages and should open in common PDF readers, but critical workflows should be tested.",
+      "Yes. The file is generated using pdf-lib according to ISO standard PDF specifications and opens in Adobe Reader, browser viewers, and mobile readers.",
   },
   {
     question: "Does this converter perform OCR?",
@@ -170,23 +235,23 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Arrange pages",
-        text: "Use Up, Down, Remove, or Clear to control the selected image list.",
+        name: "Arrange, rotate, and edit pages",
+        text: "Rotate pages 90° clockwise or counter-clockwise, duplicate, or sort pages using A-Z or manual order.",
       },
       {
         "@type": "HowToStep",
-        name: "Set image quality",
-        text: "Adjust the image quality slider if needed.",
+        name: "Configure layout, format, and conversion mode",
+        text: "Choose your preferred page size, orientation, margins, page background, image format (Lossless PNG or JPEG), color mode, numbering, watermark, and conversion mode (Single Merged PDF or Separate PDFs in ZIP).",
       },
       {
         "@type": "HowToStep",
-        name: "Download PDF",
-        text: "Click Download PDF to create and save the PDF file.",
+        name: "Preview or download PDF / ZIP",
+        text: "Click Preview to inspect the document or browse individual files in the modal viewer, then click Download PDF or Download ZIP to save your files.",
       },
       {
         "@type": "HowToStep",
         name: "Review output",
-        text: "Open the downloaded PDF and verify pages before printing or sharing.",
+        text: "Open the downloaded PDF or extract the ZIP archive to review pages before printing or sharing.",
       },
     ],
   },
@@ -260,11 +325,20 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Upload images", "Choose one or more image files using the file picker."],
-                ["Page order", "Selected images appear in the order they will be written to the PDF."],
-                ["Reorder and remove", "Use Up, Down, Remove, and Clear before creating the file."],
-                ["Quality slider", "The JPEG quality setting controls the canvas export quality used for PDF pages."],
-                ["Automatic page sizing", "Each PDF page uses the pixel width and height of the rendered image canvas."],
-                ["Download PDF", "The converter creates and downloads a PDF from the selected pages."],
+                ["Rotate and edit", "Rotate individual pages 90° CW/CCW, duplicate pages, or rotate all pages at once."],
+                ["Quick sorting", "Reorder pages manually with Up/Down or sort automatically with A-Z, Z-A, and Reverse."],
+                ["Page size presets", "Choose A4, US Letter, US Legal, or Fit to Image."],
+                ["Orientation options", "Select Auto (detect per image), Portrait, or Landscape."],
+                ["Margin controls", "Pick No margin, Small (5 mm), Normal (12 mm), or Large (20 mm)."],
+                ["Page background", "Choose Standard White, Transparent (preserve alpha), Warm Cream, or Black."],
+                ["Lossless PNG & JPEG", "Embed crisp lossless PNGs with alpha transparency or compressed JPEGs."],
+                ["Color & scan modes", "Choose Full Color, Grayscale, Document Scan (whitened paper & sharp text), or Monochrome."],
+                ["Page numbering", "Add formatted page numbers (Page 1 of 5, 1 / 5, 1, 2, 3...) at the bottom center, right, or left."],
+                ["Watermark & footer", "Overlay a diagonal watermark across each page or print a discreet footer note at the bottom."],
+                ["Conversion mode", "Export as a single multi-page merged PDF or package individual 1-page PDFs into a ZIP archive."],
+                ["Live PDF preview", "Open a full responsive modal preview with page scrolling, multi-file browsing, and direct download."],
+                ["Custom filename", "Enter a custom filename for your downloaded PDF document or ZIP archive."],
+                ["pdf-lib & JSZip engine", "Generates standard ISO-compliant PDFs and compressed ZIP archives locally in your browser."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -284,8 +358,7 @@ export default function ImageToPdfPage() {
                 and canvas rendering. Unsupported or damaged image files may fail during conversion.
               </p>
               <InfoBox>
-                The generated PDF embeds each rendered page as JPEG image data. It does not keep
-                PNG transparency, animated GIF frames, layers, vector objects, or OCR text.
+                The generated PDF supports both Lossless PNG (preserving full alpha transparency and crisp pixel detail) and Compressed JPEG. Transparent backgrounds and PNG formats are embedded directly using pdf-lib&apos;s native PNG engine.
               </InfoBox>
             </div>
           </ToolPanel>
@@ -295,11 +368,13 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Image placement", "Each selected image becomes one PDF page in the current order."],
-                ["Page size", "Page dimensions match the rendered image canvas dimensions."],
+                ["Page rotation", "Pages reflect individual 90°, 180°, and 270° orientation adjustments."],
+                ["Page size", "Dimensions match your chosen format (A4, Letter, Legal, or Fit to Image)."],
+                ["Margins", "Margins keep images centered with even spacing on all edges."],
                 ["Quality", "The quality slider affects JPEG export quality and PDF file size."],
-                ["Background", "Images are drawn onto a white canvas before PDF creation."],
-                ["Download name", "One image uses the original file name with .pdf; multiple images download as images.pdf."],
-                ["No preview", "The page shows selected image thumbnails, but it does not display a rendered PDF preview."],
+                ["Background", "Images are drawn onto a clean white canvas background."],
+                ["Custom filename", "The downloaded PDF is saved using your specified document name."],
+                ["Download ready", "Downloads immediately in your browser for printing or sharing."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -332,11 +407,25 @@ export default function ImageToPdfPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Multiple image upload", "Select more than one image file at a time."],
-                ["Image thumbnails", "Review selected images before generating the PDF."],
-                ["Image reordering", "Move each image up or down in the page list."],
-                ["Image removal", "Remove individual images or clear the full selection."],
-                ["Image quality", "Set JPEG quality from 55% to 100%."],
-                ["PDF download", "Generate and download the PDF directly from the browser."],
+                ["Drag & drop reordering", "Click and drag cards to visually reorder pages in the sequence."],
+                ["Page rotation", "Rotate individual pages 90° CW/CCW, or rotate all pages together."],
+                ["Quick sorting", "Sort pages by filename (A-Z, Z-A) or reverse sequence in one click."],
+                ["Page duplication", "Duplicate any page in the sequence with a single click."],
+                ["Standard page sizes", "Choose A4, US Letter, US Legal, or Fit to Image."],
+                ["Orientation control", "Auto-detect orientation per image or enforce Portrait/Landscape."],
+                ["Custom margins", "Configure None, Small (5 mm), Normal (12 mm), or Large (20 mm) margins."],
+                ["Lossless PNG quality", "Embed crisp PNGs with zero compression loss, ideal for diagrams, signatures, and line art."],
+                ["Transparent backgrounds", "Preserve PNG alpha transparency without flattening to white."],
+                ["Custom backgrounds", "Choose Standard White, Transparent, Warm Cream, or Black page backgrounds."],
+                ["Color & scan modes", "Convert pages to Grayscale, clean document scans with paper whitening, or use Monochrome."],
+                ["Page numbering", "Add customizable page numbers (Page X of Y, X / Y, or 1, 2, 3...) at bottom center, right, or left."],
+                ["Watermark overlay", "Apply a semi-transparent 45° diagonal text watermark across every page."],
+                ["Conversion modes", "Export as a single merged PDF or package individual 1-page PDFs into a ZIP archive."],
+                ["In-browser PDF preview", "Preview compiled PDFs or flip through separate files in a modal dialog before downloading."],
+                ["Footer text note", "Print a clean, discreet footer note at the bottom margin of each page."],
+                ["Custom filename", "Personalize the generated PDF or ZIP archive file name."],
+                ["Image quality", "Set JPEG quality from 50% to 100%."],
+                ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -350,11 +439,14 @@ export default function ImageToPdfPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image to PDF Converter" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Review the selected images in the PDF page list.</li>
-              <li>Use Up, Down, Remove, or Clear to adjust the selection.</li>
-              <li>Set the image quality slider if you want a different quality and file-size balance.</li>
-              <li>Click Download PDF.</li>
-              <li>Open the downloaded PDF and verify the pages before sharing, printing, or submitting it.</li>
+              <li>Review the selected images in the PDF page list and reorder with drag & drop, Up/Down, or A-Z sorting.</li>
+              <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
+              <li>Select your preferred page size, orientation, margin, page background, and image format (Lossless PNG or JPEG).</li>
+              <li>Optionally configure color mode (Color, Grayscale, Document Scan), page numbering, and watermark.</li>
+              <li>Choose your Conversion Mode: Single Merged PDF or Separate PDFs in ZIP (1 PDF per image).</li>
+              <li>Set a custom output filename and adjust the image quality slider if desired.</li>
+              <li>Click Preview to inspect your document (or flip through separate PDFs), or click Download to save directly.</li>
+              <li>Open your downloaded PDF or extract the ZIP archive to verify the pages.</li>
             </ol>
           </ToolPanel>
 
@@ -542,6 +634,15 @@ export default function ImageToPdfPage() {
                   rel="noreferrer"
                 >
                   W3C WAI. Images Tutorial.
+                </a>
+              </li>
+              <li>
+                <a
+                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                  href="https://pdf-lib.js.org/"
+                  rel="noreferrer"
+                >
+                  pdf-lib. Create and modify PDF documents in JavaScript.
                 </a>
               </li>
               <li>

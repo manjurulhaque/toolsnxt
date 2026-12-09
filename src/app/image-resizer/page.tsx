@@ -6,9 +6,9 @@ import { ImageResizerTool } from "./image-resizer-tool"
 
 const pagePath = "/image-resizer"
 const pageUrl = `${SITE_URL}${pagePath}`
-const pageTitle = "Image Resizer | Resize JPG, PNG and WebP Online"
+const pageTitle = "Image Resizer | Resize JPG, PNG, WebP & AVIF with Smooth vs Nearest Neighbor Scaling"
 const pageDescription =
-  "Resize images online for free in your browser. Batch resize browser-readable images with width, height, aspect-ratio lock, contain, cover, stretch, quality, and download controls."
+  "Resize images online for free in your browser. Batch resize images to exact dimensions (px) or percentage scaling with Bicubic smooth, Lanczos stepped, or Nearest Neighbor scaling algorithms, Before vs. After split comparison, and ZIP download."
 
 const faqs = [
   {
@@ -29,7 +29,17 @@ const faqs = [
   {
     question: "What output image formats are supported?",
     answer:
-      "The implemented output formats are PNG, JPG, and WebP.",
+      "The implemented output formats are WebP (lossy and lossless), AVIF (next-gen ultra compression), PNG (lossless), and JPG.",
+  },
+  {
+    question: "What is WebP Lossless mode and when should I use it?",
+    answer:
+      "WebP Lossless mode preserves 100% pixel fidelity with alpha transparency while generating files that are typically 26% smaller than standard PNGs. It is ideal for graphics, screenshots, logos, and illustrations where crisp pixel edges are required.",
+  },
+  {
+    question: "What are the benefits of the next-gen AVIF format?",
+    answer:
+      "AVIF (AV1 Image File Format) is a modern open image format that delivers up to 50% smaller file sizes than standard JPEG at equivalent visual quality. It supports full alpha transparency and HDR color depth.",
   },
   {
     question: "What input image formats are supported?",
@@ -95,6 +105,91 @@ const faqs = [
     answer:
       "Upscaling spreads existing pixels over a larger area. Smoothing can reduce jagged edges, but it cannot add real source detail.",
   },
+  {
+    question: "How does the sequential processing queue prevent browser crashes?",
+    answer:
+      "Unlike traditional tools that process all images simultaneously with Promise.all and overwhelm device RAM/GPU, our sequential queue processes one image at a time, yields to the browser main thread via micro-tasks, and frees memory immediately after each image.",
+  },
+  {
+    question: "Can I stop or cancel resizing while it is running?",
+    answer:
+      "Yes. Click the Cancel Resizing button at any point during a batch. The process stops immediately without freezing your browser, and all images resized up to that moment remain available for preview and download.",
+  },
+  {
+    question: "How does memory safety prevent browser tabs from running out of memory?",
+    answer:
+      "Every canvas buffer and ImageBitmap is explicitly closed and zeroed in a try...finally block, and object URLs are actively tracked and revoked on removal or component unmount to eliminate memory leaks.",
+  },
+  {
+    question: "What is the difference between Exact Pixels (px) and Percentage Scaling (%)?",
+    answer:
+      "Exact Pixels (px) sets a fixed target width and height with contain, cover, or stretch fitting. Percentage Scaling (%) proportionally scales each image relative to its own native resolution (e.g., 50% half-size, 200% double-size), preserving each image's original aspect ratio without cropping.",
+  },
+  {
+    question: "When should I use Percentage Scaling instead of exact pixels?",
+    answer:
+      "Percentage scaling is ideal when resizing a batch of mixed photos with different aspect ratios or orientations (landscape and portrait). It resizes all images uniformly without letterboxing or cropping any image edges.",
+  },
+  {
+    question: "What smart aspect ratios are available?",
+    answer:
+      "The resizer includes instant presets for 1:1 (Square), 16:9 (Widescreen), 9:16 (Vertical Reels/TikTok/Shorts/Stories), 4:5 (Instagram portrait), 4:3 (Classic photo), 3:2 (35mm DSLR), and 2:1 (Panoramic headers). Selecting a ratio automatically locks the aspect ratio and recalculates dimensions.",
+  },
+  {
+    question: "What platform templates are supported?",
+    answer:
+      "We provide categorized templates for Social Media (Instagram, Facebook), Video & Streaming (YouTube, TikTok, Twitch), Web & Business (X/Twitter, LinkedIn, Favicon), HD & Displays (1080p, 1440p, 4K, Mobile Wallpaper), and E-Commerce (Amazon, Shopify, Etsy, eBay).",
+  },
+  {
+    question: "Can I download all resized images at once as a ZIP archive?",
+    answer:
+      "Yes. Click 'Download All (ZIP)' to package every resized image into a single compressed .zip file in your browser. You can customize the archive filename before downloading.",
+  },
+  {
+    question: "Why is downloading as a ZIP archive recommended for batch resizing?",
+    answer:
+      "Downloading multiple files individually often triggers browser security prompts asking for permission to download multiple files, or can cause missed files. A single ZIP archive downloads cleanly in one click and preserves organized filenames without collisions.",
+  },
+  {
+    question: "How are the dimension and file size comparisons calculated?",
+    answer:
+      "The tool compares the original uncompressed pixel dimensions and original file size against the resized canvas dimensions and exported file size. It displays live percentage badges (e.g. ↓ -75% px, ↓ -82% size) on each card and summarizes overall net bandwidth and storage savings in a top-level stats dashboard.",
+  },
+  {
+    question: "Can resizing an image increase its file size?",
+    answer:
+      "Yes, upscaling pixel dimensions or converting a highly compressed JPEG into a lossless PNG can occasionally increase file size. The resizer alerts you with clear visual delta badges (↑ +% in amber) so you always know the exact impact on file size.",
+  },
+  {
+    question: "How does the Before vs. After comparison preview work?",
+    answer:
+      "Click 'Compare' or click any resized image card to open a full-screen comparison modal. You can inspect your changes using an interactive Split Slider (drag to reveal before vs after), Side-by-Side dual view, or Toggle/Peek mode, with full transparency checkerboard support and keyboard navigation (Alt+Arrows and Escape).",
+  },
+  {
+    question: "Can I inspect image sharpness and quality after resizing?",
+    answer:
+      "Yes. The Before vs. After modal renders images with high-resolution canvas interpolation and aspect-ratio preservation, allowing you to visually verify downscaling sharpness or upscaling fidelity before downloading.",
+  },
+  {
+    question: "What is the difference between Smooth (Bicubic) and Nearest Neighbor scaling algorithms?",
+    answer:
+      "Smooth (Bicubic) interpolation calculates color values using a 4×4 pixel neighborhood to create smooth gradients, soft curves, and natural transitions—making it ideal for photos, portraits, and scenery. Nearest Neighbor picks the exact value of the closest single pixel with zero blending, maintaining sharp, pixel-perfect square edges without any anti-aliasing blur.",
+  },
+  {
+    question: "When should I use Nearest Neighbor scaling instead of smooth interpolation?",
+    answer:
+      "Use Nearest Neighbor whenever you are resizing pixel art, 8-bit/16-bit retro game sprites, UI screenshots, code snippets, typography, barcodes, QR codes, or favicons. Standard smooth interpolation causes unwanted blurry halos around crisp pixel edges, whereas Nearest Neighbor keeps the exact hard pixel edges intact.",
+  },
+  {
+    question: "What is Lanczos multi-pass stepped downscaling and how does it prevent moiré?",
+    answer:
+      "When scaling large high-resolution photos (such as 24MP or 48MP camera images) down to small web dimensions, a single-pass downscale can skip pixels and cause moiré interference patterns or jagged texture shimmer. Lanczos stepped downscaling progressively halves the image dimensions in successive 50% steps, yielding ultra-sharp, anti-aliased results with maximum texture preservation.",
+  },
+  {
+    question: "Which resampling algorithm should I choose for general photos?",
+    answer:
+      "For everyday photos, portraits, and social media banners, Bicubic (High Quality) is the recommended default. For downscaling high-resolution camera photos by more than 50%, Lanczos Stepped produces the crispest details.",
+  },
 ]
 
 const jsonLd = [
@@ -109,7 +204,7 @@ const jsonLd = [
       name: SITE_NAME,
       url: SITE_URL,
     },
-    about: ["Image Resizer", "Resize Image", "Resize JPG", "Resize PNG"],
+    about: ["Image Resizer", "Resize Image", "Resize JPG", "Resize PNG", "Resize WebP", "Resize AVIF"],
   },
   {
     "@context": "https://schema.org",
@@ -170,23 +265,23 @@ const jsonLd = [
       },
       {
         "@type": "HowToStep",
-        name: "Set dimensions",
-        text: "Enter width and height or choose one of the preset sizes.",
+        name: "Choose resize mode & dimensions",
+        text: "Select Exact Pixels (px) for fixed dimensions and presets, or Percentage Scaling (%) to scale images proportionally relative to original sizes.",
       },
       {
         "@type": "HowToStep",
         name: "Choose resize settings",
-        text: "Set aspect-ratio editing, resize mode, output format, quality, and background where available.",
+        text: "Select output format (WebP, AVIF, PNG, or JPG), toggle WebP Lossless or lossy mode, and adjust quality and background fill where available.",
       },
       {
         "@type": "HowToStep",
         name: "Resize",
-        text: "Click Resize Images to generate resized files.",
+        text: "Click Resize Images to run the sequential processing queue with a live animated progress bar and instant cancellation support.",
       },
       {
         "@type": "HowToStep",
         name: "Download",
-        text: "Download one resized image or use Download All for multiple outputs.",
+        text: "Download individual resized images or package the entire batch into a compressed ZIP archive in one click with custom file naming.",
       },
     ],
   },
@@ -279,8 +374,8 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
             <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
               <p>
-                Output formats are PNG, JPG, and WebP. Input accepts files whose MIME type starts
-                with
+                Output formats are WebP (lossy &amp; lossless), AVIF (next-gen ultra compression), PNG (lossless),
+                and JPG. Input accepts files whose MIME type starts with
                 <code className="mx-1 rounded bg-[var(--page-cream)] px-1">image/</code>
                 and depends on browser decoding through
                 <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>.
@@ -288,7 +383,7 @@ export default function ImageResizerPage() {
                 images.
               </p>
               <InfoBox>
-                This page does not output AVIF, GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
+                This page does not output GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
                 perform vector conversion or OCR.
               </InfoBox>
             </div>
@@ -356,12 +451,22 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Features" title="Implemented Features" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Batch resizing", "Resize multiple selected images with the same settings."],
-                ["Custom dimensions", "Set exact width and height values."],
-                ["Preset dimensions", "Quickly apply common avatar, social, HD, and square sizes."],
-                ["Resize modes", "Choose contain, cover, or stretch."],
-                ["Multiple output formats", "Export PNG, JPG, or WebP."],
-                ["Previews and downloads", "View input and output cards, then download one file or all files."],
+                ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
+                ["Resampling & scaling algorithms", "Select Bicubic Smooth (photos), Lanczos Stepped (anti-aliased downscale), Bilinear (medium), or Nearest Neighbor (crisp pixel art & UI)."],
+                ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
+                ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
+                ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
+                ["Before vs. After comparison modal", "Interactive full-screen inspector with draggable split slider, side-by-side view, and instant hold-to-peek toggle."],
+                ["Dimension & size comparison badges", "Per-card visual deltas for pixel count and file size with strike-through original sizes and color-coded savings badges."],
+                ["Net compression & storage stats", "Dashboard summary of total input vs output size, net space saved, and overall pixel density change."],
+                ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
+                ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
+                ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
+                ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
+                ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
+                ["Fit & crop modes", "Choose contain (letterbox), cover (crop), or stretch in exact dimensions mode."],
+                ["Multiple output formats", "Export PNG, JPG, or WebP with custom compression quality."],
+                ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -375,11 +480,13 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Use" title="How to Use the Image Resizer" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Choose one or more image files.</li>
-              <li>Enter the target width and height, or select a preset size.</li>
-              <li>Keep aspect ratio locked while editing dimensions if you want proportional values.</li>
-              <li>Select contain, cover, or stretch mode.</li>
-              <li>Choose PNG, JPG, or WebP output and adjust quality where available.</li>
-              <li>Click Resize Images, preview the outputs, and download them.</li>
+              <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
+              <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
+              <li>In Percentage mode, choose a preset (e.g. 50% half-size) or adjust the scale factor slider.</li>
+              <li>Select your Resampling Algorithm: Bicubic Smooth (photos), Lanczos Stepped (sharp downscaling), Bilinear, or Nearest Neighbor (crisp pixel art and UI).</li>
+              <li>Choose your output format: WebP (with Lossy/Lossless toggle), AVIF (next-gen ultra compression), PNG, or JPG.</li>
+              <li>Click Resize Images, monitor live queue progress, and cancel anytime if needed.</li>
+              <li>Preview outputs, click &ldquo;Compare&rdquo; to inspect visual fidelity in the Before vs. After split slider, and download individual files or a ZIP archive.</li>
             </ol>
           </ToolPanel>
 
@@ -387,12 +494,14 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Output" title="Understanding the Output" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Resized image", "The output card shows the resized image preview."],
-                ["Width and height", "The subtitle shows final pixel dimensions."],
-                ["File size", "Input and output badges show total file sizes; each output card shows its size."],
-                ["Output format", "The downloaded file extension matches PNG, JPG, or WebP."],
-                ["Download option", "Each output card has a Download button."],
-                ["Batch download", "Download All appears when more than one resized output exists."],
+                ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay and pixel-perfect rendering for pixel art."],
+                ["Before vs. After preview", "Click any output thumbnail or the Compare button to launch the full-screen inspector with split-screen slider."],
+                ["Scaling algorithm badge", "Visual badge indicates whether Bicubic Smooth, Lanczos Stepped, Bilinear, or Nearest Neighbor was applied."],
+                ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
+                ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
+                ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
+                ["Output format", "The downloaded file extension matches PNG, JPG, WebP, or AVIF."],
+                ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -406,12 +515,13 @@ export default function ImageResizerPage() {
             <PanelHeader eyebrow="Applications" title="Common Use Cases" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
+                ["Pixel art & retro sprite scaling", "Scale 8-bit and 16-bit sprites with Nearest Neighbor to prevent bilinear blurring or fuzzy edges."],
+                ["Proportional batch downsizing", "Scale diverse photo collections down to 50% or 25% without distorting their aspect ratios."],
                 ["Website optimization", "Prepare images for page layouts, thumbnails, and responsive assets."],
                 ["Social media", "Resize photos for profile, square, or link-preview style dimensions."],
-                ["Photography", "Create smaller review or sharing copies from large originals."],
+                ["Photography", "Create smaller review or sharing copies from large originals with Lanczos stepped downscaling."],
                 ["E-commerce", "Standardize product image dimensions."],
                 ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
-                ["Email and mobile apps", "Reduce dimensions for easier sharing and app-friendly assets."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -427,9 +537,23 @@ export default function ImageResizerPage() {
               <div>
                 <h2 className="text-lg font-semibold">Benefits</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Resize images locally in the browser.</li>
-                  <li>Apply the same settings to multiple images.</li>
-                  <li>Choose exact dimensions, presets, output format, mode, quality, and background.</li>
+                  <li>Resize images locally in the browser with total privacy.</li>
+                  <li>Multiple resampling algorithms: Bicubic Smooth, Lanczos Stepped, Bilinear, and Nearest Neighbor.</li>
+                  <li>Nearest Neighbor mode preserves sharp, pixel-perfect square edges without any blur for retro sprites and icons.</li>
+                  <li>Lanczos stepped downscaling avoids moiré artifacts on high-resolution camera photos.</li>
+                  <li>Dual resize modes: Exact Pixels (px) or Percentage Scaling (%).</li>
+                  <li>Percentage scaling scales collections uniformly without distorting individual aspect ratios.</li>
+                  <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
+                  <li>Live progress bar with current item count, filename, and percentage.</li>
+                  <li>One-click cancellation preserves all images resized up to that moment.</li>
+                  <li>Interactive full-screen Before vs. After inspector with draggable split slider and side-by-side comparison.</li>
+                  <li>Instant dimension and file size comparison badges with color-coded reduction percentages.</li>
+                  <li>Comprehensive net space savings dashboard tracking total storage saved across batch operations.</li>
+                  <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>
+                  <li>WebP Lossless mode preserves 100% pixel fidelity while saving ~26% file size compared to PNG.</li>
+                  <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
+                  <li>Automatic collision handling prevents duplicate filenames from overwriting in archives.</li>
+                  <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
                   <li>Preview and download resized images without installing desktop software.</li>
                 </ul>
               </div>
@@ -437,7 +561,7 @@ export default function ImageResizerPage() {
                 <h2 className="text-lg font-semibold">Limitations</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
                   <li>Input depends on browser-readable image formats.</li>
-                  <li>Only PNG, JPG, and WebP output formats are implemented.</li>
+                  <li>Only PNG, JPG, WebP, and AVIF output formats are supported.</li>
                   <li>Enlarging images cannot restore lost detail.</li>
                   <li>Very large images may take more browser memory and processing time.</li>
                 </ul>
