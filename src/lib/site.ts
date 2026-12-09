@@ -14,3 +14,8 @@ export const SITE_DESCRIPTION =
 export const SITE_TOOL_COUNT = 52
 export const LEGAL_EFFECTIVE_DATE = "July 2, 2026"
 
+export const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+  process.env.NEXT_PUBLIC_GA_ID ||
+  "G-BT5Z6NFW4C"
+
