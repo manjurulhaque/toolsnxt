@@ -144,7 +144,7 @@ export function ToolSearchDirectory({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 52 browser tools (e.g. pdf, json, image, svg, timer)..."
+              placeholder="Search for PDF, JSON, image tools, and more"
               className="w-full rounded-full border border-[var(--ink-900)]/12 bg-[var(--page-cream)] pl-11 pr-20 py-3.5 text-sm text-[var(--ink-900)] placeholder:text-[var(--ink-700)]/60 outline-none transition focus:border-[var(--accent-rust)]"
             />
             {search ? (
@@ -162,11 +162,9 @@ export function ToolSearchDirectory({
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--ink-700)]">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span>
-                Showing <strong className="text-[var(--ink-900)]">{filteredTools.length}</strong> of{" "}
-                {allTools.length} tools
-              </span>
-              <span className="hidden sm:inline text-[var(--ink-900)]/20">&bull;</span>
+              {filteredTools.length < allTools.length ? (
+                <span>{filteredTools.length} {filteredTools.length === 1 ? "match" : "matches"}</span>
+              ) : null}
               <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 <span>100% Offline Ready</span>
@@ -218,7 +216,7 @@ export function ToolSearchDirectory({
             }`}
           >
             <GridIcon className="h-3.5 w-3.5 shrink-0" />
-            <span>All ({allTools.length})</span>
+            <span>All tools</span>
           </button>
 
           {favoriteTools.length > 0 ? (
@@ -334,8 +332,6 @@ export function ToolSearchDirectory({
           <PanelHeader
             eyebrow="Directory"
             title="Browse by Category"
-            badge={`${allTools.length} available`}
-            badgeClassName="border border-[var(--ink-900)]/10 bg-white text-sm normal-case tracking-normal"
             className="mb-4"
             titleClassName="sm:text-3xl"
           />
@@ -440,7 +436,7 @@ export function ToolSearchDirectory({
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--ink-900)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
               >
                 <GridIcon className="h-4 w-4" />
-                <span>Show all {allTools.length} tools</span>
+                <span>Show all tools</span>
               </button>
             </div>
           ) : viewMode === "grid" ? (

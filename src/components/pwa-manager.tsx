@@ -124,7 +124,7 @@ export function PwaManager() {
         return
       }
 
-      if (controller && !hasController) showToast("All 52 tools are ready offline.", "success")
+      if (controller && !hasController) showToast("Your tools are ready to use offline.", "success")
       hasController = Boolean(controller)
       setWaitingWorker(null)
     }
@@ -207,7 +207,7 @@ export function PwaManager() {
                   Offline Mode Active
                 </p>
                 <p className="text-[11px] text-amber-800/80">
-                  All 52 tools execute locally in your browser memory.
+                  Your tools run locally in your browser.
                 </p>
               </div>
             </div>

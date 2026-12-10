@@ -114,7 +114,7 @@ export function SiteHeader() {
             >
               <SearchIcon className="h-3.5 w-3.5 text-[var(--ink-700)] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">
-                {compact ? "Search tools..." : "Quick search 52 tools..."}
+                Search tools...
               </span>
               <span className="sm:hidden">Search</span>
               <kbd className="hidden rounded bg-[var(--page-cream)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-700)] sm:inline">

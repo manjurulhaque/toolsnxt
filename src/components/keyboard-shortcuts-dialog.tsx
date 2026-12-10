@@ -144,7 +144,7 @@ export function KeyboardShortcutsDialog() {
         <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-emerald-600/20 bg-emerald-50/70 p-3.5 text-xs text-emerald-900">
           <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
           <p className="leading-5">
-            <strong>100% Offline Capability:</strong> All 52 utilities operate inside your device&apos;s physical browser sandbox. No active Wi-Fi or mobile data is required once cached.
+            The tools work offline once your browser has saved them.
           </p>
         </div>
       </div>

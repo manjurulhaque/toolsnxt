@@ -196,7 +196,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
             }`}
           >
             <GridIcon className="h-3 w-3 shrink-0" />
-            <span>All ({tools.length})</span>
+            <span>All tools</span>
           </button>
 
           {favorites.length > 0 || activeCategory === "Favorites" ? (
@@ -381,9 +381,9 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
             </span>
           </div>
           <div>
-            <span>
-              {filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"} available
-            </span>
+            {filteredTools.length < tools.length ? (
+              <span>{filteredTools.length} {filteredTools.length === 1 ? "match" : "matches"}</span>
+            ) : null}
           </div>
         </div>
       </div>

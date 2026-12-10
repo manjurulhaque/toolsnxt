@@ -11,7 +11,6 @@ export const SITE_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`
 export const SITE_DESCRIPTION =
   process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
   "A compact collection of practical calculators, converters, generators, and browser utilities."
-export const SITE_TOOL_COUNT = 52
 export const LEGAL_EFFECTIVE_DATE = "July 2, 2026"
 
 export const GA_MEASUREMENT_ID =

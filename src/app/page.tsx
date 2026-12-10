@@ -16,10 +16,10 @@ import {
 } from "@/components/icons"
 import { HeroIntro, SummaryTile, ToolPanel } from "@/components/tool-page"
 import { ToolSearchDirectory } from "@/components/tool-search-directory"
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
 import { toolCategories, tools, toolsByCategory } from "@/lib/tools"
 
-const pageTitle = `${SITE_NAME} | 52 Free In-Browser Tools, Calculators & PDF Utilities`
+const pageTitle = `${SITE_NAME} | Free Browser Tools for PDFs, Images & More`
 const pageDescription =
   "Free, fast, and 100% private in-browser tools. Merge PDFs, convert images, format JSON, calculate formulas, and generate code offline with zero server uploads."
 
@@ -82,10 +82,10 @@ const homeFaqs = [
   {
     question: "Can I use these web tools offline without an internet connection?",
     answer:
-      "Yes. Open Manjurul while online and wait for the offline-ready message. The browser then has the files needed to open and use all 52 tools without a connection.",
+      "Yes. Open Manjurul while online and wait for the offline-ready message. You can then open and use the tools without a connection.",
   },
   {
-    question: "Are all 52 browser tools completely free to use?",
+    question: "Are the browser tools free to use?",
     answer:
       "Yes. All utilities are 100% free with no hidden charges, no premium paywalls, no usage limits, and no account registration or credit card required.",
   },
@@ -146,7 +146,7 @@ export default function HomePage() {
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}#webapp`,
-        name: `${SITE_NAME} - 52 Free In-Browser Utilities`,
+        name: `${SITE_NAME} - Free Browser Tools`,
         url: SITE_URL,
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "All",
@@ -203,16 +203,16 @@ export default function HomePage() {
         <ToolPanel className="sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl min-w-0">
-              <HeroIntro eyebrow="100% Private & Offline" title="Free in-browser tools for everyday work.">
-                Pick a utility below. All 52 tools process files and text locally in your browser with full offline PWA support—meaning
-                zero server uploads, complete privacy, and instant responsiveness even without an internet connection.
+              <HeroIntro eyebrow="100% Private & Offline" title="Free browser tools for everyday tasks.">
+                Merge PDFs, resize images, format JSON, and run calculations right in your browser.
+                The tools work offline once they’re ready.
               </HeroIntro>
             </div>
 
             <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:w-auto lg:min-w-[420px] lg:shrink-0">
               <SummaryTile
-                label="Tools"
-                value={tools.length}
+                label="Pricing"
+                value="Free"
                 icon={<WrenchIcon className="h-4 w-4 shrink-0" />}
               />
               <SummaryTile
@@ -287,7 +287,7 @@ export default function HomePage() {
               </h3>
               <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
                 Install {SITE_NAME} to your desktop or mobile home screen as a standalone application.
-                Our background Service Worker caches all 52 utilities, enabling full offline productivity on airplanes, during travel, or with zero internet connection.
+                The site saves the tools in your browser so you can use them without a connection.
               </p>
             </div>
           </div>

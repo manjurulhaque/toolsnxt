@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { LegalPageLayout, type LegalStat, type TableOfContentsItem } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_TOOL_COUNT, SITE_URL } from "@/lib/site"
+import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: `Privacy Policy | Zero-Server Processing | ${SITE_NAME}`,
-  description: `Learn how ${SITE_NAME} safeguards your privacy. All ${SITE_TOOL_COUNT} utility tools operate 100% locally in your browser with zero server uploads, no data retention, and strict telemetry privacy.`,
+  description: `Learn how ${SITE_NAME} processes files in your browser and handles analytics, browser privacy signals, and local storage.`,
   alternates: {
     canonical: `${SITE_URL}/privacy`,
   },
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
               You can verify this yourself: open your browser&apos;s Developer Tools (Press F12 &rarr; Network tab),
               drag a PDF into the PDF Compressor or paste text into the Minifier, and observe that zero network
               requests are initiated when processing your inputs. In fact, because our platform operates as a full offline
-              Progressive Web App (PWA), you can disconnect from Wi-Fi or enable Airplane Mode and all {SITE_TOOL_COUNT} tools will continue
+              Progressive Web App (PWA), you can disconnect from Wi-Fi or enable Airplane Mode and the cached tools will continue
               functioning with zero network access.
             </p>
           </div>
@@ -292,7 +292,7 @@ export default function PrivacyPage() {
             </h2>
           </div>
           <p className="text-sm leading-7 text-[var(--ink-700)]">
-            To ensure our suite of {SITE_TOOL_COUNT} in-browser utilities remains completely free and accessible without paid subscriptions,
+            To keep our browser tools free and accessible,
             we may display advertisements served by third-party advertising networks, including Google AdSense. In
             accordance with Google Publisher Policies and privacy regulations, we provide the following required disclosures:
           </p>
