@@ -20,15 +20,15 @@ const references = [
 const faqs = [
   {
     question: "Why do both ranges meet at the same heart rate?",
-    answer: "The American Heart Association uses 70% of estimated maximum as the upper end of moderate intensity and the lower end of vigorous intensity. Both ranges show the same rounded value at that boundary.",
+    answer: "Both ranges share the 70% boundary. For example, at age 40 the moderate range ends at 126 bpm and the vigorous range begins at 126 bpm. Use how hard the activity feels to put the number in context.",
   },
   {
     question: "Why does my watch show different heart rate zones?",
     answer: "A device may use a different formula or factor in your resting heart rate or a measured maximum. Check which settings and method your device uses before comparing its zones with these estimates.",
   },
   {
-    question: "Does my resting pulse change this result?",
-    answer: "This calculator uses your age. Other methods, such as heart rate reserve, use both resting and maximum heart rates.",
+    question: "How can I measure my pulse by hand?",
+    answer: "Place your index and middle fingers lightly on the thumb side of the inside of your wrist. Count the beats for 30 seconds and multiply by two to get beats per minute.",
   },
 ]
 
@@ -100,27 +100,27 @@ export default function TargetHeartRateCalculatorPage() {
         <ToolPanel>
           <PanelHeader eyebrow="Use" title="How to Calculate Your Target Heart Rate" />
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter your age in completed years. The input accepts adult ages from {minAge} to {maxAge}.</li>
-            <li>Read your estimated maximum heart rate and the two exercise ranges.</li>
-            <li>Use the range as a general reference alongside how hard the activity feels.</li>
+            <li>Enter your age in completed years ({minAge}–{maxAge}).</li>
+            <li>Find the moderate or vigorous range in beats per minute (bpm).</li>
+            <li>Compare the range with your pulse during activity and how hard the effort feels.</li>
           </ol>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Target Heart Rate?" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            A target heart rate is a range of pulse values associated with a level of effort during
-            aerobic exercise. It gives you one way to compare the intensity of activities like
-            walking, cycling, or swimming.
+            A target heart rate zone is an estimated pulse range for a level of aerobic effort.
+            It can help you compare how hard you’re working during activities like walking, cycling,
+            or swimming.
           </p>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Method" title="How the Heart Rate Zones Are Calculated" />
+          <PanelHeader eyebrow="Method" title="Target Heart Rate Formula" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            The calculator follows the American Heart Association’s age-based method. It subtracts
-            age from 220 to estimate maximum heart rate, then uses the percentages below. Each end
-            of the resulting range is rounded to the nearest beat per minute.
+            The American Heart Association’s age-based method estimates maximum heart rate as
+            <strong> 220 − age</strong>. Multiply that estimate by the percentages below, then
+            round each endpoint to the nearest beat per minute.
           </p>
           <dl className="mt-4 grid gap-3 text-sm md:grid-cols-2">
             {intensityZones.map(({ id, label, low, high }) => (
@@ -158,41 +158,51 @@ export default function TargetHeartRateCalculatorPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">
+            At age 40, subtracting 40 from 220 gives 180 bpm. Multiplying by 0.50 and 0.70 gives
+            a moderate range of 90–126 bpm. Multiplying by 0.70 and 0.85 gives a vigorous range
+            of 126–153 bpm.
+          </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Results" title="How to Read Your Exercise Ranges" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            Compare your pulse during activity with the moderate and vigorous ranges. The colored bar
-            shows each range as a percentage of the estimated maximum, and the cards give the equivalent
-            values in beats per minute. The estimated maximum is the reference used to calculate both ranges.
+            Use the bpm values for comparison with a pulse reading. The bar shows where each zone
+            sits on a scale from 0 to 100% of the estimated maximum. For example, at age 40 a
+            pulse of 120 bpm falls in the estimated moderate range.
           </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Practical Notes" title="Check Your Effort With the Talk Test" />
+          <dl className="mt-4 grid gap-3 text-sm leading-6 md:grid-cols-2">
+            <div className="rounded-xl bg-[var(--page-cream)] p-4">
+              <dt className="font-semibold">Moderate effort</dt>
+              <dd className="mt-1 text-[var(--ink-700)]">You can usually hold a conversation. Singing is difficult.</dd>
+            </div>
+            <div className="rounded-xl bg-[var(--page-cream)] p-4">
+              <dt className="font-semibold">Vigorous effort</dt>
+              <dd className="mt-1 text-[var(--ink-700)]">You may need to pause for breath after a few words.</dd>
+            </div>
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Limitations" title="When to Use a Personal Heart Rate Target" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            At moderate effort, you can usually carry on a conversation while singing would be difficult.
-            At vigorous effort, you may need a breath after only a few words. The CDC describes this as
-            a simple way to gauge exercise intensity.
+            An age-based maximum is a population estimate. If you have a heart condition, take medication
+            that affects your pulse, or have exercise limits from your care team, ask which range applies
+            to you. Use any personal target they’ve already given you.
           </p>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Limitations" title="When Age-Based Estimates May Differ From Your Pulse" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            People of the same age can have different maximum heart rates. Medicines that affect pulse,
-            such as beta blockers, can change how your heart responds to exercise. If you have a heart
-            condition, take one of these medicines, or have exercise limits from your care team, ask
-            which range to use.
-          </p>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Accuracy" title="Common Heart Rate Comparison Mistakes" />
+          <PanelHeader eyebrow="Accuracy" title="How to Compare Pulse Readings Consistently" />
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Compare your pulse during exercise with the exercise range. Your resting pulse describes a different state.</li>
-            <li>Use the displayed numbers as approximate bounds. A difference of one beat can come from rounding.</li>
+            <li>Use a reading from the part of the workout you want to compare. Resting and recovery readings reflect different levels of effort.</li>
+            <li>When comparing workouts, take the reading at a similar point in each session.</li>
+            <li>Check whether your device is showing a current heart rate or an average across the workout.</li>
           </ul>
         </ToolPanel>
 
