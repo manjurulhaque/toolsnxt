@@ -21,9 +21,11 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-015 | Use native disclosure and modal elements. Prefer browser top-layer placement for non-modal popups when available. | The modal delegates background inertness to the browser. Popover and DropdownMenu share anchored positioning and retain a fixed-position fallback. The pilots preserve header preferences and Markdown remote-image opt-in. |
 | MDS-016 | Separate toast presentation from live announcements and keep recovery errors inline. | Visible toasts can be dismissed without interrupting the current task. Stable polite and urgent regions announce the newest notification in each lane. Existing callers keep using the same event API. |
 | MDS-017 | Use native progress semantics and reserve loading space with static indicators. | Native progress reports determinate or indeterminate work. The indeterminate track and thumbnail skeletons need no animation. Operation owners announce changes in stage and preserve the existing result layout. |
+| MDS-018 | Build the component showcase with Storybook and React/Vite as loopback-only development tooling. | Stories exercise the same primitives and token CSS in isolation. Next.js still owns production routes and font loading. Direct tooling versions were selected to preserve the existing lockfile versions. |
+| MDS-019 | Run Playwright and axe against a static Storybook build and keep reviewed screenshot baselines by platform. | Browser checks run on the pinned Chromium revision. The first visual baselines cover both themes at desktop and mobile widths on Windows. |
 
 ## Decisions pending their phase
 
 - Phase 6 defines theme selection persistence before changing the existing pre-hydration preference script. The Phase 2 stylesheet supports the system, light, and dark scope values.
-- Phases 4 and 5 evaluate any overlay, icon, Storybook, Playwright, and axe dependencies against approved scope.
+- Evaluate future overlay and icon dependencies against concrete consumers and approved scope.
 - Phases 7 and 12 resolve registry fields and any proposed public discovery URLs. Phase 16 verifies the existing search-action mismatch before recommending a repair.

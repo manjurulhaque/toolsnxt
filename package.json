@@ -9,6 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts",
+    "storybook": "storybook dev --host 127.0.0.1 --port 6006 --ci",
+    "build-storybook": "storybook build",
+    "test:components": "playwright test",
     "update": "npm update"
   },
   "dependencies": {
@@ -29,6 +32,11 @@
     "uqr": "^0.1.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.2",
+    "@storybook/addon-a11y": "11.0.4",
+    "@storybook/addon-docs": "11.0.4",
+    "@storybook/react-vite": "11.0.4",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.6.0",
@@ -37,10 +45,12 @@
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.5.1",
     "jsqr": "^1.4.0",
+    "storybook": "11.0.4",
     "tailwindcss": "^4.2.2",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "vite": "8.3.0"
   },
   "description": "This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).",
   "main": "index.js",

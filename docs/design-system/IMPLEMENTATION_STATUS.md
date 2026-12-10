@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 4 · Core UI primitives |
+| Last completed phase | Phase 5 · Component documentation and testing |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Awaiting explicit approval for Phase 5 · Component documentation and testing |
-| Completed phases | Phase 0 audit through Phase 4 core UI primitives |
-| Pending phases | Phases 5–19 |
+| Current gate | Awaiting explicit approval for Phase 6 · Global application shell |
+| Completed phases | Phase 0 audit through Phase 5 component documentation and testing |
+| Pending phases | Phases 6–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, overlays and navigation, Alert, Toast, Progress, and Skeleton. |
 | Migrated pages | PageShell and toast feedback are used globally. Core primitive pilots cover keyboard shortcuts, text-size settings, Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-017](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-019](DECISIONS.md). Theme persistence and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -18,7 +18,7 @@
 - The current shell lacks a global skip link. Shortcut help now uses the native MDS dialog. Other legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
 - The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result. Discovery filtering overlaps in two components.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
-- Full browser accessibility, visual regression, physical-device PWA behavior, and performance baselines remain outstanding. The Phase 3 responsive and accessibility scope was an isolated browser fixture plus five production routes.
+- Full app-wide accessibility, cross-browser visual coverage, physical-device PWA behavior, and performance baselines remain outstanding. Phase 5 established automated Storybook coverage and initial Windows Chromium visual baselines.
 
 ## Validation record
 
@@ -103,6 +103,18 @@
 | Responsive and media settings | Passed PDF reflow at 320px, 390px, 768px, and 1280px. The progress fixture verified native indeterminate semantics and static forced-colors and reduced-motion styling. |
 | Cross-browser, screen-reader sessions, visual regression, and installed PWA | Not Run. |
 
+### Phase 5
+
+| Check | Result |
+| --- | --- |
+| Storybook | Passed. The loopback development server exposed eight stories across five documentation groups. The static showcase built successfully. |
+| Production build and type checking | Passed. The existing Geist download required network access after the sandboxed attempt could not reach Google Fonts. The production smoke check returned 404 for four showcase entry points and 200 for app and infrastructure routes. |
+| Lint and unit tests | Passed. All 22 existing unit tests passed. |
+| Browser component suite | Passed. All 11 Playwright tests passed. Axe scanned eight stories in each of light and dark themes. Keyboard interactions, focus return, feedback timing, and system theme were checked in the pinned Chromium build. |
+| Visual comparisons | Passed. Four reviewed Windows Chromium baselines matched on a second run, covering actions and fields at 390px and 1100px in both themes. The showcase uses system font stand-ins. |
+| Dependency resolution | Passed. All 569 pre-existing dependency records were preserved. Storybook, Vite, Playwright, and axe are development dependencies. |
+| Other browsers and manual assistive technology | Not Run. Commands and scope are recorded in [Component testing](COMPONENT_TESTING.md). |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 5 gate in the [migration plan](MIGRATION_PLAN.md). After explicit approval, assess the internal showcase and automated accessibility and visual testing against the existing stack, including where the showcase can run. Confirm any dependency or exposure changes within the approved scope.
+Read [Decisions](DECISIONS.md), the [component testing guide](COMPONENT_TESTING.md), and the Phase 6 gate in the [migration plan](MIGRATION_PLAN.md). After explicit approval, inspect desktop and mobile navigation, breadcrumbs, global search, text-size preferences, and the PWA shell. Record baseline routes and keyboard behavior before changing the shell.

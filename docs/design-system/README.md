@@ -1,6 +1,6 @@
 # MANJURUL Design System
 
-MDS is the design system for MANJURUL Tools. Its target production version is **1.0.0**. Phase 1 establishes the architecture and migration plan. The application still uses its existing UI.
+MDS is the design system for MANJURUL Tools. Its target production version is **1.0.0**. The foundations and core primitives support incremental application adoption, and the local Storybook demonstrates and tests their behavior.
 
 ## Start here
 
@@ -18,6 +18,7 @@ MDS is the design system for MANJURUL Tools. Its target production version is **
 | [Tool patterns](TOOL_PATTERNS.md) | Workspace behavior and pilot candidates |
 | [Page templates](PAGE_TEMPLATES.md) | Page anatomy, slots, and route preservation |
 | [Accessibility](ACCESSIBILITY.md) | WCAG 2.2 AA checks and known gaps |
+| [Component testing](COMPONENT_TESTING.md) | Internal Storybook, browser checks, and visual baselines |
 | [UI development rules](UI_DEVELOPMENT_RULES.md) | Contribution and validation rules |
 | [Migration plan](MIGRATION_PLAN.md) | Approval gates and phase acceptance criteria |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Resume point and validation log |

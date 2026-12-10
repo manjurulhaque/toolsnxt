@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 5
+
+- Added local Storybook stories and generated component documentation with light, dark, and system theme previews.
+- Added Playwright keyboard and interaction checks, axe scans, and reviewed Windows Chromium screenshot baselines.
+- Kept the showcase separate from the production Next.js application.
+
 ### Phase 4, batch 4
 
 - Added Alert, Toast, Progress, and Skeleton and completed the Phase 4 core primitive batches.
