@@ -25,6 +25,12 @@ export const tools: Tool[] = [
     description: "Extract page ranges or split one PDF into separate page files locally.",
   },
   {
+    title: "PDF Page Organizer",
+    href: "/pdf-page-organizer",
+    category: "PDF",
+    description: "Reorder PDF pages with thumbnails, rotate or remove pages, and download the edited PDF.",
+  },
+  {
     title: "PDF Compress",
     href: "/pdf-compress",
     category: "PDF",

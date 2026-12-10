@@ -470,6 +470,7 @@ export default function PdfSplitPage() {
             <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
               {[
                 ["PDF Merge", "/pdf-merge"],
+                ["PDF Page Organizer", "/pdf-page-organizer"],
                 ["PDF Compress", "/pdf-compress"],
                 ["PDF to Images", "/pdf-to-images"],
                 ["Image to PDF Converter", "/image-to-pdf"],

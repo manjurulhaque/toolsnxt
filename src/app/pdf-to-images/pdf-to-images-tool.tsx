@@ -3,15 +3,7 @@
 import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
-import { version as pdfjsVersion } from "pdfjs-dist/package.json"
-
-const pdfAssetBase = `/pdf-assets/${pdfjsVersion}/`
-const pdfAssetOptions = {
-  cMapUrl: `${pdfAssetBase}cmaps/`,
-  iccUrl: `${pdfAssetBase}iccs/`,
-  standardFontDataUrl: `${pdfAssetBase}standard_fonts/`,
-  wasmUrl: `${pdfAssetBase}wasm/`,
-}
+import { openPdfForRendering } from "@/lib/pdf-rendering"
 
 type LoadedPdf = {
   file: File
@@ -63,11 +55,7 @@ export function PdfToImagesTool() {
     clearRenderedImages()
 
     try {
-      const pdfjs = await loadPdfJs()
-      const pdf = await pdfjs.getDocument({
-        data: new Uint8Array(await file.arrayBuffer()),
-        ...pdfAssetOptions,
-      }).promise
+      const pdf = await (await openPdfForRendering(file)).promise
       const pageCount = pdf.numPages
 
       setPdfFile({ file, pageCount })
@@ -118,11 +106,7 @@ export function PdfToImagesTool() {
     setMessage(`Rendering ${end - start + 1} page${end === start ? "" : "s"}...`)
 
     try {
-      const pdfjs = await loadPdfJs()
-      const pdf = await pdfjs.getDocument({
-        data: new Uint8Array(await pdfFile.file.arrayBuffer()),
-        ...pdfAssetOptions,
-      }).promise
+      const pdf = await (await openPdfForRendering(pdfFile.file)).promise
       const nextImages: RenderedImage[] = []
 
       for (let pageNumber = start; pageNumber <= end; pageNumber += 1) {
@@ -390,14 +374,6 @@ function canvasToBlob(canvas: HTMLCanvasElement, format: ImageFormat, quality: n
       format === "jpeg" ? quality : undefined,
     )
   })
-}
-
-async function loadPdfJs() {
-  const pdfjs = await import("pdfjs-dist")
-  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = `${pdfAssetBase}build/pdf.worker.min.mjs`
-  }
-  return pdfjs
 }
 
 function clampPage(page: number, pageCount: number) {
