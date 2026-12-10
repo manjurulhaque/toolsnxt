@@ -8,6 +8,8 @@ type Sex = "male" | "female"
 type WeightUnit = "kg" | "lb"
 type CreatinineUnit = "mgdl" | "umol"
 
+const minimumAge = 18
+
 const sexOptions: Array<{ key: Sex; label: string }> = [
   { key: "male", label: "Male" },
   { key: "female", label: "Female" },
@@ -58,7 +60,7 @@ export function CreatinineClearanceTool() {
           <SegmentedControl value={sex} options={sexOptions} onChange={setSex} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField id="age" label="Age" value={age} onChange={setAge} min="18" suffix="years" />
+            <NumberField id="age" label="Age" value={age} onChange={setAge} min={String(minimumAge)} suffix="years" />
             <NumberField
               id="weight"
               label="Body weight"
@@ -117,7 +119,7 @@ export function CreatinineClearanceTool() {
             <p className="mt-3 break-words text-5xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-6xl">
               {result.isValid ? `${formatNumber(result.clearance)} mL/min` : "--"}
             </p>
-            <p className="mt-3 text-sm font-medium leading-6 text-[var(--ink-700)]">
+            <p className="mt-3 text-sm font-medium leading-6 text-[var(--ink-700)]" role="status">
               {result.message}
             </p>
           </div>
@@ -167,12 +169,12 @@ function calculateCreatinineClearance(input: {
   const age = Number(input.age)
   const weight = Number(input.weight)
   const creatinine = Number(input.creatinine)
+  const hasAdultAge = Number.isFinite(age) && age >= minimumAge
 
   if (
-    !Number.isFinite(age) ||
+    !hasAdultAge ||
     !Number.isFinite(weight) ||
     !Number.isFinite(creatinine) ||
-    age <= 0 ||
     weight <= 0 ||
     creatinine <= 0
   ) {
@@ -181,7 +183,9 @@ function calculateCreatinineClearance(input: {
       clearance: 0,
       weightKg: 0,
       creatinineMgDl: 0,
-      message: "Enter age, weight, and serum creatinine values greater than zero.",
+      message: hasAdultAge
+        ? "Enter weight and serum creatinine values greater than zero."
+        : `Enter an age of ${minimumAge} years or older. This calculator is for adults.`,
     }
   }
 

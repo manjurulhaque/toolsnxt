@@ -25,6 +25,12 @@ export const tools: Tool[] = [
     description: "Extract page ranges or split one PDF into separate page files locally.",
   },
   {
+    title: "PDF Page Organizer",
+    href: "/pdf-page-organizer",
+    category: "PDF",
+    description: "Reorder PDF pages with thumbnails, rotate or remove pages, and download the edited PDF.",
+  },
+  {
     title: "PDF Compress",
     href: "/pdf-compress",
     category: "PDF",
@@ -47,6 +53,12 @@ export const tools: Tool[] = [
     href: "/image-resizer",
     category: "Image",
     description: "Resize images with aspect-ratio, crop, fit, quality, and format controls.",
+  },
+  {
+    title: "Batch Image Compressor",
+    href: "/batch-image-compressor",
+    category: "Image",
+    description: "Compress multiple JPG, PNG, and WebP images, compare savings, and download a ZIP.",
   },
   {
     title: "Image to Favicon",
@@ -83,6 +95,12 @@ export const tools: Tool[] = [
     href: "/color-converter",
     category: "Design",
     description: "Convert HEX colors into RGB, HSL, alpha formats, and CSS variables.",
+  },
+  {
+    title: "Color Contrast Checker",
+    href: "/color-contrast-checker",
+    category: "Design",
+    description: "Check HEX color contrast for WCAG AA and AAA, preview text, and copy the CSS color pair.",
   },
   {
     title: "SVG Optimizer / Viewer",
@@ -251,6 +269,24 @@ export const tools: Tool[] = [
     href: "/creatinine-clearance-calculator",
     category: "Health",
     description: "Estimate adult creatinine clearance with the Cockcroft-Gault equation.",
+  },
+  {
+    title: "Blood Pressure Log",
+    href: "/blood-pressure-log",
+    category: "Health",
+    description: "Track home blood pressure readings, view seven-day trends, and print a summary from your browser.",
+  },
+  {
+    title: "Pregnancy Due Date Calculator",
+    href: "/pregnancy-due-date-calculator",
+    category: "Health",
+    description: "Estimate your due date and current pregnancy weeks with an optional cycle-length adjustment.",
+  },
+  {
+    title: "Target Heart Rate Calculator",
+    href: "/target-heart-rate-calculator",
+    category: "Health",
+    description: "Estimate your maximum heart rate and moderate and vigorous exercise ranges by age.",
   },
   {
     title: "Case Converter",

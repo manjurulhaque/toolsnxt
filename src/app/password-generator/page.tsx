@@ -257,7 +257,7 @@ export default function PasswordGeneratorPage() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
                 ["Password mode", "Generates a random character string using the selected character sets."],
-                ["Passphrase mode", "Generates a sequence of random words, joins them with a separator, and adds a two-digit suffix."],
+                ["Passphrase mode", "Draws words independently from the EFF Large Wordlist, joins them with a separator, and adds a random two-digit suffix."],
                 ["Length", "Password length is adjustable from 8 to 128 characters."],
                 ["Character sets", "Lowercase, uppercase, numbers, and symbols can be included or excluded."],
                 ["Avoid ambiguous", "When enabled, the generator removes I, l, 1, O, and 0 from selected character sets."],
@@ -280,9 +280,9 @@ export default function PasswordGeneratorPage() {
                 ["Numbers", "Adds digits 0-9 unless ambiguous characters are removed."],
                 ["Symbols", "Adds punctuation symbols such as !, @, #, brackets, and operators."],
                 ["Length", "Longer random passwords generally increase guessing resistance."],
-                ["Passphrase words", "Passphrase mode uses 3 to 10 words from the page's built-in word list."],
+                ["Passphrase words", "Choose 3 to 10 words. Each draw has 7,776 possible words."],
                 ["Separator", "Passphrase mode joins words with the separator you enter, defaulting to a hyphen when blank."],
-                ["Strength label", "Weak, Moderate, Strong, and Very strong are estimated from length, unique characters, and variety."],
+                ["Strength label", "Weak, Moderate, Strong, and Very strong reflect the estimated bits of entropy for the generated value."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -348,12 +348,12 @@ export default function PasswordGeneratorPage() {
             <PanelHeader eyebrow="Strength" title="Understanding Password Strength" />
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[
-                ["Weak", "The generated value has low estimated score; increase length or variety."],
-                ["Moderate", "Usable in some contexts, but longer is better for important accounts."],
-                ["Strong", "Good for many everyday accounts when stored securely and not reused."],
-                ["Very strong", "High estimated length and character variety."],
-                ["Strength meter", "The bar reflects the page's local score calculation, not a full security audit."],
-                ["Character types", "The estimate considers lowercase, uppercase, numbers, and non-alphanumeric characters."],
+                ["Weak", "Below 40 estimated bits of entropy."],
+                ["Moderate", "At least 40 and below 64 estimated bits of entropy."],
+                ["Strong", "At least 64 and below 80 estimated bits of entropy."],
+                ["Very strong", "At least 80 estimated bits of entropy."],
+                ["Passwords", "The estimate uses the output length and the sizes of the selected character pools."],
+                ["Passphrases", "The estimate uses the number of random words, the size of the word list, and the random suffix. Ambiguous separators can lower the estimate."],
               ].map(([label, text]) => (
                 <InfoBox key={label}>
                   <strong className="block text-[var(--ink-900)]">{label}</strong>
@@ -493,6 +493,22 @@ export default function PasswordGeneratorPage() {
           <ToolPanel>
             <PanelHeader eyebrow="Sources" title="References" />
             <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <a
+                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                  href="https://www.eff.org/dice"
+                >
+                  EFF Large Wordlist
+                </a>
+                {" by the Electronic Frontier Foundation. Bundled without dice-roll identifiers under "}
+                <a
+                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                >
+                  CC BY 4.0
+                </a>
+                .
+              </li>
               <li>
                 <a
                   className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"

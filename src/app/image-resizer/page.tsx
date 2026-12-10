@@ -609,6 +609,7 @@ export default function ImageResizerPage() {
             <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
               {[
                 ["Image Converter", "/image-converter"],
+                ["Batch Image Compressor", "/batch-image-compressor"],
                 ["Image to PDF Converter", "/image-to-pdf"],
                 ["PDF to Images", "/pdf-to-images"],
                 ["Image to Favicon", "/image-to-favicon"],

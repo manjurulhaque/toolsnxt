@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toolCategories, tools } from "@/lib/tools"
 import { useToolPreferences } from "@/lib/user-preferences"
@@ -26,6 +27,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState("All")
   const [highlightedIndex, setHighlightedIndex] = useState(0)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const { favorites, recents, isFavorite, toggleFavorite } = useToolPreferences()
@@ -36,33 +38,18 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
       .filter((t): t is (typeof tools)[number] => Boolean(t))
   }, [recents])
 
-  // Focus search input on mount
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
-
-  // Global keyboard shortcuts (Cmd+K / Ctrl+K and Esc to close)
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        onClose()
-      } else if (e.key === "Escape") {
-        e.preventDefault()
-        onClose()
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [onClose])
-
-  // Prevent background body scroll when open
-  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const opener = document.activeElement
     const originalOverflow = document.body.style.overflow
+    dialog.showModal()
+    inputRef.current?.focus()
     document.body.style.overflow = "hidden"
     return () => {
+      dialog.close()
       document.body.style.overflow = originalOverflow
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
   }, [])
 
@@ -148,11 +135,14 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-label="Search tools"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-12 sm:pt-20 backdrop-blur-sm animate-rise"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-start justify-center bg-transparent p-4 pt-12 open:flex backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:pt-20"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -164,6 +154,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
           <input
             ref={inputRef}
             type="search"
+            aria-label="Search by tool name, category, or task"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleInputKeyDown}
@@ -186,6 +177,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close tool search"
             className="rounded-lg border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2 py-1 text-xs font-mono text-[var(--ink-700)] transition hover:border-[var(--ink-900)]/30"
           >
             ESC
@@ -204,10 +196,10 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
             }`}
           >
             <GridIcon className="h-3 w-3 shrink-0" />
-            <span>All ({tools.length})</span>
+            <span>All tools</span>
           </button>
 
-          {favorites.length > 0 ? (
+          {favorites.length > 0 || activeCategory === "Favorites" ? (
             <button
               type="button"
               onClick={() => handleCategoryChange("Favorites")}
@@ -250,14 +242,15 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
               <ClockHistoryIcon className="h-3 w-3 text-[var(--accent-rust)]" /> Recent:
             </span>
             {recentTools.slice(0, 5).map((tool) => (
-              <button
+              <Link
                 key={tool.href}
-                type="button"
-                onClick={() => navigateToTool(tool.href)}
+                href={tool.href}
+                onNavigate={onClose}
+                prefetch={false}
                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-800)] shadow-2xs transition hover:border-[var(--accent-rust)] hover:text-[var(--accent-rust)]"
               >
                 <span>{tool.title}</span>
-              </button>
+              </Link>
             ))}
           </div>
         ) : null}
@@ -310,23 +303,20 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
                   <div
                     key={tool.href}
                     data-tool-item
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigateToTool(tool.href)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault()
-                        navigateToTool(tool.href)
-                      }
-                    }}
                     onMouseEnter={() => setHighlightedIndex(index)}
-                    className={`group flex w-full cursor-pointer items-start justify-between gap-3 rounded-2xl p-3 text-left transition ${
+                    className={`group flex w-full items-center gap-2 rounded-2xl p-3 text-left transition ${
                       isHighlighted
                         ? "bg-[var(--page-cream)] ring-1 ring-[var(--accent-rust)]"
                         : "hover:bg-[var(--page-cream)]/60"
                     }`}
                   >
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <Link
+                      href={tool.href}
+                      onNavigate={onClose}
+                      onFocus={() => setHighlightedIndex(index)}
+                      prefetch={false}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-rust)]"
+                    >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-[var(--ink-900)]/8 text-[var(--accent-rust)] group-hover:bg-[var(--accent-rust)]/10 transition-colors">
                         <CategoryIcon category={tool.category} className="h-4 w-4" />
                       </span>
@@ -339,42 +329,36 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
                             <CategoryIcon category={tool.category} className="h-2.5 w-2.5 text-[var(--accent-rust)]" />
                             <span>{tool.category}</span>
                           </span>
-                          {favorited ? (
-                            <StarIcon className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                          ) : null}
                         </div>
                         <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-700)]">
                           {tool.description}
                         </p>
                       </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2 self-center text-xs text-[var(--ink-700)]">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleFavorite(tool.href)
-                        }}
-                        className={`rounded-full p-1.5 transition ${
-                          favorited
-                            ? "text-amber-500 opacity-100 bg-amber-500/10 hover:bg-amber-500/20"
-                            : "text-[var(--ink-700)]/30 opacity-0 group-hover:opacity-100 hover:text-[var(--ink-900)] hover:bg-white"
-                        }`}
-                        title={favorited ? "Remove from favorites" : "Add to favorites"}
-                      >
-                        <StarIcon className={`h-4 w-4 ${favorited ? "fill-amber-500 text-amber-500" : ""}`} />
-                      </button>
-
                       {isHighlighted ? (
-                        <span className="flex items-center gap-1 rounded bg-white px-2 py-1 font-mono text-[10px] font-semibold text-[var(--accent-rust)] shadow-sm">
-                          <span>Open</span>
+                        <span aria-hidden="true" className="shrink-0 rounded bg-white px-2 py-1 text-[var(--accent-rust)] shadow-sm">
                           <CornerDownLeftIcon className="h-3 w-3" />
                         </span>
                       ) : (
-                        <ArrowRightIcon className="h-3.5 w-3.5 text-[var(--ink-700)]/30 group-hover:text-[var(--accent-rust)] transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-700)]/50 group-hover:text-[var(--accent-rust)]" aria-hidden="true" />
                       )}
-                    </div>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (activeCategory === "Favorites") inputRef.current?.focus()
+                        toggleFavorite(tool.href)
+                      }}
+                      aria-label={`Favorite ${tool.title}`}
+                      aria-pressed={favorited}
+                      title={favorited ? "Remove from favorites" : "Add to favorites"}
+                      className={`shrink-0 rounded-full p-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-rust)] ${
+                        favorited
+                          ? "bg-amber-500/10 text-amber-700 hover:bg-amber-500/20"
+                          : "text-[var(--ink-700)] hover:bg-white hover:text-[var(--ink-900)]"
+                      }`}
+                    >
+                      <StarIcon className={`h-4 w-4 ${favorited ? "fill-amber-500" : ""}`} aria-hidden="true" />
+                    </button>
                   </div>
                 )
               })}
@@ -397,13 +381,13 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
             </span>
           </div>
           <div>
-            <span>
-              {filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"} available
-            </span>
+            {filteredTools.length < tools.length ? (
+              <span>{filteredTools.length} {filteredTools.length === 1 ? "match" : "matches"}</span>
+            ) : null}
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 

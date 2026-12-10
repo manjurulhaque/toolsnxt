@@ -342,6 +342,7 @@ export default function GradientGeneratorPage() {
           <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
             {[
               ["Color Converter", "/color-converter"],
+              ["Color Contrast Checker", "/color-contrast-checker"],
               ["Image Converter", "/image-converter"],
               ["Image Resizer", "/image-resizer"],
               ["SVG Optimizer / Viewer", "/svg-optimizer"],

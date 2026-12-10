@@ -13,6 +13,13 @@ import {
 import { copyToClipboard } from "@/lib/browser-actions"
 
 type TypeMode = "interface" | "type"
+type Inference = {
+  rootName: string
+  typeMode: TypeMode
+  readonlyFields: boolean
+  declarations: Map<string, string>
+  shapeNames: Map<string, string>
+}
 
 const typeModeOptions: Array<{ value: TypeMode; label: string }> = [
   { value: "interface", label: "interface" },
@@ -171,7 +178,7 @@ export function JsonToTypeScriptTool() {
   )
 }
 
-function generateTypes(value: string, rootName: string, typeMode: TypeMode, readonlyFields: boolean) {
+export function generateTypes(value: string, rootName: string, typeMode: TypeMode, readonlyFields: boolean) {
   if (!value.trim()) {
     return { output: "", error: null, typeCount: 0 }
   }
@@ -179,7 +186,8 @@ function generateTypes(value: string, rootName: string, typeMode: TypeMode, read
   try {
     const parsedJson: unknown = JSON.parse(value)
     const declarations = new Map<string, string>()
-    const rootType = inferType(parsedJson, rootName, declarations, typeMode, readonlyFields)
+    const inference: Inference = { rootName, typeMode, readonlyFields, declarations, shapeNames: new Map() }
+    const rootType = inferType(parsedJson, rootName, inference, true)
 
     if (!declarations.has(rootName)) {
       declarations.set(rootName, `export type ${rootName} = ${rootType}`)
@@ -202,9 +210,8 @@ function generateTypes(value: string, rootName: string, typeMode: TypeMode, read
 function inferType(
   value: unknown,
   typeName: string,
-  declarations: Map<string, string>,
-  typeMode: TypeMode,
-  readonlyFields: boolean,
+  inference: Inference,
+  isRoot = false,
 ): string {
   if (value === null) {
     return "null"
@@ -216,7 +223,7 @@ function inferType(
     }
 
     const itemTypes = Array.from(
-      new Set(value.map((item) => inferType(item, singularize(typeName), declarations, typeMode, readonlyFields))),
+      new Set(value.map((item) => inferType(item, singularize(typeName), inference))),
     )
     const union = itemTypes.length === 1 ? itemTypes[0] : `(${itemTypes.join(" | ")})`
     return `${union}[]`
@@ -224,23 +231,36 @@ function inferType(
 
   if (typeof value === "object") {
     const safeTypeName = sanitizeTypeName(typeName)
+    const { rootName, typeMode, readonlyFields, declarations, shapeNames } = inference
     const entries = Object.entries(value as Record<string, unknown>)
     const lines = entries.map(([key, item]) => {
       const childTypeName = sanitizeTypeName(`${safeTypeName}${toPascalCase(key)}`)
       const optional = item === null ? "?" : ""
       const propertyName = isValidIdentifier(key) ? key : JSON.stringify(key)
-      const itemType = inferType(item, childTypeName, declarations, typeMode, readonlyFields)
+      const itemType = inferType(item, childTypeName, inference)
       return `  ${readonlyFields ? "readonly " : ""}${propertyName}${optional}: ${itemType};`
     })
+
+    const shape = JSON.stringify([safeTypeName, [...lines].sort()])
+    let name = safeTypeName
+    if (!isRoot) {
+      const existingName = shapeNames.get(shape)
+      if (existingName) return existingName
+
+      for (let suffix = 2; name === rootName || declarations.has(name); suffix += 1) {
+        name = `${safeTypeName}${suffix}`
+      }
+      shapeNames.set(shape, name)
+    }
 
     const body = lines.length > 0 ? lines.join("\n") : "  [key: string]: unknown;"
     const declaration =
       typeMode === "interface"
-        ? `export interface ${safeTypeName} {\n${body}\n}`
-        : `export type ${safeTypeName} = {\n${body}\n}`
-    declarations.set(safeTypeName, declaration)
+        ? `export interface ${name} {\n${body}\n}`
+        : `export type ${name} = {\n${body}\n}`
+    declarations.set(name, declaration)
 
-    return safeTypeName
+    return name
   }
 
   if (typeof value === "string") {

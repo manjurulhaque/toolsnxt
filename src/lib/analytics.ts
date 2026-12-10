@@ -16,6 +16,22 @@ export { sendGAEvent }
  */
 export const isGAEnabled = Boolean(GA_MEASUREMENT_ID)
 
+export function hasPrivacyOptOut(
+  navigator: { globalPrivacyControl?: boolean; doNotTrack?: string | null; msDoNotTrack?: string | null },
+  windowDoNotTrack?: string | null,
+) {
+  const signals = [navigator.doNotTrack, navigator.msDoNotTrack, windowDoNotTrack]
+  return navigator.globalPrivacyControl === true || signals.some((signal) => signal === "1" || signal === "yes")
+}
+
+export function analyticsAllowed() {
+  if (typeof window === "undefined") return false
+
+  const browser = window.navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string }
+  const legacyWindow = window as Window & { doNotTrack?: string }
+  return !hasPrivacyOptOut(browser, legacyWindow.doNotTrack)
+}
+
 /**
  * Safely send a custom GA4 event using the official sendGAEvent helper or dataLayer fallback.
  * Automatically no-ops when running in SSR or when GA is not configured.
@@ -24,7 +40,7 @@ export function trackEvent(
   eventName: string,
   eventParams?: Record<string, unknown>
 ): void {
-  if (typeof window === "undefined" || !isGAEnabled) {
+  if (!isGAEnabled || !analyticsAllowed()) {
     return
   }
 

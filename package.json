@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "update": "npm update"
   },
   "dependencies": {
@@ -20,11 +21,12 @@
     "jszip": "^3.10.2",
     "next": "^16.5.1",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^5.7.284",
+    "pdfjs-dist": "^6.2.108",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "svgo": "^4.0.1",
-    "terser": "^5.47.1"
+    "terser": "^5.51.3",
+    "uqr": "^0.1.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.2",
@@ -34,6 +36,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.5.1",
+    "jsqr": "^1.4.0",
     "tailwindcss": "^4.2.2",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",

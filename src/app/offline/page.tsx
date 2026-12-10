@@ -12,7 +12,7 @@ import { tools } from "@/lib/tools"
 
 export const metadata: Metadata = {
   title: `Offline Mode | ${SITE_NAME}`,
-  description: `Offline workspace. All 52 utilities execute locally in your browser with zero network dependencies.`,
+  description: "Open cached tools and use them offline, right in your browser.",
   robots: {
     index: false,
     follow: false,
@@ -68,9 +68,6 @@ export default function OfflinePage() {
                 Cached Offline Utilities
               </h2>
             </div>
-            <span className="text-xs text-[var(--ink-700)]">
-              52 Local Tools Available
-            </span>
           </div>
 
           <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
@@ -108,7 +105,7 @@ export default function OfflinePage() {
               href="/"
               className="text-xs font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
             >
-              Browse all 52 tools in directory &rarr;
+              Browse the tool directory &rarr;
             </Link>
           </div>
         </div>

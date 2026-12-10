@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { NumberField } from "@/components/form-controls"
 import {
   ActionButton,
@@ -11,37 +11,15 @@ import {
   ToolPanel,
 } from "@/components/tool-page"
 import { copyToClipboard } from "@/lib/browser-actions"
+import { effWords } from "./eff-wordlist"
 
 type Mode = "password" | "passphrase"
+type GeneratedValue = { value: string; entropyBits: number }
 
 const lowercase = "abcdefghijklmnopqrstuvwxyz"
 const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const numbers = "0123456789"
 const symbols = "!@#$%^&*()-_=+[]{};:,.?/|~"
-const words = [
-  "anchor",
-  "bright",
-  "cobalt",
-  "drift",
-  "ember",
-  "forest",
-  "harbor",
-  "ivory",
-  "juno",
-  "keystone",
-  "lumen",
-  "meadow",
-  "nova",
-  "orbit",
-  "prairie",
-  "quartz",
-  "river",
-  "signal",
-  "thistle",
-  "violet",
-  "willow",
-  "zenith",
-]
 
 export function PasswordTool() {
   const [mode, setMode] = useState<Mode>("password")
@@ -53,11 +31,17 @@ export function PasswordTool() {
   const [useNumbers, setUseNumbers] = useState(true)
   const [useSymbols, setUseSymbols] = useState(true)
   const [avoidAmbiguous, setAvoidAmbiguous] = useState(true)
-  const [generatedValue, setGeneratedValue] = useState(() => generatePassword(18, true, true, true, true, true))
+  const [generated, setGenerated] = useState<GeneratedValue | null>(null)
   const [history, setHistory] = useState<string[]>([])
   const [message, setMessage] = useState("Generate a strong password locally in your browser.")
 
-  const strength = useMemo(() => estimateStrength(generatedValue), [generatedValue])
+  const strength = generated ? estimateStrength(generated.entropyBits) : null
+
+  function recordGenerated(result: GeneratedValue, status: string) {
+    setGenerated(result)
+    setHistory((current) => [result.value, ...current.filter((item) => item !== result.value)].slice(0, 6))
+    setMessage(status)
+  }
 
   function applyPreset(presetName: "standard" | "high-security" | "passphrase" | "pin") {
     if (presetName === "standard") {
@@ -68,10 +52,7 @@ export function PasswordTool() {
       setUseNumbers(true)
       setUseSymbols(true)
       setAvoidAmbiguous(true)
-      const val = generatePassword(16, true, true, true, true, true)
-      setGeneratedValue(val)
-      setHistory((c) => [val, ...c.filter((i) => i !== val)].slice(0, 6))
-      setMessage("Standard (16 chars) preset applied.")
+      recordGenerated(generatePassword(16, true, true, true, true, true), "Standard (16 chars) preset applied.")
     } else if (presetName === "high-security") {
       setMode("password")
       setLength("24")
@@ -80,18 +61,12 @@ export function PasswordTool() {
       setUseNumbers(true)
       setUseSymbols(true)
       setAvoidAmbiguous(false)
-      const val = generatePassword(24, true, true, true, true, false)
-      setGeneratedValue(val)
-      setHistory((c) => [val, ...c.filter((i) => i !== val)].slice(0, 6))
-      setMessage("High Security (24 chars) preset applied.")
+      recordGenerated(generatePassword(24, true, true, true, true, false), "High Security (24 chars) preset applied.")
     } else if (presetName === "passphrase") {
       setMode("passphrase")
       setWordCount("4")
       setSeparator("-")
-      const val = generatePassphrase(4, "-")
-      setGeneratedValue(val)
-      setHistory((c) => [val, ...c.filter((i) => i !== val)].slice(0, 6))
-      setMessage("4-Word Passphrase preset applied.")
+      recordGenerated(generatePassphrase(4, "-"), "4-Word Passphrase preset applied.")
     } else if (presetName === "pin") {
       setMode("password")
       setLength("6")
@@ -100,10 +75,7 @@ export function PasswordTool() {
       setUseNumbers(true)
       setUseSymbols(false)
       setAvoidAmbiguous(false)
-      const val = generatePassword(6, false, false, true, false, false)
-      setGeneratedValue(val)
-      setHistory((c) => [val, ...c.filter((i) => i !== val)].slice(0, 6))
-      setMessage("6-Digit PIN preset applied.")
+      recordGenerated(generatePassword(6, false, false, true, false, false), "6-Digit PIN preset applied.")
     }
   }
 
@@ -121,15 +93,13 @@ export function PasswordTool() {
             )
           : generatePassphrase(clampNumber(wordCount, 3, 10, 4), separator)
 
-      setGeneratedValue(nextValue)
-      setHistory((current) => [nextValue, ...current.filter((item) => item !== nextValue)].slice(0, 6))
-      setMessage("New value generated.")
+      recordGenerated(nextValue, "New value generated.")
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not generate a password.")
     }
   }
 
-  async function copyValue(value = generatedValue) {
+  async function copyValue(value = generated?.value) {
     if (!value) {
       setMessage("Generate a password before copying.")
       return
@@ -268,26 +238,34 @@ export function PasswordTool() {
 
       <div className="space-y-6">
         <ToolPanel>
-          <PanelHeader eyebrow="Output" title="Generated Value" badge={strength.label} />
+          <PanelHeader eyebrow="Output" title="Generated Value" badge={strength?.label} />
 
           <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
             <p
-              className="break-all font-mono text-3xl font-semibold leading-tight text-[var(--ink-900)]"
+              className={generated
+                ? "break-all font-mono text-3xl font-semibold leading-tight text-[var(--ink-900)]"
+                : "text-sm text-[var(--ink-700)]"}
               aria-live="polite"
             >
-              {generatedValue}
+              {generated?.value ?? "Select Generate or choose a preset to create a value."}
             </p>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-white">
-              <div className={`h-full ${strength.color}`} style={{ width: `${strength.score}%` }} />
-            </div>
-            <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{strength.description}</p>
+            {strength && generated ? (
+              <>
+                <div className="mt-5 h-2 overflow-hidden rounded-full bg-white" aria-hidden="true">
+                  <div className={`h-full ${strength.color}`} style={{ width: `${Math.min(100, generated.entropyBits)}%` }} />
+                </div>
+                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]" role="status">
+                  {strength.label} strength · {Math.floor(generated.entropyBits)} estimated bits of entropy
+                </p>
+              </>
+            ) : null}
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={() => copyValue()} variant="secondary">
+            <ActionButton onClick={() => copyValue()} variant="secondary" disabled={!generated}>
               Copy
             </ActionButton>
-            <ActionButton onClick={generateNext} variant="accent">
+            <ActionButton onClick={generateNext} variant="accent" disabled={!generated}>
               Regenerate
             </ActionButton>
           </div>
@@ -348,34 +326,50 @@ function generatePassword(
   const required = cleanedSets.map((set) => randomCharacter(set))
   const remaining = Array.from({ length: Math.max(0, length - required.length) }, () => randomCharacter(pool))
 
-  return shuffle([...required, ...remaining]).join("")
+  // For any fixed shuffle, the independent picks give this lower bound on entropy.
+  const entropyBits = cleanedSets.reduce((bits, set) => bits + Math.log2(set.length), 0)
+    + remaining.length * Math.log2(pool.length)
+  return { value: shuffle([...required, ...remaining]).join(""), entropyBits }
 }
 
 function generatePassphrase(count: number, separator: string) {
-  const selectedWords = Array.from({ length: count }, () => words[randomInteger(words.length)])
+  const selectedWords = Array.from({ length: count }, () => effWords[randomInteger(effWords.length)])
   const joiner = separator || "-"
   const suffix = String(randomInteger(90) + 10)
-  return `${selectedWords.join(joiner)}${joiner}${suffix}`
+  const phrase = selectedWords.join(joiner)
+  const entropyBits = count * Math.log2(effWords.length) + Math.log2(90)
+    - separatorAmbiguity(phrase, joiner, count - 1)
+  return { value: `${phrase}${joiner}${suffix}`, entropyBits }
 }
 
-function estimateStrength(value: string) {
-  const uniqueCharacters = new Set(value).size
-  const variety = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(value)).length
-  const score = Math.min(100, Math.round(value.length * 3.4 + uniqueCharacters * 1.8 + variety * 8))
-
-  if (score >= 85) {
-    return { score, label: "Very strong", color: "bg-emerald-500", description: "High length and character variety." }
+function separatorAmbiguity(phrase: string, separator: string, boundaries: number) {
+  let occurrences = 0
+  for (let index = phrase.indexOf(separator); index !== -1; index = phrase.indexOf(separator, index + 1)) {
+    occurrences += 1
   }
 
-  if (score >= 65) {
-    return { score, label: "Strong", color: "bg-lime-500", description: "Good for most everyday accounts." }
+  // A separator can also occur inside a word. Allow for every possible choice of boundaries.
+  let ambiguityBits = 0
+  for (let index = 0; index < boundaries; index += 1) {
+    ambiguityBits += Math.log2((occurrences - index) / (index + 1))
+  }
+  return ambiguityBits
+}
+
+function estimateStrength(bits: number) {
+  if (bits >= 80) {
+    return { label: "Very strong", color: "bg-emerald-500" }
   }
 
-  if (score >= 40) {
-    return { score, label: "Moderate", color: "bg-[var(--accent-gold)]", description: "Usable, but longer is better." }
+  if (bits >= 64) {
+    return { label: "Strong", color: "bg-lime-500" }
   }
 
-  return { score, label: "Weak", color: "bg-[var(--accent-rust)]", description: "Increase length or add more variety." }
+  if (bits >= 40) {
+    return { label: "Moderate", color: "bg-[var(--accent-gold)]" }
+  }
+
+  return { label: "Weak", color: "bg-[var(--accent-rust)]" }
 }
 
 function removeAmbiguous(value: string) {
@@ -399,7 +393,11 @@ function shuffle(values: string[]) {
 
 function randomInteger(max: number) {
   const array = new Uint32Array(1)
-  crypto.getRandomValues(array)
+  const range = 2 ** 32
+  const limit = range - (range % max)
+  do {
+    crypto.getRandomValues(array)
+  } while (array[0] >= limit)
   return array[0] % max
 }
 

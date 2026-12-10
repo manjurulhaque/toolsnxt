@@ -1,0 +1,39 @@
+.printReport {
+  display: none;
+}
+
+@media print {
+  :global(body):has(> .printReport) > :not(.printReport) {
+    display: none !important;
+  }
+
+  .printReport {
+    display: block;
+    background: white;
+    color: black;
+    font-size: 10pt;
+  }
+
+  .printReport h1 {
+    font-size: 20pt;
+    font-weight: 700;
+  }
+
+  .printReport h2 {
+    margin-top: 12pt;
+    font-size: 13pt;
+    font-weight: 700;
+  }
+
+  .printReport thead {
+    display: table-header-group;
+  }
+
+  .printReport > div {
+    overflow: visible;
+  }
+
+  .printReport tr {
+    break-inside: avoid;
+  }
+}

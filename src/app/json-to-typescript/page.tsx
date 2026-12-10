@@ -460,8 +460,7 @@ export default function JsonToTypeScriptPage() {
             <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Generated types are based only on the provided JSON sample.</li>
               <li>File upload, download, JSON Schema, and runtime validation are not implemented.</li>
-              <li>Missing properties across array objects are not inferred as optional.</li>
-              <li>Duplicate generated type names can replace earlier declarations.</li>
+              <li>Array objects with distinct shapes produce separate types in a union.</li>
               <li>Business rules and full API contracts still require developer review.</li>
             </ul>
           </ToolPanel>

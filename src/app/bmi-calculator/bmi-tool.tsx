@@ -105,7 +105,7 @@ export function BmiTool() {
         </div>
 
         {unitSystem === "metric" ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <NumberField
               id="height-cm"
               label="Height"
@@ -122,7 +122,7 @@ export function BmiTool() {
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <NumberField
               id="height-ft"
               label="Feet"
@@ -175,11 +175,11 @@ export function BmiTool() {
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
             Adult BMI Categories
           </h2>
-          <div className="mt-3 grid gap-2">
+          <div className="mt-3 grid grid-cols-1 gap-2">
             {bmiCategories.map((category) => (
               <div
                 key={category.label}
-                className={`flex items-center justify-between gap-4 rounded-[1.1rem] border px-4 py-3 text-sm ${
+                className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[1.1rem] border px-4 py-3 text-sm ${
                   activeCategory?.label === category.label
                     ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
                     : "border-[var(--ink-900)]/8 bg-white"
