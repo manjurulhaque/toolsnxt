@@ -21,6 +21,21 @@ Use PascalCase component names, kebab-case filenames, and explicit values such a
 
 For each applicable component, document default, hover, active, focus-visible, disabled, loading, invalid, and responsive states. Check keyboard and touch interaction, light and dark palettes, forced colors, and reduced motion. Show loading while guarding repeat submission when needed. Announce significant status transitions without announcing every keystroke or progress tick.
 
+## Layout primitives
+
+Import the six primitives from [layout-primitives.tsx](../../src/components/layout/layout-primitives.tsx). They render native markup without their own client state. The block primitives accept native element props so callers can supply IDs, accessibility relationships, and utility classes.
+
+| Component | Contract |
+| --- | --- |
+| Container | Centers content at a named width. The default is `content`. Other choices are `shell`, `workspace`, `calculator`, `article`, and `dialog`. Gutters default to 16px on phones, 24px from 768px, and 32px from 1024px. Pass `gutters={false}` inside an already padded parent. |
+| Stack | Arranges children vertically with `gap={4}` by default. Gap values use the numeric MDS spacing scale. |
+| Inline | Arranges children horizontally with `gap={3}` and wrapping by default. Set `wrap={false}` when the contents fit at narrow widths. |
+| Grid | Uses one column by default and accepts one to four `columns`, `tabletColumns`, and `desktopColumns`. Omitted breakpoints keep the preceding layout. |
+| Section | Renders a semantic section with responsive block spacing. Use `aria-labelledby` to associate a named section with its visible heading. |
+| PageShell | Places optional header and footer around the route's content and fills the viewport while accounting for standalone safe areas. Route modules supply their own `main` landmark and use Container when they need a content width. |
+
+Apply `data-mds-theme` to an opted-in region for default body and responsive heading typography. Tailwind utilities can override these defaults. The application-wide keyboard ring and reduced-motion CSS apply during legacy migration as well.
+
 ## Adoption order
 
 Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).

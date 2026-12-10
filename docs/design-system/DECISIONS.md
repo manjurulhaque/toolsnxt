@@ -13,6 +13,8 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-007 | Treat SEO, offline behavior, browser preferences, and privacy gates as migration contracts. | Compare before and after implementations using the same route and workflow fixtures. The production service worker is part of validation when route, assets, or loading behavior changes. |
 | MDS-008 | Activate palette and accessibility tokens with a `data-mds-theme` scope and keep Tailwind utilities prefixed. | Existing routes can migrate independently. CSS resolves explicit light and dark modes and the OS preference. Theme persistence and user controls are deferred to the shell. |
 | MDS-009 | Use opaque disabled role pairs and strengthen the light input border and warning text. | Disabled pairs remain legible without knowing the surface underneath. The light input border uses `#64748B` and light warning text uses `#92400E` to support the intended surfaces. The filled warning background remains `#A16207`. |
+| MDS-010 | Resolve Geist variables on the document root and keep the existing root-size formula. | Both legacy and MDS utilities inherit the optimized fonts. Browser text-size preferences and standalone scaling continue to multiply the existing mobile and desktop base sizes. Container gutters use fixed CSS pixels to preserve room for enlarged text. |
+| MDS-011 | Adopt PageShell at the root while routes retain their main landmarks. | The shell can fill the dynamic viewport after subtracting standalone safe-area padding without nesting main landmarks. Typography resets apply inside opted-in regions. Global focus-visible and reduced-motion behavior also cover legacy routes. |
 
 ## Decisions pending their phase
 

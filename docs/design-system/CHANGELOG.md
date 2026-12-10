@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 3
+
+- Added Container, Stack, Inline, Grid, Section, and PageShell. The root layout now uses PageShell with the existing header, route content, and footer.
+- Standardized Geist inheritance, scoped responsive typography, keyboard focus indicators, and reduced motion. Search keyboard navigation follows the motion preference.
+- Preserved browser text-size settings and combined standalone safe-area padding with shell height. Shared number fields can shrink within narrow grids.
+
 ### Phase 2
 
 - Added scoped primitive, semantic, and category tokens, including explicit light and dark palettes and system preference support.

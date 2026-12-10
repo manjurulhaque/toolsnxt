@@ -125,7 +125,8 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
     const items = listRef.current.querySelectorAll<HTMLElement>("[data-tool-item]")
     const target = items[index]
     if (target) {
-      target.scrollIntoView({ block: "nearest", behavior: "smooth" })
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      target.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" })
     }
   }
 

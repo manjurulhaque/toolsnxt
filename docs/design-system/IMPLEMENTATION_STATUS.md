@@ -2,22 +2,22 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 2 · Design token foundation |
-| Current gate | Awaiting explicit Phase 3 approval |
-| Completed phases | Phase 0 read-only audit, Phase 1 documentation, and Phase 2 tokens |
-| Pending phases | Phase 3 global styles and layout primitives through Phase 19 release |
+| Last completed phase | Phase 3 · Global styles and layout primitives |
+| Current gate | Awaiting explicit Phase 4 first-batch approval |
+| Completed phases | Phase 0 audit through Phase 3 global styles and layout primitives |
+| Pending phases | Phase 4 core UI primitives through Phase 19 release |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped color and theme roles, category palettes, primitive scales, and prefixed Tailwind utilities. MDS components are pending. |
-| Migrated pages | None. All 66 pages remain pending where applicable to the approved roadmap. |
-| Architecture decisions | See [MDS-001 through MDS-009](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, category palettes, prefixed Tailwind utilities, base styles, Container, Stack, Inline, Grid, Section, and PageShell. |
+| Migrated pages | PageShell is used by the root layout. Individual page and tool migrations remain pending. |
+| Architecture decisions | See [MDS-001 through MDS-011](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
-- The current shell lacks a global skip link. Reduced-motion and forced-colors tokens are available within MDS scopes, and legacy surfaces still need to adopt the relevant behavior. Dialog focus behavior varies. Some fields suppress native focus outlines.
+- The current shell lacks a global skip link and dialog focus behavior varies. Phase 3 supplies a global keyboard outline and reduced-motion rules. Complete focus and forced-colors verification at component and route level remains pending.
 - The shared tool module includes static UI and stateful actions. Copy UI may display early success, and discovery filtering overlaps in two components.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
-- Full browser accessibility, visual regression, installed PWA behavior, and performance baselines remain outstanding. Phase 2 verified an isolated browser token fixture and production route smoke checks.
+- Full browser accessibility, visual regression, physical-device PWA behavior, and performance baselines remain outstanding. The Phase 3 responsive and accessibility scope was an isolated browser fixture plus five production routes.
 
 ## Validation record
 
@@ -43,6 +43,20 @@
 | Token contrast | Passed. Compiled CSS and Chromium measurements agreed for 180 pairings. See the [contrast matrix](DESIGN_TOKENS.md). |
 | Full browser accessibility, responsive route coverage, visual regression, and installed PWA | Not Run. The live pages have yet to adopt MDS components. |
 
+### Phase 3
+
+| Check | Result |
+| --- | --- |
+| Type checking and production build | Passed. Next.js generated all 266 static outputs. |
+| Lint | Passed with cache disabled. |
+| Automated unit tests | Passed. All 11 existing tests passed. |
+| Layout and text scaling | Passed in Chromium for all six primitives at 320px, 390px, 768px, 1024px, and 1280px. Also checked 200% text sizing in the 320px fixture and a saved extra-large text setting on the calculator. |
+| Production route and functionality smoke | Passed for home, Percentage Calculator, PDF Page Organizer, privacy, and offline at 375px, 768px, and 1280px. Verified Geist font inheritance, live percentage updates, search keyboard navigation, and four infrastructure endpoints. |
+| Keyboard focus and motion | Passed for keyboard buttons, a visible label for a hidden file input, and a number-field-style inset outline. Verified forced colors and reduced-motion CSS in Chromium, plus keyboard scroll behavior in the production search dialog. |
+| Standalone safe areas | Passed with simulated nonzero Chromium safe-area insets and the standalone fallback attribute. Verified that the compiled display-mode rule selects the same settings. |
+| Responsive finding | Percentage Calculator had pre-existing number-field overflow at 375px, which increased with Geist. The shared number field now shrinks within the grid. Rechecked at 375px and at 390px with extra-large text. |
+| Full accessibility, visual regression, installed-device PWA, and performance | Not Run. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [implemented token contracts](DESIGN_TOKENS.md), and the Phase 3 gate in the [migration plan](MIGRATION_PLAN.md). After explicit Phase 3 approval, inspect the current tree and installed Next.js guidance. Plan the base styles and layout primitives, including a responsive validation path for existing typography preferences and PWA safe areas.
+Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for the first batch, inspect existing actions, fields, cards, badges, and separators. Plan the migration in dependency order and record current behavior before modifying shared controls.

@@ -59,7 +59,7 @@ export function NumberField({
   suffix,
 }: NumberFieldProps) {
   return (
-    <label htmlFor={id} className="block">
+    <label htmlFor={id} className="block min-w-0">
       <span className="text-sm font-medium">{label}</span>
       <div className="mt-2 flex overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] transition focus-within:border-[var(--accent-rust)]">
         {prefix ? <FieldAffix side="left">{prefix}</FieldAffix> : null}

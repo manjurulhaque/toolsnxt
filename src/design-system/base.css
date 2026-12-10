@@ -1,0 +1,78 @@
+@layer base {
+  :where([data-mds-theme]) {
+    @apply bg-mds-background text-mds-foreground font-mds-sans text-mds-body;
+  }
+
+  :where([data-mds-theme]) h1 {
+    @apply text-mds-h2 md:text-mds-h1;
+  }
+
+  :where([data-mds-theme]) h2 {
+    @apply text-mds-h3 md:text-mds-h2;
+  }
+
+  :where([data-mds-theme]) h3 {
+    @apply text-mds-h4 md:text-mds-h3;
+  }
+
+  :where([data-mds-theme]) h4 {
+    @apply text-mds-h4;
+  }
+
+  :where([data-mds-theme]) :where(h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-mds-theme]) :is(code, kbd, pre, samp) {
+    @apply font-mds-mono;
+  }
+}
+
+@layer components {
+  .mds-gutters {
+    padding-inline: 16px;
+
+    @media (width >= 48rem) {
+      padding-inline: 24px;
+    }
+
+    @media (width >= 64rem) {
+      padding-inline: 32px;
+    }
+  }
+
+  .mds-page-shell {
+    min-block-size: calc(100vh - var(--app-safe-area-top) - var(--app-safe-area-bottom));
+    min-block-size: calc(100dvh - var(--app-safe-area-top) - var(--app-safe-area-bottom));
+  }
+}
+
+/* A global ring also restores focus visibility on legacy outline-none controls. */
+:where(:focus-visible, label:has(input.sr-only:focus-visible)) {
+  outline: var(--mds-border-width-focus) solid var(--mds-color-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+
+/* Keep the ring inside form fields when their affix wrappers clip overflow. */
+:where(input, select, textarea):focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :where(:focus-visible, label:has(input.sr-only:focus-visible)) {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
