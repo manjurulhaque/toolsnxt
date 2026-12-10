@@ -117,8 +117,9 @@ export default function PrivacyPage() {
           <p className="text-sm leading-7 text-[var(--ink-700)]">
             When you format a JSON document, compress or merge a PDF, convert an image, hash a string, or
             calculate personal loan figures, your web browser utilizes its own JavaScript runtime, WebAssembly,
-            HTML5 Canvas, and Web Workers. At no point during execution are your inputs, files, or generated
-            results transmitted across the network to our servers or any third-party infrastructure.
+            HTML5 Canvas, and Web Workers. These operations keep your inputs, files, and results on your device.
+            If you choose to load remote images in Markdown Previewer, your browser contacts those image hosts,
+            which can see the requested URL and your IP address.
           </p>
 
           <div className="rounded-2xl border border-[var(--accent-rust)]/20 bg-[var(--accent-rust)]/5 p-4 sm:p-5">
@@ -272,6 +273,10 @@ export default function PrivacyPage() {
               <strong>Google Analytics 4 (GA4):</strong> Where enabled, Google Analytics 4 is utilized to measure
               aggregate usage patterns and popular tool features. GA4 automatically anonymizes IP addresses and does
               not inspect, record, or transmit the contents of files or calculation inputs processed within our tools.
+            </li>
+            <li>
+              <strong>Browser privacy signals:</strong> The site skips Vercel Web Analytics and Google Analytics when
+              your browser reports Do Not Track or Global Privacy Control.
             </li>
           </ul>
         </section>

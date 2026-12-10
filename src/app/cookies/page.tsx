@@ -495,11 +495,10 @@ export default function CookiePolicyPage() {
               <ShieldLockIcon className="h-5 w-5" />
             </span>
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-[var(--ink-900)]">Automatic Signal Respect by Architecture</h3>
+              <h3 className="text-sm font-bold text-[var(--ink-900)]">Browser analytics preferences</h3>
               <p className="text-sm leading-7 text-[var(--ink-700)]">
-                We honor modern browser privacy mechanisms. Because our architecture is inherently devoid of tracking
-                networks and persistent profiling databases, our operations naturally comply with Do Not Track (DNT) and
-                Global Privacy Control (GPC) signals by default.
+                When your browser reports Do Not Track (DNT) or Global Privacy Control (GPC), the site skips Vercel Web
+                Analytics and Google Analytics. You can set these preferences in browsers that support them.
               </p>
             </div>
           </div>

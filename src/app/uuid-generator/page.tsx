@@ -398,8 +398,8 @@ export default function UuidGeneratorPage() {
               ["Hash Generator", "/hash-generator"],
               ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
               ["JSON Formatter", "/json-formatter"],
-              ["Random Number Generator", "/random-number-generator"],
-              ["Timestamp Converter", "/timestamp-converter"],
+              ["JWT Decoder", "/jwt-decoder"],
+              ["Timezone Converter", "/timezone-converter"],
               ["QR Code Generator", "/qr-code-generator"],
             ].map(([label, href]) => (
               <Link

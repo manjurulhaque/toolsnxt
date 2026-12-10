@@ -18,7 +18,7 @@ const faqs = [
   { question: "Does it support nested lists?", answer: "No. The list parser creates flat ordered or unordered lists and does not implement nested list structure." },
   { question: "Can I use raw HTML in the preview?", answer: "No. Raw HTML is escaped before the preview is rendered, so HTML tags are shown as text instead of being executed as markup." },
   { question: "How are Markdown links handled?", answer: "The renderer supports inline links with http or https URLs and opens rendered links in a new tab with noreferrer." },
-  { question: "How are Markdown images handled?", answer: "The renderer supports inline images with http or https URLs and places the Markdown alt text in the generated img alt attribute." },
+  { question: "How are Markdown images handled?", answer: "The preview waits for you to select Load remote images before contacting image hosts. Generated HTML includes the HTTP or HTTPS image URL and its Markdown alt text." },
   { question: "Can I copy the Markdown source?", answer: "Yes. Copy MD writes the current Markdown source to the clipboard when browser permissions allow it." },
   { question: "Can I copy the generated HTML?", answer: "Yes. Copy HTML writes the current generated HTML string to the clipboard when it is available." },
   { question: "Can I download Markdown or HTML?", answer: "No. This implementation provides source and HTML copy controls, clear, and a sample loader, but no download feature." },
