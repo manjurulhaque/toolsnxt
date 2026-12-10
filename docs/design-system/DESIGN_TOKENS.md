@@ -1,6 +1,6 @@
 # Design tokens
 
-This is the Phase 1 specification for Phase 2 and later. CSS custom properties will be the production source. The existing cream, rust, and gold styles remain the current implementation.
+The Phase 2 foundation is implemented in [primitives.css](../../src/design-system/primitives.css), [theme.css](../../src/design-system/theme.css), and [tailwind.css](../../src/design-system/tailwind.css). The app loads them through [globals.css](../../src/app/globals.css). Legacy routes retain their current styling until they opt in.
 
 ## Tiers and names
 
@@ -21,17 +21,17 @@ Use lowercase kebab-case and an `mds` namespace for the authored CSS properties.
 | Indigo 400 | `#818CF8` |  |  |
 | Indigo 500 | `#6366F1` |  |  |
 
-| Light role | Starting value | Light role | Starting value |
+| Light role | Value | Light role | Value |
 | --- | --- | --- | --- |
 | Background | `#F8FAFC` | Surface | `#FFFFFF` |
 | Secondary surface | `#F1F5F9` | Foreground | `#111827` |
 | Muted foreground | `#475569` | Decorative border | `#E2E8F0` |
-| Input border | `#8492A6` | Primary | `#4338CA` |
+| Input border | `#64748B` | Primary | `#4338CA` |
 | Primary hover | `#3730A3` | Primary foreground | `#FFFFFF` |
 | Success | `#15803D` | Warning | `#A16207` |
 | Destructive | `#B91C1C` | Information | `#1D4ED8` |
 
-| Registry category | Light accent candidate |
+| Registry category | Light foreground |
 | --- | --- |
 | Image | `#7E22CE` |
 | PDF | `#B91C1C` |
@@ -49,7 +49,15 @@ Use lowercase kebab-case and an `mds` namespace for the authored CSS properties.
 | Accessibility | `#0E7490` |
 | Focus | `#4338CA` |
 
-The category mapping preserves the current taxonomy and adapts the proposed palette where the category names differ. It is a starting point for Phase 2 review. Define category foregrounds and subtle backgrounds for their actual usage. Add explicit theme values for focus, active, hover, disabled, selected, and feedback states where relevant. Dark-mode values and unlisted pairings require Phase 2 contrast approval. System mode should follow the OS when no explicit override is saved. Honor forced colors and reduced motion independently of the color theme.
+The category mapping preserves all 15 current categories. Use each category foreground with its corresponding subtle background. Primary actions use the global primary roles.
+
+## Theme scope and usage
+
+Set `data-mds-theme="light"`, `data-mds-theme="dark"`, or `data-mds-theme="system"` on the region being migrated. Light semantic values are the scope baseline. System mode follows the OS via CSS, and an explicit nested theme takes precedence for its own region. The stylesheet defines color roles before hydration and requires no client-side initialization. Theme selection UI and persistence belong to the shell phase.
+
+Use prefixed Tailwind utilities such as `bg-mds-background`, `text-mds-foreground`, `text-mds-h1`, `p-mds-4`, `rounded-mds-md`, and `max-w-mds-workspace` inside the scope. Its filled feedback roles pair `bg-mds-warning` with `text-mds-warning-foreground`, and its subtle roles pair `bg-mds-warning-subtle` with `text-mds-warning-text`. Use the corresponding hovered and active backgrounds for applicable actions. Give the focus outline an offset where it needs to contrast with the control's surrounding surface.
+
+Dark mode uses explicit slate backgrounds (`#020617`, `#0F172A`, and `#1E293B`) with a light foreground (`#F8FAFC`) and an indigo primary (`#A5B4FC`). Input and focus tokens use system colors in forced-colors mode. Elevation tokens remove shadows in that mode. Semantic `--mds-motion-*` durations resolve to zero for reduced motion. Use solid disabled colors to maintain legibility. The overlay scrim is a separate opacity role. The implementation defines reusable geometry and shape values for Phase 3 and later components.
 
 ## Typography and geometry
 
@@ -76,8 +84,8 @@ Use Geist Sans for interface text and Geist Mono for code. Use tabular numerals 
 | Border widths | 0, 1, 2px as initial roles for flat surfaces, borders, and focus indicators |
 | Elevation | Level 0 flat, 1 cards, 2 popovers and menus, 3 dialogs and floating overlays |
 | Stacking order | Base, sticky, dropdown, dialog, tooltip, notification. Native modal top-layer behavior takes precedence. |
-| Motion | 0, 100, 150, 200, 300, 400ms. Establish shared standard and emphasized easing curves in Phase 2. |
-| Opacity | Reserve a named scale for disabled states and overlay scrims. Verify each composite against its surface. |
+| Motion | 0, 100, 150, 200, 300, 400ms. Standard easing is `cubic-bezier(0.2, 0, 0, 1)` and emphasized easing is `cubic-bezier(0.2, 0, 0.2, 1)`. |
+| Opacity | 0.56 for the overlay scrim. Verify overlay compositions with their consumers. |
 | Icon sizes | 16px inline, 18px button, 20px navigation, 24px tool card, 32px category card, 48px empty state |
 | Breakpoints | 640, 768, 1024, 1280, 1536px |
 | Containers | 1440px shell, 1280px content, 1120px workspace, 720px single-column calculator, 760px article, 480px dialog |
@@ -86,4 +94,12 @@ Use Geist Sans for interface text and Geist Mono for code. Use tabular numerals 
 
 ## Validation
 
-Check foreground on its real background after opacity and overlays, across both themes and interactive states. Use at least 4.5:1 for normal text, 3:1 for large text, and 3:1 for applicable non-text UI indicators. The Phase 0 sample measured 7.90:1 for white on primary and 3.02:1 for the input border against the proposed page background. Reserve decorative borders for cases where they are optional to recognition. Record pairs, ratios, and exceptions with the Phase 2 review. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+Phase 2 tested **90 pairings per theme**, resolving aliases from the compiled stylesheet and checking computed colors in Chromium. The table reports the minimum ratio in each group.
+
+| Pairings | Minimum required | Light minimum | Dark minimum |
+| --- | ---: | ---: | ---: |
+| Body and muted text, action states, feedback text, selected and disabled text | 4.5:1 | 4.58:1 | 5.71:1 |
+| Input and hover borders, focus indicators, and feedback borders against their intended surfaces | 3:1 | 4.34:1 | 5.71:1 |
+| All 15 category foreground and subtle background pairs | 4.5:1 | 4.79:1 | 7.66:1 |
+
+White on light primary remains 7.90:1. The input border uses a darker slate than the initial proposal to maintain contrast across all intended surfaces. Light warning text uses `#92400E` because `#A16207` on the secondary surface measured 4.49:1. The original warning color remains the filled warning background. Decorative borders are for optional decoration. Validate new pairings, transparency, and actual component surfaces during adoption. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).

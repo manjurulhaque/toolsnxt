@@ -11,10 +11,11 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-005 | Pilot reusable UI using current tools and native behavior. | Percentage Calculator is the first pattern candidate. Preserve inputs, outputs, existing state, and runtime boundaries while measuring the gains from shared UI. |
 | MDS-006 | Defer dependency additions. | Existing native controls and SVG icons support the first batches. Assess library and test dependencies in the relevant phase against concrete use cases, peer ranges, and production impact. |
 | MDS-007 | Treat SEO, offline behavior, browser preferences, and privacy gates as migration contracts. | Compare before and after implementations using the same route and workflow fixtures. The production service worker is part of validation when route, assets, or loading behavior changes. |
+| MDS-008 | Activate palette and accessibility tokens with a `data-mds-theme` scope and keep Tailwind utilities prefixed. | Existing routes can migrate independently. CSS resolves explicit light and dark modes and the OS preference. Theme persistence and user controls are deferred to the shell. |
+| MDS-009 | Use opaque disabled role pairs and strengthen the light input border and warning text. | Disabled pairs remain legible without knowing the surface underneath. The light input border uses `#64748B` and light warning text uses `#92400E` to support the intended surfaces. The filled warning background remains `#A16207`. |
 
 ## Decisions pending their phase
 
-- Phase 2 finalizes dark values, category accents, opacity and elevation values, and the contrast matrix.
-- Phases 2 and 6 agree on theme selection precedence and persistence before changing the existing pre-hydration preference script. Default to system preference in the absence of an explicit selection.
+- Phase 6 defines theme selection persistence before changing the existing pre-hydration preference script. The Phase 2 stylesheet supports the system, light, and dark scope values.
 - Phases 4 and 5 evaluate any overlay, icon, Storybook, Playwright, and axe dependencies against approved scope.
 - Phases 7 and 12 resolve registry fields and any proposed public discovery URLs. Phase 16 verifies the existing search-action mismatch before recommending a repair.

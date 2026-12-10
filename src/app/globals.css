@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "../design-system/primitives.css";
+@import "../design-system/theme.css";
+@import "../design-system/tailwind.css";
 
 :root {
   --background: #f5efe6;

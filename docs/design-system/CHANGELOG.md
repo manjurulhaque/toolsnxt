@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 2
+
+- Added scoped primitive, semantic, and category tokens, including explicit light and dark palettes and system preference support.
+- Exposed prefixed Tailwind utilities and added reduced-motion and forced-colors token handling.
+- Verified 180 light and dark contrast pairings and documented the input border and warning text adjustments.
+
 ### Phase 1
 
 - Established the MDS architecture, naming conventions, dependency boundaries, and visual direction.
