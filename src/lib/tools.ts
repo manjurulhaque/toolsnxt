@@ -277,6 +277,12 @@ export const tools: Tool[] = [
     description: "Track home blood pressure readings, view seven-day trends, and print a summary from your browser.",
   },
   {
+    title: "Pregnancy Due Date Calculator",
+    href: "/pregnancy-due-date-calculator",
+    category: "Health",
+    description: "Estimate your due date and current pregnancy weeks with an optional cycle-length adjustment.",
+  },
+  {
     title: "Case Converter",
     href: "/case-converter",
     category: "Text",
