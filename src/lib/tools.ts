@@ -283,6 +283,12 @@ export const tools: Tool[] = [
     description: "Estimate your due date and current pregnancy weeks with an optional cycle-length adjustment.",
   },
   {
+    title: "Target Heart Rate Calculator",
+    href: "/target-heart-rate-calculator",
+    category: "Health",
+    description: "Estimate your maximum heart rate and moderate and vigorous exercise ranges by age.",
+  },
+  {
     title: "Case Converter",
     href: "/case-converter",
     category: "Text",

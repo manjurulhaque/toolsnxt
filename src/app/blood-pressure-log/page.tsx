@@ -202,6 +202,7 @@ export default function BloodPressureLogPage() {
         <ToolPanel>
           <PanelHeader eyebrow="More Tools" title="Related Health Tools" />
           <nav aria-label="Related tools" className="mt-4 grid gap-3 text-sm font-semibold md:grid-cols-3">
+            <Link href="/target-heart-rate-calculator" className="hover:underline">Target Heart Rate Calculator</Link>
             <Link href="/pregnancy-due-date-calculator" className="hover:underline">Pregnancy Due Date Calculator</Link>
             <Link href="/bmi-calculator" className="hover:underline">BMI Calculator</Link>
             <Link href="/body-weight-calculator" className="hover:underline">Body Weight Calculator</Link>
