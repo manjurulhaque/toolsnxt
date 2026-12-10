@@ -3,19 +3,20 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 3 · Global styles and layout primitives |
-| Current gate | Awaiting explicit Phase 4 first-batch approval |
+| Last completed batch | Phase 4, batch 1 · Actions, fields, cards, badges, and separators |
+| Current gate | Awaiting explicit approval for Phase 4, batch 2 · Selection controls |
 | Completed phases | Phase 0 audit through Phase 3 global styles and layout primitives |
-| Pending phases | Phase 4 core UI primitives through Phase 19 release |
+| Pending phases | Phase 4 batches 2–4, then Phases 5–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, category palettes, prefixed Tailwind utilities, base styles, Container, Stack, Inline, Grid, Section, and PageShell. |
-| Migrated pages | PageShell is used by the root layout. Individual page and tool migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-011](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, the six layout primitives, Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, and Separator. |
+| Migrated pages | PageShell is used by the root layout. Meta Tag Generator uses first-batch primitives in the input and output cards. Broader page and tool migrations remain pending. |
+| Architecture decisions | See [MDS-001 through MDS-013](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
 - The current shell lacks a global skip link and dialog focus behavior varies. Phase 3 supplies a global keyboard outline and reduced-motion rules. Complete focus and forced-colors verification at component and route level remains pending.
-- The shared tool module includes static UI and stateful actions. Copy UI may display early success, and discovery filtering overlaps in two components.
+- The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result. Discovery filtering overlaps in two components.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
 - Full browser accessibility, visual regression, physical-device PWA behavior, and performance baselines remain outstanding. The Phase 3 responsive and accessibility scope was an isolated browser fixture plus five production routes.
 
@@ -57,6 +58,17 @@
 | Responsive finding | Percentage Calculator had pre-existing number-field overflow at 375px, which increased with Geist. The shared number field now shrinks within the grid. Rechecked at 375px and at 390px with extra-large text. |
 | Full accessibility, visual regression, installed-device PWA, and performance | Not Run. |
 
+### Phase 4, batch 1
+
+| Check | Result |
+| --- | --- |
+| Type checking and production build | Passed. Next.js generated all 266 static outputs. |
+| Lint | Passed with cache disabled. |
+| Automated unit tests | Passed. All 15 tests passed, including native action and field attributes, separator semantics, and clipboard outcomes. |
+| Component browser checks | Passed in Chromium for button sizes, keyboard activation states and focus, field labels and errors, read-only and disabled states, light and dark colors, forced colors, reduced motion, and 200% text in the fixture. |
+| Production pilot | Passed at 320px, 390px, 768px, and 1280px. Verified Meta Tag Generator's output escaping, accessible labels, preview updates, reset and sample behavior, loading and denied or successful clipboard writes, and canonical URL. Neighboring tool and infrastructure smoke checks passed. |
+| Cross-browser accessibility, assistive-technology review, visual regression, and installed PWA | Not Run. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for the first batch, inspect existing actions, fields, cards, badges, and separators. Plan the migration in dependency order and record current behavior before modifying shared controls.
+Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 2, inspect Checkbox, RadioGroup, Switch, Select, Combobox, and Slider consumers. Record keyboard and labeling behavior before changing selection controls.

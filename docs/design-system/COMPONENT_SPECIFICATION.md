@@ -36,6 +36,17 @@ Import the six primitives from [layout-primitives.tsx](../../src/components/layo
 
 Apply `data-mds-theme` to an opted-in region for default body and responsive heading typography. Tailwind utilities can override these defaults. The application-wide keyboard ring and reduced-motion CSS apply during legacy migration as well.
 
+## Core primitives, first batch
+
+| Component | Contract |
+| --- | --- |
+| [Button and IconButton](../../src/components/ui/button.tsx) | Button uses a native button, defaults to `type="button"` and medium size, and supports primary, secondary, accent, and destructive variants. Small, medium, and large targets are 36, 44, and 48px at their minimum heights. Loading marks the action busy and disables repeated activation while keeping its name. IconButton requires an explicit accessible label and has a 44px default target. |
+| [Input and Textarea](../../src/components/ui/field.tsx) | Both accept native attributes and refs. Textarea remains vertically resizable. Use native disabled and read-only states. Visible focus and invalid borders follow the scoped theme. |
+| [FormLabel and FormField](../../src/components/ui/field.tsx) | FormLabel associates its `htmlFor` with the control. FormField renders a visible label and optional description and error. Spread its render callback attributes onto the native control or a compatible primitive. Existing description IDs can be supplied with `describedBy`. Keep urgent or asynchronous announcements with the workflow. |
+| [Card, Badge, and Separator](../../src/components/ui/surface.tsx) | Card wraps content with a tokenized surface, border, radius, and spacing. Badge supports neutral, information, success, warning, and destructive tones with readable text. Separator uses a native horizontal rule and supports vertical orientation and decorative mode. |
+
+Use these primitives inside an MDS theme scope. Meta Tag Generator uses the new cards, visible labels, inputs, textareas, status badge, separator, and actions. Its copy status consumes the actual result from the shared clipboard helper. Existing action, editor, and form adapters remain available for other tools while adoption proceeds.
+
 ## Adoption order
 
 Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).

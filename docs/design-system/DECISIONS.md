@@ -15,6 +15,8 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-009 | Use opaque disabled role pairs and strengthen the light input border and warning text. | Disabled pairs remain legible without knowing the surface underneath. The light input border uses `#64748B` and light warning text uses `#92400E` to support the intended surfaces. The filled warning background remains `#A16207`. |
 | MDS-010 | Resolve Geist variables on the document root and keep the existing root-size formula. | Both legacy and MDS utilities inherit the optimized fonts. Browser text-size preferences and standalone scaling continue to multiply the existing mobile and desktop base sizes. Container gutters use fixed CSS pixels to preserve room for enlarged text. |
 | MDS-011 | Adopt PageShell at the root while routes retain their main landmarks. | The shell can fill the dynamic viewport after subtracting standalone safe-area padding without nesting main landmarks. Typography resets apply inside opted-in regions. Global focus-visible and reduced-motion behavior also cover legacy routes. |
+| MDS-012 | Use native elements for the first primitive batch and adopt them in a bounded workspace pilot. | Meta Tag Generator exercises regular inputs, read-only output, cards, a badge, a separator, and a loading action. IconButton and invalid states are exercised in component tests. Existing tool callers remain supported during adoption. |
+| MDS-013 | Base copy feedback on the clipboard result. | The shared helper retains its toast behavior and reports a boolean outcome. The pilot waits for the write before announcing success, and a denied write leaves the output available for manual copying. |
 
 ## Decisions pending their phase
 

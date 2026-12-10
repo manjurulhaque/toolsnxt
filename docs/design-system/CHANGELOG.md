@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 4, batch 1
+
+- Added Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, and Separator.
+- Adopted first-batch primitives in the Meta Tag Generator workspace while preserving output, presets, previews, and metadata.
+- Bound the copy action's pending and result feedback to the clipboard operation and added regression tests.
+
 ### Phase 3
 
 - Added Container, Stack, Inline, Grid, Section, and PageShell. The root layout now uses PageShell with the existing header, route content, and footer.
