@@ -82,7 +82,7 @@ const homeFaqs = [
   {
     question: "Can I use these web tools offline without an internet connection?",
     answer:
-      "Yes. Manjurul is engineered as an installable Progressive Web App (PWA). Once loaded in your browser or installed on your desktop or mobile device, our Service Worker caches all 52 utilities, allowing you to use them seamlessly anywhere without Wi-Fi or cellular data.",
+      "Yes. Open Manjurul while online and wait for the offline-ready message. The browser then has the files needed to open and use all 52 tools without a connection.",
   },
   {
     question: "Are all 52 browser tools completely free to use?",

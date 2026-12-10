@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
   CloudOffIcon,
   DownloadIcon,
@@ -8,6 +8,7 @@ import {
   ShieldCheckIcon,
   XIcon,
 } from "@/components/icons"
+import { showToast } from "@/components/toast"
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -57,8 +58,8 @@ export function PwaManager() {
   )
   const isOffline = !isOnline
 
-  const [updateAvailable, setUpdateAvailable] = useState(false)
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
+  const requestedUpdate = useRef<ServiceWorker | null>(null)
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isInstallable, setIsInstallable] = useState(false)
   const [dismissedInstall, setDismissedInstall] = useState(false)
@@ -92,13 +93,16 @@ export function PwaManager() {
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.getRegistrations().then((registrations) => {
           for (const registration of registrations) {
-            registration.unregister()
+            const workers = [registration.active, registration.waiting, registration.installing]
+            if (workers.some((worker) => worker?.scriptURL === new URL("/sw.js", location.origin).href)) {
+              registration.unregister()
+            }
           }
         })
       }
       if ("caches" in window) {
         caches.keys().then((keys) => {
-          for (const key of keys) {
+          for (const key of keys.filter((key) => /^webtools-(pages|assets|static|runtime)-/.test(key))) {
             caches.delete(key)
           }
         })
@@ -108,44 +112,54 @@ export function PwaManager() {
       }
     }
 
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .then((registration) => {
-          if (registration.waiting) {
-            setWaitingWorker(registration.waiting)
-            setUpdateAvailable(true)
-          }
+    const serviceWorker = navigator.serviceWorker
+    let stopWatching: (() => void) | undefined
+    let disposed = false
+    let hasController = Boolean(serviceWorker?.controller)
 
-          registration.addEventListener("updatefound", () => {
-            const newWorker = registration.installing
-            if (newWorker) {
-              newWorker.addEventListener("statechange", () => {
-                if (
-                  newWorker.state === "installed" &&
-                  navigator.serviceWorker.controller
-                ) {
-                  setWaitingWorker(newWorker)
-                  setUpdateAvailable(true)
-                }
-              })
-            }
-          })
+    function handleControllerChange() {
+      const controller = serviceWorker.controller
+      if (controller && requestedUpdate.current === controller) {
+        window.location.reload()
+        return
+      }
+
+      if (controller && !hasController) showToast("All 52 tools are ready offline.", "success")
+      hasController = Boolean(controller)
+      setWaitingWorker(null)
+    }
+
+    if (serviceWorker && window.isSecureContext) {
+      serviceWorker.addEventListener("controllerchange", handleControllerChange)
+      serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((registration) => {
+          if (disposed) return
+          setWaitingWorker(registration.waiting)
+
+          let installing: ServiceWorker | null = null
+          const syncWaiting = () => setWaitingWorker(registration.waiting)
+          const watchInstalling = () => {
+            installing?.removeEventListener("statechange", syncWaiting)
+            installing = registration.installing
+            installing?.addEventListener("statechange", syncWaiting)
+          }
+          registration.addEventListener("updatefound", watchInstalling)
+          watchInstalling()
+          stopWatching = () => {
+            registration.removeEventListener("updatefound", watchInstalling)
+            installing?.removeEventListener("statechange", syncWaiting)
+          }
         })
         .catch((err) => {
           console.warn("[PWA Manager] Service Worker registration failed:", err)
         })
-
-      let refreshing = false
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!refreshing) {
-          refreshing = true
-          window.location.reload()
-        }
-      })
     }
 
     return () => {
+      disposed = true
+      stopWatching?.()
+      serviceWorker?.removeEventListener("controllerchange", handleControllerChange)
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
     }
   }, [])
@@ -153,7 +167,12 @@ export function PwaManager() {
   // Trigger service worker update reload
   const handleUpdate = () => {
     if (waitingWorker) {
-      waitingWorker.postMessage({ type: "SKIP_WAITING" })
+      if (waitingWorker.state === "activated") {
+        window.location.reload()
+      } else {
+        requestedUpdate.current = waitingWorker
+        waitingWorker.postMessage({ type: "SKIP_WAITING" })
+      }
     }
   }
 
@@ -203,7 +222,7 @@ export function PwaManager() {
       ) : null}
 
       {/* 2. PWA Update Notification */}
-      {updateAvailable ? (
+      {waitingWorker ? (
         <aside
           role="alert"
           aria-live="assertive"
@@ -220,7 +239,7 @@ export function PwaManager() {
                   Update Ready
                 </p>
                 <p className="text-[11px] text-[var(--ink-700)]">
-                  New tools & offline improvements available.
+                  Save your work before reloading this tab.
                 </p>
               </div>
             </div>
@@ -229,7 +248,7 @@ export function PwaManager() {
               onClick={handleUpdate}
               className="rounded-full bg-[var(--ink-900)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ink-800)]"
             >
-              Update
+              Update and reload
             </button>
           </div>
         </aside>

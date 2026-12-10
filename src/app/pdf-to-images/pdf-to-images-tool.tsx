@@ -3,6 +3,15 @@
 import { ChangeEvent, useMemo, useState } from "react"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
+import { version as pdfjsVersion } from "pdfjs-dist/package.json"
+
+const pdfAssetBase = `/pdf-assets/${pdfjsVersion}/`
+const pdfAssetOptions = {
+  cMapUrl: `${pdfAssetBase}cmaps/`,
+  iccUrl: `${pdfAssetBase}iccs/`,
+  standardFontDataUrl: `${pdfAssetBase}standard_fonts/`,
+  wasmUrl: `${pdfAssetBase}wasm/`,
+}
 
 type LoadedPdf = {
   file: File
@@ -57,6 +66,7 @@ export function PdfToImagesTool() {
       const pdfjs = await loadPdfJs()
       const pdf = await pdfjs.getDocument({
         data: new Uint8Array(await file.arrayBuffer()),
+        ...pdfAssetOptions,
       }).promise
       const pageCount = pdf.numPages
 
@@ -111,6 +121,7 @@ export function PdfToImagesTool() {
       const pdfjs = await loadPdfJs()
       const pdf = await pdfjs.getDocument({
         data: new Uint8Array(await pdfFile.file.arrayBuffer()),
+        ...pdfAssetOptions,
       }).promise
       const nextImages: RenderedImage[] = []
 
@@ -384,7 +395,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, format: ImageFormat, quality: n
 async function loadPdfJs() {
   const pdfjs = await import("pdfjs-dist")
   if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"
+    pdfjs.GlobalWorkerOptions.workerSrc = `${pdfAssetBase}build/pdf.worker.min.mjs`
   }
   return pdfjs
 }
