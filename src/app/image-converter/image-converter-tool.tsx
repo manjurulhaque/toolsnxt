@@ -5,6 +5,7 @@ import JSZip from "jszip"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
 import { DownloadIcon } from "@/components/icons"
+import { Slider, Switch } from "@/components/ui/selection-controls"
 import { encodeImage } from "@/lib/image-encoding"
 import { formatBytes } from "@/lib/numbers"
 
@@ -96,6 +97,7 @@ export function ImageConverterTool() {
   const [backgroundColor, setBackgroundColor] = useState("#ffffff")
   const hasAvifSupport = useSyncExternalStore(subscribeNoop, getAvifSnapshot, getServerSnapshotFalse)
   const [quality, setQuality] = useState(0.88)
+  const losslessOutput = outputFormat === "image/png" || (outputFormat === "image/webp" && webpLossless)
   const [maxWidth, setMaxWidth] = useState("")
   const [isConverting, setIsConverting] = useState(false)
   const [isZipping, setIsZipping] = useState(false)
@@ -494,31 +496,28 @@ export function ImageConverterTool() {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="block text-xs font-semibold text-[var(--ink-900)]">
                       Transparency & Matte
                     </span>
-                    <span className="text-[11px] text-[var(--ink-700)]/80">
+                    <span id="preserve-alpha-help" className="text-[11px] text-[var(--ink-700)]/80">
                       {preserveTransparency
                         ? "Keep transparent background (alpha channel enabled)"
                         : "Flatten transparent areas onto solid background"}
                     </span>
                   </div>
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
+                  <div data-mds-theme="light" className="shrink-0 bg-transparent">
+                    <Switch
+                      label="Preserve alpha"
+                      aria-describedby="preserve-alpha-help"
                       checked={preserveTransparency}
-                      onChange={(e) => {
-                        setPreserveTransparency(e.target.checked)
+                      onChange={(event) => {
+                        setPreserveTransparency(event.currentTarget.checked)
                         clearConvertedImages()
                       }}
-                      className="h-4 w-4 rounded accent-[var(--accent-rust)] cursor-pointer"
                     />
-                    <span className="text-xs font-semibold text-[var(--ink-900)]">
-                      Preserve Alpha
-                    </span>
-                  </label>
+                  </div>
                 </div>
 
                 {!preserveTransparency ? (
@@ -541,27 +540,27 @@ export function ImageConverterTool() {
             )}
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div data-mds-theme="light" className="mt-6 space-y-3 bg-transparent">
             <label htmlFor="quality" className="block text-sm font-medium">
-              Quality: {Math.round(quality * 100)}%
+              Quality<span aria-hidden="true">: {Math.round(quality * 100)}%</span>
             </label>
-            <input
+            <Slider
               id="quality"
-              type="range"
               min="0.45"
               max="1"
               step="0.01"
               value={quality}
-              disabled={outputFormat === "image/png" || (outputFormat === "image/webp" && webpLossless)}
+              aria-valuetext={`${Math.round(quality * 100)}%`}
+              aria-describedby={losslessOutput || outputFormat === "image/avif" ? "quality-help" : undefined}
+              disabled={losslessOutput}
               onChange={(event) => setQuality(Number(event.target.value))}
-              className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
             />
             {outputFormat === "image/png" ? (
-              <p className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is naturally lossless.</p>
+              <p id="quality-help" className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is naturally lossless.</p>
             ) : outputFormat === "image/webp" && webpLossless ? (
-              <p className="text-xs text-[var(--ink-700)]/72">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
+              <p id="quality-help" className="text-xs text-[var(--ink-700)]/72">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
             ) : outputFormat === "image/avif" ? (
-              <p className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
+              <p id="quality-help" className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
             ) : null}
           </div>
 

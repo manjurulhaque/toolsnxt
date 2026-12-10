@@ -1,20 +1,24 @@
 import type { ComponentProps, ReactNode } from "react"
 
 const fieldClasses =
-  "w-full min-w-0 rounded-mds-md border border-mds-input bg-mds-surface px-mds-3 py-mds-2 text-mds-body-sm text-mds-foreground transition-colors placeholder:text-mds-muted-foreground enabled:hover:border-mds-input-hover enabled:read-only:bg-mds-muted disabled:cursor-not-allowed disabled:bg-mds-disabled disabled:text-mds-disabled-foreground aria-invalid:border-mds-destructive-border aria-invalid:enabled:hover:border-mds-destructive-border"
+  "w-full min-w-0 rounded-mds-md border border-mds-input bg-mds-surface px-mds-3 py-mds-2 text-mds-body-sm text-mds-foreground transition-colors placeholder:text-mds-muted-foreground enabled:hover:border-mds-input-hover disabled:cursor-not-allowed disabled:bg-mds-disabled disabled:text-mds-disabled-foreground aria-invalid:border-mds-destructive-border aria-invalid:enabled:hover:border-mds-destructive-border"
 
 export function Input({ className = "", type = "text", ...props }: ComponentProps<"input">) {
   return (
     <input
       {...props}
       type={type}
-      className={`min-h-[var(--mds-target-size)] ${fieldClasses} ${className}`}
+      className={`min-h-[var(--mds-target-size)] enabled:read-only:bg-mds-muted ${fieldClasses} ${className}`}
     />
   )
 }
 
 export function Textarea({ className = "", ...props }: ComponentProps<"textarea">) {
-  return <textarea {...props} className={`resize-y ${fieldClasses} ${className}`} />
+  return <textarea {...props} className={`resize-y enabled:read-only:bg-mds-muted ${fieldClasses} ${className}`} />
+}
+
+export function Select({ className = "", ...props }: ComponentProps<"select">) {
+  return <select {...props} className={`min-h-[var(--mds-target-size)] ${fieldClasses} ${className}`} />
 }
 
 export function FormLabel({ className = "", ...props }: ComponentProps<"label">) {

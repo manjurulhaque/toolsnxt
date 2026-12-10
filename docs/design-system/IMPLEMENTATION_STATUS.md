@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 3 · Global styles and layout primitives |
-| Last completed batch | Phase 4, batch 1 · Actions, fields, cards, badges, and separators |
-| Current gate | Awaiting explicit approval for Phase 4, batch 2 · Selection controls |
+| Last completed batch | Phase 4, batch 2 · Selection controls |
+| Current gate | Awaiting explicit approval for Phase 4, batch 3 · Overlays and navigation primitives |
 | Completed phases | Phase 0 audit through Phase 3 global styles and layout primitives |
-| Pending phases | Phase 4 batches 2–4, then Phases 5–19 |
+| Pending phases | Phase 4 batches 3–4, then Phases 5–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, the six layout primitives, Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, and Separator. |
-| Migrated pages | PageShell is used by the root layout. Meta Tag Generator uses first-batch primitives in the input and output cards. Broader page and tool migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-013](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, the six layout primitives, Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, Separator, Checkbox, RadioGroup, Switch, Select, Combobox, and Slider. |
+| Migrated pages | PageShell is used by the root layout. Core primitive pilots cover Meta Tag Generator, JSON Formatter, Image Converter, and Time Zone Converter. Broader page and tool migrations remain pending. |
+| Architecture decisions | See [MDS-001 through MDS-014](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -69,6 +69,17 @@
 | Production pilot | Passed at 320px, 390px, 768px, and 1280px. Verified Meta Tag Generator's output escaping, accessible labels, preview updates, reset and sample behavior, loading and denied or successful clipboard writes, and canonical URL. Neighboring tool and infrastructure smoke checks passed. |
 | Cross-browser accessibility, assistive-technology review, visual regression, and installed PWA | Not Run. |
 
+### Phase 4, batch 2
+
+| Check | Result |
+| --- | --- |
+| Type checking and production build | Passed. Next.js generated all 266 static outputs. |
+| Lint | Passed with cache disabled. |
+| Automated unit tests | Passed. All 17 tests passed, including native selection markup and the combobox committed value. |
+| Production browser checks | Passed in Chromium for four workspaces. Verified meta tag and JSON output, image settings and lossless disabling, time-zone selection and swap, and relevant route reflow from 320px to 1280px. |
+| Keyboard and accessibility | Passed Chromium accessibility-tree checks for control names and roles. Verified Space, arrows, Enter, Escape, Tab, and pointer selection, plus dark styling, forced colors, and reduced motion. |
+| Cross-browser and screen-reader sessions, image export, visual regression, and installed PWA | Not Run. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 2, inspect Checkbox, RadioGroup, Switch, Select, Combobox, and Slider consumers. Record keyboard and labeling behavior before changing selection controls.
+Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 3, inspect Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs consumers. Record existing dismissal, focus, keyboard, and layering behavior before making changes.

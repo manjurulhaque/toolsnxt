@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { PanelHeader, ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Combobox } from "@/components/ui/combobox"
+import { FormField } from "@/components/ui/field"
 
 const fallbackTimeZones = [
   "UTC",
@@ -37,6 +39,7 @@ export function TimezoneTool() {
   const [toZone, setToZone] = useState("Asia/Kolkata")
 
   const timeZones = useMemo(() => getSupportedTimeZones(), [])
+  const zoneOptions = useMemo(() => timeZones.map((value) => ({ value, label: formatZoneName(value) })), [timeZones])
   const sourceDate = useMemo(() => parseZonedDateTime(dateTime, fromZone), [dateTime, fromZone])
   const hasValidDate = sourceDate != null
 
@@ -92,8 +95,14 @@ export function TimezoneTool() {
             />
           </label>
 
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-            <TimeZoneSelect id="from-zone" label="From" value={fromZone} zones={timeZones} onChange={setFromZone} />
+          <div data-mds-theme="light" className="grid gap-3 bg-transparent sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+            <FormField
+              id="from-zone"
+              label="From"
+              renderControl={(attributes) => (
+                <Combobox {...attributes} value={fromZone} options={zoneOptions} onValueChange={setFromZone} />
+              )}
+            />
             <button
               type="button"
               onClick={swapZones}
@@ -101,7 +110,13 @@ export function TimezoneTool() {
             >
               Swap
             </button>
-            <TimeZoneSelect id="to-zone" label="To" value={toZone} zones={timeZones} onChange={setToZone} />
+            <FormField
+              id="to-zone"
+              label="To"
+              renderControl={(attributes) => (
+                <Combobox {...attributes} value={toZone} options={zoneOptions} onValueChange={setToZone} />
+              )}
+            />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -162,38 +177,6 @@ export function TimezoneTool() {
         </div>
       </ToolPanel>
     </>
-  )
-}
-
-function TimeZoneSelect({
-  id,
-  label,
-  value,
-  zones,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: string
-  zones: string[]
-  onChange: (value: string) => void
-}) {
-  return (
-    <label htmlFor={id} className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-      >
-        {zones.map((zone) => (
-          <option key={zone} value={zone}>
-            {formatZoneName(zone)}
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }
 

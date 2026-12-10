@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react"
 import { SegmentedControl, TextAreaField } from "@/components/form-controls"
+import { Checkbox } from "@/components/ui/selection-controls"
 import {
   ActionButton,
-  CheckboxOption,
   InfoBox,
   PanelHeader,
   SummaryTile,
@@ -134,8 +134,12 @@ export function JsonFormatterTool() {
           />
         </div>
 
-        <div className="mt-4">
-          <CheckboxOption label="Sort object keys" checked={sortKeys} onChange={setSortKeys} />
+        <div data-mds-theme="light" className="mt-4 bg-transparent">
+          <Checkbox
+            label="Sort object keys"
+            checked={sortKeys}
+            onChange={(event) => setSortKeys(event.currentTarget.checked)}
+          />
         </div>
 
         <div className="mt-6">

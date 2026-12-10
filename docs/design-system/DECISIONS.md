@@ -17,6 +17,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-011 | Adopt PageShell at the root while routes retain their main landmarks. | The shell can fill the dynamic viewport after subtracting standalone safe-area padding without nesting main landmarks. Typography resets apply inside opted-in regions. Global focus-visible and reduced-motion behavior also cover legacy routes. |
 | MDS-012 | Use native elements for the first primitive batch and adopt them in a bounded workspace pilot. | Meta Tag Generator exercises regular inputs, read-only output, cards, a badge, a separator, and a loading action. IconButton and invalid states are exercised in component tests. Existing tool callers remain supported during adoption. |
 | MDS-013 | Base copy feedback on the clipboard result. | The shared helper retains its toast behavior and reports a boolean outcome. The pilot waits for the write before announcing success, and a denied write leaves the output available for manual copying. |
+| MDS-014 | Use native form controls for ordinary selection and an editable listbox combobox for long fixed lists. | The time-zone search keeps a draft separate from the committed identifier, so filtering and dismissal leave conversion inputs intact. The switch uses a native checkbox with switch semantics and themed focus and state indicators. |
 
 ## Decisions pending their phase
 

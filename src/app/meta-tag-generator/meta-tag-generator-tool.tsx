@@ -5,12 +5,18 @@
 import { useMemo, useState } from "react"
 import { PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
 import { Button } from "@/components/ui/button"
-import { FormField, Input, Textarea } from "@/components/ui/field"
+import { FormField, Input, Select, Textarea } from "@/components/ui/field"
+import { RadioGroup } from "@/components/ui/selection-controls"
 import { Badge, Card, Separator } from "@/components/ui/surface"
 import { copyToClipboard } from "@/lib/browser-actions"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 
 type TwitterCard = "summary" | "summary_large_image"
+
+const twitterCardOptions: { value: TwitterCard; label: string }[] = [
+  { value: "summary_large_image", label: "Large image" },
+  { value: "summary", label: "Summary" },
+]
 
 const sample = {
   title: `${SITE_NAME} - Fast Browser Utilities`,
@@ -72,10 +78,41 @@ export function MetaTagGeneratorTool() {
           )}
         />
         <TextInput id="meta-url" label="Canonical URL" value={url} onChange={setUrl} />
-        <div className="grid gap-4 sm:grid-cols-2"><TextInput id="meta-site" label="Site name" value={siteName} onChange={setSiteName} /><label htmlFor="meta-robots" className="block"><span className="text-sm font-medium">Robots</span><select id="meta-robots" value={robots} onChange={(event) => { setRobots(event.target.value); setMessage("Robots setting updated.") }} className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"><option value="index, follow">index, follow</option><option value="noindex, follow">noindex, follow</option><option value="index, nofollow">index, nofollow</option><option value="noindex, nofollow">noindex, nofollow</option></select></label></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextInput id="meta-site" label="Site name" value={siteName} onChange={setSiteName} />
+          <FormField
+            id="meta-robots"
+            label="Robots"
+            renderControl={(attributes) => (
+              <Select
+                {...attributes}
+                value={robots}
+                onChange={(event) => {
+                  setRobots(event.currentTarget.value)
+                  setMessage("Robots setting updated.")
+                }}
+              >
+                <option value="index, follow">index, follow</option>
+                <option value="noindex, follow">noindex, follow</option>
+                <option value="index, nofollow">index, nofollow</option>
+                <option value="noindex, nofollow">noindex, nofollow</option>
+              </Select>
+            )}
+          />
+        </div>
         <TextInput id="meta-image" label="Social image URL" value={imageUrl} onChange={setImageUrl} />
       </div>
-      <fieldset className="mt-5 grid grid-cols-2 gap-2"><legend className="sr-only">Twitter card type</legend>{(["summary_large_image", "summary"] as TwitterCard[]).map((card) => <button key={card} type="button" aria-pressed={twitterCard === card} onClick={() => { setTwitterCard(card); setMessage("Twitter card updated.") }} className={`rounded-full px-3 py-2 text-xs font-semibold transition sm:text-sm ${twitterCard === card ? "bg-[var(--ink-900)] text-white" : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"}`}>{card === "summary_large_image" ? "Large image" : "Summary"}</button>)}</fieldset>
+      <RadioGroup
+        className="mt-5"
+        name="twitter-card"
+        legend="Twitter card type"
+        options={twitterCardOptions}
+        value={twitterCard}
+        onValueChange={(card) => {
+          setTwitterCard(card)
+          setMessage("Twitter card updated.")
+        }}
+      />
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <Button variant="secondary" onClick={clearAll}>Clear</Button>
         <Button variant="secondary" onClick={loadSample}>Load sample</Button>

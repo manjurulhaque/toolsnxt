@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 4, batch 2
+
+- Added Checkbox, RadioGroup, Switch, Select, Combobox, and Slider. Adopted them in four existing workspaces.
+- Added searchable time-zone selection. Filtering and dismissal preserve the last committed time zone, and conversion and swap keep their existing behavior.
+
 ### Phase 4, batch 1
 
 - Added Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, and Separator.

@@ -47,6 +47,18 @@ Apply `data-mds-theme` to an opted-in region for default body and responsive hea
 
 Use these primitives inside an MDS theme scope. Meta Tag Generator uses the new cards, visible labels, inputs, textareas, status badge, separator, and actions. Its copy status consumes the actual result from the shared clipboard helper. Existing action, editor, and form adapters remain available for other tools while adoption proceeds.
 
+## Core primitives, selection controls
+
+| Component | Contract |
+| --- | --- |
+| [Checkbox and Switch](../../src/components/ui/selection-controls.tsx) | Supply a stable visible `label`. Both wrap native checkbox inputs and accept native checked, disabled, name, ref, and change props. Switch exposes the switch role and uses movement and color to communicate its state. |
+| [RadioGroup](../../src/components/ui/selection-controls.tsx) | Provide a group `name`, visible `legend`, and option values and labels. Use `value` with `onValueChange` for controlled selection or `defaultValue` for a native initial selection. Individual options and the whole fieldset can be disabled. |
+| [Select](../../src/components/ui/field.tsx) | Pass native option children and use FormField or FormLabel for labeling. Native selection, form values, and platform keyboard handling are preserved. |
+| [Combobox](../../src/components/ui/combobox.tsx) | Use for searchable fixed choices. Pass a committed option value and an `onValueChange` callback. Typing filters options. Arrow keys explore them and Enter commits the highlighted option. Pointer selection also commits. Escape or blur restores the committed label. If `name` is supplied, form submission uses the committed option value. |
+| [Slider](../../src/components/ui/selection-controls.tsx) | Pass native `min`, `max`, and `step`. Provide a stable label and use `aria-valuetext` when the displayed value uses a unit or a transformed scale. |
+
+The first consumers are Meta Tag Generator for radio and select, JSON Formatter for checkbox, Image Converter for switch and slider, and Time Zone Converter for searchable selection. See the [WAI combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
+
 ## Adoption order
 
 Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).

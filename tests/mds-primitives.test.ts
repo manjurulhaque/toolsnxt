@@ -3,7 +3,9 @@ import test from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { Button, IconButton } from "../src/components/ui/button"
-import { FormField, Input, Textarea } from "../src/components/ui/field"
+import { Combobox } from "../src/components/ui/combobox"
+import { FormField, Input, Select, Textarea } from "../src/components/ui/field"
+import { Checkbox, RadioGroup, Slider, Switch } from "../src/components/ui/selection-controls"
 import { Separator } from "../src/components/ui/surface"
 import { copyToClipboard } from "../src/lib/browser-actions"
 
@@ -59,6 +61,53 @@ test("separators provide orientation and can be decorative", () => {
   const decorative = renderToStaticMarkup(createElement(Separator, { orientation: "vertical", decorative: true }))
   assert.match(decorative, /aria-hidden="true"/)
   assert.doesNotMatch(decorative, /aria-orientation/)
+})
+
+test("selection controls retain native values, labels, and disabled state", () => {
+  const checkbox = renderToStaticMarkup(createElement(Checkbox, { name: "sort", label: "Sort keys", defaultChecked: true }))
+  assert.match(checkbox, /<label.*type="checkbox".*name="sort".*checked="".*Sort keys/)
+
+  const toggle = renderToStaticMarkup(createElement(Switch, { label: "Preserve alpha", disabled: true }))
+  assert.match(toggle, /<input(?=[^>]*role="switch")(?=[^>]*\bdisabled="")/)
+  assert.match(toggle, /Preserve alpha/)
+
+  const radio = renderToStaticMarkup(createElement(RadioGroup<string>, {
+    name: "card",
+    legend: "Card type",
+    defaultValue: "summary",
+    options: [{ value: "summary", label: "Summary" }, { value: "large", label: "Large image", disabled: true }],
+  }))
+  assert.match(radio, /<legend[^>]*>Card type<\/legend>/)
+  assert.equal([...radio.matchAll(/name="card"/g)].length, 2)
+  assert.match(radio, /<input(?=[^>]*checked="")(?=[^>]*value="summary")/)
+  assert.match(radio, /<input(?=[^>]*disabled="")(?=[^>]*value="large")/)
+
+  const select = renderToStaticMarkup(createElement(Select, { defaultValue: "follow", "aria-label": "Robots" },
+    createElement("option", { value: "follow" }, "Follow")))
+  assert.match(select, /aria-label="Robots"/)
+  assert.match(select, /<option value="follow" selected="">Follow/)
+
+  const slider = renderToStaticMarkup(createElement(Slider, { min: 0.45, max: 1, step: 0.01, defaultValue: 0.8, "aria-valuetext": "80%" }))
+  assert.match(slider, /type="range"/)
+  for (const attribute of ['min="0.45"', 'max="1"', 'step="0.01"', 'value="0.8"', 'aria-valuetext="80%"']) {
+    assert.ok(slider.includes(attribute))
+  }
+})
+
+test("combobox renders its selected label and submits only the committed value", () => {
+  const combo = renderToStaticMarkup(createElement(Combobox, {
+    id: "zone",
+    "aria-label": "Time zone",
+    name: "zone",
+    options: [{ value: "America/New_York", label: "America/New York" }],
+    value: "America/New_York",
+    onValueChange: () => {},
+  }))
+  assert.match(combo, /role="combobox"/)
+  assert.match(combo, /aria-expanded="false"/)
+  assert.match(combo, /value="America\/New York"/)
+  assert.match(combo, /<input(?=[^>]*type="hidden")(?=[^>]*name="zone")(?=[^>]*value="America\/New_York")/)
+  assert.doesNotMatch(combo, /\saria-activedescendant=/)
 })
 
 test("clipboard reports the outcome of the write", async (context) => {
