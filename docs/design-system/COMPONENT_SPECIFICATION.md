@@ -71,6 +71,17 @@ The first consumers are Meta Tag Generator for radio and select, JSON Formatter 
 
 The keyboard-shortcut help and text-size settings exercise overlays in the header. Meta Tag Generator uses native disclosure for its FAQ. Markdown Previewer uses tabs for preview and source and a menu for copy commands. See the [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), and [tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
 
+## Core primitives, feedback
+
+| Component | Contract |
+| --- | --- |
+| [Alert](../../src/components/ui/feedback.tsx) | Use for persistent inline feedback near the affected control or result. Tones support information, success, warning, and error. Use `announce="polite"` for a status update or `announce="assertive"` for an urgent error. Leave it unset if another live region reports the same change. |
+| [Toast](../../src/components/toast.tsx) | Use the established `showToast(message, type)` API for transient results. One mounted status region handles information and success. A second handles errors. The visible stack holds up to three dismissible toasts without taking focus on arrival. Informational and success toasts expire after five seconds outside hover and focus. Error toasts have no expiry timer. Put recovery instructions that must remain available in an inline Alert. |
+| [Progress](../../src/components/ui/feedback.tsx) | Supply an accessible name using `aria-label` or `aria-labelledby`. Pass `value` and `max` for determinate work. Omit `value` for indeterminate work. Announce meaningful stages separately from the changing progress value. |
+| [Skeleton](../../src/components/ui/feedback.tsx) | Set dimensions that reserve space for the actual content. The static placeholder is decorative and hidden from assistive technology. Keep busy or loading text on the owning region when needed. |
+
+Batch Image Compressor uses inline alerts and both progress modes. PDF Page Organizer keeps file and export errors inline and places a skeleton inside the existing square thumbnail frame. See [MDN's live region guidance](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions) and the [native progress element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress).
+
 ## Adoption order
 
 Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).

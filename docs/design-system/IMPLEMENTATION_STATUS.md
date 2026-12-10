@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 3 · Global styles and layout primitives |
-| Last completed batch | Phase 4, batch 3 · Overlays and navigation primitives |
-| Current gate | Awaiting explicit approval for Phase 4, batch 4 · Feedback primitives |
-| Completed phases | Phase 0 audit through Phase 3 global styles and layout primitives |
-| Pending phases | Phase 4 batch 4, then Phases 5–19 |
+| Last completed phase | Phase 4 · Core UI primitives |
+| Last completed batch | Phase 4, batch 4 · Feedback primitives |
+| Current gate | Awaiting explicit approval for Phase 5 · Component documentation and testing |
+| Completed phases | Phase 0 audit through Phase 4 core UI primitives |
+| Pending phases | Phases 5–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs. |
-| Migrated pages | PageShell is used by the root layout. Core primitive pilots cover keyboard shortcut and text-size controls, Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, and Time Zone Converter. Broader migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-015](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, overlays and navigation, Alert, Toast, Progress, and Skeleton. |
+| Migrated pages | PageShell and toast feedback are used globally. Core primitive pilots cover keyboard shortcuts, text-size settings, Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader migrations remain pending. |
+| Architecture decisions | See [MDS-001 through MDS-017](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -91,6 +91,18 @@
 | Responsive and behavior checks | Passed overlay viewport bounds and Markdown reflow at widths from 320px to 1280px. Verified generated HTML copy, remote-image opt-in safeguards, and unchanged Markdown parsing and Meta Tag Generator FAQ metadata. |
 | Cross-browser, screen-reader, visual regression, and installed PWA | Not Run. |
 
+### Phase 4, batch 4
+
+| Check | Result |
+| --- | --- |
+| Type checking and production build | Passed. Next.js generated all 266 static outputs. |
+| Lint | Passed with cache disabled. |
+| Automated unit tests | Passed. All 22 tests passed, including announcement markup, native progress values, and skeleton accessibility. |
+| Toast behavior | Passed in Chromium. Verified separate polite and urgent regions, wrapping at 320px, pause while focused, automatic expiry, persistent errors, dismissal, and return to the originating control. |
+| File workflows | Passed in Chromium. Compressed a real image alongside a corrupt file, checked both progress modes and the ZIP contents, opened a valid PDF after an invalid-file error, compared skeleton and thumbnail dimensions, and verified reordered pages in the exported PDF. |
+| Responsive and media settings | Passed PDF reflow at 320px, 390px, 768px, and 1280px. The progress fixture verified native indeterminate semantics and static forced-colors and reduced-motion styling. |
+| Cross-browser, screen-reader sessions, visual regression, and installed PWA | Not Run. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 4, inspect Alert, Toast, Progress, and Skeleton consumers. Record announcement timing, persistent errors, motion, and layout stability before changing feedback controls.
+Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 5 gate in the [migration plan](MIGRATION_PLAN.md). After explicit approval, assess the internal showcase and automated accessibility and visual testing against the existing stack, including where the showcase can run. Confirm any dependency or exposure changes within the approved scope.

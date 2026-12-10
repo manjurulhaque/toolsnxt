@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 4, batch 4
+
+- Added Alert, Toast, Progress, and Skeleton and completed the Phase 4 core primitive batches.
+- Adopted persistent inline errors and progress in Batch Image Compressor and stable thumbnail placeholders in PDF Page Organizer.
+- Kept the existing toast API and added dismissal, live-region announcements, and longer reading time that pauses during hover or focus.
+
 ### Phase 4, batch 3
 
 - Added Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs.

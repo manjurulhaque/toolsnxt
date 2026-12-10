@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { FilePicker } from "@/components/form-controls"
 import { ActionButton, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Alert, Progress } from "@/components/ui/feedback"
 import { downloadBlob } from "@/lib/browser-actions"
 import { formatBytes } from "@/lib/numbers"
 import { compressImage } from "./compress-image"
@@ -118,6 +119,9 @@ export function BatchImageCompressorTool() {
   }
 
   const failureCount = items.filter(({ error }) => error).length
+  let status = totals.count || failureCount ? `${totals.count} ready to download. ${failureCount} failed.` : ""
+  if (job === "compress") status = "Compressing images"
+  if (job === "zip") status = "Preparing ZIP"
 
   return (
     <>
@@ -176,15 +180,22 @@ export function BatchImageCompressorTool() {
             </ActionButton>
           </div>
         </fieldset>
-        {job === "compress" ? (
-          <div className="mt-4 grid gap-2">
-            <progress className="h-2 w-full accent-[var(--accent-rust)]" max={items.length} value={completed} aria-label="Compression progress" />
-            <p className="text-sm text-[var(--ink-700)]">{completed} of {items.length} processed</p>
+        {job ? (
+          <div data-mds-theme="light" className="mt-4 grid gap-2 bg-transparent">
+            {job === "compress" ? (
+              <>
+                <Progress max={items.length} value={completed} aria-label="Compression progress" />
+                <p className="text-mds-body-sm text-mds-muted-foreground">{completed} of {items.length} processed</p>
+              </>
+            ) : (
+              <>
+                <Progress aria-label="ZIP preparation progress" />
+                <p className="text-mds-body-sm text-mds-muted-foreground">Preparing ZIP…</p>
+              </>
+            )}
           </div>
         ) : null}
-        <p role="status" className="sr-only">
-          {job === "compress" ? "Compressing images" : totals.count || failureCount ? `${totals.count} ready to download. ${failureCount} failed.` : ""}
-        </p>
+        <p role="status" className="sr-only">{status}</p>
       </ToolPanel>
 
       <ToolPanel className="min-w-0">
@@ -199,7 +210,7 @@ export function BatchImageCompressorTool() {
             </ActionButton>
           ) : null}
         </div>
-        {zipError ? <p role="alert" className="mt-3 text-sm text-red-700">{zipError}</p> : null}
+        {zipError ? <Alert data-mds-theme="light" tone="error" announce="assertive" className="mt-3">{zipError}</Alert> : null}
         {totals.count > 0 ? (
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <SummaryTile label="Original" value={formatBytes(totals.original)} />
@@ -222,7 +233,7 @@ export function BatchImageCompressorTool() {
                     {result ? ` → ${formatBytes(result.blob.size)} · ${percentSaved(file.size, result.blob.size)} saved` : ""}
                   </p>
                   {result?.note ? <p className="mt-1 text-xs text-[var(--ink-700)]">{result.note}</p> : null}
-                  {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
+                  {error ? <Alert data-mds-theme="light" tone="error" className="mt-2">{error}</Alert> : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 text-sm font-semibold">
                   {result ? (

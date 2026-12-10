@@ -2,11 +2,13 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { Toast, ToastContainer } from "../src/components/toast"
 import { Button, IconButton } from "../src/components/ui/button"
 import { Accordion } from "../src/components/ui/accordion"
 import { Combobox } from "../src/components/ui/combobox"
 import { Dialog } from "../src/components/ui/dialog"
 import { FormField, Input, Select, Textarea } from "../src/components/ui/field"
+import { Alert, Progress, Skeleton } from "../src/components/ui/feedback"
 import { DropdownMenu, Popover } from "../src/components/ui/popup"
 import { Checkbox, RadioGroup, Slider, Switch } from "../src/components/ui/selection-controls"
 import { Separator } from "../src/components/ui/surface"
@@ -190,4 +192,45 @@ test("tabs pair the selected tab with the visible panel", () => {
   assert.ok(selected)
   assert.ok(view.includes(`role="tabpanel" id="${selected[2]}" aria-labelledby="${selected[1]}" tabindex="0"`))
   assert.match(view, /aria-labelledby="[^"]+-preview" hidden=""/)
+})
+
+test("feedback distinguishes persistent content, polite updates, and urgent alerts", () => {
+  const inline = renderToStaticMarkup(createElement(Alert, { tone: "error" }, "Try a different file."))
+  assert.doesNotMatch(inline, /\srole=|aria-live=/)
+  assert.match(inline, /Try a different file\./)
+  const status = renderToStaticMarkup(createElement(Alert, { announce: "polite" }, "Ready."))
+  assert.match(status, /role="status"/)
+  const urgent = renderToStaticMarkup(createElement(Alert, { tone: "error", announce: "assertive" }, "Upload failed."))
+  assert.match(urgent, /role="alert"/)
+  assert.doesNotMatch(urgent, /aria-live=/)
+
+  const regions = renderToStaticMarkup(createElement(ToastContainer))
+  assert.match(regions, /role="status" aria-atomic="true"/)
+  assert.match(regions, /role="alert" aria-atomic="true"/)
+  assert.doesNotMatch(regions, /Dismiss notification/)
+
+  const toast = renderToStaticMarkup(createElement(Toast, {
+    item: { id: "one", message: "Copy failed.", type: "error" },
+    origin: null,
+    onDismiss: () => {},
+  }))
+  assert.match(toast, /Copy failed\./)
+  assert.match(toast, /aria-label="Dismiss notification"/)
+  assert.doesNotMatch(toast, /\srole=|aria-live=/)
+})
+
+test("progress retains native values and decorative skeletons stay out of the accessibility tree", () => {
+  const determinate = renderToStaticMarkup(createElement(Progress, { "aria-label": "Compression", value: 2, max: 5 }))
+  assert.match(determinate, /^<progress/)
+  assert.match(determinate, /aria-label="Compression"/)
+  assert.match(determinate, /value="2"/)
+  assert.match(determinate, /max="5"/)
+
+  const indeterminate = renderToStaticMarkup(createElement(Progress, { "aria-labelledby": "working" }))
+  assert.match(indeterminate, /aria-labelledby="working"/)
+  assert.doesNotMatch(indeterminate, /\svalue=/)
+
+  const placeholder = renderToStaticMarkup(createElement(Skeleton, { className: "size-16" }))
+  assert.match(placeholder, /aria-hidden="true"/)
+  assert.match(placeholder, /size-16/)
 })

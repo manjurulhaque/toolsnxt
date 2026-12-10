@@ -49,6 +49,47 @@
   body:has(.mds-dialog[open]) {
     overflow: hidden;
   }
+
+  .mds-progress {
+    @apply block h-2 w-full appearance-none overflow-hidden rounded-mds-full border;
+
+    --progress-track: var(--mds-color-secondary);
+    --progress-fill: var(--mds-color-primary);
+    --progress-outline: var(--mds-color-input);
+    background: var(--progress-track);
+    border-color: var(--progress-outline);
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    &::-webkit-progress-value {
+      background: var(--progress-fill);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--progress-fill);
+    }
+
+    &:indeterminate {
+      background-image: repeating-linear-gradient(
+        135deg,
+        var(--progress-track) 0 var(--mds-space-1),
+        var(--progress-outline) var(--mds-space-1) var(--mds-space-2)
+      );
+    }
+
+    &:indeterminate::-moz-progress-bar {
+      background: transparent;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      --progress-track: Canvas;
+      --progress-fill: Highlight;
+      --progress-outline: CanvasText;
+    }
+  }
 }
 
 /* A global ring also restores focus visibility on legacy outline-none controls. */

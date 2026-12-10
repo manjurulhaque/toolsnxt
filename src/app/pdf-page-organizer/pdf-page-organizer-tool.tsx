@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { FilePicker } from "@/components/form-controls"
 import { ArrowRightIcon, FilePdfIcon, GripVerticalIcon, RotateCcwIcon, RotateCwIcon, TrashIcon } from "@/components/icons"
 import { ActionButton, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Alert, Skeleton } from "@/components/ui/feedback"
 import { downloadBlob } from "@/lib/browser-actions"
 import { usePdfThumbnails } from "./use-pdf-thumbnails"
 
@@ -73,7 +74,7 @@ export function PdfPageOrganizerTool() {
           />
         </fieldset>
         {isReading ? <p role="status" className="mt-3 text-sm">Opening PDF…</p> : null}
-        {error ? <p role="alert" className="mt-3 text-sm text-red-800">{error}</p> : null}
+        {error ? <Alert data-mds-theme="light" tone="error" announce="assertive" className="mt-3">{error}</Alert> : null}
       </ToolPanel>
       {pdf ? <PageWorkspace key={pdf.id} pdf={pdf} /> : null}
     </>
@@ -180,11 +181,12 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
         Drag a thumbnail onto its new position, or use the arrow buttons. The order shown below is the download order.
       </p>
       <p role="status" aria-atomic="true" className="sr-only">{message}</p>
-      {saveError ? <p role="alert" className="mt-3 text-sm text-red-800">{saveError}</p> : null}
+      {saveError ? <Alert data-mds-theme="light" tone="error" announce="assertive" className="mt-3">{saveError}</Alert> : null}
       {unavailable ? <p className="mt-3 text-sm text-[var(--ink-700)]">Previews are unavailable. You can still organize pages by number.</p> : null}
       <ol className="mt-5 grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {pages.map(({ number, rotation }, index) => {
           const thumbnail = thumbnails[number]
+          const loadingPreview = thumbnail === undefined && !unavailable
           return (
             <li
               key={number}
@@ -210,6 +212,7 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
             >
               <div
                 draggable={!isSaving}
+                aria-busy={loadingPreview || undefined}
                 onDragStart={(event) => {
                   if (isSaving) {
                     event.preventDefault()
@@ -234,8 +237,10 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
                   />
                 ) : (
                   <div className="grid justify-items-center gap-2 p-3 text-center text-xs text-[var(--ink-700)]">
-                    <FilePdfIcon className="size-8" />
-                    <span>{thumbnail === null || unavailable ? "Preview unavailable" : "Loading preview…"}</span>
+                    {loadingPreview ? (
+                      <Skeleton data-mds-theme="light" className="h-16 w-12" />
+                    ) : <FilePdfIcon aria-hidden="true" className="size-8" />}
+                    <span>{loadingPreview ? "Loading preview…" : "Preview unavailable"}</span>
                   </div>
                 )}
                 <span className="absolute top-2 right-2 rounded-md bg-[var(--page-cream)] p-1 text-[var(--ink-700)]">

@@ -19,6 +19,8 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-013 | Base copy feedback on the clipboard result. | The shared helper retains its toast behavior and reports a boolean outcome. The pilot waits for the write before announcing success, and a denied write leaves the output available for manual copying. |
 | MDS-014 | Use native form controls for ordinary selection and an editable listbox combobox for long fixed lists. | The time-zone search keeps a draft separate from the committed identifier, so filtering and dismissal leave conversion inputs intact. The switch uses a native checkbox with switch semantics and themed focus and state indicators. |
 | MDS-015 | Use native disclosure and modal elements. Prefer browser top-layer placement for non-modal popups when available. | The modal delegates background inertness to the browser. Popover and DropdownMenu share anchored positioning and retain a fixed-position fallback. The pilots preserve header preferences and Markdown remote-image opt-in. |
+| MDS-016 | Separate toast presentation from live announcements and keep recovery errors inline. | Visible toasts can be dismissed without interrupting the current task. Stable polite and urgent regions announce the newest notification in each lane. Existing callers keep using the same event API. |
+| MDS-017 | Use native progress semantics and reserve loading space with static indicators. | Native progress reports determinate or indeterminate work. The indeterminate track and thumbnail skeletons need no animation. Operation owners announce changes in stage and preserve the existing result layout. |
 
 ## Decisions pending their phase
 
