@@ -271,6 +271,12 @@ export const tools: Tool[] = [
     description: "Estimate adult creatinine clearance with the Cockcroft-Gault equation.",
   },
   {
+    title: "Blood Pressure Log",
+    href: "/blood-pressure-log",
+    category: "Health",
+    description: "Track home blood pressure readings, view seven-day trends, and print a summary from your browser.",
+  },
+  {
     title: "Case Converter",
     href: "/case-converter",
     category: "Text",
