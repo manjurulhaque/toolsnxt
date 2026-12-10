@@ -1,0 +1,20 @@
+# Architecture decisions
+
+These decisions establish the Phase 1 design direction. They do not authorize later implementation phases or runtime changes.
+
+| ID | Decision | Rationale and consequence |
+| --- | --- | --- |
+| MDS-001 | Evolve the existing Next.js App Router application in place. | Current page modules own route behavior and server metadata. Preserve their paths and move static presentation toward server-compatible components during adoption. |
+| MDS-002 | Use namespaced CSS custom properties and Tailwind 4. | CSS owns runtime token values. Introduce explicit light and dark semantics and adapt only approved consumers while legacy styling remains active. Component tokens require a genuine customization contract. |
+| MDS-003 | Adopt Precision Minimalism, Geist, and indigo. | Existing optimized fonts are suitable. Indigo is the primary action color. Category accents and the proposed semantic palettes require contrast verification before rollout. |
+| MDS-004 | Extend the current registry and keep its 15 categories and hrefs. | Home, search, sitemap, offline caching, and user preferences already depend on these values. Interaction pattern and category are independent fields. |
+| MDS-005 | Pilot reusable UI using current tools and native behavior. | Percentage Calculator is the first pattern candidate. Preserve inputs, outputs, existing state, and runtime boundaries while measuring the gains from shared UI. |
+| MDS-006 | Defer dependency additions. | Existing native controls and SVG icons support the first batches. Assess library and test dependencies in the relevant phase against concrete use cases, peer ranges, and production impact. |
+| MDS-007 | Treat SEO, offline behavior, browser preferences, and privacy gates as migration contracts. | Compare before and after implementations using the same route and workflow fixtures. The production service worker is part of validation when route, assets, or loading behavior changes. |
+
+## Decisions pending their phase
+
+- Phase 2 finalizes dark values, category accents, opacity and elevation values, and the contrast matrix.
+- Phases 2 and 6 agree on theme selection precedence and persistence before changing the existing pre-hydration preference script. Default to system preference in the absence of an explicit selection.
+- Phases 4 and 5 evaluate any overlay, icon, Storybook, Playwright, and axe dependencies against approved scope.
+- Phases 7 and 12 resolve registry fields and any proposed public discovery URLs. Phase 16 verifies the existing search-action mismatch before recommending a repair.
