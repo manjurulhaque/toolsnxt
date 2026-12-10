@@ -91,6 +91,12 @@ export const tools: Tool[] = [
     description: "Convert HEX colors into RGB, HSL, alpha formats, and CSS variables.",
   },
   {
+    title: "Color Contrast Checker",
+    href: "/color-contrast-checker",
+    category: "Design",
+    description: "Check HEX color contrast for WCAG AA and AAA, preview text, and copy the CSS color pair.",
+  },
+  {
     title: "SVG Optimizer / Viewer",
     href: "/svg-optimizer",
     category: "Design",

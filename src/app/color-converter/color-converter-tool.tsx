@@ -4,12 +4,7 @@ import { useMemo, useState } from "react"
 import { TextField } from "@/components/form-controls"
 import { ActionButton, InfoBox, PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
 import { copyToClipboard } from "@/lib/browser-actions"
-
-type Color = {
-  r: number
-  g: number
-  b: number
-}
+import { getRelativeLuminance, parseHexColor, rgbToHex, type Color } from "@/lib/colors"
 
 const sampleColor = "#2563eb"
 const swatches = ["#2563eb", "#14b8a6", "#f97316", "#c026d3", "#111827", "#facc15"]
@@ -222,35 +217,6 @@ export function ColorConverterTool() {
   )
 }
 
-function parseHexColor(value: string): { color: Color | null; error: string | null } {
-  const normalizedValue = value.trim().replace(/^#/, "")
-
-  if (!normalizedValue) {
-    return { color: null, error: null }
-  }
-
-  if (!/^([a-f0-9]{3}|[a-f0-9]{6})$/i.test(normalizedValue)) {
-    return { color: null, error: "Enter a valid 3-digit or 6-digit HEX color." }
-  }
-
-  const hex =
-    normalizedValue.length === 3
-      ? normalizedValue
-          .split("")
-          .map((character) => character + character)
-          .join("")
-      : normalizedValue
-
-  return {
-    color: {
-      r: Number.parseInt(hex.slice(0, 2), 16),
-      g: Number.parseInt(hex.slice(2, 4), 16),
-      b: Number.parseInt(hex.slice(4, 6), 16),
-    },
-    error: null,
-  }
-}
-
 function getColorFormats(color: Color) {
   const hex = rgbToHex(color)
   const hslValues = rgbToHsl(color.r, color.g, color.b)
@@ -266,12 +232,6 @@ function getColorFormats(color: Color) {
     textColor: luminance > 0.48 ? "#212529" : "#ffffff",
     contrastLabel: luminance > 0.48 ? "Dark text" : "Light text",
   }
-}
-
-function rgbToHex(color: Color) {
-  return `#${[color.r, color.g, color.b]
-    .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
-    .join("")}`.toUpperCase()
 }
 
 function rgbToHsl(r: number, g: number, b: number) {
@@ -341,17 +301,6 @@ function hslToRgb(h: number, s: number, l: number): Color {
     g: Math.round((green + match) * 255),
     b: Math.round((blue + match) * 255),
   }
-}
-
-function getRelativeLuminance(color: Color) {
-  const [red, green, blue] = [color.r, color.g, color.b].map((channel) => {
-    const normalizedChannel = channel / 255
-    return normalizedChannel <= 0.03928
-      ? normalizedChannel / 12.92
-      : ((normalizedChannel + 0.055) / 1.055) ** 2.4
-  })
-
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
 function clampNumber(value: string, min: number, max: number, fallback: number) {
