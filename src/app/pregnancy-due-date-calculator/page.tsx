@@ -14,12 +14,12 @@ const description =
 
 const faqs = [
   {
-    question: "What if I only remember when my last period ended?",
-    answer: "The calculation needs the date bleeding began. If you are unsure of that date, ask your clinician or midwife about dating the pregnancy.",
+    question: "Why are pregnancy weeks counted from before conception?",
+    answer: "Standard pregnancy dating starts on the first day of the last period. In a typical 28-day cycle, ovulation occurs about two weeks later, so gestational age starts earlier than the time since conception.",
   },
   {
-    question: "Can I use this calculator if my periods are irregular?",
-    answer: "The cycle adjustment assumes a regular cycle, so the estimate may be less reliable when your cycle varies. Your maternity team can use an early ultrasound to help date the pregnancy.",
+    question: "Why is a due date shown without pregnancy weeks and days?",
+    answer: "The calculator shows weeks and days from 0 weeks through 42 weeks and 0 days. If the cycle adjustment puts the starting date after today or the estimate falls beyond that window, it shows the estimated due date by itself.",
   },
   {
     question: "What if my dating scan gives me a different due date?",
@@ -29,6 +29,12 @@ const faqs = [
     question: "Can I calculate a due date after IVF?",
     answer: "Ask your fertility or maternity team for the date based on the embryo's age and transfer date. This calculator uses menstrual dates.",
   },
+]
+
+const examples = [
+  { cycle: 25, dueDate: "February 2, 2027", age: "9 weeks, 3 days" },
+  { cycle: 28, dueDate: "February 5, 2027", age: "9 weeks, 0 days" },
+  { cycle: 31, dueDate: "February 8, 2027", age: "8 weeks, 4 days" },
 ]
 
 const glossary = [
@@ -98,81 +104,100 @@ export default function PregnancyDueDateCalculatorPage() {
 
       <section aria-label="Pregnancy due date guide" className="space-y-6 lg:col-span-2">
         <ToolPanel>
-          <PanelHeader eyebrow="Guide" title="What Is a Pregnancy Due Date Estimate?" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            An estimated due date (EDD) marks 40 weeks of gestational age. It gives you a date to plan around,
-            and your maternity team can confirm or revise it using your pregnancy history and a dating scan.
-          </p>
+          <PanelHeader eyebrow="Use" title="How to Calculate Your Due Date From Your Last Period" />
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <li>Enter the first day of your last period.</li>
+            <li>Enter your usual cycle length if your periods are regular. A blank field uses 28 days.</li>
+            <li>Read the estimated due date and pregnancy age for today.</li>
+          </ol>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Use" title="How to Calculate Your Due Date From Your Last Period" />
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter the date your last period started.</li>
-            <li>If you have a regular cycle, enter your usual cycle length. Leave it blank for the standard 28-day estimate.</li>
-            <li>Read the estimated due date and completed pregnancy weeks and days for today.</li>
-          </ol>
+          <PanelHeader eyebrow="Guide" title="What Your Estimated Due Date Means" />
+          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            Your estimated due date (EDD) is the day you reach 40 weeks in the pregnancy estimate.
+            Birth can happen before or after that date. Use the date recorded by your maternity team for prenatal care.
+          </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Inputs" title="How to Count Your Cycle Length" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            Count the days between the start dates of two consecutive periods. For example, if one
-            started on May 1 and the next on May 31, the cycle length was 30 days. The adjustment
-            field accepts regular cycles from {minCycleLength} to {maxCycleLength} days.
+            Measure the gap between the start of one period and the start of the next. If your periods
+            started on May 1 and May 31, that cycle lasted 30 days. The calculator adjusts the estimate
+            for regular cycles of {minCycleLength}–{maxCycleLength} days.
           </p>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Method" title="How the Due Date and Pregnancy Weeks Are Calculated" />
+          <PanelHeader eyebrow="Method" title="How Cycle Length Changes the Due Date" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            A 28-day cycle uses a due date 280 calendar days after the first day of the last period.
-            For each day the cycle is longer than 28 days, the estimate moves one day later. For
-            each day it is shorter, it moves one day earlier. The weeks and days count uses that
-            adjusted due date as the 40-week point.
+            The standard estimate adds 280 calendar days to the date your last period started.
+            Each day above a 28-day cycle moves the estimate one day later, and each day below 28
+            moves it one day earlier. The calculator uses that adjusted date as the 40-week point
+            when working out how far along you are.
           </p>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Example" title="Worked Due Date Example" />
+          <PanelHeader eyebrow="Example" title="Due Date Examples for Shorter and Longer Cycles" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            If your last period started on May 1, 2026, a 28-day cycle gives an estimated due date
-            of February 5, 2027. A regular 31-day cycle shifts the estimate three days later, to
-            February 8, 2027.
+            These examples all use May 1, 2026, as the first day of the last period. Pregnancy age
+            is shown as of July 3, 2026.
           </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-sm leading-6">
+              <caption className="sr-only">Comparison of due dates and pregnancy ages for 25-, 28-, and 31-day cycles</caption>
+              <thead className="border-b border-[var(--ink-900)]/15">
+                <tr>
+                  <th scope="col" className="px-2 py-2">Cycle length</th>
+                  <th scope="col" className="px-2 py-2">Estimated due date</th>
+                  <th scope="col" className="px-2 py-2">Pregnancy age</th>
+                </tr>
+              </thead>
+              <tbody>
+                {examples.map(({ cycle, dueDate, age }) => (
+                  <tr key={cycle} className="border-b border-[var(--ink-900)]/8 last:border-0">
+                    <th scope="row" className="px-2 py-2 font-medium">{cycle} days</th>
+                    <td className="px-2 py-2">{dueDate}</td>
+                    <td className="px-2 py-2">{age}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Results" title="Understanding Completed Weeks and Days" />
+          <PanelHeader eyebrow="Results" title="How to Read Pregnancy Weeks and Days" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            A result of 8 completed weeks and 4 extra days is often written as 8+4. The calculator
-            uses today’s date in your browser’s time zone. It displays pregnancy weeks and days
-            from 0 weeks through 42 weeks and 0 days.
+            If you see 8 completed weeks and 4 extra days, you are four days into the ninth week
+            by this estimate. Your maternity team may write that as <strong>8+4</strong>. The result
+            uses today’s date in your browser’s time zone.
           </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Limitations" title="When a Dating Scan Is More Helpful" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            A calendar estimate depends on knowing when your period started and how regularly your
-            cycles occur. If your last period is uncertain, your cycles are irregular, or you conceived
-            through fertility treatment, ask your care team how they dated the pregnancy.
+            A calendar estimate depends on a reliable period start date and a regular cycle.
+            If either is uncertain, your maternity team can use an early ultrasound to help date
+            the pregnancy. After fertility treatment, use the date provided by your care team.
           </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Common Date Entry Mistakes" />
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Use the date bleeding began for your last period.</li>
-            <li>Enter the full cycle length by counting between two period start dates.</li>
-            <li>Use the date your maternity team recorded when making plans for care.</li>
+            <li>Use the date your last period started. If you only remember when it ended, ask your clinician or midwife for help with dating.</li>
+            <li>Count the full cycle from one period start to the next, including the days between periods.</li>
           </ul>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Privacy" title="Where Your Dates Are Stored" />
+          <PanelHeader eyebrow="Privacy" title="Your Dates Stay in This Tab" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
-            The calculation runs in this browser tab. Reset dates or reload the page to clear the inputs.
+            The estimate is calculated in your browser. Select <strong>Reset dates</strong> or reload the page to clear the inputs.
           </p>
         </ToolPanel>
 
