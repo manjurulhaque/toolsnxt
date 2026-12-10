@@ -132,7 +132,9 @@ export function CsvToJsonTool() {
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <CheckboxOption label="First row is header" checked={hasHeaders} onChange={setHasHeaders} />
+          {outputMode !== "array" ? (
+            <CheckboxOption label="First row is header" checked={hasHeaders} onChange={setHasHeaders} />
+          ) : null}
           <CheckboxOption label="Trim values" checked={trimValues} onChange={setTrimValues} />
         </div>
 
@@ -151,27 +153,28 @@ export function CsvToJsonTool() {
           <div role="status" aria-live="polite">
             <InfoBox className="leading-normal">{result.error ?? message}</InfoBox>
           </div>
-          <ActionButton onClick={copyJson} variant="secondary">
+          <ActionButton onClick={copyJson} variant="secondary" disabled={!result.output}>
             Copy JSON
           </ActionButton>
-          <ActionButton onClick={downloadJson}>Download</ActionButton>
+          <ActionButton onClick={downloadJson} disabled={!result.output}>Download</ActionButton>
         </div>
       </ToolPanel>
     </>
   )
 }
 
-function convertCsvToJson(
+export function convertCsvToJson(
   value: string,
   options: { hasHeaders: boolean; outputMode: OutputMode; trimValues: boolean },
 ) {
-  const rows = parseCsv(value, options.trimValues).filter((row) => row.some((cell) => cell !== ""))
+  const rows = parseCsv(value, options.trimValues).filter((row) => row.length > 1 || row[0] !== "")
+  const useHeaders = options.hasHeaders && options.outputMode !== "array"
   const columnCount = rows.reduce((count, row) => Math.max(count, row.length), 0)
   const stats = {
     rows: rows.length,
     columns: columnCount,
     cells: rows.reduce((count, row) => count + row.length, 0),
-    records: options.hasHeaders ? Math.max(rows.length - 1, 0) : rows.length,
+    records: useHeaders ? Math.max(rows.length - 1, 0) : rows.length,
   }
 
   if (!value.trim()) {
@@ -182,7 +185,26 @@ function convertCsvToJson(
     return { output: "", error: "No CSV rows found.", stats }
   }
 
-  const data = options.hasHeaders ? rowsToObjects(rows) : rows
+  let data: string[][] | Record<string, string>[] = rows
+  if (useHeaders) {
+    const [headerRow, ...bodyRows] = rows
+    const headers = headerRow.map((header, index) => header || `column_${index + 1}`)
+    const seen = new Set<string>()
+    for (const header of headers) {
+      if (seen.has(header)) {
+        return { output: "", error: `Duplicate header ${JSON.stringify(header)}. Rename it or choose Rows to keep every cell.`, stats }
+      }
+      seen.add(header)
+    }
+
+    const extraCells = bodyRows.findIndex((row) => row.length > headers.length)
+    if (extraCells !== -1) {
+      return { output: "", error: `Data row ${extraCells + 1} has more cells than the header. Add the missing headers or choose Rows to keep every cell.`, stats }
+    }
+
+    data = bodyRows.map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])))
+  }
+
   const indentation = options.outputMode === "min" ? 0 : 2
 
   return {
@@ -190,18 +212,6 @@ function convertCsvToJson(
     error: null,
     stats,
   }
-}
-
-function rowsToObjects(rows: string[][]) {
-  const [headerRow = [], ...bodyRows] = rows
-  const headers = headerRow.map((header, index) => header || `column_${index + 1}`)
-
-  return bodyRows.map((row) =>
-    headers.reduce<Record<string, string>>((record, header, index) => {
-      record[header] = row[index] ?? ""
-      return record
-    }, {}),
-  )
 }
 
 function parseCsv(value: string, trimValues: boolean) {

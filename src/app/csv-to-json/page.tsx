@@ -44,7 +44,7 @@ const faqs = [
   {
     question: "How are CSV rows converted to JSON?",
     answer:
-      "With headers enabled, each body row becomes one JSON object. With headers disabled, parsed rows are serialized as arrays.",
+      "With headers enabled, each body row becomes one JSON object. Choose Rows or turn headers off to get arrays of strings.",
   },
   {
     question: "How are CSV columns converted to JSON properties?",
@@ -262,7 +262,7 @@ export default function CsvToJsonPage() {
             </p>
             <p>
               This converter maps pasted CSV into either JSON objects based on a header row or JSON
-              row arrays when headers are disabled. It also offers value trimming, minified output,
+              row arrays when you choose Rows or turn headers off. It also offers value trimming, minified output,
               copy, clear, sample loading, and JSON download controls.
             </p>
           </div>
@@ -299,9 +299,9 @@ export default function CsvToJsonPage() {
               field are not converted into native JSON booleans, numbers, or null values.
             </p>
             <p>
-              With First row is header disabled, parsed rows are serialized as arrays of strings.
-              The Minify option changes indentation only; it does not change the parsed data
-              structure. The Download button saves the displayed output as data.json.
+              Choose Rows to preserve every parsed row as an array of strings, including the first
+              row. Minify uses the current header setting and removes indentation. Download saves
+              the displayed output as data.json.
             </p>
           </div>
         </ToolPanel>
@@ -460,8 +460,7 @@ Bob,25,Paris`}
               <li>Only comma-delimited pasted text is supported.</li>
               <li>File upload, drag-and-drop, and custom delimiters are not implemented.</li>
               <li>The converter does not infer numbers, booleans, dates, nested objects, or null values.</li>
-              <li>Extra cells beyond the header count are not represented in object output.</li>
-              <li>Duplicate header names can overwrite earlier properties in an object.</li>
+              <li>Object output requires unique headers and rejects rows with extra cells. Choose Rows to keep every cell.</li>
               <li>Very large inputs are limited by browser memory and rendering behavior.</li>
             </ul>
           </ToolPanel>

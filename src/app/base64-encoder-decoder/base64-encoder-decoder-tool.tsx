@@ -1,12 +1,13 @@
 "use client"
 
-import { ChangeEvent, useMemo, useState } from "react"
+import { ChangeEvent, useMemo, useRef, useState } from "react"
 import { FilePicker, SegmentedControl, TextAreaField } from "@/components/form-controls"
 import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
 import { copyToClipboard, downloadBlob, getTextStats } from "@/lib/browser-actions"
 
 type Mode = "encode" | "decode"
 type OutputMode = "plain" | "data-url"
+type UploadedFile = { name: string; type: string }
 
 const sampleText = "Fast browser utilities"
 
@@ -23,22 +24,20 @@ const outputOptions: Array<{ key: OutputMode; label: string }> = [
 export function Base64EncoderDecoderTool() {
   const [mode, setMode] = useState<Mode>("encode")
   const [inputText, setInputText] = useState(sampleText)
-  const [fileName, setFileName] = useState("")
-  const [fileType, setFileType] = useState("")
+  const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null)
+  const fileRead = useRef(0)
   const [outputMode, setOutputMode] = useState<OutputMode>("plain")
   const [message, setMessage] = useState("Encode text, decode Base64, or convert a file locally.")
 
   const result = useMemo(
-    () => transformBase64(inputText, mode, outputMode, fileType),
-    [fileType, inputText, mode, outputMode],
+    () => transformBase64(inputText, mode, outputMode, uploadedFile?.type),
+    [inputText, mode, outputMode, uploadedFile],
   )
   const inputStats = useMemo(() => getTextStats(inputText), [inputText])
   const outputStats = useMemo(() => getTextStats(result.output), [result.output])
 
   function handleTextChange(value: string) {
-    setInputText(value)
-    setFileName("")
-    setFileType("")
+    setTextInput(value)
     setMessage("Input updated.")
   }
 
@@ -50,24 +49,31 @@ export function Base64EncoderDecoderTool() {
       return
     }
 
+    const request = ++fileRead.current
+    event.target.value = ""
     try {
       const base64 = await fileToBase64(file)
+      if (request !== fileRead.current) return
       setMode("encode")
       setInputText(base64)
-      setFileName(file.name)
-      setFileType(file.type || "application/octet-stream")
+      setUploadedFile({ name: file.name, type: file.type || "application/octet-stream" })
       setOutputMode("plain")
       setMessage(`${file.name} converted to Base64.`)
     } catch (error) {
+      if (request !== fileRead.current) return
       console.error("Base64 file conversion failed", error)
       setMessage("That file could not be converted.")
-    } finally {
-      event.target.value = ""
     }
   }
 
+  function setTextInput(value: string) {
+    fileRead.current += 1
+    setInputText(value)
+    setUploadedFile(null)
+  }
+
   async function copyOutput() {
-    if (!result.output.trim()) {
+    if (!result.output) {
       setMessage("Add input before copying.")
       return
     }
@@ -86,26 +92,20 @@ export function Base64EncoderDecoderTool() {
       return
     }
 
-    setInputText(result.output)
-    setFileName("")
-    setFileType("")
+    setTextInput(result.output)
     setMode(mode === "encode" ? "decode" : "encode")
     setOutputMode("plain")
     setMessage("Result moved to input.")
   }
 
   function clearAll() {
-    setInputText("")
-    setFileName("")
-    setFileType("")
+    setTextInput("")
     setMessage("Workspace cleared.")
   }
 
   function loadSample() {
     setMode("encode")
-    setInputText(sampleText)
-    setFileName("")
-    setFileType("")
+    setTextInput(sampleText)
     setOutputMode("plain")
     setMessage("Sample text loaded.")
   }
@@ -118,8 +118,8 @@ export function Base64EncoderDecoderTool() {
       return
     }
 
-    const blob = new Blob([decoded], { type: fileType || "application/octet-stream" })
-    downloadBlob(blob, fileName ? `decoded-${fileName}` : "decoded-file")
+    const blob = new Blob([decoded], { type: uploadedFile?.type || "application/octet-stream" })
+    downloadBlob(blob, uploadedFile ? `decoded-${uploadedFile.name}` : "decoded-file")
     setMessage("Decoded file downloaded.")
   }
 
@@ -236,16 +236,16 @@ export function Base64EncoderDecoderTool() {
   )
 }
 
-function transformBase64(value: string, mode: Mode, outputMode: OutputMode, fileType: string) {
-  if (!value.trim()) {
+export function transformBase64(value: string, mode: Mode, outputMode: OutputMode, uploadedFileType?: string) {
+  if (mode === "decode" ? !value.trim() : !value && !uploadedFileType) {
     return { output: "", error: null }
   }
 
   try {
     if (mode === "encode") {
-      const base64 = isLikelyBase64(value) ? cleanBase64(value) : encodeText(value)
+      const base64 = uploadedFileType ? value : encodeText(value)
       return {
-        output: outputMode === "data-url" ? `data:${fileType || "text/plain"};base64,${base64}` : base64,
+        output: outputMode === "data-url" ? `data:${uploadedFileType || "text/plain"};base64,${base64}` : base64,
         error: null,
       }
     }
@@ -298,11 +298,6 @@ function cleanBase64(value: string) {
   const dataUrlSeparator = trimmed.startsWith("data:") ? trimmed.indexOf(",") : -1
   const base64 = dataUrlSeparator >= 0 ? trimmed.slice(dataUrlSeparator + 1) : trimmed
   return base64.replace(/\s/g, "")
-}
-
-function isLikelyBase64(value: string) {
-  const cleaned = cleanBase64(value)
-  return cleaned.length > 0 && cleaned.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)
 }
 
 function fileToBase64(file: File) {
