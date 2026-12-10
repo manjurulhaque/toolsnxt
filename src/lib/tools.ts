@@ -49,6 +49,12 @@ export const tools: Tool[] = [
     description: "Resize images with aspect-ratio, crop, fit, quality, and format controls.",
   },
   {
+    title: "Batch Image Compressor",
+    href: "/batch-image-compressor",
+    category: "Image",
+    description: "Compress multiple JPG, PNG, and WebP images, compare savings, and download a ZIP.",
+  },
+  {
     title: "Image to Favicon",
     href: "/image-to-favicon",
     category: "Image",

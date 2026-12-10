@@ -5,6 +5,8 @@ import JSZip from "jszip"
 import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { FilePicker } from "@/components/form-controls"
 import { DownloadIcon } from "@/components/icons"
+import { encodeImage } from "@/lib/image-encoding"
+import { formatBytes } from "@/lib/numbers"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp" | "image/avif"
 
@@ -956,97 +958,25 @@ async function convertImage(
   backgroundColor: string,
   trackUrl: (url: string) => string,
 ): Promise<ConvertedImage> {
-  let bitmap: ImageBitmap | null = null
-  let canvas: HTMLCanvasElement | null = null
-
-  try {
-    bitmap = await createImageBitmap(file)
-    const scale = maxWidth && bitmap.width > maxWidth ? maxWidth / bitmap.width : 1
-    const width = Math.max(1, Math.round(bitmap.width * scale))
-    const height = Math.max(1, Math.round(bitmap.height * scale))
-
-    canvas = document.createElement("canvas")
-    canvas.width = width
-    canvas.height = height
-
-    const context = canvas.getContext("2d", { willReadFrequently: false })
-    if (!context) {
-      throw new Error("Canvas context is unavailable")
-    }
-
-    if (outputFormat === "image/jpeg" || fillBackground) {
-      const validColor = isValidHexColor(backgroundColor) ? backgroundColor : "#ffffff"
-      context.fillStyle = validColor
-      context.fillRect(0, 0, width, height)
-    }
-
-    context.drawImage(bitmap, 0, 0, width, height)
-    bitmap.close()
-    bitmap = null
-
-    const blob = await canvasToBlob(canvas, outputFormat, quality, webpLossless)
-    return {
-      id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
-      fileName: `${stripExtension(file.name)}.${extension}`,
-      originalName: file.name,
-      originalSize: file.size,
-      originalUrl,
-      url: trackUrl(URL.createObjectURL(blob)),
-      size: blob.size,
-      blob,
-    }
-  } finally {
-    if (bitmap) {
-      bitmap.close()
-    }
-    if (canvas) {
-      canvas.width = 0
-      canvas.height = 0
-    }
-  }
-}
-
-function canvasToBlob(
-  canvas: HTMLCanvasElement,
-  type: OutputFormat,
-  quality: number,
-  webpLossless: boolean,
-) {
-  let effectiveQuality: number | undefined
-  if (type === "image/png") {
-    effectiveQuality = undefined
-  } else if (type === "image/webp") {
-    effectiveQuality = webpLossless ? 1.0 : quality
-  } else {
-    // jpeg or avif
-    effectiveQuality = quality
-  }
-
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob)
-          return
-        }
-
-        reject(new Error("Browser could not create an image file"))
-      },
-      type,
-      effectiveQuality,
-    )
+  const effectiveQuality = webpLossless && outputFormat === "image/webp" ? 1 : quality
+  const matte = isValidHexColor(backgroundColor) ? backgroundColor : "#ffffff"
+  const blob = await encodeImage(file, {
+    type: outputFormat,
+    quality: outputFormat === "image/png" ? undefined : effectiveQuality,
+    maxWidth,
+    backgroundColor: outputFormat === "image/jpeg" || fillBackground ? matte : undefined,
   })
-}
 
-function formatBytes(bytes: number) {
-  if (bytes === 0) {
-    return "0 B"
+  return {
+    id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
+    fileName: `${stripExtension(file.name)}.${extension}`,
+    originalName: file.name,
+    originalSize: file.size,
+    originalUrl,
+    url: trackUrl(URL.createObjectURL(blob)),
+    size: blob.size,
+    blob,
   }
-
-  const units = ["B", "KB", "MB", "GB"]
-  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
-  const value = bytes / 1024 ** unitIndex
-  return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
 }
 
 function stripExtension(fileName: string) {
