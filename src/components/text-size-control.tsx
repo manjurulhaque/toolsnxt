@@ -78,7 +78,7 @@ export function TextSizeControl() {
   const currentOption = TEXT_SIZE_OPTIONS.find((o) => o.id === textSize)
 
   return (
-    <div ref={containerRef} className="relative inline-block">
+    <div ref={containerRef} className="inline-block sm:relative">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -106,7 +106,7 @@ export function TextSizeControl() {
           role="dialog"
           aria-modal="false"
           aria-label="Text size options"
-          className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[var(--ink-900)]/12 bg-white p-4 shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-200"
+          className="absolute inset-x-4 top-full z-50 mt-2 ml-auto max-w-72 rounded-2xl border border-[var(--ink-900)]/12 bg-white p-4 shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-200 sm:left-auto sm:right-0 sm:w-72"
         >
           <div className="flex items-center justify-between border-b border-[var(--ink-900)]/8 pb-3">
             <div>

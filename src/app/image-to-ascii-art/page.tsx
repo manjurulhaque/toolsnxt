@@ -300,7 +300,7 @@ export default function ImageToAsciiArtPage() {
         }}
       />
       <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
           <ImageToAsciiArtTool />
         </section>
 

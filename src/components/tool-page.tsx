@@ -43,7 +43,7 @@ export function ToolPage({ children, columns = "balanced", gridClassName }: Tool
 export function ToolPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-[1.75rem] border border-[var(--ink-900)]/10 bg-white p-6 shadow-[0_18px_50px_rgba(33,37,41,0.08)] ${className}`}
+      className={`min-w-0 rounded-[1.75rem] border border-[var(--ink-900)]/10 bg-white p-6 shadow-[0_18px_50px_rgba(33,37,41,0.08)] ${className}`}
     >
       {children}
     </div>

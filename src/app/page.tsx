@@ -294,7 +294,7 @@ export default function HomePage() {
 
           {/* Detailed Domain Overview */}
           <div className="rounded-[2rem] border border-[var(--ink-900)]/10 bg-white p-8 sm:p-10 shadow-[0_18px_50px_rgba(33,37,41,0.06)]">
-            <h2 className="font-serif text-2xl font-bold text-[var(--ink-900)] sm:text-3xl">
+            <h2 className="font-serif text-2xl font-bold wrap-anywhere text-[var(--ink-900)] sm:text-3xl">
               Comprehensive Browser Utilities Across 7 Disciplines
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--ink-700)]">
