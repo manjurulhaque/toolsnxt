@@ -45,6 +45,10 @@
     min-block-size: calc(100vh - var(--app-safe-area-top) - var(--app-safe-area-bottom));
     min-block-size: calc(100dvh - var(--app-safe-area-top) - var(--app-safe-area-bottom));
   }
+
+  body:has(.mds-dialog[open]) {
+    overflow: hidden;
+  }
 }
 
 /* A global ring also restores focus visibility on legacy outline-none controls. */

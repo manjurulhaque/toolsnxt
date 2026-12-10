@@ -3,19 +3,19 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 3 · Global styles and layout primitives |
-| Last completed batch | Phase 4, batch 2 · Selection controls |
-| Current gate | Awaiting explicit approval for Phase 4, batch 3 · Overlays and navigation primitives |
+| Last completed batch | Phase 4, batch 3 · Overlays and navigation primitives |
+| Current gate | Awaiting explicit approval for Phase 4, batch 4 · Feedback primitives |
 | Completed phases | Phase 0 audit through Phase 3 global styles and layout primitives |
-| Pending phases | Phase 4 batches 3–4, then Phases 5–19 |
+| Pending phases | Phase 4 batch 4, then Phases 5–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, the six layout primitives, Button, IconButton, Input, Textarea, FormLabel, FormField, Card, Badge, Separator, Checkbox, RadioGroup, Switch, Select, Combobox, and Slider. |
-| Migrated pages | PageShell is used by the root layout. Core primitive pilots cover Meta Tag Generator, JSON Formatter, Image Converter, and Time Zone Converter. Broader page and tool migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-014](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs. |
+| Migrated pages | PageShell is used by the root layout. Core primitive pilots cover keyboard shortcut and text-size controls, Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, and Time Zone Converter. Broader migrations remain pending. |
+| Architecture decisions | See [MDS-001 through MDS-015](DECISIONS.md). Theme persistence, dependency choices, and new route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
-- The current shell lacks a global skip link and dialog focus behavior varies. Phase 3 supplies a global keyboard outline and reduced-motion rules. Complete focus and forced-colors verification at component and route level remains pending.
+- The current shell lacks a global skip link. Shortcut help now uses the native MDS dialog. Other legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
 - The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result. Discovery filtering overlaps in two components.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
 - Full browser accessibility, visual regression, physical-device PWA behavior, and performance baselines remain outstanding. The Phase 3 responsive and accessibility scope was an isolated browser fixture plus five production routes.
@@ -80,6 +80,17 @@
 | Keyboard and accessibility | Passed Chromium accessibility-tree checks for control names and roles. Verified Space, arrows, Enter, Escape, Tab, and pointer selection, plus dark styling, forced colors, and reduced motion. |
 | Cross-browser and screen-reader sessions, image export, visual regression, and installed PWA | Not Run. |
 
+### Phase 4, batch 3
+
+| Check | Result |
+| --- | --- |
+| Type checking and production build | Passed. Next.js generated all 266 static outputs. |
+| Lint | Passed with cache disabled. |
+| Automated unit tests | Passed. All 20 tests passed, including disclosure, overlay, and tab semantics. |
+| Chromium interaction checks | Passed on the home page, Meta Tag Generator, and Markdown Previewer. Checked tooltip hover and Escape, modal focus and backdrop dismissal, text-size persistence, accordion activation, tab switching, menu keyboard behavior, focus return, and forced colors and reduced motion. |
+| Responsive and behavior checks | Passed overlay viewport bounds and Markdown reflow at widths from 320px to 1280px. Verified generated HTML copy, remote-image opt-in safeguards, and unchanged Markdown parsing and Meta Tag Generator FAQ metadata. |
+| Cross-browser, screen-reader, visual regression, and installed PWA | Not Run. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 3, inspect Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs consumers. Record existing dismissal, focus, keyboard, and layering behavior before making changes.
+Read [Decisions](DECISIONS.md), the [component contracts](COMPONENT_SPECIFICATION.md), and the Phase 4 batches in the [migration plan](MIGRATION_PLAN.md). After explicit approval for batch 4, inspect Alert, Toast, Progress, and Skeleton consumers. Record announcement timing, persistent errors, motion, and layout stability before changing feedback controls.

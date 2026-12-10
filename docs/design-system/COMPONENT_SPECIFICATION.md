@@ -59,6 +59,18 @@ Use these primitives inside an MDS theme scope. Meta Tag Generator uses the new 
 
 The first consumers are Meta Tag Generator for radio and select, JSON Formatter for checkbox, Image Converter for switch and slider, and Time Zone Converter for searchable selection. See the [WAI combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
 
+## Core primitives, overlays and navigation
+
+| Component | Contract |
+| --- | --- |
+| [Accordion](../../src/components/ui/accordion.tsx) | Provide a concise summary and disclosure content. The native details element provides keyboard activation and can optionally share a native group name with neighboring disclosures. |
+| [Tooltip](../../src/components/ui/tooltip.tsx) | Provide supplementary plain text. Use the ID passed to `renderTrigger` as the trigger's `aria-describedby`. Pointer hover and focus show the tooltip, and Escape dismisses it. Use a popover when the content contains interactive controls. |
+| [Popover and DropdownMenu](../../src/components/ui/popup.tsx) | Popover presents non-modal content and focuses its panel. Add `data-popup-close` to explicit dismiss or apply actions. DropdownMenu presents commands. Enter, Space, or an arrow key opens it. Use arrow keys, Home, and End to navigate. Escape returns focus to the trigger and Tab exits the menu. Both use browser top-layer placement where available. |
+| [Dialog](../../src/components/ui/dialog.tsx) | Mount when requested, provide an ID for the visible title and a visible close action, and unmount in `onClose`. The native modal manages background inertness. Provide a theme on the dialog or inherit an existing scope. Enable backdrop dismissal only where losing the dialog state is safe. |
+| [Tabs](../../src/components/ui/tabs.tsx) | Provide a tablist label and stable tab IDs. Enabled tabs activate on focus, with directional keys, Home, and End. Panels keep their state while hidden. Use `panelTabStop={false}` when the panel starts with a focusable control. |
+
+The keyboard-shortcut help and text-size settings exercise overlays in the header. Meta Tag Generator uses native disclosure for its FAQ. Markdown Previewer uses tabs for preview and source and a menu for copy commands. See the [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), and [tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
+
 ## Adoption order
 
 Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).

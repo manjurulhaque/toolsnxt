@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 4, batch 3
+
+- Added Accordion, Tooltip, Popover, Dialog, DropdownMenu, and Tabs.
+- Adopted native modal focus handling for shortcut help and anchored dismissal for text-size settings.
+- Adopted the accordion in Meta Tag Generator and added preview and source tabs with a copy menu in Markdown Previewer.
+
 ### Phase 4, batch 2
 
 - Added Checkbox, RadioGroup, Switch, Select, Combobox, and Slider. Adopted them in four existing workspaces.

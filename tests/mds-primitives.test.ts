@@ -3,10 +3,15 @@ import test from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { Button, IconButton } from "../src/components/ui/button"
+import { Accordion } from "../src/components/ui/accordion"
 import { Combobox } from "../src/components/ui/combobox"
+import { Dialog } from "../src/components/ui/dialog"
 import { FormField, Input, Select, Textarea } from "../src/components/ui/field"
+import { DropdownMenu, Popover } from "../src/components/ui/popup"
 import { Checkbox, RadioGroup, Slider, Switch } from "../src/components/ui/selection-controls"
 import { Separator } from "../src/components/ui/surface"
+import { Tabs } from "../src/components/ui/tabs"
+import { Tooltip } from "../src/components/ui/tooltip"
 import { copyToClipboard } from "../src/lib/browser-actions"
 
 test("actions retain native button behavior and accessible names while loading", () => {
@@ -135,4 +140,54 @@ test("clipboard reports the outcome of the write", async (context) => {
   fail = true
   assert.equal(await copyToClipboard("replacement"), false)
   assert.equal(written, "generated tags")
+})
+
+test("accordion and tooltip expose their native disclosure and description", () => {
+  const details = renderToStaticMarkup(createElement(Accordion, { summary: "Question" }, "Answer"))
+  assert.match(details, /^<details[^>]*><summary[^>]*>Question<\/summary>/)
+  assert.match(details, />Answer<\/div><\/details>/)
+
+  const tooltip = renderToStaticMarkup(createElement(Tooltip, {
+    text: "Keyboard shortcut",
+    renderTrigger: (id) => createElement("button", { "aria-describedby": id }, "Shortcuts"),
+  }))
+  const description = tooltip.match(/aria-describedby="([^"]+)"/)?.[1]
+  assert.ok(description)
+  assert.ok(tooltip.includes(`id="${description}" role="tooltip" hidden=""`))
+})
+
+test("overlays render closed and advertise their interaction roles", () => {
+  const dialog = renderToStaticMarkup(createElement(Dialog, { labelledBy: "title", onClose: () => {} }, "Settings"))
+  assert.match(dialog, /^<dialog[^>]*aria-labelledby="title"/)
+  assert.doesNotMatch(dialog, /\sopen(?:=|\s)/)
+
+  const popover = renderToStaticMarkup(createElement(Popover, {
+    label: "Settings",
+    trigger: "Settings",
+  }, "Options"))
+  assert.match(popover, /aria-haspopup="dialog" aria-expanded="false"/)
+  assert.doesNotMatch(popover, /role="dialog"/)
+
+  const menu = renderToStaticMarkup(createElement(DropdownMenu, {
+    label: "Actions",
+    items: [{ id: "copy", label: "Copy", onSelect: () => {} }],
+  }))
+  assert.match(menu, /aria-haspopup="menu" aria-expanded="false"/)
+  assert.doesNotMatch(menu, /role="menuitem"/)
+})
+
+test("tabs pair the selected tab with the visible panel", () => {
+  const view = renderToStaticMarkup(createElement(Tabs, {
+    label: "Output",
+    defaultTab: "html",
+    tabs: [
+      { id: "preview", label: "Preview", panel: "Rendered content" },
+      { id: "html", label: "HTML", panel: "Source" },
+    ],
+  }))
+  assert.match(view, /role="tablist" aria-label="Output"/)
+  const selected = view.match(/role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="true" tabindex="0"/i)
+  assert.ok(selected)
+  assert.ok(view.includes(`role="tabpanel" id="${selected[2]}" aria-labelledby="${selected[1]}" tabindex="0"`))
+  assert.match(view, /aria-labelledby="[^"]+-preview" hidden=""/)
 })

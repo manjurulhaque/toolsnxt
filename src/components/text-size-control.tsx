@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { CheckIcon, TextSizeAaIcon, XIcon } from "@/components/icons"
 import { showToast } from "@/components/toast"
+import { Popover } from "@/components/ui/popup"
 import { useToolPreferences, type TextSize } from "@/lib/user-preferences"
 
 const TEXT_SIZE_OPTIONS: Array<{
@@ -33,8 +34,6 @@ const TEXT_SIZE_OPTIONS: Array<{
 
 export function TextSizeControl() {
   const { textSize, setTextSize } = useToolPreferences()
-  const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
 
   // Sync dataset on document root when textSize changes
   useEffect(() => {
@@ -43,71 +42,33 @@ export function TextSizeControl() {
     }
   }, [textSize])
 
-  // Close on outside click
-  useEffect(() => {
-    if (!isOpen) return
-
-    function handlePointerDown(e: PointerEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setIsOpen(false)
-      }
-    }
-
-    window.addEventListener("pointerdown", handlePointerDown)
-    window.addEventListener("keydown", handleKeyDown)
-    return () => {
-      window.removeEventListener("pointerdown", handlePointerDown)
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [isOpen])
-
   function handleSelect(size: TextSize) {
     setTextSize(size)
     const option = TEXT_SIZE_OPTIONS.find((o) => o.id === size)
     showToast(`Text size set to ${option?.label || size} (${option?.scaleLabel})`, "info")
-    setIsOpen(false)
   }
 
   const isCustomScale = textSize !== "normal"
   const currentOption = TEXT_SIZE_OPTIONS.find((o) => o.id === textSize)
 
   return (
-    <div ref={containerRef} className="inline-block sm:relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        aria-label="Text size settings"
-        title={`Text size: ${currentOption?.label || "Normal"} (${currentOption?.scaleLabel})`}
-        className={`relative flex h-9 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition sm:px-3 sm:py-2 ${
-          isCustomScale
-            ? "border-[var(--accent-rust)]/40 bg-[var(--accent-rust)]/10 text-[var(--accent-rust)] shadow-xs"
-            : "border-[var(--ink-900)]/10 bg-white text-[var(--ink-700)] shadow-xs hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 hover:text-[var(--ink-900)]"
-        }`}
-      >
-        <TextSizeAaIcon className="h-4 w-4" />
-        <span className="hidden md:inline font-medium">Text</span>
-        {isCustomScale ? (
-          <span className="rounded-full bg-[var(--accent-rust)] px-1.5 py-0.2 text-[10px] font-bold text-white leading-tight">
-            {currentOption?.scaleLabel}
+    <div data-mds-theme="light" className="bg-transparent">
+      <Popover
+        label="Text size settings"
+        triggerClassName="rounded-full! px-mds-2!"
+        trigger={
+          <span className="flex items-center gap-1.5">
+            <TextSizeAaIcon className="h-4 w-4" />
+            <span className="hidden md:inline font-medium">Text</span>
+            {isCustomScale ? (
+              <span className="rounded-full bg-mds-selected px-1.5 text-mds-caption text-mds-selected-foreground">
+                {currentOption?.scaleLabel}
+              </span>
+            ) : null}
           </span>
-        ) : null}
-      </button>
-
-      {isOpen ? (
-        <div
-          role="dialog"
-          aria-modal="false"
-          aria-label="Text size options"
-          className="absolute inset-x-4 top-full z-50 mt-2 ml-auto max-w-72 rounded-2xl border border-[var(--ink-900)]/12 bg-white p-4 shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-200 sm:left-auto sm:right-0 sm:w-72"
-        >
+        }
+      >
+        <div className="p-mds-2">
           <div className="flex items-center justify-between border-b border-[var(--ink-900)]/8 pb-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
@@ -119,7 +80,7 @@ export function TextSizeControl() {
             </div>
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
+              data-popup-close=""
               className="rounded-full p-1 text-[var(--ink-700)] hover:bg-[var(--page-cream)] hover:text-[var(--ink-900)]"
               aria-label="Close text size menu"
             >
@@ -135,6 +96,8 @@ export function TextSizeControl() {
                   key={opt.id}
                   type="button"
                   onClick={() => handleSelect(opt.id)}
+                  data-popup-close=""
+                  aria-pressed={active}
                   className={`w-full rounded-xl border p-2.5 text-left transition flex items-center justify-between gap-3 ${
                     active
                       ? "border-[var(--accent-rust)] bg-[var(--accent-rust)]/8 text-[var(--ink-900)]"
@@ -175,7 +138,7 @@ export function TextSizeControl() {
             </p>
           </div>
         </div>
-      ) : null}
+      </Popover>
     </div>
   )
 }

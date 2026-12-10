@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react"
 import { TextAreaField } from "@/components/form-controls"
 import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { DropdownMenu } from "@/components/ui/popup"
+import { Tabs } from "@/components/ui/tabs"
 import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 
@@ -36,12 +38,14 @@ export function MarkdownPreviewerTool() {
 
   async function copyMarkdown() {
     if (!markdown.trim()) { setMessage("Add Markdown before copying."); return }
-    try { await copyToClipboard(markdown); setMessage("Markdown copied.") } catch { setMessage("Copy failed. Select the Markdown and copy it manually.") }
+    const copied = await copyToClipboard(markdown)
+    setMessage(copied ? "Markdown copied." : "Copy failed. Select the Markdown and copy it manually.")
   }
 
   async function copyHtml() {
     if (!html.trim()) { setMessage("Add Markdown before copying HTML."); return }
-    try { await copyToClipboard(html); setMessage("HTML copied.") } catch { setMessage("Copy failed. Select the HTML and copy it manually.") }
+    const copied = await copyToClipboard(html)
+    setMessage(copied ? "HTML copied." : "Copy failed. Select the HTML and copy it manually.")
   }
 
   function updateMarkdown(value: string, status: string) {
@@ -75,9 +79,36 @@ export function MarkdownPreviewerTool() {
             ) : null}
           </div>
         ) : null}
-        <div role="region" aria-label="Rendered Markdown preview" className="mt-6 min-h-[30rem] overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-5 py-4 text-sm leading-7 text-[var(--ink-800)] [&_a]:font-semibold [&_a]:text-[var(--accent-rust)] [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--accent-rust)]/45 [&_blockquote]:pl-4 [&_blockquote]:text-[var(--ink-700)] [&_code]:rounded-md [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_hr]:my-5 [&_hr]:border-[var(--ink-900)]/10 [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_pre]:mb-4 [&_pre]:overflow-auto [&_pre]:rounded-[1rem] [&_pre]:bg-white [&_pre]:p-4 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc" dangerouslySetInnerHTML={{ __html: preview || "<p>Preview will appear here...</p>" }} />
-        <div className="mt-6"><TextAreaField id="html-output" label="Generated HTML" value={html} readOnly rows={7} placeholder="Generated HTML will appear here..." /></div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]"><div role="status" aria-live="polite"><InfoBox className="leading-normal">{message}</InfoBox></div><ActionButton onClick={copyMarkdown} variant="secondary">Copy MD</ActionButton><ActionButton onClick={copyHtml}>Copy HTML</ActionButton></div>
+        <div data-mds-theme="light" className="mt-6 bg-transparent">
+          <Tabs
+            label="Output view"
+            tabs={[
+              {
+                id: "preview",
+                label: "Preview",
+                panel: (
+                  <div role="region" aria-label="Rendered Markdown preview" className="min-h-[30rem] overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-5 py-4 text-sm leading-7 text-[var(--ink-800)] [&_a]:font-semibold [&_a]:text-[var(--accent-rust)] [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--accent-rust)]/45 [&_blockquote]:pl-4 [&_blockquote]:text-[var(--ink-700)] [&_code]:rounded-md [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_hr]:my-5 [&_hr]:border-[var(--ink-900)]/10 [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_pre]:mb-4 [&_pre]:overflow-auto [&_pre]:rounded-[1rem] [&_pre]:bg-white [&_pre]:p-4 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc" dangerouslySetInnerHTML={{ __html: preview || "<p>Preview will appear here...</p>" }} />
+                ),
+              },
+              {
+                id: "html",
+                label: "Generated HTML",
+                panelTabStop: false,
+                panel: <TextAreaField id="html-output" label="Generated HTML" value={html} readOnly rows={7} placeholder="Generated HTML will appear here..." />,
+              },
+            ]}
+          />
+          <div className="mt-5 grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div role="status"><InfoBox className="leading-normal">{message}</InfoBox></div>
+            <DropdownMenu
+              label="Copy"
+              items={[
+                { id: "markdown", label: "Copy Markdown", onSelect: copyMarkdown },
+                { id: "html", label: "Copy HTML", onSelect: copyHtml },
+              ]}
+            />
+          </div>
+        </div>
       </ToolPanel>
     </>
   )

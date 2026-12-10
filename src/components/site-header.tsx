@@ -9,6 +9,7 @@ import { TextSizeControl } from "@/components/text-size-control"
 import { GridIcon, KeyboardIcon, SearchIcon, StarIcon } from "@/components/icons"
 import { openShortcutsDialog } from "@/components/keyboard-shortcuts-dialog"
 import { showToast } from "@/components/toast"
+import { Tooltip } from "@/components/ui/tooltip"
 import { useToolPreferences } from "@/lib/user-preferences"
 import { tools } from "@/lib/tools"
 
@@ -124,15 +125,22 @@ export function SiteHeader() {
 
             <TextSizeControl />
 
-            <button
-              type="button"
-              onClick={openShortcutsDialog}
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts (?)"
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ink-900)]/10 bg-white text-[var(--ink-700)] shadow-xs transition hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 hover:text-[var(--ink-900)]"
-            >
-              <KeyboardIcon className="h-4 w-4" />
-            </button>
+            <span data-mds-theme="light" className="hidden bg-transparent sm:inline-flex">
+              <Tooltip
+                text="Shortcut key: ?"
+                renderTrigger={(descriptionId) => (
+                  <button
+                    type="button"
+                    onClick={openShortcutsDialog}
+                    aria-label="Keyboard shortcuts"
+                    aria-describedby={descriptionId}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ink-900)]/10 bg-white text-[var(--ink-700)] shadow-xs transition hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 hover:text-[var(--ink-900)]"
+                  >
+                    <KeyboardIcon className="h-4 w-4" />
+                  </button>
+                )}
+              />
+            </span>
 
             {compact ? (
               <Link
