@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 9 · Tool interaction pattern pilots |
-| Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 multi-step pilot complete. Awaiting approval for wider adoption or Phase 10 page templates. |
+| Last completed batch | Phase 10, batch 1 · Tool page template |
+| Current gate | Phase 10 tool page template pilot complete. Awaiting approval for the next template batch. |
 | Completed phases | Phase 0 audit through Phase 9 tool interaction pattern pilots |
-| Pending phases | Phases 10–19 |
+| Pending phases | Remaining Phase 10 template batches and Phases 11–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-034](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Percentage Calculator uses the first Phase 10 page template. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-035](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -275,6 +275,19 @@ Image to PDF uses the [shared multi-step workspace](TOOL_PATTERNS.md#multi-step-
 | Accessibility and responsive behavior | Axe passed on the loaded workspace in Chromium. Verified file-picker validation, focus after removal, keyboard preview and focus return, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser PDF preview and manual screen-reader checks remain pending. |
 | Offline | The cached production app imported an 8-by-4-pixel PNG and exported an 8-by-4-point PDF without a network connection. |
 
+### Phase 10, batch 1
+
+Percentage Calculator uses the [shared tool page template](PAGE_TEMPLATES.md#tool-page-pilot). The route still provides the calculator, metadata, structured data, and supporting content.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route, metadata, and static content | Preserved the calculator URL, all 12 metadata and structured data entries, all 21 heading texts, and all 65 sitemap URLs. |
+| Production browser suite | All 27 tests passed across the initial run and a serial rerun. Two tests on QR Code Generator and Regex Tester timed out in the parallel run and passed on retry. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Accessibility and responsive behavior | Axe passed on the full calculator page content in Chromium after the guide and disclaimer contrast correction. Verified skip-link focus, heading order, related links, keyboard controls, FAQ disclosure, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | The cached page displayed the template and calculated 20 percent of 200 as 40 without a network connection. |
+
 ## Resume here
 
-Review the [multi-step pilot](TOOL_PATTERNS.md#multi-step-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, start the first Phase 10 page-template batch with real application content or apply an approved pattern more broadly.
+Review the [tool page template](PAGE_TEMPLATES.md#tool-page-pilot) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the next template against existing content, starting with About for the content-page template.

@@ -94,3 +94,46 @@ test("calculator reflows, keeps its keyboard order, and exposes its live result"
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
 })
+
+test("the tool page template orders landmarks, calculator, and supporting content", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("webtools_text_size", "xlarge"))
+  await page.goto("/percentage-calculator")
+  const main = page.getByRole("main")
+  await expect(main).toHaveCount(1)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Percentage Calculator")
+  const breadcrumbs = main.getByRole("navigation", { name: "Breadcrumbs" })
+  await expect(breadcrumbs.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/")
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText("Percentage Calculator")
+
+  const skipLink = page.getByRole("link", { name: "Skip to main content", exact: true })
+  await skipLink.press("Enter")
+  await expect(page.locator("#main-content")).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(breadcrumbs.getByRole("link", { name: "Home", exact: true })).toBeFocused()
+
+  const workspace = main.getByRole("region", { name: "Percentage Calculator workspace" })
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  expect(await related.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+    .toEqual(["/scientific-calculator", "/loan-calculator", "/unit-converter"])
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "Calculation", "Percent Of", "Common Uses", "Related Calculators", "How to Use the Percentage Calculator",
+    "What Is a Percentage Calculator?", "How the Calculator Works", "Percentage Formulas Used", "Example Calculations",
+    "Understanding the Results", "Common Percentage Calculations", "Benefits, Limits, Tips and Common Mistakes",
+    "Percentage Terms", "References", "Educational Disclaimer", "Frequently Asked Questions",
+  ])
+  await expect(main.getByRole("heading", { level: 3, name: "Common Mistakes", exact: true })).toBeVisible()
+  await expect(workspace.getByRole("status")).toContainText("15 percent of 200 is 30.")
+
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+  }
+  const firstQuestion = main.getByText("What is a percentage?", { exact: true })
+  await firstQuestion.press("Enter")
+  await expect(main.getByText(/^A percentage is a ratio expressed per 100\./)).toBeVisible()
+  const checks = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})

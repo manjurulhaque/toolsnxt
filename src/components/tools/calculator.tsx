@@ -2,8 +2,7 @@ import type { ReactNode } from "react"
 import { Stack } from "@/components/layout/layout-primitives"
 import { ToolResult, ToolWorkspace } from "@/components/tools/workspace"
 
-export function CalculatorWorkspace({ header, settings, title, result, examples }: {
-  header: ReactNode
+export function CalculatorWorkspace({ settings, title, result, examples }: {
   settings: ReactNode
   title: string
   result: {
@@ -15,7 +14,7 @@ export function CalculatorWorkspace({ header, settings, title, result, examples 
   examples?: ReactNode
 }) {
   return (
-    <ToolWorkspace header={header} settings={settings}>
+    <ToolWorkspace settings={settings}>
       <Stack>
         <ToolResult title={title}>
           <Stack>

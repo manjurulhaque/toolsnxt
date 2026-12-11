@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
+import { CalculatorIcon } from "@/components/icons"
 import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { PercentageTool } from "./percentage-tool"
 
 const pagePath = "/percentage-calculator"
@@ -224,88 +227,21 @@ export default function PercentageCalculatorPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section id="percentage-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
-          <PercentageTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Percentage Calculator"
+        category="Math tool"
+        icon={<CalculatorIcon />}
+        description="Calculate percentages, percent change, ratios, and price-style increases or decreases. Use it for classwork, discounts, tips, tax checks, business comparisons, and quick data analysis without moving the calculator below the page guide."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<PercentageTool />}
+        workspaceId="percentage-workspace"
+        relatedTools={(
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a Percentage Calculator?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A percentage calculator turns percent problems into quick arithmetic. Percentages
-                represent ratios out of 100, so they are useful for comparing values with different
-                sizes, such as exam scores, discounts, tax rates, business changes, and data trends.
-              </p>
-              <p>
-                Students, teachers, shoppers, analysts, business owners, and finance teams can use
-                this online percent calculator to find a percentage of a number, calculate
-                percentage change, compare a part with a whole, or apply an increase or decrease.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
+            <RelatedTools toolId="percentage-calculator" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Calculator Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Percent Of", "Finds a percent of a value, such as 15% of 200."],
-                ["Percent Change", "Compares a starting value and ending value using the starting value as the reference."],
-                ["What Percent", "Converts a part-to-whole ratio into a percentage."],
-                ["Increase / Decrease", "Adds or subtracts a percent of the base value to calculate a final value."],
-                ["Difference", "Shows the absolute amount associated with the selected calculation."],
-                ["Multiplier", "Shows the decimal factor, such as 0.15, 1.10, or 0.90."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Formulas" title="Percentage Formulas Used" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Percentage of a Number", "Result = (Percent / 100) x Value"],
-                ["What Percent Is X of Y?", "Percentage = (Part / Whole) x 100"],
-                ["Percent Change", "Percent change = ((New - Old) / |Old|) x 100"],
-                ["Percentage Increase", "Final value = Base + Base x Percent / 100"],
-                ["Percentage Decrease", "Final value = Base - Base x Percent / 100"],
-                ["Multiplier", "Increase multiplier = 1 + p / 100; decrease multiplier = 1 - p / 100"],
-              ].map(([label, formula]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{formula}</span>
-                </InfoBox>
-              ))}
-            </div>
-            <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
-              The page does not implement a separate reverse percentage calculator or a
-              midpoint-based percentage difference calculator, so those formulas are not used here.
-            </p>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Example Calculations" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">20% of 250</strong>
-                Percent / 100 x value = 20 / 100 x 250 = 50.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">$80 to $100</strong>
-                Percent change = (100 - 80) / |80| x 100 = 25% increase.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">500 decreased by 15%</strong>
-                Final value = 500 - 500 x 15 / 100 = 425.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
+        )}
+        instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Percentage Calculator" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
@@ -316,89 +252,8 @@ export default function PercentageCalculatorPage() {
               <li>Repeat with different values to compare scenarios.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Results" title="Understanding the Results" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Calculated result", "The main answer for the selected mode, such as a value or percentage."],
-                ["Difference", "For percent change, this is ending minus starting value. For percent-of and adjustment modes, it is the calculated amount."],
-                ["Multiplier", "The decimal factor used for comparison or adjustment."],
-                ["Formula", "A compact reminder of the exact formula branch used by the calculator."],
-                ["Percent change", "A positive value means an increase; a negative value means a decrease."],
-                ["Invalid zero reference", "Percent change and part-as-percent return -- when the required reference value is zero."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practice" title="Common Percentage Calculations" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Discounts", "Decrease a price by the discount percent to estimate a sale price."],
-                ["Sales tax", "Increase a subtotal by the tax rate to estimate a total."],
-                ["Tips", "Find a percent of the bill amount."],
-                ["Exam scores", "Use part-as-percent to compare points earned with total points."],
-                ["Profit and margins", "Compare costs, sales, and changes as percentages."],
-                ["Population growth", "Use percent change to compare old and new population values."],
-                ["Inflation and salary changes", "Use percent change to compare values over time."],
-                ["Statistics and data analysis", "Use percentages to describe proportions and relative changes."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Benefits, Limits, Tips and Common Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Performs quick percentage calculations online.</li>
-                  <li>Reduces arithmetic errors and saves time.</li>
-                  <li>Supports education, business, finance, and everyday comparisons.</li>
-                  <li>Makes value changes easier to compare across different sizes.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Results depend on accurate inputs.</li>
-                  <li>Displayed numbers may be rounded.</li>
-                  <li>Financial and statistical decisions may require more context.</li>
-                  <li>Results are mathematical calculations only.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Accurate Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Double-check the values you enter.</li>
-                  <li>Select the correct calculation type before comparing results.</li>
-                  <li>Check decimal placement when typing percentages.</li>
-                  <li>Know whether a value is a percent or an absolute number.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Confusing percentages with percentage points.</li>
-                  <li>Typing 0.15 when the calculator expects 15 for 15%.</li>
-                  <li>Reversing starting and ending values in percent change.</li>
-                  <li>Using percent change when a part-as-percent ratio is intended.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        )}
+        faq={(
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
@@ -415,67 +270,221 @@ export default function PercentageCalculatorPage() {
               ))}
             </div>
           </ToolPanel>
+        )}
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a Percentage Calculator?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              A percentage calculator turns percent problems into quick arithmetic. Percentages
+              represent ratios out of 100, so they are useful for comparing values with different
+              sizes, such as exam scores, discounts, tax rates, business changes, and data trends.
+            </p>
+            <p>
+              Students, teachers, shoppers, analysts, business owners, and finance teams can use
+              this online percent calculator to find a percentage of a number, calculate
+              percentage change, compare a part with a whole, or apply an increase or decrease.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
-            <RelatedTools toolId="percentage-calculator" />
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Calculator Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Percent Of", "Finds a percent of a value, such as 15% of 200."],
+              ["Percent Change", "Compares a starting value and ending value using the starting value as the reference."],
+              ["What Percent", "Converts a part-to-whole ratio into a percentage."],
+              ["Increase / Decrease", "Adds or subtracts a percent of the base value to calculate a final value."],
+              ["Difference", "Shows the absolute amount associated with the selected calculation."],
+              ["Multiplier", "Shows the decimal factor, such as 0.15, 1.10, or 0.90."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Percentage Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Percentage", "A ratio expressed per 100."],
-                ["Percent", "The word used with the % symbol; percent means per hundred."],
-                ["Percentage Point", "An absolute difference between two percentages."],
-                ["Percentage Increase", "A rise measured relative to the original value."],
-                ["Percentage Decrease", "A fall measured relative to the original value."],
-                ["Percentage Difference", "A comparison of two values often defined with an average denominator; not a separate mode here."],
-                ["Ratio", "A comparison of two quantities by division."],
-                ["Decimal", "A base-10 number such as 0.25, equivalent to 25%."],
-                ["Fraction", "A number written as one quantity over another, such as 25/100."],
-                ["Absolute Change", "The direct difference between two values."],
-                ["Relative Change", "A change divided by a reference value, often expressed as a percentage."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Formulas" title="Percentage Formulas Used" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Percentage of a Number", "Result = (Percent / 100) x Value"],
+              ["What Percent Is X of Y?", "Percentage = (Part / Whole) x 100"],
+              ["Percent Change", "Percent change = ((New - Old) / |Old|) x 100"],
+              ["Percentage Increase", "Final value = Base + Base x Percent / 100"],
+              ["Percentage Decrease", "Final value = Base - Base x Percent / 100"],
+              ["Multiplier", "Increase multiplier = 1 + p / 100; decrease multiplier = 1 - p / 100"],
+            ].map(([label, formula]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{formula}</span>
+              </InfoBox>
+            ))}
+          </div>
+          <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+            The page does not implement a separate reverse percentage calculator or a
+            midpoint-based percentage difference calculator, so those formulas are not used here.
+          </p>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents"
-                >
-                  OpenStax via Mathematics LibreTexts. Prealgebra 2e, Chapter 6: Percents.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents/6.03%3A_Solve_General_Applications_of_Percent"
-                >
-                  OpenStax via Mathematics LibreTexts. Solve General Applications of Percent.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values"
-                >
-                  National Institute of Standards and Technology. Guide to the SI, Chapter 7.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Example Calculations" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">20% of 250</strong>
+              Percent / 100 x value = 20 / 100 x 250 = 50.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">$80 to $100</strong>
+              Percent change = (100 - 80) / |80| x 100 = 25% increase.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">500 decreased by 15%</strong>
+              Final value = 500 - 500 x 15 / 100 = 425.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Results" title="Understanding the Results" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Calculated result", "The main answer for the selected mode, such as a value or percentage."],
+              ["Difference", "For percent change, this is ending minus starting value. For percent-of and adjustment modes, it is the calculated amount."],
+              ["Multiplier", "The decimal factor used for comparison or adjustment."],
+              ["Formula", "A compact reminder of the exact formula branch used by the calculator."],
+              ["Percent change", "A positive value means an increase; a negative value means a decrease."],
+              ["Invalid zero reference", "Percent change and part-as-percent return -- when the required reference value is zero."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practice" title="Common Percentage Calculations" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Discounts", "Decrease a price by the discount percent to estimate a sale price."],
+              ["Sales tax", "Increase a subtotal by the tax rate to estimate a total."],
+              ["Tips", "Find a percent of the bill amount."],
+              ["Exam scores", "Use part-as-percent to compare points earned with total points."],
+              ["Profit and margins", "Compare costs, sales, and changes as percentages."],
+              ["Population growth", "Use percent change to compare old and new population values."],
+              ["Inflation and salary changes", "Use percent change to compare values over time."],
+              ["Statistics and data analysis", "Use percentages to describe proportions and relative changes."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Benefits, Limits, Tips and Common Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Performs quick percentage calculations online.</li>
+                <li>Reduces arithmetic errors and saves time.</li>
+                <li>Supports education, business, finance, and everyday comparisons.</li>
+                <li>Makes value changes easier to compare across different sizes.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Results depend on accurate inputs.</li>
+                <li>Displayed numbers may be rounded.</li>
+                <li>Financial and statistical decisions may require more context.</li>
+                <li>Results are mathematical calculations only.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Double-check the values you enter.</li>
+                <li>Select the correct calculation type before comparing results.</li>
+                <li>Check decimal placement when typing percentages.</li>
+                <li>Know whether a value is a percent or an absolute number.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Confusing percentages with percentage points.</li>
+                <li>Typing 0.15 when the calculator expects 15 for 15%.</li>
+                <li>Reversing starting and ending values in percent change.</li>
+                <li>Using percent change when a part-as-percent ratio is intended.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Percentage Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            {[
+              ["Percentage", "A ratio expressed per 100."],
+              ["Percent", "The word used with the % symbol; percent means per hundred."],
+              ["Percentage Point", "An absolute difference between two percentages."],
+              ["Percentage Increase", "A rise measured relative to the original value."],
+              ["Percentage Decrease", "A fall measured relative to the original value."],
+              ["Percentage Difference", "A comparison of two values often defined with an average denominator; not a separate mode here."],
+              ["Ratio", "A comparison of two quantities by division."],
+              ["Decimal", "A base-10 number such as 0.25, equivalent to 25%."],
+              ["Fraction", "A number written as one quantity over another, such as 25/100."],
+              ["Absolute Change", "The direct difference between two values."],
+              ["Relative Change", "A change divided by a reference value, often expressed as a percentage."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents"
+              >
+                OpenStax via Mathematics LibreTexts. Prealgebra 2e, Chapter 6: Percents.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents/6.03%3A_Solve_General_Applications_of_Percent"
+              >
+                OpenStax via Mathematics LibreTexts. Solve General Applications of Percent.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values"
+              >
+                National Institute of Standards and Technology. Guide to the SI, Chapter 7.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This percentage calculator provides mathematical estimates based on user inputs. The
             results are for educational and informational purposes only. Verify critical
@@ -483,8 +492,7 @@ export default function PercentageCalculatorPage() {
             accounting, statistical, or other professional advice.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

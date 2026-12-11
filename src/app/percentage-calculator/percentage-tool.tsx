@@ -1,13 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Grid, Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
+import { Grid } from "@/components/layout/layout-primitives"
 import { CalculatorWorkspace } from "@/components/tools/calculator"
 import { ToolNumberField } from "@/components/tools/number-field"
-import { ToolActions, ToolHeader, ToolSettings } from "@/components/tools/workspace"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/surface"
 
 type Mode = "of" | "change" | "ratio" | "adjust"
 type AdjustDirection = "increase" | "decrease"
@@ -80,17 +78,6 @@ export function PercentageTool() {
 
   return (
     <CalculatorWorkspace
-      header={
-        <Stack gap={2}>
-          <SiteBreadcrumbs section="Math tool" title="Percentage Calculator" />
-          <ToolHeader
-            eyebrow="Math tool"
-            title="Percentage Calculator"
-            description="Calculate percentages, percent change, ratios, and price-style increases or decreases. Use it for classwork, discounts, tips, tax checks, business comparisons, and quick data analysis without moving the calculator below the page guide."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-        </Stack>
-      }
       settings={
         <ToolSettings title="Calculation">
           <ToolActions role="group" aria-label="Calculation mode" gap={2}>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 10, batch 1
+
+- Added a server-rendered tool page template and adopted it on Percentage Calculator. It places the workspace before related links, instructions, reference content, and FAQ, with one page H1 and one primary main landmark.
+
 ### Phase 9, multi-step pilot
 
 - Added a reusable multi-step workspace and adopted it on Image to PDF. The ordered stages cover selecting and arranging images, configuring the PDF, and previewing or downloading the output.

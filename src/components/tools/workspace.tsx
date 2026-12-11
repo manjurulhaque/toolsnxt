@@ -11,7 +11,7 @@ export function ToolHeader({
 }: {
   title: string
   description?: string
-  eyebrow?: string
+  eyebrow?: ReactNode
   actions?: ReactNode
 }) {
   return (
@@ -32,7 +32,7 @@ export function ToolWorkspace({
   children,
   className,
 }: {
-  header: ReactNode
+  header?: ReactNode
   settings?: ReactNode
   children: ReactNode
   className?: string

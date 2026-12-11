@@ -13,6 +13,7 @@ export interface EducationalDisclaimerCardProps {
   type?: "educational" | "medical" | "financial" | "security" | "technical"
   eyebrow?: string
   title?: string
+  headingLevel?: 2 | 3
   badge?: string
   children: ReactNode
   className?: string
@@ -22,6 +23,7 @@ export function EducationalDisclaimerCard({
   type = "educational",
   eyebrow,
   title,
+  headingLevel = 3,
   badge,
   children,
   className = "",
@@ -63,6 +65,7 @@ export function EducationalDisclaimerCard({
   const displayTitle = title ?? config.defaultTitle
   const displayBadge = badge ?? config.defaultBadge
   const IconComponent = config.icon
+  const Heading = headingLevel === 2 ? "h2" : "h3"
 
   return (
     <div
@@ -77,9 +80,9 @@ export function EducationalDisclaimerCard({
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
               {displayEyebrow}
             </p>
-            <h3 className="text-lg font-bold text-[var(--ink-900)] sm:text-xl">
+            <Heading className="text-lg font-bold text-[var(--ink-900)] sm:text-xl">
               {displayTitle}
-            </h3>
+            </Heading>
           </div>
         </div>
 
