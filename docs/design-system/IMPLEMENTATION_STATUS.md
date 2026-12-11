@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 7 · Registry and discovery |
+| Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Awaiting explicit approval for Phase 8 · Shared tool components |
-| Completed phases | Phase 0 audit through Phase 7 registry and discovery |
-| Pending phases | Phases 8–19 |
+| Current gate | Awaiting explicit approval for Phase 9 · Tool interaction patterns |
+| Completed phases | Phase 0 audit through Phase 8 shared tool components |
+| Pending phases | Phases 9–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, overlays and navigation, Alert, Toast, Progress, and Skeleton. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, and shared tool workspace, action, state, and file controls. |
 | Migrated pages | The shared shell and homepage discovery use MDS components. Four existing tool pages use registry-backed related links. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
-| Architecture decisions | See [MDS-001 through MDS-023](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-024](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -143,6 +143,18 @@ The directory uses shared `CategoryCard`, `ToolGrid`, and `ToolCard` components.
 | Registry and SEO parity | All 58 entries, 15 category positions, and 68 prerendered SEO documents matched the Phase 6 baseline. Sitemap entries and service-worker paths matched. Verified the featured link order and all four migrated related-link sections in production. |
 | Offline | The production service worker served a cached registry route without network connectivity. The offline directory returned its existing 12 links. |
 
+### Phase 8
+
+Implemented the [shared workspace and file contracts](COMPONENT_SPECIFICATION.md#shared-tool-and-file-components) and exercised them in the development-only Storybook. Production tool migration is reserved for the interaction pattern phases.
+
+| Check | Result |
+| --- | --- |
+| Build, types, and lint | Passed. Next.js generated all 266 static outputs. |
+| Automated tests | All 25 unit tests and 14 Storybook Playwright tests passed, including the four existing Windows Chromium screenshot baselines. |
+| Workspace interaction | Verified native keyboard file selection and reset, dropped files, stable identity for repeated filenames, removing a file and returning focus, validation recovery, advanced settings, cancellation, and progress in both modes. |
+| Result actions | Verified copy success and failure, repeated activation during a pending copy, matching downloaded bytes, and download error feedback. The production QR Code Generator still downloaded matching SVG and announced success. |
+| Accessibility and deployment | Axe passed on both new stories in light and dark themes. Checked stacked and side-by-side workspace bounds at 320px and 1280px. Four Storybook paths returned 404 in production. Manual assistive-technology and cross-browser checks remain pending. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md) and the Phase 8 gate in the [migration plan](MIGRATION_PLAN.md). After approval, inventory the shared workspace, field, action, and result components before adopting shared tool patterns.
+Read [Decisions](DECISIONS.md) and the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture a baseline for the first representative tool before adopting its shared interaction pattern.

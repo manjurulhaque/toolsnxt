@@ -1,0 +1,81 @@
+"use client"
+
+import { useRef, useState, type ComponentProps } from "react"
+import { CopyIcon, DownloadIcon, RotateCcwIcon } from "@/components/icons"
+import { showToast } from "@/components/toast"
+import { Button } from "@/components/ui/button"
+import { copyToClipboard, requestBlobDownload } from "@/lib/browser-actions"
+
+type ActionProps = Omit<ComponentProps<typeof Button>, "type" | "icon" | "loading" | "onClick" | "children"> & {
+  label?: string
+}
+
+export function CopyButton({
+  value,
+  label = "Copy",
+  successMessage,
+  disabled,
+  ...props
+}: ActionProps & { value: string; successMessage?: string }) {
+  const pending = useRef(false)
+  const [copying, setCopying] = useState(false)
+  const ariaDisabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
+
+  async function handleCopy() {
+    if (pending.current || ariaDisabled || disabled || !value) return
+    pending.current = true
+    setCopying(true)
+    try {
+      await copyToClipboard(value, successMessage)
+    } finally {
+      pending.current = false
+      setCopying(false)
+    }
+  }
+
+  return (
+    <Button
+      variant="secondary"
+      {...props}
+      type="button"
+      disabled={disabled || !value}
+      aria-disabled={copying || props["aria-disabled"]}
+      aria-busy={copying || props["aria-busy"]}
+      icon={copying ? <span className="block size-4 rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin" /> : <CopyIcon />}
+      onClick={handleCopy}
+    >
+      {label}
+    </Button>
+  )
+}
+
+type DownloadFile = { blob: Blob; name: string }
+
+export function DownloadButton({
+  file,
+  label = "Download",
+  disabled,
+  ...props
+}: ActionProps & { file: DownloadFile | null }) {
+  function handleDownload() {
+    if (!file || disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true") return
+    try {
+      requestBlobDownload(file.blob, file.name)
+    } catch {
+      showToast("Could not start the download.", "error")
+    }
+  }
+
+  return (
+    <Button variant="secondary" {...props} type="button" icon={<DownloadIcon />} disabled={disabled || !file} onClick={handleDownload}>
+      {label}
+    </Button>
+  )
+}
+
+export function ResetButton({ label = "Reset", type = "reset", ...props }: ActionProps & {
+  type?: "reset" | "button"
+  onClick?: ComponentProps<typeof Button>["onClick"]
+}) {
+  return <Button variant="secondary" {...props} type={type} icon={<RotateCcwIcon />}>{label}</Button>
+}

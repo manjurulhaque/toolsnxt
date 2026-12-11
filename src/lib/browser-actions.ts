@@ -11,13 +11,21 @@ export async function copyToClipboard(value: string, feedbackMessage = "Copied t
   }
 }
 
-export function downloadBlob(blob: Blob, fileName: string) {
+export function requestBlobDownload(blob: Blob, fileName: string) {
   const downloadUrl = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = downloadUrl
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(downloadUrl)
+  try {
+    const link = document.createElement("a")
+    link.href = downloadUrl
+    link.download = fileName
+    link.click()
+  } finally {
+    // Give the browser time to consume the object URL after the click.
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
+  }
+}
+
+export function downloadBlob(blob: Blob, fileName: string) {
+  requestBlobDownload(blob, fileName)
   showToast(`Downloaded ${fileName}`, "success")
 }
 

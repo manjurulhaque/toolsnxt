@@ -82,6 +82,18 @@ The keyboard-shortcut help and text-size settings exercise overlays in the heade
 
 Batch Image Compressor uses inline alerts and both progress modes. PDF Page Organizer keeps file and export errors inline and places a skeleton inside the existing square thumbnail frame. See [MDN's live region guidance](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions) and the [native progress element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress).
 
+## Shared tool and file components
+
+| Component | Contract |
+| --- | --- |
+| [ToolHeader and ToolWorkspace](../../src/components/tools/workspace.tsx) | The header supplies the tool's page heading and optional descriptive text and actions. The workspace stacks settings before results on mobile and places them side by side on desktop when both are present. |
+| [ToolSettings, ToolActions, ToolResult, and AdvancedSettings](../../src/components/tools/workspace.tsx) | Settings and results have named regions. Action rows wrap. Advanced settings use a native disclosure. Pass live feedback through the result's `status` slot so announcements remain outside the busy result body. |
+| [CopyButton, DownloadButton, and ResetButton](../../src/components/tools/actions.tsx) | Copy uses the shared clipboard helper and guards repeated activation while keeping focus. Download accepts an already prepared Blob and filename and reports errors starting the browser download. Reset uses native form reset by default. Controlled forms reset their state in the form's `onReset` handler. |
+| [LoadingState, EmptyState, ErrorState, and ProcessingIndicator](../../src/components/tools/states.tsx) | Supply task-specific text and recovery actions. Loading can reserve content dimensions with a skeleton. Processing uses native determinate or indeterminate progress. Change the processing label at meaningful stages. Error announcements can be disabled when another region already announces the failure. |
+| [FilePicker and FileList](../../src/components/tools/files.tsx) | The picker supports native keyboard selection and drag-and-drop, with change callbacks returning ordered files. Single mode passes the first file on drop. The picker clears its native value after selection so the same file can be chosen again. Treat `accept` as a picker hint and validate types, sizes, and content in the tool. Keep the file list mounted for focus return after removal, and give each entry a stable ID even when filenames repeat. |
+
+See the [Tool workspaces stories](../../.storybook/stories/tool-workspaces.stories.tsx) for interactive file selection, cancellation, reset, and result actions. Tool code owns processing, validation, state, and resource lifetime.
+
 ## Adoption order
 
-Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phases 7 and 8 adopt discovery, tool, and file composites. Split each Phase 4 group into its approved batch and check existing consumers before replacing shared behavior. [Migration plan](MIGRATION_PLAN.md).
+Phase 3 establishes layout primitives. Phase 4 starts with actions and fields, then cards, badges, separators and selection controls, followed by overlays, and finally feedback. Phase 5 documents actual variants. Phase 7 adopts discovery composites. Phase 8 validates tool and file composites in isolation before Phase 9 begins tool-pattern migration. [Migration plan](MIGRATION_PLAN.md).

@@ -18,6 +18,7 @@ Open `http://127.0.0.1:6006`. The server binds to loopback. The Accessibility pa
 | Selection | Checkbox, switch, radio group, select, editable combobox, and slider behavior |
 | Overlays and navigation | Accordion, tooltip, popover, dialog, dropdown menu, tabs, and focus return |
 | Feedback | Alert tones, toast lifecycle, determinate and indeterminate progress, and placeholders |
+| Tool workspaces | Workspace slots, keyboard file selection and drop, advanced settings, validation, cancellation, reset, clipboard outcomes, and file downloads |
 
 ## Run the checks
 

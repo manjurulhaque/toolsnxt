@@ -27,6 +27,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-021 | Use a single responsive primary navigation and keep route-owned main landmarks. | The skip link targets the content wrapper before the route landmark. Tool and legal layouts share a visual breadcrumb while continuing to own their existing structured data. PWA notices and toasts share one notification stack. |
 | MDS-022 | Extend the existing registry and preserve tool hrefs as preference keys. | Slugs supply stable IDs and canonical paths. Definition order drives listings and offline entries. Category order and featured order match the existing homepage. The published list feeds both search surfaces, the sitemap, and offline precaching. |
 | MDS-023 | Resolve related-tool destinations by registry ID and keep editorial copy with the consuming page. | Four existing tool pages use the shared component and retain their link order, labels, and descriptions. Route modules still own rendered SEO metadata and structured data. |
+| MDS-024 | Compose tool workspaces and keep workflow state with the calling tool. | Shared settings, actions, status, and result slots work with native controls. The tool validates file selection and owns processing, cancellation, and reset behavior. Phase 8 verifies these contracts in local Storybook before page migration. |
 
 ## Decisions pending their phase
 

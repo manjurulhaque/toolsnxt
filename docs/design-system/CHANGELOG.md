@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 8
+
+- Added shared tool workspace, settings, action, result, feedback, and file-selection components.
+- Added independent Storybook and Playwright coverage for validation, keyboard file selection, cancellation, reset, copy, and download.
+
 ### Phase 7
 
 - Extended the registry with typed tool identities, category configuration, interaction patterns, aliases, publication status, featured order, and offline eligibility.
