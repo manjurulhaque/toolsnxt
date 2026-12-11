@@ -329,7 +329,7 @@ export default function ImageResizerPage() {
         }}
       />
       <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:py-12">
+        <section id="image-editor-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
           <ImageResizerTool />
         </section>
 

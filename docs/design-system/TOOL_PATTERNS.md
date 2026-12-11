@@ -118,3 +118,18 @@ JSON Formatter opens a sample in two-space mode with sorting off. Edits update v
 [CodeEditorWorkspace](../../src/components/tools/code-editor.tsx) reuses the shared text editors, focus dialogs, and metrics. It styles both editors as code and associates parser errors with the input. JSON Formatter retains the parser, sort, serialization, and counting rules. Inline copy feedback reflects the clipboard outcome. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/json-formatter.spec.ts) exercise the baseline, validation relationships, keyboard focus, and clipboard failure and retry.
+
+## Image-editor pilot
+
+Image Resizer accepts multiple local images. Exact dimensions support fit, crop, and stretch. Percentage mode scales each source independently. The settings retain their existing aspect-ratio behavior, format options, quality rules, and scaling algorithms.
+
+| Case | Baseline |
+| --- | --- |
+| Selection | Non-image files produce guidance. Selected images appear in a source gallery and can be removed or cleared before resizing. |
+| Fit and crop | An 8×4 red fixture fitted into an 8×8 canvas leaves white padding. Cropping produces an 8×8 output with red extending to its corners. |
+| Scale and export | A 50% scale yields 4×2 images. Individual downloads preserve format and dimensions. ZIP packages the batch under the selected archive name. |
+| Comparison | Each result can open a side-by-side, slider, or peek view. Escape closes the comparison. |
+
+[ImageEditorWorkspace and ImageEditorGallery](../../src/components/tools/image-editor.tsx) compose the settings and galleries. The pilot uses the shared file picker, numeric controls, progress indicator, and native comparison dialog. Canvas drawing, image encoding, URL cleanup, and ZIP packaging stay with the route. Cancel stops the batch between images and preserves completed output. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/image-resizer.spec.ts) generate source PNGs in memory, inspect exported pixel data and ZIP entries, and verify cancellation and comparison focus.

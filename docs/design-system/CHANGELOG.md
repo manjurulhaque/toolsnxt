@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, image-editor pilot
+
+- Added reusable image settings and gallery layouts and adopted them on Image Resizer.
+- Adopted native comparison-dialog focus and browser progress semantics. Verified resized pixels and ZIP contents before and after migration.
+
 ### Phase 9, code-editor pilot
 
 - Added a shared code-editor workspace using the existing native text editors and focus dialogs. Adopted it on JSON Formatter.

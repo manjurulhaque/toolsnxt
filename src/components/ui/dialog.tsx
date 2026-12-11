@@ -9,9 +9,11 @@ type DialogProps = {
   onClose: () => void
   closeOnBackdrop?: boolean
   theme?: "light" | "dark" | "system"
+  className?: string
+  contentClassName?: string
 }
 
-export function Dialog({ labelledBy, describedBy, children, onClose, closeOnBackdrop = false, theme }: DialogProps) {
+export function Dialog({ labelledBy, describedBy, children, onClose, closeOnBackdrop = false, theme, className = "", contentClassName = "" }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const backdropPress = useRef(false)
 
@@ -35,7 +37,7 @@ export function Dialog({ labelledBy, describedBy, children, onClose, closeOnBack
       data-mds-theme={theme}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
-      className="mds-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-mds-dialog overflow-y-auto overscroll-contain rounded-mds-xl border border-mds-border bg-mds-surface text-mds-foreground shadow-mds-dialog backdrop:bg-mds-scrim/60"
+      className={`mds-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-mds-dialog overflow-y-auto overscroll-contain rounded-mds-xl border border-mds-border bg-mds-surface text-mds-foreground shadow-mds-dialog backdrop:bg-mds-scrim/60 ${className}`}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -51,7 +53,7 @@ export function Dialog({ labelledBy, describedBy, children, onClose, closeOnBack
         backdropPress.current = false
       }}
     >
-      <div className="p-mds-4 sm:p-mds-6">{children}</div>
+      <div className={`p-mds-4 sm:p-mds-6 ${contentClassName}`}>{children}</div>
     </dialog>
   )
 }

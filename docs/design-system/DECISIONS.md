@@ -34,6 +34,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-028 | Adopt the text-processing pattern on Case Converter first. | The workspace shares editable and read-only editors with native focus dialogs. The route retains its transformations and counts. Inline copy feedback uses the actual clipboard result. |
 | MDS-029 | Adopt the generator pattern on QR Code Generator first. | The shared workspace presents settings, previews, and result actions. Payload encoding and SVG serialization stay route-local. The preview scales through CSS and the download retains its generated dimensions. |
 | MDS-030 | Adopt the code-editor pattern on JSON Formatter first. | The workspace builds on native text editors and associates validation feedback with the source. Parsing, sorting, formatting, and statistics remain route-local. |
+| MDS-031 | Adopt the image-editor pattern on Image Resizer first. | The shared workspace composes settings and image galleries. The route owns canvas processing, formats, and batch export. Comparison uses the native dialog while retaining its existing views. |
 
 ## Decisions pending their phase
 
