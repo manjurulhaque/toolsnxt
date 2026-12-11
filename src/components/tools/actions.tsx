@@ -68,20 +68,35 @@ type DownloadFile = { blob: Blob; name: string }
 export function DownloadButton({
   file,
   label = "Download",
+  announce = true,
+  onEmpty,
+  onResult,
   disabled,
   ...props
-}: ActionProps & { file: DownloadFile | null }) {
+}: ActionProps & {
+  file: DownloadFile | null
+  announce?: boolean
+  onEmpty?: () => void
+  onResult?: (started: boolean) => void
+}) {
   function handleDownload() {
-    if (!file || disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true") return
+    if (disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true") return
+    if (!file) {
+      onEmpty?.()
+      return
+    }
     try {
       requestBlobDownload(file.blob, file.name)
     } catch {
-      showToast("Could not start the download.", "error")
+      if (announce) showToast("Could not start the download.", "error")
+      onResult?.(false)
+      return
     }
+    onResult?.(true)
   }
 
   return (
-    <Button variant="secondary" {...props} type="button" icon={<DownloadIcon />} disabled={disabled || !file} onClick={handleDownload}>
+    <Button variant="secondary" {...props} type="button" icon={<DownloadIcon />} disabled={disabled || (!file && !onEmpty)} onClick={handleDownload}>
       {label}
     </Button>
   )

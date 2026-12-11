@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, generator pilot
+
+- Added a shared generator workspace with settings, preview, result actions, and output details. Adopted it on QR Code Generator.
+- Preserved the QR encoder and SVG output. Made the preview scale on narrow screens and added accurate copy and download feedback.
+
 ### Phase 9, text-processing pilot
 
 - Added a shared workspace with editable source text, read-only output, counts, and native focus dialogs. Adopted it on Case Converter.

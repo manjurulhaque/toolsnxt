@@ -57,7 +57,9 @@ export default function QrCodeGeneratorPage() {
         }}
       />
       <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <QrCodeGeneratorTool />
+        <section id="qr-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
+          <QrCodeGeneratorTool />
+        </section>
         <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
           <FormattedContentGuide />
         </section>

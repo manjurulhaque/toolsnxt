@@ -88,3 +88,18 @@ Case Converter starts with a sample in Title Case. It converts as either the sou
 [TextProcessingWorkspace](../../src/components/tools/text-processing.tsx) composes an editable source, read-only output, counts, mode actions, and status feedback. The expanded editors reuse the native dialog and return focus to their triggers. Case Converter owns its text, selected mode, transformations, and counts. Copy feedback follows the clipboard result, including denied writes. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/case-converter.spec.ts) exercise the baseline, native modal focus, responsive layout, and clipboard failure and retry.
+
+## Generator pilot
+
+QR Code Generator starts with the site URL. Choosing a preset replaces the content, and editing content or appearance regenerates the preview immediately. Reload restores the original URL and appearance settings.
+
+| Case | Baseline |
+| --- | --- |
+| Content | URL, text, email, phone, and Wi-Fi presets produce editable payloads. |
+| Limits | A 232-byte UTF-8 payload is accepted. Empty content or a payload over 232 bytes clears the preview and source and shows guidance. |
+| Appearance | Quiet zone clamps to 0–10 modules and module size to 4–24 pixels using integer values. The foreground and background inputs change the SVG colors. |
+| Output | The SVG preview and read-only source represent the same QR code. Copy writes the source and download saves it as `qr-code.svg`. An independent decoder reads the downloaded image. |
+
+[GeneratorWorkspace](../../src/components/tools/generator.tsx) composes settings, preview, result actions, optional source details, and feedback. QR encoding, input constraints, and SVG serialization stay with the tool. The preview scales to the available width. The source and download retain the generated dimensions. Copy and download report failures beside their actions. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/qr-code-generator.spec.ts) exercise the baseline, decode the downloaded SVG, and verify responsive preview bounds and retry behavior.
