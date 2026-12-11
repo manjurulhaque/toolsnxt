@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, comparison pilot
+
+- Added a reusable comparison workspace and semantic diff table. Adopted them on Text Diff Checker.
+- Preserved matching and patch output. Added visible row labels, keyboard scrolling, long-line wrapping, and accurate clipboard feedback.
+
 ### Phase 9, image-editor pilot
 
 - Added reusable image settings and gallery layouts and adopted them on Image Resizer.

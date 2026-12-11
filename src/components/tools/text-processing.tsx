@@ -21,7 +21,7 @@ type TextEditorProps = {
   describedBy?: string
 }
 
-function TextEditor({ id, label, value, onChange, placeholder, rows = 9, mono, invalid, describedBy }: TextEditorProps) {
+export function TextEditor({ id, label, value, onChange, placeholder, rows = 9, mono, invalid, describedBy }: TextEditorProps) {
   const titleId = useId()
   const focusFieldId = useId()
   const [expanded, setExpanded] = useState(false)
@@ -66,7 +66,7 @@ function TextEditor({ id, label, value, onChange, placeholder, rows = 9, mono, i
 
 type TextStat = { label: string; value: number }
 
-function TextStats({ stats }: { stats: readonly TextStat[] }) {
+export function TextStats({ stats }: { stats: readonly TextStat[] }) {
   return (
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-mds-2">
       {stats.map(({ label, value }) => (

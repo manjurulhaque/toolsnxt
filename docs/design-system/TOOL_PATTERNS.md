@@ -133,3 +133,18 @@ Image Resizer accepts multiple local images. Exact dimensions support fit, crop,
 [ImageEditorWorkspace and ImageEditorGallery](../../src/components/tools/image-editor.tsx) compose the settings and galleries. The pilot uses the shared file picker, numeric controls, progress indicator, and native comparison dialog. Canvas drawing, image encoding, URL cleanup, and ZIP packaging stay with the route. Cancel stops the batch between images and preserves completed output. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/image-resizer.spec.ts) generate source PNGs in memory, inspect exported pixel data and ZIP entries, and verify cancellation and comparison focus.
+
+## Comparison pilot
+
+Text Diff Checker compares lines at matching positions as either input changes. The whitespace option collapses whitespace and trims lines for matching. The case option normalizes letter case. Both options preserve the original text in the output.
+
+| Case | Baseline |
+| --- | --- |
+| Counts and rows | Corresponding lines are unchanged or changed. Extra lines on one side are added or removed. |
+| Copy | The copied diff uses `- ` for removed text and `+ ` for added text. A changed line produces one of each. Unchanged lines are omitted. |
+| Clear and sample | Clear empties the two inputs and keeps the comparison options. Load Sample restores the sample and turns both options off. |
+| Focus mode | Both editors stay editable while expanded. Closing retains the edits. |
+
+[ComparisonWorkspace and ComparisonTable](../../src/components/tools/comparison.tsx) compose the original and changed editors, comparison actions, and a native table. Rows name their change type in text, and long lines wrap inside each column. The scroll region accepts keyboard focus. Text Diff Checker retains its matching and patch generation and reports the clipboard result beside the output. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/text-diff-checker.spec.ts) cover matching, copied text, both focus modes, long-line reflow, keyboard scrolling, and clipboard retry.

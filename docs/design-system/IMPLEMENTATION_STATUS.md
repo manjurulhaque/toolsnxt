@@ -4,13 +4,13 @@
 | --- | --- |
 | Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 image-editor pilot complete. Awaiting approval for wider adoption or the comparison pattern. |
+| Current gate | Phase 9 comparison pilot complete. Awaiting approval for wider adoption or the lookup pattern. |
 | Completed phases | Phase 0 audit through Phase 8 shared tool components |
 | Pending phases | Remaining Phase 9 patterns and Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, and image-editor patterns. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, and Image Resizer. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-031](DECISIONS.md). New route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, and comparison patterns. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, and Text Diff Checker. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-032](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -239,6 +239,18 @@ Image Resizer uses the [shared image-editor workspace](TOOL_PATTERNS.md#image-ed
 | Accessibility and responsive behavior | Axe passed on the loaded workspace in Chromium after fixes for WebP controls overflowing and low contrast. Checked reflow at 320px, 768px, and 1280px with the largest app text setting. Verified keyboard file selection, quality control state, comparison focus return, and cancellation with a completed result. Cross-browser and manual screen-reader checks remain pending. |
 | Offline | The cached production app imported an 8×4 PNG and downloaded a 4×2 PNG without a network connection. |
 
+### Phase 9, comparison pilot
+
+Text Diff Checker uses the [shared comparison workspace](TOOL_PATTERNS.md#comparison-pilot). Line matching and patch generation remain route-local and match the baseline implementation.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Before-and-after browser tests and SEO | Verified counts, case and whitespace options, copied patch text, clear, sample, and both focus-mode editors. All 12 metadata fields and structured data blocks matched. All 19 production browser tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Accessibility and responsive behavior | Axe passed on the workspace in Chromium. Checked semantic row labels, keyboard scrolling, responsive reading order, clipboard failure and retry, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | The cached production app accepted new text in both editors and rendered the diff without a network connection. |
+
 ## Resume here
 
-Review the [image-editor pilot](TOOL_PATTERNS.md#image-editor-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the comparison pilot or apply an approved pattern more broadly.
+Review the [comparison pilot](TOOL_PATTERNS.md#comparison-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, identify an existing lookup workflow and capture its baseline or apply an approved pattern more broadly.
