@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 10, batch 3
+
+- Added a legal page template for Privacy, Terms, Cookies, and Disclaimer. It shares the article layout, brings the contents navigation to mobile, and preserves document text, dates, and links.
+- Labeled the Privacy and Cookies storage tables and made their scroll regions keyboard accessible.
+
 ### Phase 10, batch 2
 
 - Added a server-rendered content page template and adopted it on About. Its contents navigation works at mobile and desktop widths and keeps the existing section links, publishing dates, and contact destinations.

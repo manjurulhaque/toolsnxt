@@ -10,7 +10,7 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 | ToolPageTemplate | Percentage Calculator. Compose breadcrumb, tool title, description, workspace, related tools, instructions, reference content, and FAQ when available. |
 | SearchPageTemplate | Start with the homepage’s search results as the content reference. A dedicated route needs approval. The search dialog retains its overlay behavior. |
 | ContentPageTemplate | About. Compose page heading, optional introductory details, article sections, in-page navigation, and a supporting footer. |
-| LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the existing legal layout and preserve content, dates, and metadata. |
+| LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the article layout with publication dates, document highlights, section links, and legal navigation. |
 | ErrorPageTemplate | Start with the offline page as a recovery-content reference. Validate framework error and not-found pages when their implementation is approved. |
 | AccountPageTemplate and AdminPageTemplate | Defer until an approved feature supplies a consumer. |
 
@@ -35,3 +35,11 @@ The [production browser tests](../../tests/app/percentage-calculator.spec.ts) ex
 [About](../../src/app/about/page.tsx) supplies the existing publication dates, highlights, six article sections, and shared contact and legal links. Its App Router page still owns metadata and structured data. The repeated desktop legal navigation is represented by a single labeled navigation in the article footer at every width.
 
 The [production browser tests](../../tests/app/about.spec.ts) exercise metadata, fragment links, contact navigation, headings, skip-link focus, and reflow.
+
+## Legal page batch
+
+[LegalPageTemplate](../../src/templates/legal-page-template.tsx) uses the shared content template for the heading, article, and responsive contents navigation. It adds publication details, document highlights, and a footer with contact links and the current document identified in the legal navigation. Each route supplies its own publication dates, document text, section IDs, metadata, and structured data.
+
+Privacy, Terms, Cookies, and Disclaimer retain their existing section URLs and contents labels. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies keep their native storage tables in labeled, keyboard-scrollable regions.
+
+The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all four documents, including dates, fragment focus, responsive layout, native table headers, and keyboard scrolling.

@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Grid, Inline, Stack } from "@/components/layout/layout-primitives"
+import { LegalPageDetails } from "@/components/legal-page-details"
 import { LegalPageFooter } from "@/components/legal-page-layout"
-import { Badge, Card } from "@/components/ui/surface"
 import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
 import { ContentPageTemplate } from "@/templates/content-page-template"
 
@@ -231,28 +230,7 @@ export default function AboutPage() {
         title="About Us"
         description="Empowering developers, students, creators, and everyday web users with fast, distraction-free browser utilities that respect your privacy by never sending your files to a server."
         breadcrumbSection="Legal and transparency"
-        headerDetails={(
-          <Stack>
-            <Inline gap={2}>
-              <Badge tone="information">Official Transparency Notice</Badge>
-              <Badge>Effective: {LEGAL_EFFECTIVE_DATE}</Badge>
-              <Badge>Last Reviewed: October 2026</Badge>
-            </Inline>
-            <Grid gap={3} tabletColumns={2} desktopColumns={4} role="list" aria-label="About the tools">
-              {highlights.map(({ label, value, description }) => (
-                <Card key={label} role="listitem" className="bg-mds-background">
-                  <dl className="space-y-mds-2">
-                    <dt className="text-mds-caption text-mds-muted-foreground">{label}</dt>
-                    <dd className="space-y-mds-1">
-                      <p className="text-mds-label">{value}</p>
-                      <p className="text-mds-body-sm text-mds-muted-foreground">{description}</p>
-                    </dd>
-                  </dl>
-                </Card>
-              ))}
-            </Grid>
-          </Stack>
-        )}
+        headerDetails={<LegalPageDetails effectiveDate={LEGAL_EFFECTIVE_DATE} lastReviewedDate="October 2026" stats={highlights} />}
         sections={sections}
         articleFooter={(
           <div className="[--accent-rust:var(--mds-color-primary)] [--ink-700:var(--mds-color-muted-foreground)]">

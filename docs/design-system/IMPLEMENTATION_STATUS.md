@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 9 · Tool interaction pattern pilots |
-| Last completed batch | Phase 10, batch 2 · Content page template |
-| Current gate | Phase 10 content page template pilot complete. Awaiting approval for the next template batch. |
+| Last completed batch | Phase 10, batch 3 · Legal page template |
+| Current gate | Phase 10 legal page template batch complete. Awaiting approval for the next template batch. |
 | Completed phases | Phase 0 audit through Phase 9 tool interaction pattern pilots |
 | Pending phases | Remaining Phase 10 template batches and Phases 11–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Percentage Calculator uses the Phase 10 tool page template and About uses the content page template. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-036](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 10 covers Percentage Calculator, About, Privacy, Terms, Cookies, and Disclaimer. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-037](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -300,6 +300,18 @@ About uses the [shared content page template](PAGE_TEMPLATES.md#content-page-pil
 | Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
 | Offline | The cached About page loaded and its contents link focused the publisher contact section without a network connection. |
 
+### Phase 10, batch 3
+
+Privacy, Terms, Cookies, and Disclaimer use the [shared legal page template](PAGE_TEMPLATES.md#legal-page-batch). The routes own their policy text, publication dates, and structured data.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route, metadata, and static content | Matched the original article text, headings, dates, 39 section IDs, link destinations, 40 metadata and structured data entries, and all 65 sitemap URLs. |
+| Browser and accessibility tests | All 37 production browser tests passed. Chromium axe passed on the four legal documents. Verified skip-link and fragment focus, scrollable storage tables, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Offline | All four cached legal documents loaded and their contents links focused the selected sections without a network connection. |
+
 ## Resume here
 
-Review the [content page template](PAGE_TEMPLATES.md#content-page-pilot) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the legal page template with the existing Privacy, Terms, Cookies, and Disclaimer routes.
+Review the [legal page template](PAGE_TEMPLATES.md#legal-page-batch) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the recovery page template with the existing offline page.

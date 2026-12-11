@@ -3,9 +3,10 @@ import { Container, Grid, Stack } from "@/components/layout/layout-primitives"
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { Card } from "@/components/ui/surface"
 
-type ContentSection = {
+export type ContentSection = {
   id: string
   title: string
+  navigationTitle?: string
   content: ReactNode
 }
 
@@ -15,6 +16,7 @@ type ContentPageTemplateProps = {
   breadcrumbSection?: string
   headerDetails?: ReactNode
   sections: readonly ContentSection[]
+  articleClassName?: string
   articleFooter?: ReactNode
 }
 
@@ -24,6 +26,7 @@ export function ContentPageTemplate({
   breadcrumbSection,
   headerDetails,
   sections,
+  articleClassName = "",
   articleFooter,
 }: ContentPageTemplateProps) {
   const titleId = useId()
@@ -52,10 +55,10 @@ export function ContentPageTemplate({
               <Card>
                 <p id={contentsId} className="text-mds-label">On This Page</p>
                 <ol className="mt-mds-2 list-decimal space-y-mds-1 ps-mds-5 text-mds-body-sm marker:text-mds-muted-foreground">
-                  {sections.map(({ id, title: sectionTitle }) => (
+                  {sections.map(({ id, title: sectionTitle, navigationTitle }) => (
                     <li key={id}>
                       <a href={"#" + id} className="inline-flex min-h-[var(--mds-target-size)] items-center rounded-mds-sm py-mds-1 text-mds-primary wrap-anywhere underline-offset-4 hover:underline">
-                        {sectionTitle}
+                        {navigationTitle ?? sectionTitle}
                       </a>
                     </li>
                   ))}
@@ -65,7 +68,7 @@ export function ContentPageTemplate({
           ) : null}
 
           <Card>
-            <article aria-labelledby={titleId} className="wrap-anywhere space-y-mds-6">
+            <article aria-labelledby={titleId} className={`wrap-anywhere space-y-mds-6 ${articleClassName}`}>
               {sections.map(({ id, title: sectionTitle, content }) => {
                 const headingId = `${id}-heading`
                 return (
