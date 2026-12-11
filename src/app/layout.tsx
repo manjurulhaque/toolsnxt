@@ -64,21 +64,34 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-site-theme="system" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem("webtools_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone)document.documentElement.setAttribute("data-standalone","true");}catch(e){}})();`,
+            __html: `(function(){
+              var root=document.documentElement;
+              try{
+                var theme=localStorage.getItem("webtools_theme");
+                if(theme==="light"||theme==="dark"||theme==="system")root.dataset.siteTheme=theme;
+                var size=localStorage.getItem("webtools_text_size");
+                if(size)root.dataset.textSize=size;
+              }catch(e){}
+              if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone)root.dataset.standalone="true";
+            })();`,
           }}
         />
       </head>
       <body className="antialiased">
-        <PageShell header={<SiteHeader />} footer={<SiteFooter />}>
+        <PageShell skipToContent header={<SiteHeader />} footer={<SiteFooter />}>
           {children}
         </PageShell>
-        <PwaManager />
-        <ToastContainer />
-        <KeyboardShortcutsDialog />
+        <div className="site-theme">
+          <div className="pointer-events-none fixed inset-x-0 bottom-[max(var(--mds-space-4),env(safe-area-inset-bottom,0px))] z-[var(--mds-z-notification)] mx-auto grid max-h-[60dvh] max-w-mds-dialog gap-mds-2 overflow-y-auto px-mds-4 py-mds-1 [&:has(:focus-visible)]:pointer-events-auto">
+            <PwaManager />
+            <ToastContainer embedded />
+          </div>
+          <KeyboardShortcutsDialog />
+        </div>
         <SiteAnalytics />
       </body>
     </html>

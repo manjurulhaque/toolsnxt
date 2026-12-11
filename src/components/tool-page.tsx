@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import Link from "next/link"
+import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import {
   CalculatorIcon,
   CategoryIcon,
@@ -94,15 +94,7 @@ export function ToolIntro({ eyebrow, title, children }: ToolIntroProps) {
 
   return (
     <>
-      <nav aria-label="Breadcrumbs" className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-700)]/70">
-        <Link href="/" className="transition hover:text-[var(--accent-rust)] hover:underline">
-          Home
-        </Link>
-        <span className="text-[var(--ink-700)]/40">/</span>
-        <span className="capitalize">{category}</span>
-        <span className="text-[var(--ink-700)]/40">/</span>
-        <span className="font-semibold text-[var(--ink-900)] truncate max-w-[200px]">{title}</span>
-      </nav>
+      <SiteBreadcrumbs section={eyebrow} title={title} className="mb-mds-4" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <CategoryIcon category={category} className="h-3.5 w-3.5 text-[var(--accent-rust)]" />

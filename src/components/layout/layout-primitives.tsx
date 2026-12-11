@@ -83,14 +83,28 @@ export function Section({ className = "", ...props }: ComponentProps<"section">)
 type PageShellProps = {
   header?: ReactNode
   footer?: ReactNode
+  skipToContent?: boolean
   children: ReactNode
 }
 
-export function PageShell({ header, footer, children }: PageShellProps) {
+export function PageShell({ header, footer, skipToContent = false, children }: PageShellProps) {
   return (
     <div className="mds-page-shell flex flex-col">
+      {skipToContent ? (
+        <div className="site-theme">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[var(--mds-z-notification)] focus:rounded-mds-md focus:bg-mds-primary focus:px-mds-4 focus:py-mds-2 focus:text-mds-primary-foreground">
+            Skip to main content
+          </a>
+        </div>
+      ) : null}
       {header}
-      <div className="min-w-0 flex-1">{children}</div>
+      <div
+        id={skipToContent ? "main-content" : undefined}
+        tabIndex={skipToContent ? -1 : undefined}
+        className="min-w-0 flex-1"
+      >
+        {children}
+      </div>
       {footer}
     </div>
   )

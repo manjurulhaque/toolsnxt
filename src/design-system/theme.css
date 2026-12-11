@@ -1,17 +1,17 @@
 /* Theme overrides apply to the scope element itself, so nested explicit themes
    keep their own palette even when a parent follows the system preference. */
 @custom-variant mds-dark {
-  &:where([data-mds-theme="dark"]) {
+  &:where([data-mds-theme="dark"], [data-site-theme="dark"] .site-theme) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:where([data-mds-theme="system"]) {
+    &:where([data-mds-theme="system"], [data-site-theme="system"] .site-theme) {
       @slot;
     }
   }
 }
 
-[data-mds-theme] {
+:is([data-mds-theme], .site-theme) {
   color-scheme: light;
 
   --mds-color-background: var(--mds-slate-50);
@@ -196,7 +196,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-mds-theme] {
+  :is([data-mds-theme], .site-theme) {
     --mds-motion-fast: var(--mds-duration-instant);
     --mds-motion-normal: var(--mds-duration-instant);
     --mds-motion-moderate: var(--mds-duration-instant);
@@ -206,7 +206,7 @@
 }
 
 @media (forced-colors: active) {
-  [data-mds-theme] {
+  :is([data-mds-theme], .site-theme) {
     --mds-color-input: ButtonText;
     --mds-color-input-hover: ButtonText;
     --mds-color-focus-ring: Highlight;

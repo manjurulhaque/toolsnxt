@@ -78,7 +78,7 @@ export function Toast({ item, origin, onDismiss }: ToastProps) {
 
 type ToastEntry = ToastItem & { origin: HTMLElement | null }
 
-export function ToastContainer() {
+export function ToastContainer({ embedded = false }: { embedded?: boolean }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([])
   const [polite, setPolite] = useState<ToastItem | null>(null)
   const [urgent, setUrgent] = useState<ToastItem | null>(null)
@@ -112,9 +112,9 @@ export function ToastContainer() {
       </div>
       {toasts.length > 0 ? (
         <section
-          data-mds-theme="light"
+          data-mds-theme={embedded ? undefined : "light"}
           aria-label="Notifications"
-          className="pointer-events-none fixed inset-x-0 bottom-[max(var(--mds-space-4),env(safe-area-inset-bottom,0px))] z-[var(--mds-z-notification)] mx-auto grid max-w-mds-dialog gap-mds-2 bg-transparent px-mds-4"
+          className={`pointer-events-none grid gap-mds-2 bg-transparent ${embedded ? "" : "fixed inset-x-0 bottom-[max(var(--mds-space-4),env(safe-area-inset-bottom,0px))] z-[var(--mds-z-notification)] mx-auto max-w-mds-dialog px-mds-4"}`}
         >
           {toasts.map((toast) => <Toast key={toast.id} item={toast} origin={toast.origin} onDismiss={dismiss} />)}
         </section>

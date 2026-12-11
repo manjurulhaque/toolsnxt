@@ -1,60 +1,56 @@
 import Link from "next/link"
+import { Container } from "@/components/layout/layout-primitives"
 import { SiteBrand } from "@/components/site-brand"
 import { ShieldCheckIcon } from "@/components/icons"
 import { SITE_NAME } from "@/lib/site"
 
+const footerLinks = [
+  ["/about", "About"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+  ["/disclaimer", "Disclaimer"],
+  ["/cookies", "Cookies"],
+  ["/contact", "Contact"],
+]
+
 export function SiteFooter() {
-  const year = new Date().getFullYear()
-
   return (
-    <footer className="border-t border-[var(--ink-900)]/10 bg-white/50">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <Link href="/" className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-900)]">
-              <SiteBrand compact />
-            </Link>
-            <p className="mt-3 max-w-md text-sm leading-6 text-[var(--ink-700)]">
-              A compact set of practical calculators, converters, and generators.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-800">
-                <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-600" />
-                <span>100% In-Browser Execution &bull; Zero Server Storage</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-1 text-xs font-medium text-[var(--ink-700)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>Full Offline PWA Support</span>
-              </div>
-            </div>
-          </div>
-
-          <nav aria-label="Transparency & Legal" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--ink-700)]">
-            <Link href="/about" className="transition hover:text-[var(--ink-900)]">
-              About
-            </Link>
-            <Link href="/privacy" className="transition hover:text-[var(--ink-900)]">
-              Privacy
-            </Link>
-            <Link href="/terms" className="transition hover:text-[var(--ink-900)]">
-              Terms
-            </Link>
-            <Link href="/disclaimer" className="transition hover:text-[var(--ink-900)]">
-              Disclaimer
-            </Link>
-            <Link href="/cookies" className="transition hover:text-[var(--ink-900)]">
-              Cookies
-            </Link>
-            <Link href="/contact" className="transition hover:text-[var(--ink-900)]">
-              Contact
-            </Link>
-          </nav>
+    <footer className="site-theme border-t border-mds-border bg-mds-surface text-mds-foreground">
+      <Container size="shell" className="grid gap-mds-5 py-mds-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div>
+          <Link href="/" className="inline-flex rounded-mds-sm">
+            <SiteBrand compact />
+          </Link>
+          <p className="mt-mds-2 max-w-md text-mds-body-sm text-mds-muted-foreground">
+            A compact set of practical calculators, converters, and generators.
+          </p>
+          <ul className="mt-mds-3 flex flex-wrap gap-mds-2 text-mds-caption">
+            <li className="inline-flex items-center gap-mds-1 rounded-mds-full bg-mds-success-subtle px-mds-2 py-mds-1 text-mds-success-text">
+              <ShieldCheckIcon className="size-4 shrink-0" aria-hidden="true" />
+              In-browser tools with zero server storage
+            </li>
+            <li className="rounded-mds-full bg-mds-secondary px-mds-2 py-mds-1 text-mds-secondary-foreground">
+              Offline support
+            </li>
+          </ul>
         </div>
 
-        <p className="text-xs leading-6 text-[var(--ink-700)]/75">
-          Copyright &copy; {year} {SITE_NAME}. All rights reserved.
+        <nav aria-label="Legal and transparency">
+          <ul className="flex flex-wrap gap-x-mds-4 gap-y-mds-1 text-mds-body-sm text-mds-muted-foreground">
+            {footerLinks.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="inline-flex min-h-9 items-center rounded-mds-sm underline-offset-4 hover:text-mds-foreground hover:underline">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="text-mds-caption text-mds-muted-foreground md:col-span-2">
+          Copyright &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
-      </div>
+      </Container>
     </footer>
   )
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME } from "@/lib/site"
 import {
   AlertTriangleIcon,
@@ -57,18 +58,7 @@ export function LegalPageLayout({
       {/* Top Header & Breadcrumb Hero */}
       <section className="border-b border-[var(--ink-900)]/10 bg-white/40">
         <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 lg:py-14">
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumbs" className="mb-6 flex items-center gap-2 text-xs text-[var(--ink-700)]">
-            <Link href="/" className="transition hover:text-[var(--accent-rust)]">
-              Home
-            </Link>
-            <span className="text-[var(--ink-700)]/40">/</span>
-            <span className="text-[var(--ink-700)]/70">Legal & Transparency</span>
-            <span className="text-[var(--ink-700)]/40">/</span>
-            <span aria-current="page" className="font-semibold text-[var(--accent-rust)]">
-              {title}
-            </span>
-          </nav>
+          <SiteBreadcrumbs section="Legal and transparency" title={title} className="mb-mds-6" />
 
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-[var(--accent-rust)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-rust)]">

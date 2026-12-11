@@ -6,19 +6,19 @@ type SiteBrandProps = {
 
 export function SiteBrand({ compact = false }: SiteBrandProps) {
   if (compact) {
-    return <>{SITE_NAME}</>
+    return <span className="break-words text-mds-label font-semibold">{SITE_NAME}</span>
   }
 
   return (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ink-900)] text-sm font-semibold text-[var(--page-cream)]">
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-mds-md bg-mds-primary text-mds-label text-mds-primary-foreground">
         {SITE_NAME.charAt(0)}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold uppercase tracking-[0.18em]">
+        <span className="block wrap-anywhere text-mds-label font-semibold">
           {SITE_NAME}
         </span>
-        <span className="block truncate text-xs text-[var(--ink-700)]">{SITE_TAGLINE}</span>
+        <span className="block wrap-anywhere text-mds-caption text-mds-muted-foreground">{SITE_TAGLINE}</span>
       </span>
     </>
   )

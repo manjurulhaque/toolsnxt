@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 6
+
+- Adopted MDS styles for the responsive header, footer, global search, and shell notices. Kept the existing tool, legal, and offline destinations.
+- Added a skip link and shared tool and legal breadcrumbs with a current-page marker.
+- Added persistent system, light, and dark choices for the shell. Text-size settings, search shortcuts, favorites, and recents retain their existing behavior.
+
 ### Phase 5
 
 - Added local Storybook stories and generated component documentation with light, dark, and system theme previews.

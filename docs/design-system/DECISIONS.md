@@ -23,9 +23,10 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-017 | Use native progress semantics and reserve loading space with static indicators. | Native progress reports determinate or indeterminate work. The indeterminate track and thumbnail skeletons need no animation. Operation owners announce changes in stage and preserve the existing result layout. |
 | MDS-018 | Build the component showcase with Storybook and React/Vite as loopback-only development tooling. | Stories exercise the same primitives and token CSS in isolation. Next.js still owns production routes and font loading. Direct tooling versions were selected to preserve the existing lockfile versions. |
 | MDS-019 | Run Playwright and axe against a static Storybook build and keep reviewed screenshot baselines by platform. | Browser checks run on the pinned Chromium revision. The first visual baselines cover both themes at desktop and mobile widths on Windows. |
+| MDS-020 | Persist a browser-local theme choice for the shell and keep route palette adoption scoped. | The pre-hydration script applies the saved preference to `data-site-theme`. The default follows the OS. Explicit `data-mds-theme` regions remain independently styled as tool workspaces migrate in later phases. |
+| MDS-021 | Use a single responsive primary navigation and keep route-owned main landmarks. | The skip link targets the content wrapper before the route landmark. Tool and legal layouts share a visual breadcrumb while continuing to own their existing structured data. PWA notices and toasts share one notification stack. |
 
 ## Decisions pending their phase
 
-- Phase 6 defines theme selection persistence before changing the existing pre-hydration preference script. The Phase 2 stylesheet supports the system, light, and dark scope values.
 - Evaluate future overlay and icon dependencies against concrete consumers and approved scope.
 - Phases 7 and 12 resolve registry fields and any proposed public discovery URLs. Phase 16 verifies the existing search-action mismatch before recommending a repair.

@@ -1,13 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import {
-  CloudOffIcon,
-  DownloadIcon,
-  RotateCcwIcon,
-  ShieldCheckIcon,
-  XIcon,
-} from "@/components/icons"
+import { XIcon } from "@/components/icons"
+import { Button, IconButton } from "@/components/ui/button"
+import { Alert } from "@/components/ui/feedback"
 import { showToast } from "@/components/toast"
 
 interface BeforeInstallPromptEvent extends Event {
@@ -189,103 +185,42 @@ export function PwaManager() {
 
   return (
     <>
-      {/* 1. Offline Notification Status Pill */}
+      <div role="status" className="sr-only">
+        {isOffline ? "Offline mode active. Your tools run locally in your browser." : ""}
+      </div>
       {isOffline ? (
-        <aside
-          role="status"
-          aria-live="polite"
-          aria-label="Offline Mode Status"
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-3 duration-300"
-        >
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-600/30 bg-amber-50/95 p-3.5 shadow-[0_12px_32px_rgba(217,119,6,0.18)] backdrop-blur-md text-[var(--ink-900)]">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700">
-                <CloudOffIcon className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-amber-900">
-                  Offline Mode Active
-                </p>
-                <p className="text-[11px] text-amber-800/80">
-                  Your tools run locally in your browser.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                <ShieldCheckIcon className="h-3 w-3 text-emerald-600" />
-                100% Local
-              </span>
-            </div>
-          </div>
-        </aside>
+        <Alert tone="warning" className="pointer-events-auto shadow-mds-popover">
+          <p className="font-semibold">Offline mode active</p>
+          <p>Your tools run locally in your browser.</p>
+        </Alert>
       ) : null}
 
-      {/* 2. PWA Update Notification */}
       {waitingWorker ? (
-        <aside
-          role="alert"
-          aria-live="assertive"
-          aria-label="Software Update"
-          className="fixed bottom-4 right-4 z-50 max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300"
-        >
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--accent-rust)]/30 bg-white p-4 shadow-xl text-[var(--ink-900)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-                <RotateCcwIcon className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-[var(--ink-900)]">
-                  Update Ready
-                </p>
-                <p className="text-[11px] text-[var(--ink-700)]">
-                  Save your work before reloading this tab.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleUpdate}
-              className="rounded-full bg-[var(--ink-900)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ink-800)]"
-            >
-              Update and reload
-            </button>
+        <Alert tone="info" className="pointer-events-auto shadow-mds-popover">
+          <div role="alert">
+            <p className="font-semibold">Update ready</p>
+            <p>Save your work before reloading this tab.</p>
           </div>
-        </aside>
+          <Button size="small" onClick={handleUpdate} className="mt-mds-2">
+            Update and reload
+          </Button>
+        </Alert>
       ) : null}
 
-      {/* 3. Install PWA Banner (Shown on desktop/tablet when installable and not yet installed) */}
       {isInstallable && !isStandalone && !dismissedInstall && !isOffline ? (
-        <div className="fixed bottom-4 left-4 z-40 hidden max-w-xs sm:block">
-          <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--ink-900)]/10 bg-white/95 p-3 shadow-lg backdrop-blur-md">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-                <DownloadIcon className="h-3.5 w-3.5" />
-              </span>
-              <div className="leading-tight">
-                <p className="text-xs font-bold text-[var(--ink-900)]">Install Offline App</p>
-                <p className="text-[10px] text-[var(--ink-700)]">One-click standalone access</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleInstallClick}
-                className="rounded-full bg-[var(--ink-900)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ink-800)]"
-              >
-                Install
-              </button>
-              <button
-                type="button"
-                onClick={() => setDismissedInstall(true)}
-                className="rounded-full p-1 text-[var(--ink-700)] hover:bg-[var(--page-cream)] hover:text-[var(--ink-900)]"
+        <Alert className="pointer-events-auto hidden shadow-mds-popover sm:flex">
+          <div className="flex flex-wrap items-center justify-between gap-mds-2">
+            <p className="font-semibold">Install for offline access</p>
+            <div className="flex items-center gap-mds-2">
+              <Button size="small" onClick={handleInstallClick}>Install</Button>
+              <IconButton
+                icon={<XIcon />}
                 aria-label="Dismiss install banner"
-              >
-                <XIcon className="h-3.5 w-3.5" />
-              </button>
+                onClick={() => setDismissedInstall(true)}
+              />
             </div>
           </div>
-        </div>
+        </Alert>
       ) : null}
     </>
   )

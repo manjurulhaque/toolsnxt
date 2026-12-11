@@ -2,20 +2,20 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 5 · Component documentation and testing |
+| Last completed phase | Phase 6 · Global application shell |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Awaiting explicit approval for Phase 6 · Global application shell |
-| Completed phases | Phase 0 audit through Phase 5 component documentation and testing |
-| Pending phases | Phases 6–19 |
+| Current gate | Awaiting explicit approval for Phase 7 · Registry and discovery |
+| Completed phases | Phase 0 audit through Phase 6 global application shell |
+| Pending phases | Phases 7–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, overlays and navigation, Alert, Toast, Progress, and Skeleton. |
-| Migrated pages | PageShell and toast feedback are used globally. Core primitive pilots cover keyboard shortcuts, text-size settings, Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader migrations remain pending. |
-| Architecture decisions | See [MDS-001 through MDS-019](DECISIONS.md). Theme persistence and new route decisions remain phase gated. |
+| Migrated pages | Shared navigation, breadcrumbs, search, theme controls, and feedback use MDS shell components. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
+| Architecture decisions | See [MDS-001 through MDS-021](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
-- The current shell lacks a global skip link. Shortcut help now uses the native MDS dialog. Other legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
+- Legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
 - The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result. Discovery filtering overlaps in two components.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
 - Full app-wide accessibility, cross-browser visual coverage, physical-device PWA behavior, and performance baselines remain outstanding. Phase 5 established automated Storybook coverage and initial Windows Chromium visual baselines.
@@ -115,6 +115,19 @@
 | Dependency resolution | Passed. All 569 pre-existing dependency records were preserved. Storybook, Vite, Playwright, and axe are development dependencies. |
 | Other browsers and manual assistive technology | Not Run. Commands and scope are recorded in [Component testing](COMPONENT_TESTING.md). |
 
+### Phase 6
+
+| Check | Result |
+| --- | --- |
+| Production build, types, lint, and unit tests | Passed. Next.js generated all 266 static outputs. Lint reported zero warnings and all 22 unit tests passed. |
+| Responsive production shell | Passed at 320px, 390px, 768px, and 1280px on home, Percentage Calculator, privacy, and offline. Verified one main landmark per sampled route, skip-link focus, breadcrumbs, and primary navigation with the largest text setting. |
+| Search and preferences | Passed. Verified keyboard search and result navigation, Escape focus return, favorites and recents, empty results, shortcut help, text-size persistence, OS theme changes, explicit overrides, reload, and cross-tab theme synchronization. |
+| Accessibility | Axe passed on the header, footer, breadcrumbs, and open search at 390px and 1280px in both themes. Reviewed mobile and desktop Chromium captures. At 320px, verified navigation and search bounds with 200% root text, forced colors, and reduced motion. |
+| Component regression suite | All 11 Playwright tests passed, including the four existing Windows Chromium visual comparisons. |
+| PWA | Chromium served a cached tool route through the production service worker while offline. The connectivity notice followed offline and online transitions. Simulated install acceptance and verified that the update button requested service-worker activation. |
+| SEO and routes | Titles, canonical links, and JSON-LD matched the baseline across 68 prerendered documents. Sitemap, robots, manifest, and service-worker endpoints returned 200. |
+| Other browsers and manual assistive technology | Not run. Physical-device installation and service-worker update activation remain for broader validation. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md), the [component testing guide](COMPONENT_TESTING.md), and the Phase 6 gate in the [migration plan](MIGRATION_PLAN.md). After explicit approval, inspect desktop and mobile navigation, breadcrumbs, global search, text-size preferences, and the PWA shell. Record baseline routes and keyboard behavior before changing the shell.
+Read [Decisions](DECISIONS.md) and the Phase 7 gate in the [migration plan](MIGRATION_PLAN.md). After approval, inspect the existing tool registry and its route, search, home, and offline consumers before extending registry metadata.

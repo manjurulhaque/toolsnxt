@@ -21,11 +21,12 @@ export function KeyboardShortcutsDialog() {
     }
 
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "?" && !isOpen) {
+      if (e.key === "?" && !isOpen && !e.defaultPrevented && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) {
         const target = e.target as HTMLElement | null
         const isInput =
           target?.tagName === "INPUT" ||
           target?.tagName === "TEXTAREA" ||
+          target?.tagName === "SELECT" ||
           target?.isContentEditable
         if (!isInput) {
           e.preventDefault()
@@ -45,17 +46,16 @@ export function KeyboardShortcutsDialog() {
   if (!isOpen) return null
 
   return (
-    <Dialog labelledBy="shortcuts-dialog-title" closeOnBackdrop theme="light" onClose={() => setIsOpen(false)}>
-      <div className="flex items-center justify-between border-b border-[var(--ink-900)]/10 pb-4">
+    <Dialog labelledBy="shortcuts-dialog-title" closeOnBackdrop onClose={() => setIsOpen(false)}>
+      <div className="flex items-center justify-between border-b border-mds-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-mds-accent text-mds-accent-foreground">
             <KeyboardIcon className="h-5 w-5" />
           </span>
           <div>
-            <h2 id="shortcuts-dialog-title" className="text-lg font-bold text-[var(--ink-900)]">
-              Keyboard Shortcuts
+            <h2 id="shortcuts-dialog-title" className="text-lg font-bold text-mds-foreground">
+              Keyboard shortcuts
             </h2>
-            <p className="text-xs text-[var(--ink-700)]">Power-user efficiency shortcuts</p>
           </div>
         </div>
         <IconButton
@@ -66,66 +66,66 @@ export function KeyboardShortcutsDialog() {
       </div>
 
       <div className="mt-6 space-y-4">
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--ink-900)]/6 bg-[var(--page-cream)]/60 p-3 sm:px-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
-            <ZapIcon className="h-4 w-4 text-[var(--accent-rust)] shrink-0" />
-            <span className="text-sm font-medium text-[var(--ink-900)]">Global Tool Search</span>
+            <ZapIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
+            <span className="text-sm font-medium text-mds-foreground">Global Tool Search</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               Ctrl
             </kbd>
-            <span className="text-xs text-[var(--ink-700)]/50">+</span>
-            <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+            <span className="text-xs text-mds-muted-foreground">+</span>
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               K
             </kbd>
-            <span className="text-xs text-[var(--ink-700)]/50">or</span>
-            <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+            <span className="text-xs text-mds-muted-foreground">or</span>
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               /
             </kbd>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--ink-900)]/6 bg-[var(--page-cream)]/60 p-3 sm:px-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
-            <ZapIcon className="h-4 w-4 text-[var(--accent-rust)] shrink-0" />
-            <span className="text-sm font-medium text-[var(--ink-900)]">Execute / Minify Code</span>
+            <ZapIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
+            <span className="text-sm font-medium text-mds-foreground">Execute / Minify Code</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               Ctrl
             </kbd>
-            <span className="text-xs text-[var(--ink-700)]/50">+</span>
-            <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+            <span className="text-xs text-mds-muted-foreground">+</span>
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               Enter
             </kbd>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--ink-900)]/6 bg-[var(--page-cream)]/60 p-3 sm:px-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
-            <KeyboardIcon className="h-4 w-4 text-[var(--accent-rust)] shrink-0" />
-            <span className="text-sm font-medium text-[var(--ink-900)]">Shortcuts Guide</span>
+            <KeyboardIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
+            <span className="text-sm font-medium text-mds-foreground">Shortcuts Guide</span>
           </div>
-          <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+          <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
             ?
           </kbd>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--ink-900)]/6 bg-[var(--page-cream)]/60 p-3 sm:px-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
-            <XIcon className="h-4 w-4 text-[var(--ink-700)] shrink-0" />
-            <span className="text-sm font-medium text-[var(--ink-900)]">Close Dialog / Search</span>
+            <XIcon className="h-4 w-4 text-mds-muted-foreground shrink-0" />
+            <span className="text-sm font-medium text-mds-foreground">Close Dialog / Search</span>
           </div>
-          <kbd className="rounded border border-[var(--ink-900)]/10 bg-white px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+          <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
             Esc
           </kbd>
         </div>
       </div>
 
       {/* Offline note */}
-      <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-emerald-600/20 bg-emerald-50/70 p-3.5 text-xs text-emerald-900">
-        <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+      <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-mds-success-border bg-mds-success-subtle p-3.5 text-xs text-mds-success-text">
+        <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-mds-success-text" />
         <p className="leading-5">
           The tools work offline once your browser has saved them.
         </p>

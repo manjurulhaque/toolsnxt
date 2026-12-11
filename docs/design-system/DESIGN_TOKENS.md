@@ -53,7 +53,9 @@ The category mapping preserves all 15 current categories. Use each category fore
 
 ## Theme scope and usage
 
-Set `data-mds-theme="light"`, `data-mds-theme="dark"`, or `data-mds-theme="system"` on the region being migrated. Light semantic values are the scope baseline. System mode follows the OS via CSS, and an explicit nested theme takes precedence for its own region. The stylesheet defines color roles before hydration and requires no client-side initialization. Theme selection UI and persistence belong to the shell phase.
+Set `data-mds-theme="light"`, `data-mds-theme="dark"`, or `data-mds-theme="system"` on an independently themed region. Light semantic values are the scope baseline. System mode follows the OS via CSS, and an explicit nested theme takes precedence for its own region.
+
+Shell regions use `.site-theme` and read the document's `data-site-theme`. The application defaults to system mode. The native Theme selector stores the selection in `localStorage` as `webtools_theme`. The root layout applies a valid saved choice before hydration, and open tabs follow storage changes. If storage is unavailable, the current tab can still apply a selection. The shell preference covers navigation, search, preferences, shortcut help, and notifications. Route content keeps its existing palette until its own migration.
 
 Use prefixed Tailwind utilities such as `bg-mds-background`, `text-mds-foreground`, `text-mds-h1`, `p-mds-4`, `rounded-mds-md`, and `max-w-mds-workspace` inside the scope. Its filled feedback roles pair `bg-mds-warning` with `text-mds-warning-foreground`, and its subtle roles pair `bg-mds-warning-subtle` with `text-mds-warning-text`. Use the corresponding hovered and active backgrounds for applicable actions. Give the focus outline an offset where it needs to contrast with the control's surrounding surface.
 
