@@ -4,13 +4,13 @@
 | --- | --- |
 | Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 generator pilot complete. Awaiting approval for wider adoption or the code-editor pattern. |
+| Current gate | Phase 9 code-editor pilot complete. Awaiting approval for wider adoption or the image-editor pattern. |
 | Completed phases | Phase 0 audit through Phase 8 shared tool components |
 | Pending phases | Remaining Phase 9 patterns and Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, and generator patterns. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, and QR Code Generator. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-029](DECISIONS.md). New route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, and code-editor patterns. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, and JSON Formatter. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-030](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -215,6 +215,18 @@ QR Code Generator uses the [shared generator workspace](TOOL_PATTERNS.md#generat
 | Accessibility and responsive behavior | Axe passed on the Chromium workspace. Verified a single main landmark, labeled color inputs, forced-colors focus, and scaled preview bounds at 320px, 768px, and 1280px with the largest app text setting. Verified retry after simulated copy and download errors. Cross-browser and manual assistive-technology checks remain pending. |
 | Offline | The cached production page generated and downloaded SVG without a network connection. |
 
+### Phase 9, code-editor pilot
+
+JSON Formatter uses the [shared code-editor workspace](TOOL_PATTERNS.md#code-editor-pilot). Parsing, recursive sorting, serialization, and statistics match the baseline source.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs, and all 25 unit tests passed. |
+| Before-and-after browser tests and SEO | Verified spacing and minification, nested key sorting, counts, valid scalars, invalid input, sample and clear actions, copy, and focus mode. All 12 metadata fields and structured data blocks matched. Fourteen production browser tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Accessibility and responsive behavior | Axe passed on the workspace in Chromium. Verified named editor fields, parse-error descriptions, focus return, clipboard retry, and layout at 320px, 768px, and 1280px with the largest app text setting. Other browsers and manual screen-reader checks remain pending. |
+| Offline | The cached production formatter validated, sorted, and minified JSON offline. |
+
 ## Resume here
 
-Review the [generator pilot](TOOL_PATTERNS.md#generator-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the code-editor pilot or apply an approved pattern more broadly.
+Review the [code-editor pilot](TOOL_PATTERNS.md#code-editor-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the image-editor pilot or apply an approved pattern more broadly.

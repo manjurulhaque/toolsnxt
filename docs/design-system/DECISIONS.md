@@ -33,6 +33,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-027 | Adopt the file-processing pattern on PDF Page Organizer first. | The workspace composes shared file selection, feedback, and result actions. PDF validation, rendering, editing, and export stay with the route. The production browser test reads the exported PDF to verify page order and rotation. |
 | MDS-028 | Adopt the text-processing pattern on Case Converter first. | The workspace shares editable and read-only editors with native focus dialogs. The route retains its transformations and counts. Inline copy feedback uses the actual clipboard result. |
 | MDS-029 | Adopt the generator pattern on QR Code Generator first. | The shared workspace presents settings, previews, and result actions. Payload encoding and SVG serialization stay route-local. The preview scales through CSS and the download retains its generated dimensions. |
+| MDS-030 | Adopt the code-editor pattern on JSON Formatter first. | The workspace builds on native text editors and associates validation feedback with the source. Parsing, sorting, formatting, and statistics remain route-local. |
 
 ## Decisions pending their phase
 

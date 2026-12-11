@@ -103,3 +103,18 @@ QR Code Generator starts with the site URL. Choosing a preset replaces the conte
 [GeneratorWorkspace](../../src/components/tools/generator.tsx) composes settings, preview, result actions, optional source details, and feedback. QR encoding, input constraints, and SVG serialization stay with the tool. The preview scales to the available width. The source and download retain the generated dimensions. Copy and download report failures beside their actions. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/qr-code-generator.spec.ts) exercise the baseline, decode the downloaded SVG, and verify responsive preview bounds and retry behavior.
+
+## Code-editor pilot
+
+JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.
+
+| Case | Baseline |
+| --- | --- |
+| Formatting | Two spaces, four spaces, tabs, and minification serialize the parsed value using the selected spacing. |
+| Key sorting | Sort object keys recurses into objects inside arrays. Array item order stays intact. |
+| Validation | Empty input asks for JSON. Malformed JSON shows a parser error and clears the result. Valid scalars such as `null` are accepted. |
+| Focus mode and copy | The source remains editable and the result remains read-only in focus mode. Copy writes the formatted output. |
+
+[CodeEditorWorkspace](../../src/components/tools/code-editor.tsx) reuses the shared text editors, focus dialogs, and metrics. It styles both editors as code and associates parser errors with the input. JSON Formatter retains the parser, sort, serialization, and counting rules. Inline copy feedback reflects the clipboard outcome. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/json-formatter.spec.ts) exercise the baseline, validation relationships, keyboard focus, and clipboard failure and retry.

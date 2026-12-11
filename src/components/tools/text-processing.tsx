@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState, type ChangeEvent, type ReactNode } from "react"
+import { useId, useState, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
 import { MaximizeIcon } from "@/components/icons"
 import { Stack } from "@/components/layout/layout-primitives"
 import { ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
@@ -15,9 +15,13 @@ type TextEditorProps = {
   value: string
   onChange?: (value: string) => void
   placeholder?: string
+  rows?: number
+  mono?: boolean
+  invalid?: boolean
+  describedBy?: string
 }
 
-function TextEditor({ id, label, value, onChange, placeholder }: TextEditorProps) {
+function TextEditor({ id, label, value, onChange, placeholder, rows = 9, mono, invalid, describedBy }: TextEditorProps) {
   const titleId = useId()
   const focusFieldId = useId()
   const [expanded, setExpanded] = useState(false)
@@ -26,6 +30,8 @@ function TextEditor({ id, label, value, onChange, placeholder }: TextEditorProps
     placeholder,
     readOnly: !onChange,
     spellCheck: false,
+    "aria-invalid": invalid || undefined,
+    "aria-describedby": describedBy,
     onChange: onChange ? (event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.currentTarget.value) : undefined,
   }
 
@@ -41,13 +47,13 @@ function TextEditor({ id, label, value, onChange, placeholder }: TextEditorProps
           onClick={() => setExpanded(true)}
         />
       </div>
-      <Textarea {...field} id={id} rows={9} />
+      <Textarea {...field} id={id} rows={rows} className={mono ? "font-mds-mono" : undefined} />
       {expanded ? (
         <Dialog labelledBy={titleId} onClose={() => setExpanded(false)}>
           <Stack>
             <h2 id={titleId} className="text-mds-h3">{label} Focus Mode</h2>
             <FormLabel htmlFor={focusFieldId} className="sr-only">{label}</FormLabel>
-            <Textarea {...field} id={focusFieldId} rows={14} className="max-h-[55dvh]" />
+            <Textarea {...field} id={focusFieldId} rows={14} className={`max-h-[55dvh] ${mono ? "font-mds-mono" : ""}`} />
             <div>
               <Button variant="secondary" onClick={() => setExpanded(false)}>Exit focus mode</Button>
             </div>
@@ -58,18 +64,37 @@ function TextEditor({ id, label, value, onChange, placeholder }: TextEditorProps
   )
 }
 
+type TextStat = { label: string; value: number }
+
+function TextStats({ stats }: { stats: readonly TextStat[] }) {
+  return (
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-mds-2">
+      {stats.map(({ label, value }) => (
+        <div key={label} className="min-w-0 space-y-mds-1 rounded-mds-md border border-mds-border p-mds-3">
+          <dt className="text-mds-caption text-mds-muted-foreground">{label}</dt>
+          <dd className="wrap-anywhere text-mds-label tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function TextProcessingWorkspace({
   header,
   source,
   result,
 }: {
   header: ReactNode
-  source: { field: TextEditorProps; stats: readonly { label: string; value: number }[]; actions: ReactNode }
+  source: { field: TextEditorProps; stats: readonly TextStat[]; actions: ReactNode }
   result: {
     field: Omit<TextEditorProps, "onChange">
+    title?: string
     controls: ReactNode
     modeLabel: string
+    badgeTone?: ComponentProps<typeof Badge>["tone"]
     message: string
+    messageId?: string
+    stats?: readonly TextStat[]
     actions: ReactNode
   }
 }) {
@@ -79,23 +104,17 @@ export function TextProcessingWorkspace({
       settings={(
         <ToolSettings title="Source">
           <TextEditor {...source.field} />
-          <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-mds-2">
-            {source.stats.map(({ label, value }) => (
-              <div key={label} className="min-w-0 space-y-mds-1 rounded-mds-md border border-mds-border p-mds-3">
-                <dt className="text-mds-caption text-mds-muted-foreground">{label}</dt>
-                <dd className="wrap-anywhere text-mds-label tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <TextStats stats={source.stats} />
           {source.actions}
         </ToolSettings>
       )}
     >
-      <ToolResult title="Output" actions={<Badge>{result.modeLabel}</Badge>}>
+      <ToolResult title={result.title ?? "Output"} actions={<Badge tone={result.badgeTone}>{result.modeLabel}</Badge>}>
         <Stack>
           {result.controls}
           <TextEditor {...result.field} />
-          <p role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
+          {result.stats?.length ? <TextStats stats={result.stats} /> : null}
+          <p id={result.messageId} role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
             {result.message}
           </p>
           {result.actions}

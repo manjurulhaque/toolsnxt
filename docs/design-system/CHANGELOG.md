@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, code-editor pilot
+
+- Added a shared code-editor workspace using the existing native text editors and focus dialogs. Adopted it on JSON Formatter.
+- Associated parser errors with the source editor and made copy feedback follow the clipboard result.
+
 ### Phase 9, generator pilot
 
 - Added a shared generator workspace with settings, preview, result actions, and output details. Adopted it on QR Code Generator.
