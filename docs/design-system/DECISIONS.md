@@ -39,6 +39,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-033 | Adopt the lookup pattern on Regex Tester first. | The workspace pairs query controls with a persistent result status and associated validation. Regex matching, flags, highlighting, and clipboard content stay with the tool. |
 | MDS-034 | Adopt the multi-step pattern on Image to PDF first. | Numbered sections keep all stages available in document order. The route owns readiness, settings, progress, preview, and PDF or ZIP generation. |
 | MDS-035 | Pilot the tool page template on Percentage Calculator. | The server template owns the page H1, breadcrumb, workspace landmark, and supporting slots. The page module owns route metadata and structured data. The calculator owns its inputs and results. |
+| MDS-036 | Pilot the content page template on About. | The route supplies section IDs, headings, and content once. The server template uses them for the article and responsive contents navigation. The route owns publication details, metadata, and structured data. |
 
 ## Decisions pending their phase
 

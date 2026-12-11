@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 10, batch 2
+
+- Added a server-rendered content page template and adopted it on About. Its contents navigation works at mobile and desktop widths and keeps the existing section links, publishing dates, and contact destinations.
+
 ### Phase 10, batch 1
 
 - Added a server-rendered tool page template and adopted it on Percentage Calculator. It places the workspace before related links, instructions, reference content, and FAQ, with one page H1 and one primary main landmark.

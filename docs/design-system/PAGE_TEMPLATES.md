@@ -9,7 +9,7 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 | CategoryPageTemplate | Existing category sections provide the initial validation content. Add a category route only after approval. |
 | ToolPageTemplate | Percentage Calculator. Compose breadcrumb, tool title, description, workspace, related tools, instructions, reference content, and FAQ when available. |
 | SearchPageTemplate | Start with the homepage’s search results as the content reference. A dedicated route needs approval. The search dialog retains its overlay behavior. |
-| ContentPageTemplate | About or Contact. Support page heading, article sections, and applicable navigation or actions. |
+| ContentPageTemplate | About. Compose page heading, optional introductory details, article sections, in-page navigation, and a supporting footer. |
 | LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the existing legal layout and preserve content, dates, and metadata. |
 | ErrorPageTemplate | Start with the offline page as a recovery-content reference. Validate framework error and not-found pages when their implementation is approved. |
 | AccountPageTemplate and AdminPageTemplate | Defer until an approved feature supplies a consumer. |
@@ -27,3 +27,11 @@ The workspace slot supports single-column calculators, separate input and result
 [Percentage Calculator](../../src/app/percentage-calculator/page.tsx) retains its route, metadata, structured data, and article content. It passes the interactive calculator into the workspace and uses the existing related-tool registry. Its article keeps the existing headings and nests the benefits, limits, tips, and mistakes under their shared section heading. The educational disclaimer is a peer section. The supporting area uses the light MDS palette for text and links in existing article panels.
 
 The [production browser tests](../../tests/app/percentage-calculator.spec.ts) exercise calculator behavior, the skip target, breadcrumbs, heading order, FAQ, related links, keyboard navigation, and reflow.
+
+## Content page pilot
+
+[ContentPageTemplate](../../src/templates/content-page-template.tsx) renders one main landmark, one page H1, and a labeled article. A page supplies its intro, optional breadcrumbs and details, and sections with stable IDs, headings, and content. Pages with multiple sections get an ordered contents navigation from the same data. It appears above the article on narrow screens and beside it on desktop. Fragment links focus their target so keyboard navigation continues from the selected section.
+
+[About](../../src/app/about/page.tsx) supplies the existing publication dates, highlights, six article sections, and shared contact and legal links. Its App Router page still owns metadata and structured data. The repeated desktop legal navigation is represented by a single labeled navigation in the article footer at every width.
+
+The [production browser tests](../../tests/app/about.spec.ts) exercise metadata, fragment links, contact navigation, headings, skip-link focus, and reflow.
