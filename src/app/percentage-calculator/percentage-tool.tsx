@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react"
 import { Grid, Stack } from "@/components/layout/layout-primitives"
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
-import { CalculatorNumberField, CalculatorWorkspace } from "@/components/tools/calculator"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
 import { ToolActions, ToolHeader, ToolSettings } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/surface"
@@ -151,8 +152,8 @@ export function PercentageTool() {
     if (mode === "of") {
       return (
         <>
-          <CalculatorNumberField id="percent" label="Percent" suffix="%" value={percent} onChange={setPercent} />
-          <CalculatorNumberField id="value" label="Of value" value={value} onChange={setValue} />
+          <ToolNumberField id="percent" label="Percent" suffix="%" value={percent} onChange={setPercent} />
+          <ToolNumberField id="value" label="Of value" value={value} onChange={setValue} />
         </>
       )
     }
@@ -160,8 +161,8 @@ export function PercentageTool() {
     if (mode === "change") {
       return (
         <>
-          <CalculatorNumberField id="start-value" label="Starting value" value={startValue} onChange={setStartValue} />
-          <CalculatorNumberField id="end-value" label="Ending value" value={endValue} onChange={setEndValue} />
+          <ToolNumberField id="start-value" label="Starting value" value={startValue} onChange={setStartValue} />
+          <ToolNumberField id="end-value" label="Ending value" value={endValue} onChange={setEndValue} />
         </>
       )
     }
@@ -169,16 +170,16 @@ export function PercentageTool() {
     if (mode === "ratio") {
       return (
         <>
-          <CalculatorNumberField id="part-value" label="Part value" value={partValue} onChange={setPartValue} />
-          <CalculatorNumberField id="whole-value" label="Whole value" value={wholeValue} onChange={setWholeValue} />
+          <ToolNumberField id="part-value" label="Part value" value={partValue} onChange={setPartValue} />
+          <ToolNumberField id="whole-value" label="Whole value" value={wholeValue} onChange={setWholeValue} />
         </>
       )
     }
 
     return (
       <>
-        <CalculatorNumberField id="adjust-base" label="Base value" value={adjustBase} onChange={setAdjustBase} />
-        <CalculatorNumberField
+        <ToolNumberField id="adjust-base" label="Base value" value={adjustBase} onChange={setAdjustBase} />
+        <ToolNumberField
           id="adjust-percent"
           label="Percent"
           suffix="%"

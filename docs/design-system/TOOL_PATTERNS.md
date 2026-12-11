@@ -35,7 +35,7 @@ Percentage Calculator runs locally and recalculates as inputs change. Selecting 
 | Increase or decrease | Adjusting 120 by 10% gives 132 or 108. Selecting the example restores increase. |
 | Result detail | Each mode displays a summary, difference, multiplier, and formula. |
 
-[CalculatorWorkspace and CalculatorNumberField](../../src/components/tools/calculator.tsx) compose the shared settings and result regions. Numeric fields keep native spinbutton semantics, accept caller-supplied limits and precision, and let this pilot enter signed decimals. A native output exposes the live result. The Percentage Calculator still owns its mode state, formulas, examples, and formatting. Its workspace uses the light MDS palette during this pilot.
+[CalculatorWorkspace](../../src/components/tools/calculator.tsx) and [ToolNumberField](../../src/components/tools/number-field.tsx) compose the shared settings and result regions. Numeric fields keep native spinbutton semantics, accept caller-supplied limits and precision, and let this pilot enter signed decimals. A native output exposes the live result. The Percentage Calculator still owns its mode state, formulas, examples, and formatting. Its workspace uses the light MDS palette during this pilot.
 
 Run the [production browser tests](../../tests/app/percentage-calculator.spec.ts) against an application build.
 
@@ -43,3 +43,18 @@ Run the [production browser tests](../../tests/app/percentage-calculator.spec.ts
 npm run build
 npx playwright test --config playwright.app.config.ts
 ```
+
+## Converter pilot
+
+Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
+
+| Case | Baseline |
+| --- | --- |
+| Length and swap | 1 meter gives 3.2808399 feet. Swapping gives 0.3048 meters from 1 foot. The same unit on both sides retains the value. |
+| Other linear families | At 12.5, the default pairs for Weight, Volume, Area, and Speed display 0.0125, 0.0125, 1.250000e-5, and 45 respectively. |
+| Temperature | -40 Celsius gives -40 Fahrenheit. 0 Celsius gives 32 Fahrenheit or 273.15 Kelvin. The comparison shows all three units. |
+| Empty input | The result asks for a number and the comparison rows clear. |
+
+[ConverterWorkspace and ConverterUnitFields](../../src/components/tools/converter.tsx) compose a conversion result, native unit selectors, an explicit swap action, and a comparison list. The tool supplies the unit options, state, conversion math, and formatted values. The comparison highlights and names the selected target. The result heading and base badge now show the current family and base unit. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/unit-converter.spec.ts) cover the baseline and the migrated workspace. Run them using the application test configuration above.

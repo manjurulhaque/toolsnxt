@@ -4,13 +4,13 @@
 | --- | --- |
 | Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 calculator pilot complete. Awaiting approval for wider adoption or the next pattern. |
+| Current gate | Phase 9 converter pilot complete. Awaiting approval for wider adoption or the file-processing pattern. |
 | Completed phases | Phase 0 audit through Phase 8 shared tool components |
 | Pending phases | Remaining Phase 9 patterns and Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and the calculator pattern. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four existing tool pages use registry-backed related links. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
-| Architecture decisions | See [MDS-001 through MDS-025](DECISIONS.md). New route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator and converter patterns. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator and Unit Converter. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. |
+| Architecture decisions | See [MDS-001 through MDS-026](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -167,6 +167,18 @@ Percentage Calculator is the first representative tool. The [baseline and compon
 | Accessibility and responsive behavior | The workspace passed axe in Chromium. Keyboard order, live output, visible focus in forced colors, and layout at 320px, 768px, and 1280px were verified. Responsive checks used the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
 | Offline | The production service worker served the cached calculator and it recalculated without a network connection. |
 
+### Phase 9, converter pilot
+
+Unit Converter uses the [shared converter pattern](TOOL_PATTERNS.md#converter-pilot). Percentage Calculator now imports the common numeric field. Unit Converter retains its existing conversion factors, formulas, rounding, and source value when switching or swapping units.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs, and all 25 unit tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Production browser tests and SEO | Both calculator and converter workflows passed. The before-and-after converter test covered all six families, negative and affine temperature conversion, matching units, swap, rounding, empty input, and reload. All 12 metadata fields and structured data blocks matched. |
+| Accessibility and responsive behavior | Chromium verified layout at 320px, 768px, and 1280px with the largest app text setting. Axe passed on the workspace. Keyboard order, swap focus, target highlighting, and forced-colors focus were checked. Manual screen-reader and cross-browser checks remain pending. |
+| Offline | The production service worker served the cached converter and converted Celsius to Fahrenheit offline. |
+
 ## Resume here
 
-Review the [calculator pilot](TOOL_PATTERNS.md#calculator-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the next representative tool or apply the approved calculator pattern more broadly.
+Review the [converter pilot](TOOL_PATTERNS.md#converter-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the file-processing pilot or apply an approved pattern more broadly.

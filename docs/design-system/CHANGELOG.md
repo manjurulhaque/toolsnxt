@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, converter pilot
+
+- Added the reusable converter workspace, native unit selectors, and live result with a comparison list. Adopted them on Unit Converter.
+- Shared the numeric input with Percentage Calculator and corrected the conversion title and base unit display.
+
 ### Phase 9, calculator pilot
 
 - Added a shared calculator workspace, numeric inputs, and live result presentation. Adopted them on Percentage Calculator.

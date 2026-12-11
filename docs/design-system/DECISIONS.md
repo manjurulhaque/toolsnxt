@@ -29,6 +29,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-023 | Resolve related-tool destinations by registry ID and keep editorial copy with the consuming page. | Four existing tool pages use the shared component and retain their link order, labels, and descriptions. Route modules still own rendered SEO metadata and structured data. |
 | MDS-024 | Compose tool workspaces and keep workflow state with the calling tool. | Shared settings, actions, status, and result slots work with native controls. The tool validates file selection and owns processing, cancellation, and reset behavior. Phase 8 verifies these contracts in local Storybook before page migration. |
 | MDS-025 | Adopt the calculator pattern on Percentage Calculator first. | The shared workspace presents labeled numeric fields and a live result. The route retains its calculations, examples, rounding, and metadata. Broader adoption follows review of the pilot. |
+| MDS-026 | Adopt the converter pattern on Unit Converter first. | The workspace provides native unit selectors and a live comparison. The tool retains its unit tables, conversion math, and single editable value. The numeric field is shared with the calculator pattern. |
 
 ## Decisions pending their phase
 

@@ -1,7 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
+import { ConverterUnitFields, ConverterWorkspace } from "@/components/tools/converter"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolHeader, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 
 type CategoryKey = "length" | "mass" | "temperature" | "volume" | "area" | "speed"
 
@@ -147,147 +153,62 @@ export function UnitTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Everyday tool" title="Unit Converter">
-          Convert common measurements across length, weight, temperature, volume, area, and speed
-          with quick side-by-side results for school, work, travel, science, and everyday tasks.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {categoryKeys.map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={categoryKey === key}
-              onClick={() => selectCategory(key)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                categoryKey === key
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
-              }`}
-            >
-              {categories[key].label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 space-y-4">
-          <label htmlFor="converter-value" className="block text-sm font-medium">
-            Value
-          </label>
-          <input
-            id="converter-value"
-            type="number"
-            inputMode="decimal"
-            value={inputValue}
-            onChange={(event) => setInputValue(event.target.value)}
-            className="w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-2xl font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+    <ConverterWorkspace
+      header={
+        <Stack gap={2}>
+          <SiteBreadcrumbs section="Everyday tool" title="Unit Converter" />
+          <ToolHeader
+            title="Unit Converter"
+            description="Convert common measurements across length, weight, temperature, volume, area, and speed with quick side-by-side results for school, work, travel, science, and everyday tasks."
+            actions={<Badge tone="success">100% In-Browser</Badge>}
           />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-          <UnitSelect
-            id="from-unit"
-            label="From"
-            units={category.units}
-            value={fromUnit.key}
-            onChange={setFromUnitKey}
-          />
-          <button
-            type="button"
-            onClick={swapUnits}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-          >
-            Swap
-          </button>
-          <UnitSelect
-            id="to-unit"
-            label="To"
-            units={category.units}
-            value={toUnit.key}
-            onChange={setToUnitKey}
-          />
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Result" title="{category.label} Conversion" badge={"Base: {category.baseLabel}"} />
-
-        <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">
-            {formatInput(inputValue)} {fromUnit.symbol} equals
-          </p>
-          <p
-            className="mt-3 break-words text-4xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-5xl"
-            aria-live="polite"
-          >
-            {convertedValue == null ? "Enter a number" : formatNumber(convertedValue)}
-          </p>
-          <p className="mt-2 text-sm font-medium text-[var(--ink-700)]">{toUnit.label}</p>
-        </div>
-
-        <div className="mt-6">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            All {category.label} Units
-          </h3>
-          <div className="mt-3 grid gap-2">
-            {comparisonRows.map((row) => (
-              <div
-                key={row.unit.key}
-                className={`flex items-center justify-between gap-4 rounded-[1.1rem] border px-4 py-3 text-sm ${
-                  row.unit.key === toUnit.key
-                    ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
-                    : "border-[var(--ink-900)]/8 bg-white"
-                }`}
+        </Stack>
+      }
+      settings={
+        <ToolSettings title="Conversion settings">
+          <ToolActions role="group" aria-label="Unit family" gap={2}>
+            {categoryKeys.map((key) => (
+              <Button
+                key={key}
+                variant={categoryKey === key ? "primary" : "secondary"}
+                aria-pressed={categoryKey === key}
+                onClick={() => selectCategory(key)}
               >
-                <span className="font-medium">{row.unit.label}</span>
-                <span className="text-right font-semibold tabular-nums text-[var(--ink-800)]">
-                  {formatNumber(row.value)} {row.unit.symbol}
-                </span>
-              </div>
+                {categories[key].label}
+              </Button>
             ))}
-            {!hasValidInput ? (
-              <div className="rounded-[1.2rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-5 text-sm text-[var(--ink-700)]">
-                Enter a number to see every matching unit.
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </ToolPanel>
-    </>
-  )
-}
-
-function UnitSelect({
-  id,
-  label,
-  units,
-  value,
-  onChange,
-}: {
-  id: string
-  label: string
-  units: Unit[]
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <label htmlFor={id} className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-      >
-        {units.map((unit) => (
-          <option key={unit.key} value={unit.key}>
-            {unit.label} ({unit.symbol})
-          </option>
-        ))}
-      </select>
-    </label>
+          </ToolActions>
+          <ToolNumberField id="converter-value" label="Value" value={inputValue} onChange={setInputValue} />
+          <ConverterUnitFields
+            fromId="from-unit"
+            toId="to-unit"
+            from={fromUnit.key}
+            to={toUnit.key}
+            options={category.units}
+            onFromChange={setFromUnitKey}
+            onToChange={setToUnitKey}
+            onSwap={swapUnits}
+          />
+        </ToolSettings>
+      }
+      result={{
+        title: `${category.label} Conversion`,
+        base: `Base: ${category.baseLabel}`,
+        source: `${formatInput(inputValue)} ${fromUnit.symbol} equals`,
+        value: convertedValue === null ? "Enter a number" : formatNumber(convertedValue),
+        unit: toUnit.label,
+      }}
+      comparison={{
+        title: `All ${category.label} Units`,
+        rows: comparisonRows.map(({ unit, value }) => ({
+          id: unit.key,
+          label: unit.label,
+          value: `${formatNumber(value)} ${unit.symbol}`,
+        })),
+        selectedId: toUnit.key,
+        emptyMessage: "Enter a number to see every matching unit.",
+      }}
+    />
   )
 }
 
