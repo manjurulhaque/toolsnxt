@@ -28,6 +28,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-022 | Extend the existing registry and preserve tool hrefs as preference keys. | Slugs supply stable IDs and canonical paths. Definition order drives listings and offline entries. Category order and featured order match the existing homepage. The published list feeds both search surfaces, the sitemap, and offline precaching. |
 | MDS-023 | Resolve related-tool destinations by registry ID and keep editorial copy with the consuming page. | Four existing tool pages use the shared component and retain their link order, labels, and descriptions. Route modules still own rendered SEO metadata and structured data. |
 | MDS-024 | Compose tool workspaces and keep workflow state with the calling tool. | Shared settings, actions, status, and result slots work with native controls. The tool validates file selection and owns processing, cancellation, and reset behavior. Phase 8 verifies these contracts in local Storybook before page migration. |
+| MDS-025 | Adopt the calculator pattern on Percentage Calculator first. | The shared workspace presents labeled numeric fields and a live result. The route retains its calculations, examples, rounding, and metadata. Broader adoption follows review of the pilot. |
 
 ## Decisions pending their phase
 

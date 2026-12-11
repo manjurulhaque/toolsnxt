@@ -4,13 +4,13 @@
 | --- | --- |
 | Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Awaiting explicit approval for Phase 9 · Tool interaction patterns |
+| Current gate | Phase 9 calculator pilot complete. Awaiting approval for wider adoption or the next pattern. |
 | Completed phases | Phase 0 audit through Phase 8 shared tool components |
-| Pending phases | Phases 9–19 |
+| Pending phases | Remaining Phase 9 patterns and Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, and shared tool workspace, action, state, and file controls. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and the calculator pattern. |
 | Migrated pages | The shared shell and homepage discovery use MDS components. Four existing tool pages use registry-backed related links. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
-| Architecture decisions | See [MDS-001 through MDS-024](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-025](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -155,6 +155,18 @@ Implemented the [shared workspace and file contracts](COMPONENT_SPECIFICATION.md
 | Result actions | Verified copy success and failure, repeated activation during a pending copy, matching downloaded bytes, and download error feedback. The production QR Code Generator still downloaded matching SVG and announced success. |
 | Accessibility and deployment | Axe passed on both new stories in light and dark themes. Checked stacked and side-by-side workspace bounds at 320px and 1280px. Four Storybook paths returned 404 in production. Manual assistive-technology and cross-browser checks remain pending. |
 
+### Phase 9, calculator pilot
+
+Percentage Calculator is the first representative tool. The [baseline and component contract](TOOL_PATTERNS.md#calculator-pilot) describe each mode and its expected behavior. No other calculator has adopted the pattern in this batch.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs, and all 25 unit tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Functional and SEO parity | The same production Playwright workflow passed before and after migration. It checked all four modes, decimals, negative values, zero denominators, rounding, sample reset, and reload. Formulas and formatting matched the original source. All 12 page metadata fields and structured data blocks matched the baseline. |
+| Accessibility and responsive behavior | The workspace passed axe in Chromium. Keyboard order, live output, visible focus in forced colors, and layout at 320px, 768px, and 1280px were verified. Responsive checks used the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | The production service worker served the cached calculator and it recalculated without a network connection. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md) and the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture a baseline for the first representative tool before adopting its shared interaction pattern.
+Review the [calculator pilot](TOOL_PATTERNS.md#calculator-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the next representative tool or apply the approved calculator pattern more broadly.

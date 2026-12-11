@@ -22,3 +22,24 @@ Match the existing tool's trigger, including live updates where applicable. Duri
 | Multi-step | Image to PDF as a candidate for staged actions | Validate file selection, ordering, settings, preview, and export. Preserve the existing workflow unless an explicit change is approved. |
 
 Before each pilot, capture representative input/output cases and user-visible defaults. Compare after migration and check reflow, keyboard operation, labels, errors, copy or download, and displayed feedback. For file tools, compare the generated artifact and test recovery from invalid input and relevant offline states. [Accessibility checks](ACCESSIBILITY.md) and [migration gates](MIGRATION_PLAN.md).
+
+## Calculator pilot
+
+Percentage Calculator runs locally and recalculates as inputs change. Selecting a mode or an example restores that mode's sample values. Reload restores Percent Of. The tool has no copy or download action and stores no calculation inputs.
+
+| Case | Baseline |
+| --- | --- |
+| Percent Of | 15% of 200 gives 30. Decimal and negative operands work. Clearing an operand uses zero. |
+| Percent Change | 80 to 100 gives 25%. A zero starting value shows an unavailable result. The formula uses the absolute starting value for negative bases. |
+| What Percent | 25 of 200 gives 12.5%. A zero whole value shows an unavailable result. 1 of 3 displays 33.333333%. |
+| Increase or decrease | Adjusting 120 by 10% gives 132 or 108. Selecting the example restores increase. |
+| Result detail | Each mode displays a summary, difference, multiplier, and formula. |
+
+[CalculatorWorkspace and CalculatorNumberField](../../src/components/tools/calculator.tsx) compose the shared settings and result regions. Numeric fields keep native spinbutton semantics, accept caller-supplied limits and precision, and let this pilot enter signed decimals. A native output exposes the live result. The Percentage Calculator still owns its mode state, formulas, examples, and formatting. Its workspace uses the light MDS palette during this pilot.
+
+Run the [production browser tests](../../tests/app/percentage-calculator.spec.ts) against an application build.
+
+```sh
+npm run build
+npx playwright test --config playwright.app.config.ts
+```

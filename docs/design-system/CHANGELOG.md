@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, calculator pilot
+
+- Added a shared calculator workspace, numeric inputs, and live result presentation. Adopted them on Percentage Calculator.
+- Established before-and-after browser coverage for input and output behavior, keyboard operation, and responsive layout.
+
 ### Phase 8
 
 - Added shared tool workspace, settings, action, result, feedback, and file-selection components.
