@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import { RelatedTools } from "@/components/related-tools"
-import { EducationalDisclaimerCard, PanelHeader, ToolIntro, ToolPage, ToolPanel } from "@/components/tool-page"
+import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
+import { EducationalDisclaimerCard, PanelHeader, ToolPage, ToolPanel } from "@/components/tool-page"
+import { ToolHeader } from "@/components/tools/workspace"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { PdfPageOrganizerTool } from "./pdf-page-organizer-tool"
 
@@ -93,13 +96,15 @@ export default function PdfPageOrganizerPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <ToolPanel className="lg:col-span-2">
-        <ToolIntro eyebrow="PDF tool" title={toolName}>
-          Reorder pages, turn sideways scans upright, and remove pages you no longer need. Download
-          an edited copy while your PDF stays on your device.
-        </ToolIntro>
-      </ToolPanel>
-      <PdfPageOrganizerTool />
+      <section id="pdf-organizer-workspace" data-mds-theme="light" className="min-w-0 space-y-mds-5 bg-transparent lg:col-span-2">
+        <SiteBreadcrumbs section="PDF tool" title={toolName} />
+        <ToolHeader
+          title={toolName}
+          description="Reorder pages, turn sideways scans upright, and remove pages you no longer need. Download an edited copy while your PDF stays on your device."
+          actions={<Badge tone="success">100% In-Browser</Badge>}
+        />
+        <PdfPageOrganizerTool />
+      </section>
 
       <section aria-label="PDF Page Organizer guide" className="space-y-6 lg:col-span-2">
         <ToolPanel>

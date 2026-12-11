@@ -1,10 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react"
-import { FilePicker } from "@/components/form-controls"
+import { useEffect, useRef, useState } from "react"
 import { ArrowRightIcon, FilePdfIcon, GripVerticalIcon, RotateCcwIcon, RotateCwIcon, TrashIcon } from "@/components/icons"
-import { ActionButton, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { Alert, Skeleton } from "@/components/ui/feedback"
+import { FileProcessingWorkspace } from "@/components/tools/file-processing"
+import { ErrorState } from "@/components/tools/states"
+import { ToolActions, ToolResult } from "@/components/tools/workspace"
+import { Button, IconButton } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/feedback"
+import { Badge } from "@/components/ui/surface"
 import { downloadBlob } from "@/lib/browser-actions"
 import { usePdfThumbnails } from "./use-pdf-thumbnails"
 
@@ -20,10 +23,8 @@ export function PdfPageOrganizerTool() {
 
   useEffect(() => () => loadOperation.current?.abort(), [])
 
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
-    event.currentTarget.value = ""
-    if (!file || loadOperation.current) return
+  async function handleFile(file: File) {
+    if (loadOperation.current) return
     if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
       setError("Choose a PDF file.")
       return
@@ -53,39 +54,29 @@ export function PdfPageOrganizerTool() {
   }
 
   return (
-    <>
-      <ToolPanel className="lg:col-span-2">
-        <fieldset disabled={isReading}>
-          <legend className="sr-only">Source PDF</legend>
-          <FilePicker
-            label="Choose PDF"
-            description="Drop one PDF here or browse"
-            accept="application/pdf,.pdf"
-            onChange={handleFile}
-            selectedFileName={pdf?.file.name}
-            selectedFileSize={pdf?.file.size}
-            onClear={() => {
-              if (loadOperation.current) return
-              setPdf(null)
-              setError("")
-            }}
-            className="rounded-[1.4rem] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent-rust)] has-disabled:pointer-events-none has-disabled:opacity-50"
-            compact
-          />
-        </fieldset>
-        {isReading ? <p role="status" className="mt-3 text-sm">Opening PDF…</p> : null}
-        {error ? <Alert data-mds-theme="light" tone="error" announce="assertive" className="mt-3">{error}</Alert> : null}
-      </ToolPanel>
+    <FileProcessingWorkspace
+      sourceTitle="Source PDF"
+      pickerLabel="Choose PDF"
+      description="Drop one PDF here or browse"
+      accept="application/pdf,.pdf"
+      onFile={handleFile}
+      selectedFile={pdf ? { id: String(pdf.id), file: pdf.file } : undefined}
+      onClear={() => {
+        if (loadOperation.current) return
+        setPdf(null)
+        setError("")
+      }}
+      openingLabel={isReading ? "Opening PDF…" : undefined}
+      error={error}
+    >
       {pdf ? <PageWorkspace key={pdf.id} pdf={pdf} /> : null}
-    </>
+    </FileProcessingWorkspace>
   )
 }
 
 function originalPages(count: number): OrganizerPage[] {
   return Array.from({ length: count }, (_, index) => ({ number: index + 1, rotation: 0 }))
 }
-
-const pageActionClass = "inline-flex size-9 items-center justify-center rounded-lg border border-[var(--ink-900)]/10 bg-white transition hover:bg-[var(--page-cream)] disabled:opacity-35"
 
 function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
   const [pages, setPages] = useState(() => originalPages(pdf.pageCount))
@@ -95,6 +86,7 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
   const [message, setMessage] = useState("")
   const [saveError, setSaveError] = useState("")
   const exportOperation = useRef<AbortController | null>(null)
+  const orderList = useRef<HTMLOListElement>(null)
   const { thumbnails, unavailable } = usePdfThumbnails(pdf.file)
 
   useEffect(() => () => exportOperation.current?.abort(), [])
@@ -160,39 +152,42 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
   }
 
   return (
-    <ToolPanel className="lg:col-span-2">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PanelHeader eyebrow="Page order" title="Organize pages" badge={`${pages.length} of ${pdf.pageCount} pages`} />
-        <div className="flex flex-wrap gap-2">
-          <ActionButton variant="secondary" disabled={!edited || isSaving} onClick={() => {
+    <ToolResult
+      title="Organize pages"
+      description="Drag a thumbnail onto its new position, or use the arrow buttons. The order shown below is the download order."
+      busy={isSaving}
+      actions={(
+        <ToolActions gap={2}>
+          <Badge>{pages.length} of {pdf.pageCount} pages</Badge>
+          <Button variant="secondary" disabled={!edited || isSaving} onClick={() => {
             setPages(originalPages(pdf.pageCount))
             clearDrag()
             setMessage("Original pages, order, and rotation restored.")
             setSaveError("")
           }}>
             Reset pages
-          </ActionButton>
-          <ActionButton disabled={isSaving} onClick={exportPdf}>
-            {isSaving ? "Preparing PDF…" : "Download PDF"}
-          </ActionButton>
-        </div>
-      </div>
-      <p className="mt-3 text-sm text-[var(--ink-700)]">
-        Drag a thumbnail onto its new position, or use the arrow buttons. The order shown below is the download order.
-      </p>
-      <p role="status" aria-atomic="true" className="sr-only">{message}</p>
-      {saveError ? <Alert data-mds-theme="light" tone="error" announce="assertive" className="mt-3">{saveError}</Alert> : null}
-      {unavailable ? <p className="mt-3 text-sm text-[var(--ink-700)]">Previews are unavailable. You can still organize pages by number.</p> : null}
-      <ol className="mt-5 grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          </Button>
+          <Button loading={isSaving} onClick={exportPdf}>Download PDF</Button>
+        </ToolActions>
+      )}
+      status={(
+        <>
+          <p role="status" aria-atomic="true" className="sr-only">{message}</p>
+          {saveError ? <ErrorState title={saveError} /> : null}
+          {unavailable ? <p className="text-mds-body-sm text-mds-muted-foreground">Previews are unavailable. You can still organize pages by number.</p> : null}
+        </>
+      )}
+    >
+      <ol ref={orderList} tabIndex={-1} aria-label="PDF page order" className="grid grid-cols-1 gap-mds-3 min-[440px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
         {pages.map(({ number, rotation }, index) => {
           const thumbnail = thumbnails[number]
           const loadingPreview = thumbnail === undefined && !unavailable
           return (
             <li
               key={number}
-              className={`min-w-0 rounded-2xl border p-3 transition ${dropTarget === number
-                ? "border-[var(--accent-rust)] bg-[var(--accent-rust)]/10 ring-2 ring-[var(--accent-rust)]"
-                : "border-[var(--ink-900)]/10 bg-[var(--page-cream)]"} ${dragged === number ? "opacity-55" : ""}`}
+              className={`min-w-0 rounded-mds-lg border p-mds-3 transition-colors ${dropTarget === number
+                ? "border-mds-focus-ring bg-mds-accent ring-2 ring-mds-focus-ring"
+                : "border-mds-border bg-mds-background"} ${dragged === number ? "opacity-55" : ""}`}
               onDragOver={(event) => {
                 if (dragged === null || dragged === number || isSaving) return
                 event.preventDefault()
@@ -223,7 +218,8 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
                   setDragged(number)
                 }}
                 onDragEnd={clearDrag}
-                className="relative grid aspect-square cursor-grab touch-pan-y place-items-center overflow-hidden rounded-xl bg-white active:cursor-grabbing"
+                className="relative grid aspect-square cursor-grab touch-pan-y place-items-center overflow-hidden rounded-mds-md bg-white active:cursor-grabbing aria-disabled:cursor-default"
+                aria-disabled={isSaving || undefined}
               >
                 {thumbnail ? (
                   // eslint-disable-next-line @next/next/no-img-element -- The preview is a local blob.
@@ -236,55 +232,51 @@ function PageWorkspace({ pdf }: { pdf: LoadedPdf }) {
                     style={{ transform: `rotate(${rotation}deg)` }}
                   />
                 ) : (
-                  <div className="grid justify-items-center gap-2 p-3 text-center text-xs text-[var(--ink-700)]">
+                  <div className="grid justify-items-center gap-mds-2 rounded-mds-sm bg-mds-surface p-mds-3 text-center text-mds-caption text-mds-muted-foreground">
                     {loadingPreview ? (
-                      <Skeleton data-mds-theme="light" className="h-16 w-12" />
+                      <Skeleton className="h-16 w-12" />
                     ) : <FilePdfIcon aria-hidden="true" className="size-8" />}
                     <span>{loadingPreview ? "Loading preview…" : "Preview unavailable"}</span>
                   </div>
                 )}
-                <span className="absolute top-2 right-2 rounded-md bg-[var(--page-cream)] p-1 text-[var(--ink-700)]">
+                <span className="absolute top-mds-2 right-mds-2 rounded-mds-sm bg-mds-secondary p-mds-1 text-mds-secondary-foreground">
                   <GripVerticalIcon />
                 </span>
               </div>
-              <div className="mt-3 flex items-baseline justify-between gap-2">
-                <p className="text-sm font-semibold">Page {index + 1}</p>
-                <p className="text-xs text-[var(--ink-700)]">Original {number}</p>
+              <div className="mt-mds-3 flex flex-wrap items-baseline justify-between gap-mds-2">
+                <p className="text-mds-label">Page {index + 1}</p>
+                <p className="text-mds-caption text-mds-muted-foreground">Original {number}</p>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1">
-                <button type="button" className={pageActionClass} disabled={isSaving || index === 0}
+              <ToolActions className="mt-mds-2" gap={1}>
+                <IconButton disabled={isSaving || index === 0}
                   aria-label={`Move original page ${number} earlier`} title="Move earlier"
-                  onClick={() => movePage(number, pages[index - 1].number)}>
-                  <ArrowRightIcon className="size-4 rotate-180" />
-                </button>
-                <button type="button" className={pageActionClass} disabled={isSaving || index === pages.length - 1}
+                  onClick={() => movePage(number, pages[index - 1].number)}
+                  icon={<ArrowRightIcon className="rotate-180" />} />
+                <IconButton disabled={isSaving || index === pages.length - 1}
                   aria-label={`Move original page ${number} later`} title="Move later"
-                  onClick={() => movePage(number, pages[index + 1].number)}>
-                  <ArrowRightIcon />
-                </button>
-                <button type="button" className={pageActionClass} disabled={isSaving}
+                  onClick={() => movePage(number, pages[index + 1].number)}
+                  icon={<ArrowRightIcon />} />
+                <IconButton disabled={isSaving}
                   aria-label={`Rotate original page ${number} counterclockwise`} title="Rotate counterclockwise"
-                  onClick={() => rotatePage(number, -90)}>
-                  <RotateCcwIcon />
-                </button>
-                <button type="button" className={pageActionClass} disabled={isSaving}
+                  onClick={() => rotatePage(number, -90)}
+                  icon={<RotateCcwIcon />} />
+                <IconButton disabled={isSaving}
                   aria-label={`Rotate original page ${number} clockwise`} title="Rotate clockwise"
-                  onClick={() => rotatePage(number, 90)}>
-                  <RotateCwIcon />
-                </button>
-                <button type="button" className={`${pageActionClass} text-[var(--accent-rust)]`} disabled={isSaving || pages.length === 1}
+                  onClick={() => rotatePage(number, 90)}
+                  icon={<RotateCwIcon />} />
+                <IconButton className="enabled:text-mds-destructive-text" disabled={isSaving || pages.length === 1}
                   aria-label={`Remove original page ${number}`} title={pages.length === 1 ? "Keep at least one page" : "Remove page"}
-                  onClick={() => {
+                  onClick={(event) => {
+                    if (document.activeElement === event.currentTarget) orderList.current?.focus({ preventScroll: true })
                     setPages(pages.filter((page) => page.number !== number))
                     setMessage(`Original page ${number} removed.`)
-                  }}>
-                  <TrashIcon />
-                </button>
-              </div>
+                  }}
+                  icon={<TrashIcon />} />
+              </ToolActions>
             </li>
           )
         })}
       </ol>
-    </ToolPanel>
+    </ToolResult>
   )
 }

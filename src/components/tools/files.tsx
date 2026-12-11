@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useRef, useState, type DragEvent, type ReactNode } from "react"
+import { useId, useRef, useState, type DragEvent, type ReactNode, type Ref } from "react"
 import { FileTextIcon, XIcon } from "@/components/icons"
 import { IconButton } from "@/components/ui/button"
 import { FormField, Input } from "@/components/ui/field"
@@ -13,6 +13,7 @@ type FilePickerProps = {
   accept?: string
   multiple?: boolean
   disabled?: boolean
+  inputRef?: Ref<HTMLInputElement>
   onFiles: (files: File[]) => void
 }
 
@@ -24,6 +25,7 @@ export function FilePicker({
   accept,
   multiple = false,
   disabled,
+  inputRef,
   onFiles,
 }: FilePickerProps) {
   const generatedId = useId()
@@ -69,6 +71,7 @@ export function FilePicker({
         renderControl={(attributes) => (
           <Input
             {...attributes}
+            ref={inputRef}
             type="file"
             accept={accept}
             multiple={multiple}

@@ -58,3 +58,18 @@ Unit Converter recalculates locally as its single value and two unit selectors c
 [ConverterWorkspace and ConverterUnitFields](../../src/components/tools/converter.tsx) compose a conversion result, native unit selectors, an explicit swap action, and a comparison list. The tool supplies the unit options, state, conversion math, and formatted values. The comparison highlights and names the selected target. The result heading and base badge now show the current family and base unit. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/unit-converter.spec.ts) cover the baseline and the migrated workspace. Run them using the application test configuration above.
+
+## File-processing pilot
+
+PDF Page Organizer opens one local PDF. It preserves an open document and its edits if a replacement fails. Opening a valid replacement starts a new page list, and removing the source clears the workspace.
+
+| Case | Baseline |
+| --- | --- |
+| File validation | Non-PDF files and unreadable PDFs have separate messages. A valid PDF can be opened after either error. |
+| Page previews | A local PDF.js preview represents each original page. The organizer keeps page numbers and editing controls available if preview rendering fails. |
+| Editing | Drag and arrow controls reorder pages. Rotation buttons adjust the original orientation in quarter turns. Removal keeps at least one page. Reset restores the source order, rotations, and removed pages. |
+| Export | The browser downloads a new PDF with the displayed order and rotations. The source file stays intact, and a failed download leaves edits available for retry. |
+
+[FileProcessingWorkspace](../../src/components/tools/file-processing.tsx) composes native file selection and drop, a selected-file list, and pending and error feedback. The route owns validation, preview lifetime, editing, and download creation. Its gallery uses the shared result and action controls. Focus returns to the page list after removing a page and to the picker after removing the source. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/pdf-page-organizer.spec.ts) create a PDF fixture in memory, exercise pointer and keyboard controls, and inspect the downloaded pages and rotation. Run them with the application test configuration above.

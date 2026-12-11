@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, file-processing pilot
+
+- Added a shared single-file workspace and adopted it on PDF Page Organizer.
+- Verified keyboard and drag reordering, replacement, removal, rotation, and exported PDF contents before and after migration.
+
 ### Phase 9, converter pilot
 
 - Added the reusable converter workspace, native unit selectors, and live result with a comparison list. Adopted them on Unit Converter.
