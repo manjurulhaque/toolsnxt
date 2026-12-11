@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
-import type { Tool } from "@/lib/tools"
+import { CategoryCard, ToolGrid } from "@/components/tool-discovery"
+import { getRecentTools, offlineTools, searchTools, suggestedToolQueries, tools, toolsByCategory, type Tool, type ToolFilter } from "@/lib/tools"
 import { PanelHeader } from "@/components/tool-page"
 import { showToast } from "@/components/toast"
 import { useToolPreferences } from "@/lib/user-preferences"
@@ -45,19 +46,9 @@ function getServerViewModeSnapshot(): "grid" | "list" {
   return "grid"
 }
 
-type ToolSearchDirectoryProps = {
-  allTools: Tool[]
-  categories: string[]
-  toolsByCategory: Array<{ category: string; tools: Tool[] }>
-}
-
-export function ToolSearchDirectory({
-  allTools,
-  categories,
-  toolsByCategory,
-}: ToolSearchDirectoryProps) {
+export function ToolSearchDirectory() {
   const [search, setSearch] = useState("")
-  const [activeCategory, setActiveCategory] = useState<string>("All")
+  const [activeCategory, setActiveCategory] = useState<ToolFilter>("All")
   const viewMode = useSyncExternalStore(subscribeViewMode, getViewModeSnapshot, getServerViewModeSnapshot)
   const { favorites, recents, isFavorite, toggleFavorite, clearRecents } = useToolPreferences()
 
@@ -85,44 +76,13 @@ export function ToolSearchDirectory({
 
   const normalizedQuery = search.trim().toLowerCase()
 
-  const favoriteTools = useMemo(() => {
-    return allTools.filter((tool) => favorites.includes(tool.href))
-  }, [allTools, favorites])
-
-  const recentTools = useMemo(() => {
-    return recents
-      .map((href) => allTools.find((t) => t.href === href))
-      .filter((t): t is Tool => Boolean(t))
-  }, [allTools, recents])
-
-  const filteredByCategory = useMemo(() => {
-    if (activeCategory === "All") {
-      return allTools
-    }
-    if (activeCategory === "Favorites") {
-      return favoriteTools
-    }
-    return allTools.filter((tool) => tool.category === activeCategory)
-  }, [allTools, activeCategory, favoriteTools])
-
-  const filteredTools = useMemo(() => {
-    if (!normalizedQuery) {
-      return filteredByCategory
-    }
-    return filteredByCategory.filter(
-      (tool) =>
-        tool.title.toLowerCase().includes(normalizedQuery) ||
-        tool.description.toLowerCase().includes(normalizedQuery) ||
-        tool.category.toLowerCase().includes(normalizedQuery),
-    )
-  }, [filteredByCategory, normalizedQuery])
-
-  const displayedGroups = useMemo(() => {
-    if (activeCategory !== "All" || normalizedQuery) {
-      return null
-    }
-    return toolsByCategory
-  }, [activeCategory, normalizedQuery, toolsByCategory])
+  const favoriteTools = useMemo(() => searchTools({ category: "Favorites", favorites }), [favorites])
+  const recentTools = useMemo(() => getRecentTools(recents), [recents])
+  const filteredTools = useMemo(
+    () => searchTools({ query: search, category: activeCategory, favorites }),
+    [search, activeCategory, favorites],
+  )
+  const showGroups = activeCategory === "All" && !normalizedQuery
 
   function resetFilters() {
     setSearch("")
@@ -162,13 +122,15 @@ export function ToolSearchDirectory({
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--ink-700)]">
             <div className="flex flex-wrap items-center gap-2.5">
-              {filteredTools.length < allTools.length ? (
+              {filteredTools.length < tools.length ? (
                 <span>{filteredTools.length} {filteredTools.length === 1 ? "match" : "matches"}</span>
               ) : null}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>100% Offline Ready</span>
-              </div>
+              {offlineTools.length === tools.length ? (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span>100% Offline Ready</span>
+                </div>
+              ) : null}
             </div>
 
             {/* View Mode Toggle (Cards vs Compact List) */}
@@ -176,6 +138,7 @@ export function ToolSearchDirectory({
               <button
                 type="button"
                 onClick={() => handleViewModeChange("grid")}
+                aria-pressed={viewMode === "grid"}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition ${
                   viewMode === "grid"
                     ? "bg-white text-[var(--ink-900)] shadow-xs"
@@ -190,6 +153,7 @@ export function ToolSearchDirectory({
               <button
                 type="button"
                 onClick={() => handleViewModeChange("list")}
+                aria-pressed={viewMode === "list"}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition ${
                   viewMode === "list"
                     ? "bg-white text-[var(--ink-900)] shadow-xs"
@@ -209,6 +173,7 @@ export function ToolSearchDirectory({
           <button
             type="button"
             onClick={() => setActiveCategory("All")}
+            aria-pressed={activeCategory === "All"}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
               activeCategory === "All"
                 ? "bg-[var(--ink-900)] text-white shadow-xs"
@@ -219,10 +184,11 @@ export function ToolSearchDirectory({
             <span>All tools</span>
           </button>
 
-          {favoriteTools.length > 0 ? (
+          {favoriteTools.length > 0 || activeCategory === "Favorites" ? (
             <button
               type="button"
               onClick={() => setActiveCategory("Favorites")}
+              aria-pressed={activeCategory === "Favorites"}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
                 activeCategory === "Favorites"
                   ? "bg-[var(--accent-rust)] text-white shadow-xs"
@@ -234,22 +200,22 @@ export function ToolSearchDirectory({
             </button>
           ) : null}
 
-          {categories.map((cat) => {
-            const count = allTools.filter((t) => t.category === cat).length
+          {toolsByCategory.map(({ id, name: cat, tools: categoryTools }) => {
             const isSelected = activeCategory === cat
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
+                aria-pressed={isSelected}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
                   isSelected
                     ? "bg-[var(--ink-900)] text-white shadow-xs"
                     : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:border-[var(--ink-900)]/25"
                 }`}
               >
-                <CategoryIcon category={cat} className="h-3.5 w-3.5 shrink-0" />
-                <span>{cat} ({count})</span>
+                <CategoryIcon category={id} className="h-3.5 w-3.5 shrink-0" />
+                <span>{cat} ({categoryTools.length})</span>
               </button>
             )
           })}
@@ -270,16 +236,7 @@ export function ToolSearchDirectory({
                   {favoriteTools.length} {favoriteTools.length === 1 ? "tool" : "tools"}
                 </span>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {favoriteTools.map((tool) => (
-                  <ToolCard
-                    key={tool.href}
-                    tool={tool}
-                    isFavorite={true}
-                    onToggleFavorite={() => handleToggleFavorite(tool)}
-                  />
-                ))}
-              </div>
+              <ToolGrid tools={favoriteTools} pinned isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
             </div>
           ) : null}
 
@@ -308,7 +265,7 @@ export function ToolSearchDirectory({
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--page-cream)] text-[var(--accent-rust)] transition group-hover:bg-[var(--accent-rust)]/10">
-                        <CategoryIcon category={tool.category} className="h-4 w-4" />
+                        <CategoryIcon category={tool.icon} className="h-4 w-4" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-[var(--ink-900)] group-hover:text-[var(--accent-rust)]">
@@ -327,7 +284,7 @@ export function ToolSearchDirectory({
       ) : null}
 
       {/* Main Tools Catalog */}
-      {displayedGroups ? (
+      {showGroups ? (
         <div className="space-y-10">
           <PanelHeader
             eyebrow="Directory"
@@ -336,49 +293,10 @@ export function ToolSearchDirectory({
             titleClassName="sm:text-3xl"
           />
 
-          {displayedGroups.map(({ category, tools }) => (
-            <section key={category} aria-labelledby={`${category.toLowerCase()}-tools`}>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/10 pb-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)] shadow-2xs">
-                    <CategoryIcon category={category} className="h-4 w-4" />
-                  </span>
-                  <h3
-                    id={`${category.toLowerCase()}-tools`}
-                    className="text-xl font-semibold text-[var(--ink-900)]"
-                  >
-                    {category}
-                  </h3>
-                </div>
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-700)] shadow-[0_10px_24px_rgba(33,37,41,0.05)]">
-                  {tools.length} {tools.length === 1 ? "tool" : "tools"}
-                </span>
-              </div>
-
-              {viewMode === "grid" ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {tools.map((tool) => (
-                    <ToolCard
-                      key={tool.href}
-                      tool={tool}
-                      isFavorite={isFavorite(tool.href)}
-                      onToggleFavorite={() => handleToggleFavorite(tool)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {tools.map((tool) => (
-                    <ToolRow
-                      key={tool.href}
-                      tool={tool}
-                      isFavorite={isFavorite(tool.href)}
-                      onToggleFavorite={() => handleToggleFavorite(tool)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+          {toolsByCategory.map((category) => (
+            <CategoryCard key={category.id} category={category} count={category.tools.length}>
+              <ToolGrid tools={category.tools} view={viewMode} isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
+            </CategoryCard>
           ))}
         </div>
       ) : (
@@ -418,7 +336,7 @@ export function ToolSearchDirectory({
               {activeCategory !== "Favorites" ? (
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <span className="text-xs text-[var(--ink-700)]/70">Popular searches:</span>
-                  {["pdf", "json", "image", "calculator", "minifier", "converter"].map((keyword) => (
+                  {suggestedToolQueries.map((keyword) => (
                     <button
                       key={keyword}
                       type="button"
@@ -439,139 +357,11 @@ export function ToolSearchDirectory({
                 <span>Show all tools</span>
               </button>
             </div>
-          ) : viewMode === "grid" ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {filteredTools.map((tool) => (
-                <ToolCard
-                  key={tool.href}
-                  tool={tool}
-                  isFavorite={isFavorite(tool.href)}
-                  onToggleFavorite={() => handleToggleFavorite(tool)}
-                />
-              ))}
-            </div>
           ) : (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {filteredTools.map((tool) => (
-                <ToolRow
-                  key={tool.href}
-                  tool={tool}
-                  isFavorite={isFavorite(tool.href)}
-                  onToggleFavorite={() => handleToggleFavorite(tool)}
-                />
-              ))}
-            </div>
+            <ToolGrid tools={filteredTools} view={viewMode} isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
           )}
         </div>
       )}
     </section>
-  )
-}
-
-function ToolCard({
-  tool,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  tool: Tool
-  isFavorite?: boolean
-  onToggleFavorite?: () => void
-}) {
-  return (
-    <div className="group relative flex min-w-0 flex-col justify-between rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-white p-5 shadow-[0_14px_36px_rgba(33,37,41,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-rust)]/30 hover:shadow-[0_24px_48px_rgba(33,37,41,0.12)]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[var(--page-cream)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-rust)]">
-          <CategoryIcon category={tool.category} className="h-3.5 w-3.5 shrink-0" />
-          <span>{tool.category}</span>
-        </span>
-
-        {onToggleFavorite ? (
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            className={`rounded-full p-1.5 transition ${
-              isFavorite
-                ? "text-amber-500 bg-amber-500/10 hover:bg-amber-500/20"
-                : "text-[var(--ink-700)]/30 opacity-60 group-hover:opacity-100 hover:text-[var(--ink-900)] hover:bg-[var(--page-cream)]"
-            }`}
-            title={isFavorite ? "Remove favorite" : "Pin favorite"}
-            aria-label={isFavorite ? "Remove favorite" : "Pin favorite"}
-          >
-            <StarIcon
-              className={`h-4 w-4 ${isFavorite ? "fill-amber-500 text-amber-500" : ""}`}
-            />
-          </button>
-        ) : null}
-      </div>
-
-      <Link href={tool.href} className="mt-4 flex flex-1 flex-col">
-        <h4 className="text-xl font-semibold wrap-anywhere text-[var(--ink-900)] transition-colors group-hover:text-[var(--accent-rust)]">
-          {tool.title}
-        </h4>
-        <p className="mt-3 flex-1 text-sm leading-7 text-[var(--ink-700)]/78">
-          {tool.description}
-        </p>
-      </Link>
-
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--ink-900)]/6 pt-3 text-xs font-semibold text-[var(--ink-700)] transition-colors group-hover:text-[var(--accent-rust)]">
-        <span className="opacity-0 transition-opacity duration-200 group-hover:opacity-100">Launch tool</span>
-        <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-      </div>
-    </div>
-  )
-}
-
-function ToolRow({
-  tool,
-  isFavorite,
-  onToggleFavorite,
-}: {
-  tool: Tool
-  isFavorite?: boolean
-  onToggleFavorite?: () => void
-}) {
-  return (
-    <div className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3.5 shadow-xs transition hover:border-[var(--accent-rust)]/30 hover:bg-[var(--page-cream)]/30 sm:p-4">
-      <Link href={tool.href} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--page-cream)] text-[var(--accent-rust)] transition-colors group-hover:bg-[var(--accent-rust)]/10">
-          <CategoryIcon category={tool.category} className="h-4 w-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h4 className="truncate text-sm font-semibold text-[var(--ink-900)] transition-colors group-hover:text-[var(--accent-rust)]">
-              {tool.title}
-            </h4>
-            <span className="hidden rounded-full bg-[var(--ink-900)]/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-700)] sm:inline-block">
-              {tool.category}
-            </span>
-          </div>
-          <p className="line-clamp-1 text-xs text-[var(--ink-700)]">{tool.description}</p>
-        </div>
-      </Link>
-      <div className="flex shrink-0 items-center gap-1.5">
-        {onToggleFavorite ? (
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            aria-label={isFavorite ? `Remove ${tool.title} from favorites` : `Add ${tool.title} to favorites`}
-            title={isFavorite ? "Remove favorite" : "Pin favorite"}
-            className={`rounded-full p-2 transition ${
-              isFavorite
-                ? "bg-amber-500/10 text-amber-500 hover:bg-amber-500/20"
-                : "text-[var(--ink-700)]/40 hover:bg-black/5 hover:text-amber-500"
-            }`}
-          >
-            <StarIcon className={`h-4 w-4 ${isFavorite ? "fill-amber-500 text-amber-500" : ""}`} />
-          </button>
-        ) : null}
-        <Link
-          href={tool.href}
-          className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-900)] transition group-hover:border-[var(--accent-rust)] group-hover:bg-[var(--accent-rust)] group-hover:text-white"
-        >
-          <span>Open</span>
-          <ArrowRightIcon className="h-3 w-3" />
-        </Link>
-      </div>
-    </div>
   )
 }

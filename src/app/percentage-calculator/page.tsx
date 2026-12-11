@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { PercentageTool } from "./percentage-tool"
@@ -418,26 +418,7 @@ export default function PercentageCalculatorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="More Tools" title="Related Calculators" />
-            <div className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/scientific-calculator"
-              >
-                Scientific Calculator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/loan-calculator"
-              >
-                Loan Calculator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/unit-converter"
-              >
-                Unit Converter
-              </Link>
-            </div>
+            <RelatedTools toolId="percentage-calculator" />
           </ToolPanel>
 
           <ToolPanel>

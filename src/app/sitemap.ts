@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SITE_URL } from "@/lib/site"
-import { tools } from "@/lib/tools"
+import { indexableTools } from "@/lib/tools"
 
 export const dynamic = "force-static"
 export const revalidate = 86400
@@ -55,7 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]
 
-  const toolPages: MetadataRoute.Sitemap = tools.map((tool) => ({
+  const toolPages: MetadataRoute.Sitemap = indexableTools.map((tool) => ({
     url: `${SITE_URL}${tool.href}`,
     lastModified: currentDate,
     changeFrequency: "weekly",

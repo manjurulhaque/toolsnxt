@@ -17,7 +17,7 @@ import {
 import { HeroIntro, SummaryTile, ToolPanel } from "@/components/tool-page"
 import { ToolSearchDirectory } from "@/components/tool-search-directory"
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
-import { toolCategories, tools, toolsByCategory } from "@/lib/tools"
+import { featuredTools, toolsByCategory } from "@/lib/tools"
 
 const pageTitle = `${SITE_NAME} | Free Browser Tools for PDFs, Images & More`
 const pageDescription =
@@ -104,19 +104,6 @@ const homeFaqs = [
     answer:
       "Manjurul is compatible with all modern web browsers including Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge, and Chromium-based mobile browsers on Windows, macOS, Linux, iOS, and Android.",
   },
-]
-
-const popularTools = [
-  { title: "PDF Merge", href: "/pdf-merge" },
-  { title: "Image Converter", href: "/image-converter" },
-  { title: "JSON Formatter", href: "/json-formatter" },
-  { title: "QR Code Generator", href: "/qr-code-generator" },
-  { title: "Password Generator", href: "/password-generator" },
-  { title: "HTML, CSS & JS Minifier", href: "/html-css-js-minifier" },
-  { title: "Scientific Calculator", href: "/scientific-calculator" },
-  { title: "XML Sitemap Generator", href: "/xml-sitemap-generator" },
-  { title: "Base64 Encoder / Decoder", href: "/base64-encoder-decoder" },
-  { title: "Typing Speed Test", href: "/typing-speed-test" },
 ]
 
 export default function HomePage() {
@@ -217,7 +204,7 @@ export default function HomePage() {
               />
               <SummaryTile
                 label="Categories"
-                value={toolCategories.length}
+                value={toolsByCategory.length}
                 icon={<LayersIcon className="h-4 w-4 shrink-0" />}
               />
               <SummaryTile
@@ -231,11 +218,7 @@ export default function HomePage() {
         </ToolPanel>
 
         {/* Interactive Tool Search & Filter Directory */}
-        <ToolSearchDirectory
-          allTools={tools}
-          categories={toolCategories}
-          toolsByCategory={toolsByCategory}
-        />
+        <ToolSearchDirectory />
 
         {/* Editorial Architecture & Trust Section */}
         <section aria-labelledby="why-in-browser-heading" className="mt-16 space-y-12 border-t border-[var(--ink-900)]/10 pt-12">
@@ -450,7 +433,7 @@ export default function HomePage() {
             </p>
 
             <nav aria-label="Popular tools" className="mt-6 flex flex-wrap gap-2.5">
-              {popularTools.map((tool) => (
+              {featuredTools.map((tool) => (
                 <Link
                   key={tool.href}
                   href={tool.href}

@@ -2,21 +2,21 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 6 · Global application shell |
+| Last completed phase | Phase 7 · Registry and discovery |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Awaiting explicit approval for Phase 7 · Registry and discovery |
-| Completed phases | Phase 0 audit through Phase 6 global application shell |
-| Pending phases | Phases 7–19 |
+| Current gate | Awaiting explicit approval for Phase 8 · Shared tool components |
+| Completed phases | Phase 0 audit through Phase 7 registry and discovery |
+| Pending phases | Phases 8–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout primitives, core actions and fields, selection controls, overlays and navigation, Alert, Toast, Progress, and Skeleton. |
-| Migrated pages | Shared navigation, breadcrumbs, search, theme controls, and feedback use MDS shell components. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
-| Architecture decisions | See [MDS-001 through MDS-021](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four existing tool pages use registry-backed related links. Workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, Batch Image Compressor, and PDF Page Organizer. Broader workspace migration remains pending. |
+| Architecture decisions | See [MDS-001 through MDS-023](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
 - Legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
-- The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result. Discovery filtering overlaps in two components.
+- The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result.
 - The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
 - Full app-wide accessibility, cross-browser visual coverage, physical-device PWA behavior, and performance baselines remain outstanding. Phase 5 established automated Storybook coverage and initial Windows Chromium visual baselines.
 
@@ -128,6 +128,21 @@
 | SEO and routes | Titles, canonical links, and JSON-LD matched the baseline across 68 prerendered documents. Sitemap, robots, manifest, and service-worker endpoints returned 200. |
 | Other browsers and manual assistive technology | Not run. Physical-device installation and service-worker update activation remain for broader validation. |
 
+### Phase 7
+
+The registry's slugs drive paths and IDs. Existing favorites and recents continue to store paths. Add an entry in [the registry](../../src/lib/tools.ts) and configure its category in [the category list](../../src/lib/tool-categories.ts) when needed. The published list powers discovery. Publication status applies to registry consumers. Each Next.js page still controls its own public route and rendered metadata. Offline eligibility controls precaching and the offline shortlist. It describes use after initial caching and allows optional network features, such as Markdown remote images.
+
+The directory uses shared `CategoryCard`, `ToolGrid`, and `ToolCard` components. The directory and global modal share matching, categories and search suggestions. The modal retains its favorite-first order before a query. `RelatedTools` reads ordered IDs for Percentage Calculator, Meta Tag Generator, Markdown Previewer, and PDF Page Organizer. Other tool pages still own their editorial related links.
+
+| Check | Result |
+| --- | --- |
+| Production build, types, and lint | Passed. Next.js generated all 266 static outputs, and lint reported zero warnings. |
+| Automated tests | All 25 unit tests and 11 Storybook Playwright tests passed, including the four existing screenshot baselines. |
+| Directory and global search | Passed in production Chromium at 320px, 768px, and 1280px. Verified grouped cards, compact mode persistence, aliases, category filters, favorites, recents, keyboard activation, and Escape focus return with a populated query. |
+| Accessibility | Axe passed on the sampled category cards, global search, and related navigation. Cross-browser and manual assistive-technology validation remain pending. |
+| Registry and SEO parity | All 58 entries, 15 category positions, and 68 prerendered SEO documents matched the Phase 6 baseline. Sitemap entries and service-worker paths matched. Verified the featured link order and all four migrated related-link sections in production. |
+| Offline | The production service worker served a cached registry route without network connectivity. The offline directory returned its existing 12 links. |
+
 ## Resume here
 
-Read [Decisions](DECISIONS.md) and the Phase 7 gate in the [migration plan](MIGRATION_PLAN.md). After approval, inspect the existing tool registry and its route, search, home, and offline consumers before extending registry metadata.
+Read [Decisions](DECISIONS.md) and the Phase 8 gate in the [migration plan](MIGRATION_PLAN.md). After approval, inventory the shared workspace, field, action, and result components before adopting shared tool patterns.

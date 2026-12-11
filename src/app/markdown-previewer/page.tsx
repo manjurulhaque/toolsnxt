@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { MarkdownPreviewerTool } from "./markdown-previewer-tool"
@@ -65,7 +65,16 @@ export default function MarkdownPreviewerPage() {
 
         <ToolPanel><PanelHeader eyebrow="Questions" title="FAQ" /><div className="mt-6 grid gap-4">{faqs.map((faq) => <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p></details>)}</div></ToolPanel>
 
-        <ToolPanel><PanelHeader eyebrow="More Tools" title="Related Tools" /><nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">{[["HTML to Markdown", "/html-to-markdown"], ["HTML, CSS & JavaScript Minifier", "/html-css-js-minifier"], ["JSON Formatter", "/json-formatter"], ["Case Converter", "/case-converter"], ["Word & Character Counter", "/word-character-counter"], ["Lorem Ipsum Generator", "/lorem-ipsum-generator"]].map(([label, href]) => <Link key={href} href={href} className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40">{label}</Link>)}</nav></ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="More Tools" title="Related Tools" />
+          <RelatedTools
+            toolId="markdown-previewer"
+            labels={{
+              "html-css-js-minifier": "HTML, CSS & JavaScript Minifier",
+              "word-character-counter": "Word & Character Counter",
+            }}
+          />
+        </ToolPanel>
 
         <ToolPanel><PanelHeader eyebrow="Terms" title="Glossary" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Markdown", "A plain-text format for writing structured documents."], ["Preview", "The rendered representation of the current Markdown input."], ["HTML", "HyperText Markup Language, the generated markup used by the preview."], ["Heading", "A title line marked here with one through six number signs."], ["Paragraph", "A text block separated from another by a blank line."], ["Blockquote", "A quoted block marked here with a greater-than sign."], ["Fenced Code Block", "A code block between opening and closing triple-backtick lines."], ["Inline Code", "A code span enclosed in a single pair of backticks."], ["Link", "A labelled http or https URL in supported inline Markdown syntax."], ["Image", "A labelled http or https image URL in supported inline Markdown syntax."], ["Escaping", "Converting special characters to HTML entities so they are displayed as text."], ["CommonMark", "A specification that defines Markdown parsing behavior; this tool is not a full implementation."]].map(([term, definition]) => <div key={term}><h3 className="font-semibold">{term}</h3><p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p></div>)}</div></ToolPanel>
 

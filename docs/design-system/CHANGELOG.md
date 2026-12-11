@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 7
+
+- Extended the registry with typed tool identities, category configuration, interaction patterns, aliases, publication status, featured order, and offline eligibility.
+- Unified matching across the directory and global search. Added shared tool cards, category sections, and grid and compact views.
+- Wired four related-tool sections to ordered registry IDs and derived homepage featured links, sitemap entries, and offline eligibility from the registry.
+
 ### Phase 6
 
 - Adopted MDS styles for the responsive header, footer, global search, and shell notices. Kept the existing tool, legal, and offline destinations.

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button, IconButton } from "@/components/ui/button"
-import { toolCategories, tools } from "@/lib/tools"
+import { getRecentTools, searchTools, suggestedToolQueries, toolsByCategory, type ToolFilter } from "@/lib/tools"
 import { useToolPreferences } from "@/lib/user-preferences"
 import {
   CategoryIcon,
@@ -23,18 +23,14 @@ type ToolSearchDialogProps = {
 function ToolSearchModal({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const [query, setQuery] = useState("")
-  const [activeCategory, setActiveCategory] = useState("All")
+  const [activeCategory, setActiveCategory] = useState<ToolFilter>("All")
   const [highlightedIndex, setHighlightedIndex] = useState(0)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const { favorites, recents, isFavorite, toggleFavorite } = useToolPreferences()
 
-  const recentTools = useMemo(() => {
-    return recents
-      .map((href) => tools.find((t) => t.href === href))
-      .filter((t): t is (typeof tools)[number] => Boolean(t))
-  }, [recents])
+  const recentTools = useMemo(() => getRecentTools(recents), [recents])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -51,33 +47,11 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
     }
   }, [])
 
-  const filteredTools = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const base = tools.filter((tool) => {
-      const matchesCategory =
-        activeCategory === "All" ||
-        (activeCategory === "Favorites"
-          ? favorites.includes(tool.href)
-          : tool.category.toLowerCase() === activeCategory.toLowerCase())
-      if (!matchesCategory) return false
-
-      if (!q) return true
-      return (
-        tool.title.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.category.toLowerCase().includes(q)
-      )
-    })
-
-    // On initial view without search, pin favorites to top
-    if (!q && activeCategory === "All") {
-      const favs = base.filter((t) => favorites.includes(t.href))
-      const others = base.filter((t) => !favorites.includes(t.href))
-      return [...favs, ...others]
-    }
-
-    return base
-  }, [query, activeCategory, favorites])
+  const filteredTools = useMemo(
+    () => searchTools({ query, category: activeCategory, favorites, pinFavorites: true }),
+    [query, activeCategory, favorites],
+  )
+  const favoriteCount = useMemo(() => searchTools({ category: "Favorites", favorites }).length, [favorites])
 
   const safeHighlightedIndex = Math.min(
     Math.max(0, highlightedIndex),
@@ -89,13 +63,16 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
     setHighlightedIndex(0)
   }
 
-  function handleCategoryChange(cat: string) {
+  function handleCategoryChange(cat: ToolFilter) {
     setActiveCategory(cat)
     setHighlightedIndex(0)
   }
 
   function handleInputKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (e.key === "Escape") {
+      e.preventDefault()
+      onClose()
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault()
       const delta = e.key === "ArrowDown" ? 1 : -1
       const next = Math.max(0, Math.min(safeHighlightedIndex + delta, filteredTools.length - 1))
@@ -179,7 +156,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
           >
             All tools
           </Button>
-          {favorites.length > 0 || activeCategory === "Favorites" ? (
+          {favoriteCount > 0 || activeCategory === "Favorites" ? (
             <Button
               icon={<StarIcon />}
               size="small"
@@ -188,23 +165,22 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
               onClick={() => handleCategoryChange("Favorites")}
               className="shrink-0"
             >
-              Favorites ({favorites.length})
+              Favorites ({favoriteCount})
             </Button>
           ) : null}
-          {toolCategories.map((category) => {
-            const count = tools.filter((tool) => tool.category === category).length
+          {toolsByCategory.map(({ id, name: category, tools: categoryTools }) => {
             const selected = activeCategory === category
             return (
               <Button
                 key={category}
-                icon={<CategoryIcon category={category} />}
+                icon={<CategoryIcon category={id} />}
                 size="small"
                 variant={selected ? "accent" : "secondary"}
                 aria-pressed={selected}
                 onClick={() => handleCategoryChange(category)}
                 className="shrink-0"
               >
-                {category} ({count})
+                {category} ({categoryTools.length})
               </Button>
             )
           })}
@@ -238,7 +214,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
                 {activeCategory !== "All" ? ` in category "${activeCategory}"` : ""}.
               </p>
               <div className="mt-mds-3 flex flex-wrap justify-center gap-mds-2">
-                {["pdf", "json", "image", "calculator", "minifier", "converter"].map((keyword) => (
+                {suggestedToolQueries.map((keyword) => (
                   <Button
                     key={keyword}
                     size="small"
@@ -287,7 +263,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
                       className="flex min-w-0 flex-1 items-center gap-mds-2 rounded-mds-sm"
                     >
                       <span aria-hidden="true" className="hidden size-9 shrink-0 items-center justify-center rounded-mds-md bg-mds-accent text-mds-accent-foreground sm:flex">
-                        <CategoryIcon category={tool.category} className="size-4" />
+                        <CategoryIcon category={tool.icon} className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="wrap-anywhere text-mds-label">{tool.title}</p>

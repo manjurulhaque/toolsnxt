@@ -13,13 +13,13 @@ import { showToast } from "@/components/toast"
 import { ToolSearchDialog } from "@/components/tool-search-dialog"
 import { Button, IconButton } from "@/components/ui/button"
 import { useToolPreferences } from "@/lib/user-preferences"
-import { tools } from "@/lib/tools"
+import { getToolByHref } from "@/lib/tools"
 
 export function SiteHeader() {
   const pathname = usePathname()
   const [searchOpen, setSearchOpen] = useState(false)
   const { isFavorite, toggleFavorite, recordRecent } = useToolPreferences()
-  const isToolPage = tools.some((tool) => tool.href === pathname)
+  const isToolPage = Boolean(getToolByHref(pathname))
   const favorited = isToolPage && isFavorite(pathname)
 
   useEffect(() => {

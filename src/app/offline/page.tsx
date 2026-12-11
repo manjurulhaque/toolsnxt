@@ -8,7 +8,7 @@ import {
 } from "@/components/icons"
 import { OfflineActions } from "@/app/offline/offline-actions"
 import { SITE_NAME } from "@/lib/site"
-import { tools } from "@/lib/tools"
+import { offlineTools } from "@/lib/tools"
 
 export const metadata: Metadata = {
   title: `Offline Mode | ${SITE_NAME}`,
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default function OfflinePage() {
-  const popularTools = tools.slice(0, 12)
+  const popularTools = offlineTools.slice(0, 12)
 
   return (
     <main className="min-h-[80vh] bg-[var(--page-cream)] px-5 py-12 sm:px-8 lg:px-12 lg:py-16">

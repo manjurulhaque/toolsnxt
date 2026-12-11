@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolIntro, ToolPage, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { PdfPageOrganizerTool } from "./pdf-page-organizer-tool"
@@ -44,12 +44,6 @@ const glossary = [
 const references = [
   ["Mozilla PDF.js", "https://mozilla.github.io/pdf.js/"],
   ["pdf-lib page copying documentation", "https://pdf-lib.js.org/docs/api/classes/pdfdocument#copypages"],
-]
-
-const relatedTools = [
-  ["PDF Merge", "/pdf-merge", "Combine multiple PDFs before rearranging their pages."],
-  ["PDF Split", "/pdf-split", "Extract page ranges or save pages as individual PDFs."],
-  ["PDF to Images", "/pdf-to-images", "Export PDF pages as PNG or JPEG images."],
 ]
 
 const jsonLd = {
@@ -218,14 +212,14 @@ export default function PdfPageOrganizerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="More Tools" title="Related PDF Tools" />
-          <nav aria-label="Related tools" className="mt-4 grid gap-3 text-sm md:grid-cols-3">
-            {relatedTools.map(([label, href, detail]) => (
-              <Link key={href} href={href} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white">
-                <span className="block font-semibold">{label}</span>
-                <span className="mt-1 block leading-6 text-[var(--ink-700)]">{detail}</span>
-              </Link>
-            ))}
-          </nav>
+          <RelatedTools
+            toolId="pdf-page-organizer"
+            descriptions={{
+              "pdf-merge": "Combine multiple PDFs before rearranging their pages.",
+              "pdf-split": "Extract page ranges or save pages as individual PDFs.",
+              "pdf-to-images": "Export PDF pages as PNG or JPEG images.",
+            }}
+          />
         </ToolPanel>
 
         <ToolPanel>
