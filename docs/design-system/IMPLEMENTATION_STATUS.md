@@ -4,13 +4,13 @@
 | --- | --- |
 | Last completed phase | Phase 8 · Shared tool components |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 file-processing pilot complete. Awaiting approval for wider adoption or the text-processing pattern. |
+| Current gate | Phase 9 text-processing pilot complete. Awaiting approval for wider adoption or the generator pattern. |
 | Completed phases | Phase 0 audit through Phase 8 shared tool components |
 | Pending phases | Remaining Phase 9 patterns and Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, and file-processing patterns. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, and PDF Page Organizer. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-027](DECISIONS.md). New route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, and text-processing patterns. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, and Case Converter. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, JSON Formatter, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-028](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -191,6 +191,18 @@ PDF Page Organizer uses the [shared single-file workspace](TOOL_PATTERNS.md#file
 | Accessibility and recovery | Axe passed on the loaded workspace in Chromium. Checked layout at 320px, 768px, and 1280px with the largest app text setting. Verified keyboard file selection, focus return after removal, and retry after a simulated download failure. Manual screen-reader and cross-browser checks remain pending. |
 | Offline | The cached production route rendered both previews and exported the reordered PDF without a network connection. |
 
+### Phase 9, text-processing pilot
+
+Case Converter uses the [shared text-processing workspace](TOOL_PATTERNS.md#text-processing-pilot). The transformation and word-count rules remain route-local, including ASCII word splitting for word-based styles.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs, and all 25 unit tests passed. |
+| Before-and-after browser tests and SEO | All nine transforms, sample and clear actions, focus-mode editing, read-only output, copying, counts, accented-text behavior, and reload passed. The 12 metadata fields and structured data blocks matched the baseline. Nine production browser tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Accessibility and recovery | Axe passed on the workspace in Chromium. Verified the layout at 320px, 768px, and 1280px with the largest app text setting, focus entry and return, Escape, forced-colors focus, and denied clipboard writes followed by a successful retry. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | The cached production page transformed text without a network connection. |
+
 ## Resume here
 
-Review the [file-processing pilot](TOOL_PATTERNS.md#file-processing-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the text-processing pilot or apply an approved pattern more broadly.
+Review the [text-processing pilot](TOOL_PATTERNS.md#text-processing-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, capture the baseline for the generator pilot or apply an approved pattern more broadly.

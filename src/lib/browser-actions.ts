@@ -1,12 +1,12 @@
 import { showToast } from "@/components/toast"
 
-export async function copyToClipboard(value: string, feedbackMessage = "Copied to clipboard!") {
+export async function copyToClipboard(value: string, feedbackMessage = "Copied to clipboard!", { announce = true } = {}) {
   try {
     await navigator.clipboard.writeText(value)
-    showToast(feedbackMessage, "success")
+    if (announce) showToast(feedbackMessage, "success")
     return true
   } catch {
-    showToast("Failed to copy to clipboard", "error")
+    if (announce) showToast("Failed to copy to clipboard", "error")
     return false
   }
 }

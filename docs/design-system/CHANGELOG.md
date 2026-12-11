@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, text-processing pilot
+
+- Added a shared workspace with editable source text, read-only output, counts, and native focus dialogs. Adopted it on Case Converter.
+- Preserved all nine transforms and made inline copy feedback follow the clipboard result.
+
 ### Phase 9, file-processing pilot
 
 - Added a shared single-file workspace and adopted it on PDF Page Organizer.

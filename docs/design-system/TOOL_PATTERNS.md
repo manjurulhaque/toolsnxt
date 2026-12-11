@@ -73,3 +73,18 @@ PDF Page Organizer opens one local PDF. It preserves an open document and its ed
 [FileProcessingWorkspace](../../src/components/tools/file-processing.tsx) composes native file selection and drop, a selected-file list, and pending and error feedback. The route owns validation, preview lifetime, editing, and download creation. Its gallery uses the shared result and action controls. Focus returns to the page list after removing a page and to the picker after removing the source. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/pdf-page-organizer.spec.ts) create a PDF fixture in memory, exercise pointer and keyboard controls, and inspect the downloaded pages and rotation. Run them with the application test configuration above.
+
+## Text-processing pilot
+
+Case Converter starts with a sample in Title Case. It converts as either the source or case style changes, and the result stays read-only. Clear and Load Sample keep the selected style. Reload restores the original sample and Title Case.
+
+| Case | Baseline |
+| --- | --- |
+| Transforms | Sentence, lowercase, uppercase, title, camel, Pascal, snake, kebab, and constant case run locally. |
+| Accented text and counts | Uppercase maps `Café Æon Straße` to `CAFÉ ÆON STRASSE`. Title Case yields `Caf On Stra E` because word-based styles and the word counter retain ASCII tokenization. The counter also splits camel-case boundaries. |
+| Focus mode | The source stays editable in focus mode and the result stays read-only. Closing the editor retains the current values. |
+| Copy and empty input | Copy writes the displayed result. Clear blanks both editors. An empty copy shows guidance to add text. |
+
+[TextProcessingWorkspace](../../src/components/tools/text-processing.tsx) composes an editable source, read-only output, counts, mode actions, and status feedback. The expanded editors reuse the native dialog and return focus to their triggers. Case Converter owns its text, selected mode, transformations, and counts. Copy feedback follows the clipboard result, including denied writes. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/case-converter.spec.ts) exercise the baseline, native modal focus, responsive layout, and clipboard failure and retry.

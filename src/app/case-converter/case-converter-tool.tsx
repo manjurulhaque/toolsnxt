@@ -1,9 +1,14 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { TextProcessingWorkspace } from "@/components/tools/text-processing"
+import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
+import { getTextStats } from "@/lib/browser-actions"
 
 type CaseMode =
   | "sentence"
@@ -39,20 +44,6 @@ export function CaseConverterTool() {
   const wordCount = useMemo(() => getWords(inputText).length, [inputText])
   const inputStats = useMemo(() => getTextStats(inputText), [inputText])
 
-  async function copyOutput() {
-    if (!outputText) {
-      setMessage("Add text before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(outputText)
-      setMessage("Converted text copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
   function clearText() {
     setInputText("")
     setMessage("Text cleared.")
@@ -64,78 +55,77 @@ export function CaseConverterTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Text tool" title="Case Converter">
-            Paste text once, then reshape it for headings, code identifiers, filenames, constants,
-            and quick formatting cleanup. Writers, students, developers, editors, designers,
-            marketers, researchers, business users, and content creators can compare supported
-            capitalization styles, review character and word counts, and copy converted text for
-            reuse.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="case-input"
-            label="Input text"
-            value={inputText}
-            onChange={(value) => {
-              setInputText(value)
-              setMessage("Text updated.")
-            }}
-            rows={9}
-            mono={false}
-            placeholder="Type or paste text here..."
+    <TextProcessingWorkspace
+      header={
+        <Stack gap={2}>
+          <SiteBreadcrumbs section="Text tool" title="Case Converter" />
+          <ToolHeader
+            title="Case Converter"
+            description="Paste text once, then reshape it for headings, code identifiers, filenames, constants, and quick formatting cleanup. Writers, students, developers, editors, designers, marketers, researchers, business users, and content creators can compare supported capitalization styles, review character and word counts, and copy converted text for reuse."
+            actions={<Badge tone="success">100% In-Browser</Badge>}
           />
-        </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={inputStats.characters} />
-            <SummaryTile label="Words" value={wordCount} />
-            <SummaryTile label="Lines" value={inputStats.lines} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={clearText} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
-              Load Sample
-            </ActionButton>
-          </div>
-      </ToolPanel>
-
-      <ToolPanel>
-          <PanelHeader eyebrow="Conversion" title="Output" badge={caseModes.find((caseMode) => caseMode.key === mode)?.label} />
-
-          <div className="mt-6">
-            <SegmentedControl value={mode} options={caseModes} onChange={setMode} columns="grid-cols-2 sm:grid-cols-3" />
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="case-output"
-              label="Converted text"
+        </Stack>
+      }
+      source={{
+        field: {
+          id: "case-input",
+          label: "Input text",
+          value: inputText,
+          placeholder: "Type or paste text here...",
+          onChange: (value) => {
+            setInputText(value)
+            setMessage("Text updated.")
+          },
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Words", value: wordCount },
+          { label: "Lines", value: inputStats.lines },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearText} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      result={{
+        field: {
+          id: "case-output",
+          label: "Converted text",
+          value: outputText,
+          placeholder: "Converted text will appear here...",
+        },
+        controls: (
+          <ToolActions role="group" aria-label="Case style" gap={2}>
+            {caseModes.map(({ key, label }) => (
+              <Button
+                key={key}
+                variant={mode === key ? "primary" : "secondary"}
+                aria-pressed={mode === key}
+                onClick={() => setMode(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          </ToolActions>
+        ),
+        modeLabel: caseModes.find((option) => option.key === mode)?.label ?? "",
+        message,
+        actions: (
+          <ToolActions gap={2}>
+            <CopyButton
+              label="Copy Result"
+              variant="primary"
               value={outputText}
-              readOnly
-              rows={9}
-              mono={false}
-              placeholder="Converted text will appear here..."
+              announce={false}
+              onEmpty={() => setMessage("Add text before copying.")}
+              onResult={(copied) => setMessage(copied ? "Converted text copied." : "Copy failed. Select the result and copy it manually.")}
             />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-            <div role="status" aria-live="polite">
-              <InfoBox className="leading-normal">
-                {message}
-              </InfoBox>
-            </div>
-            <ActionButton onClick={copyOutput}>
-              Copy Result
-            </ActionButton>
-          </div>
-      </ToolPanel>
-    </>
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

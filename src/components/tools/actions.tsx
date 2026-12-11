@@ -14,19 +14,33 @@ export function CopyButton({
   value,
   label = "Copy",
   successMessage,
+  announce = true,
+  onEmpty,
+  onResult,
   disabled,
   ...props
-}: ActionProps & { value: string; successMessage?: string }) {
+}: ActionProps & {
+  value: string
+  successMessage?: string
+  announce?: boolean
+  onEmpty?: () => void
+  onResult?: (copied: boolean) => void
+}) {
   const pending = useRef(false)
   const [copying, setCopying] = useState(false)
   const ariaDisabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
 
   async function handleCopy() {
-    if (pending.current || ariaDisabled || disabled || !value) return
+    if (pending.current || ariaDisabled || disabled) return
+    if (!value) {
+      onEmpty?.()
+      return
+    }
     pending.current = true
     setCopying(true)
     try {
-      await copyToClipboard(value, successMessage)
+      const copied = await copyToClipboard(value, successMessage, { announce })
+      onResult?.(copied)
     } finally {
       pending.current = false
       setCopying(false)
@@ -38,7 +52,7 @@ export function CopyButton({
       variant="secondary"
       {...props}
       type="button"
-      disabled={disabled || !value}
+      disabled={disabled || (!value && !onEmpty)}
       aria-disabled={copying || props["aria-disabled"]}
       aria-busy={copying || props["aria-busy"]}
       icon={copying ? <span className="block size-4 rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin" /> : <CopyIcon />}
