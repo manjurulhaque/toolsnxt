@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, lookup pilot
+
+- Added a reusable lookup workspace and adopted it on Regex Tester. It announces match counts and errors, supports keyboard scrolling through results, and reports the clipboard outcome.
+- Fixed a freeze after zero-length Unicode matches at the start of a surrogate pair. Preserved match indices, capture groups, and copied values.
+
 ### Phase 9, comparison pilot
 
 - Added a reusable comparison workspace and semantic diff table. Adopted them on Text Diff Checker.

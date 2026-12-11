@@ -18,7 +18,7 @@ Match the existing tool's trigger, including live updates where applicable. Duri
 | Generator | QR Code Generator | Content modes, constraints, preview, settings, and exported output |
 | Image editor | Image Resizer | File selection, aspect ratio, fit and crop, responsive preview, quality, and output |
 | Comparison | Text Diff Checker | Two inputs, comparison output, empty inputs, long lines, and mobile reading order |
-| Lookup | No standalone lookup tool identified in Phase 0 | Establish a pilot when a route has a meaningful query, loading, results, and empty or error states. |
+| Lookup | Regex Tester | Live pattern search, flag configuration, match highlighting, indices, capture groups, empty and invalid queries, and copy |
 | Multi-step | Image to PDF as a candidate for staged actions | Validate file selection, ordering, settings, preview, and export. Preserve the existing workflow unless an explicit change is approved. |
 
 Before each pilot, capture representative input/output cases and user-visible defaults. Compare after migration and check reflow, keyboard operation, labels, errors, copy or download, and displayed feedback. For file tools, compare the generated artifact and test recovery from invalid input and relevant offline states. [Accessibility checks](ACCESSIBILITY.md) and [migration gates](MIGRATION_PLAN.md).
@@ -148,3 +148,18 @@ Text Diff Checker compares lines at matching positions as either input changes. 
 [ComparisonWorkspace and ComparisonTable](../../src/components/tools/comparison.tsx) compose the original and changed editors, comparison actions, and a native table. Rows name their change type in text, and long lines wrap inside each column. The scroll region accepts keyboard focus. Text Diff Checker retains its matching and patch generation and reports the clipboard result beside the output. The pilot uses the light MDS palette.
 
 The [production browser tests](../../tests/app/text-diff-checker.spec.ts) cover matching, copied text, both focus modes, long-line reflow, keyboard scrolling, and clipboard retry.
+
+## Lookup pilot
+
+Regex Tester searches the supplied text as the pattern, flags, or text change. Matching runs synchronously in the browser. The selected flags appear beside the query, and the tester iterates globally even with the Global control off.
+
+| Case | Baseline |
+| --- | --- |
+| Live results | The preview highlights matches. Details list matched values, zero-based UTF-16 indices, and numbered capture groups, including unmatched groups. |
+| Flags | Global is selected at startup. Ignore case adds case-insensitive matches. Sticky stops when a match cannot start at the next position. |
+| Empty and invalid queries | Blank inputs and valid patterns with no matches show an empty result. An invalid pattern shows the browser error and preserves both inputs. |
+| Copy, clear, and sample | Copy joins the matched values with line breaks, including zero-length values. Clear empties both inputs and keeps the selected flags. Load Sample restores both sample inputs and Global alone. |
+
+[LookupWorkspace](../../src/components/tools/lookup.tsx) composes a labeled query panel, optional query and result actions, and a results panel with a polite status. A ready result accepts a preview and details. An empty result provides guidance and can retain a preview. An invalid query can reference its error from the field. A remote lookup can show a loading status and mark results busy while leaving the query available. Each caller owns validation, result order, and handling of pending requests. The pilot uses the light MDS palette and updates immediately without a loading step.
+
+The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.

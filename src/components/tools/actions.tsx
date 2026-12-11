@@ -17,6 +17,7 @@ export function CopyButton({
   announce = true,
   onEmpty,
   onResult,
+  allowEmpty = false,
   disabled,
   ...props
 }: ActionProps & {
@@ -25,14 +26,16 @@ export function CopyButton({
   announce?: boolean
   onEmpty?: () => void
   onResult?: (copied: boolean) => void
+  allowEmpty?: boolean
 }) {
   const pending = useRef(false)
   const [copying, setCopying] = useState(false)
   const ariaDisabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
+  const empty = !value && !allowEmpty
 
   async function handleCopy() {
     if (pending.current || ariaDisabled || disabled) return
-    if (!value) {
+    if (empty) {
       onEmpty?.()
       return
     }
@@ -52,7 +55,7 @@ export function CopyButton({
       variant="secondary"
       {...props}
       type="button"
-      disabled={disabled || (!value && !onEmpty)}
+      disabled={disabled || (empty && !onEmpty)}
       aria-disabled={copying || props["aria-disabled"]}
       aria-busy={copying || props["aria-busy"]}
       icon={copying ? <span className="block size-4 rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin" /> : <CopyIcon />}
