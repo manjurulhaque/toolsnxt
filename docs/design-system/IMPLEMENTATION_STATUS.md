@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 8 · Shared tool components |
+| Last completed phase | Phase 9 · Tool interaction pattern pilots |
 | Last completed batch | Phase 4, batch 4 · Feedback primitives |
-| Current gate | Phase 9 lookup pilot complete. Awaiting approval for wider adoption or the multi-step pattern. |
-| Completed phases | Phase 0 audit through Phase 8 shared tool components |
-| Pending phases | Phase 9 multi-step pilot and Phases 10–19 |
+| Current gate | Phase 9 multi-step pilot complete. Awaiting approval for wider adoption or Phase 10 page templates. |
+| Completed phases | Phase 0 audit through Phase 9 tool interaction pattern pilots |
+| Pending phases | Phases 10–19 |
 | Target release | MDS 1.0.0, unreleased |
-| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, and lookup patterns. |
-| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, and Regex Tester. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-033](DECISIONS.md). New route decisions remain phase gated. |
+| Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
+| Migrated pages | The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-034](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -263,6 +263,18 @@ Regex Tester uses the [shared lookup workspace](TOOL_PATTERNS.md#lookup-pilot). 
 | Accessibility and responsive behavior | Axe passed on the workspace in Chromium. Checked associated validation, keyboard scrolling, reading order, clipboard retry, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
 | Offline | The cached production app accepted a new pattern and text and displayed the capture group without a network connection. |
 
+### Phase 9, multi-step pilot
+
+Image to PDF uses the [shared multi-step workspace](TOOL_PATTERNS.md#multi-step-pilot). The route owns image manipulation, settings, conversion progress, PDF and ZIP generation, and native PDF preview content.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Before-and-after browser tests and SEO | Verified drag and keyboard reordering, rotation, duplication, removal, preview, merged PDF page order and dimensions, ZIP filenames, and Clear. All 12 metadata fields and structured data blocks matched. All 26 production browser tests passed. |
+| Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
+| Accessibility and responsive behavior | Axe passed on the loaded workspace in Chromium. Verified file-picker validation, focus after removal, keyboard preview and focus return, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser PDF preview and manual screen-reader checks remain pending. |
+| Offline | The cached production app imported an 8-by-4-pixel PNG and exported an 8-by-4-point PDF without a network connection. |
+
 ## Resume here
 
-Review the [lookup pilot](TOOL_PATTERNS.md#lookup-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, assess the Image to PDF workflow for the multi-step pilot and capture its baseline, or apply an approved pattern more broadly.
+Review the [multi-step pilot](TOOL_PATTERNS.md#multi-step-pilot) against the Phase 9 gate in the [migration plan](MIGRATION_PLAN.md). After approval, start the first Phase 10 page-template batch with real application content or apply an approved pattern more broadly.

@@ -37,6 +37,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-031 | Adopt the image-editor pattern on Image Resizer first. | The shared workspace composes settings and image galleries. The route owns canvas processing, formats, and batch export. Comparison uses the native dialog while retaining its existing views. |
 | MDS-032 | Adopt the comparison pattern on Text Diff Checker first. | A native table associates both inputs with each line and names its change type. Line matching, normalization, counts, and patch generation stay with the tool. |
 | MDS-033 | Adopt the lookup pattern on Regex Tester first. | The workspace pairs query controls with a persistent result status and associated validation. Regex matching, flags, highlighting, and clipboard content stay with the tool. |
+| MDS-034 | Adopt the multi-step pattern on Image to PDF first. | Numbered sections keep all stages available in document order. The route owns readiness, settings, progress, preview, and PDF or ZIP generation. |
 
 ## Decisions pending their phase
 

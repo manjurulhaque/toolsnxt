@@ -2,13 +2,18 @@
 
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib"
 import JSZip from "jszip"
-import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker, SelectField } from "@/components/form-controls"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { FilePicker } from "@/components/tools/files"
+import { MultiStepWorkspace } from "@/components/tools/multi-step"
+import { EmptyState } from "@/components/tools/states"
+import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { Button, IconButton } from "@/components/ui/button"
+import { Dialog } from "@/components/ui/dialog"
+import { FormField, FormLabel, Input, Select } from "@/components/ui/field"
+import { Slider } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
 import {
-  RotateCcwIcon,
-  RotateCwIcon,
-  CopyIcon,
   GripVerticalIcon,
   EyeIcon,
   DownloadIcon,
@@ -111,10 +116,32 @@ const STANDARD_PAGE_SIZES: Record<Exclude<PageSizeOption, "fit">, [number, numbe
   legal: [612.0, 1008.0],
 }
 
+type Preview =
+  | {
+      type: "single"
+      url: string
+      blob: Blob
+      safeTitle: string
+      pageCount: number
+      fileSizeBytes: number
+    }
+  | {
+      type: "separate"
+      zipBlob: Blob
+      safeTitle: string
+      files: Array<{
+        name: string
+        blob: Blob
+        url: string
+        size: number
+      }>
+      currentIndex: number
+    }
+
 export function ImageToPdfTool() {
   const [images, setImages] = useState<ImageItem[]>([])
-  const [isConverting, setIsConverting] = useState(false)
   const [message, setMessage] = useState("Select JPG, PNG, WebP, or GIF images to build a PDF.")
+  const [fileError, setFileError] = useState("")
   const [filename, setFilename] = useState("")
   const [pageSize, setPageSize] = useState<PageSizeOption>("a4")
   const [orientation, setOrientation] = useState<OrientationOption>("auto")
@@ -130,30 +157,12 @@ export function ImageToPdfTool() {
   const [watermarkStyle, setWatermarkStyle] = useState<WatermarkStyle>("diagonal")
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
-  const [previewModal, setPreviewModal] = useState<
-    | {
-        type: "single"
-        url: string
-        blob: Blob
-        safeTitle: string
-        pageCount: number
-        fileSizeBytes: number
-      }
-    | {
-        type: "separate"
-        zipBlob: Blob
-        safeTitle: string
-        files: Array<{
-          name: string
-          blob: Blob
-          url: string
-          size: number
-        }>
-        currentIndex: number
-      }
-    | null
-  >(null)
+  const [previewModal, setPreviewModal] = useState<Preview | null>(null)
   const [convertingAction, setConvertingAction] = useState<"download" | "preview" | null>(null)
+  const pickerRef = useRef<HTMLInputElement>(null)
+  const orderRef = useRef<HTMLOListElement>(null)
+  const isConverting = convertingAction !== null
+  const lossless = imageFormat === "png" || background === "transparent"
 
   const defaultFilename = useMemo(() => {
     if (images.length === 1) {
@@ -167,13 +176,11 @@ export function ImageToPdfTool() {
     [images],
   )
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
-      file.type.startsWith("image/"),
-    )
+  function handleFiles(files: File[]) {
+    const selectedFiles = files.filter((file) => file.type.startsWith("image/"))
 
     if (selectedFiles.length === 0) {
-      setMessage("Choose at least one image file.")
+      setFileError("Choose at least one image file.")
       return
     }
 
@@ -186,10 +193,12 @@ export function ImageToPdfTool() {
 
     setImages((currentImages) => [...currentImages, ...nextImages])
     setMessage(`${selectedFiles.length} image${selectedFiles.length === 1 ? "" : "s"} added.`)
-    event.target.value = ""
+    setFileError("")
   }
 
   function removeImage(id: string) {
+    if (images.length === 1) pickerRef.current?.focus()
+    else orderRef.current?.focus({ preventScroll: true })
     setImages((currentImages) => {
       const image = currentImages.find((item) => item.id === id)
       if (image) {
@@ -198,6 +207,7 @@ export function ImageToPdfTool() {
 
       return currentImages.filter((item) => item.id !== id)
     })
+    setMessage("Image removed.")
   }
 
   function rotateImage(id: string, delta: 90 | -90) {
@@ -319,46 +329,27 @@ export function ImageToPdfTool() {
     setDragOverIndex(null)
   }
 
-  const closePreview = useCallback(() => {
-    setPreviewModal((current) => {
-      if (current) {
-        if (current.type === "single") {
-          URL.revokeObjectURL(current.url)
-        } else {
-          current.files.forEach((f) => URL.revokeObjectURL(f.url))
-        }
-      }
-      return null
-    })
-  }, [])
+  function closePreview() {
+    setPreviewModal(null)
+  }
 
   function clearImages() {
+    pickerRef.current?.focus()
     images.forEach((image) => URL.revokeObjectURL(image.url))
     setImages([])
     setDraggedId(null)
     setDragOverIndex(null)
+    setFileError("")
     closePreview()
     setMessage("Selection cleared.")
   }
 
-  useEffect(() => {
-    if (!previewModal) return
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closePreview()
-      }
-    }
-
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    window.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [previewModal, closePreview])
+  const previewUrl = previewModal?.type === "single" ? previewModal.url : undefined
+  const previewFiles = previewModal?.type === "separate" ? previewModal.files : undefined
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    previewFiles?.forEach(({ url }) => URL.revokeObjectURL(url))
+  }, [previewUrl, previewFiles])
 
   async function buildPdfBlob(): Promise<{
     blob: Blob
@@ -806,12 +797,12 @@ export function ImageToPdfTool() {
   }
 
   async function handleAction(action: "download" | "preview") {
+    if (isConverting) return
     if (images.length === 0) {
       setMessage("Add images before converting.")
       return
     }
 
-    setIsConverting(true)
     setConvertingAction(action)
 
     try {
@@ -862,610 +853,317 @@ export function ImageToPdfTool() {
       console.error("Image to PDF conversion failed", error)
       setMessage("Something went wrong while converting. Try different image files.")
     } finally {
-      setIsConverting(false)
       setConvertingAction(null)
     }
   }
 
   return (
     <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Local tool" title="Image to PDF Converter">
-          Combine image files into a single PDF in your browser. The images are processed locally
-          and are not uploaded anywhere.
-        </ToolIntro>
-
-        <FilePicker
-          className="mt-6"
-          label="Choose images"
-          description="Select or drag & drop JPG, PNG, WebP, or GIF files"
-          accept="image/*"
-          multiple
-          onChange={handleFiles}
-        />
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <SelectField
-            id="conversion-mode"
-            label="Conversion mode"
-            value={conversionMode}
-            options={CONVERSION_MODE_OPTIONS}
-            onChange={setConversionMode}
+      <MultiStepWorkspace
+        header={(
+          <ToolHeader
+            title="Image to PDF Converter"
+            description="Combine images into one PDF or export a separate PDF for each image. Your files stay in your browser."
           />
-          <div>
-            <label htmlFor="filename" className="block text-sm font-medium">
-              {conversionMode === "single" ? "Output PDF filename" : "Output ZIP filename"}
-            </label>
-            <div className="mt-2 flex items-center overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 focus-within:border-[var(--accent-rust)]">
-              <input
-                id="filename"
-                type="text"
-                value={filename}
-                onChange={(e) => setFilename(e.target.value)}
-                placeholder={conversionMode === "single" ? defaultFilename : "converted-pdfs"}
-                className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
-              />
-              <span className="font-mono text-xs font-semibold text-[var(--ink-700)]/60">
-                {conversionMode === "single" ? ".pdf" : ".zip"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <SelectField
-            id="page-size"
-            label="Page size"
-            value={pageSize}
-            options={PAGE_SIZE_OPTIONS}
-            onChange={setPageSize}
-          />
-          <div>
-            <SelectField
-              id="orientation"
-              label="Orientation"
-              value={orientation}
-              options={ORIENTATION_OPTIONS}
-              onChange={setOrientation}
-            />
-            {pageSize === "fit" ? (
-              <p className="mt-1.5 text-xs text-[var(--ink-700)]/70">
-                Auto-matches image dimensions in Fit mode.
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <SelectField
-            id="margin"
-            label="Margin"
-            value={margin}
-            options={MARGIN_OPTIONS}
-            onChange={setMargin}
-          />
-          <SelectField
-            id="background"
-            label="Page background"
-            value={background}
-            options={BACKGROUND_OPTIONS}
-            onChange={setBackground}
-          />
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <SelectField
-            id="color-mode"
-            label="Color mode"
-            value={colorMode}
-            options={COLOR_MODE_OPTIONS}
-            onChange={setColorMode}
-          />
-          <SelectField
-            id="image-format"
-            label="Image format & compression"
-            value={imageFormat}
-            options={IMAGE_FORMAT_OPTIONS}
-            onChange={setImageFormat}
-          />
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="block">
-            <div className="flex items-center justify-between">
-              <label htmlFor="quality" className="text-sm font-medium">
-                Image quality
-              </label>
-              <span className="text-xs font-semibold text-[var(--ink-700)]">
-                {imageFormat === "png" || background === "transparent"
-                  ? "Lossless PNG"
-                  : `${Math.round(quality * 100)}%`}
-              </span>
-            </div>
-            <div className="mt-2 flex h-[46px] items-center rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4">
-              <input
-                id="quality"
-                type="range"
-                min="0.5"
-                max="1"
-                step="0.01"
-                value={quality}
-                disabled={imageFormat === "png" || background === "transparent"}
-                onChange={(event) => setQuality(Number(event.target.value))}
-                className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
-              />
-            </div>
-          </div>
-          <SelectField
-            id="page-numbers"
-            label="Page numbering"
-            value={pageNumberFormat}
-            options={PAGE_NUMBER_FORMAT_OPTIONS}
-            onChange={setPageNumberFormat}
-          />
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {pageNumberFormat !== "none" ? (
-            <SelectField
-              id="number-position"
-              label="Number position"
-              value={pageNumberPosition}
-              options={PAGE_NUMBER_POSITION_OPTIONS}
-              onChange={setPageNumberPosition}
-            />
-          ) : null}
-          <div className={pageNumberFormat === "none" ? "sm:col-span-2" : ""}>
-            <label htmlFor="watermark-text" className="block text-sm font-medium">
-              Watermark or note (optional)
-            </label>
-            <input
-              id="watermark-text"
-              type="text"
-              value={watermarkText}
-              onChange={(e) => setWatermarkText(e.target.value)}
-              placeholder="e.g. CONFIDENTIAL"
-              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-            />
-          </div>
-        </div>
-
-        {watermarkText.trim() ? (
-          <div className="mt-4">
-            <SelectField
-              id="watermark-style"
-              label="Watermark placement"
-              value={watermarkStyle}
-              options={WATERMARK_STYLE_OPTIONS}
-              onChange={setWatermarkStyle}
-            />
-          </div>
-        ) : null}
-
-        <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => handleAction("download")}
-            disabled={images.length === 0 || isConverting}
-            className="flex items-center justify-center gap-2 rounded-full bg-[var(--ink-900)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <DownloadIcon className="h-4 w-4 shrink-0" />
-            <span>
-              {isConverting && convertingAction === "download"
-                ? "Packaging..."
-                : conversionMode === "single"
-                ? "Download PDF"
-                : "Download ZIP"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAction("preview")}
-            disabled={images.length === 0 || isConverting}
-            className="flex items-center justify-center gap-2 rounded-full border border-[var(--ink-900)]/15 bg-white px-4 py-3 text-sm font-semibold text-[var(--ink-900)] transition hover:bg-[var(--page-cream)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <EyeIcon className="h-4 w-4 shrink-0 text-[var(--accent-rust)]" />
-            <span>
-              {isConverting && convertingAction === "preview"
-                ? "Preparing..."
-                : conversionMode === "single"
-                ? "Preview PDF"
-                : "Preview PDFs"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={clearImages}
-            disabled={images.length === 0 || isConverting}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Clear
-          </button>
-        </div>
-
-        <div role="status" aria-live="polite">
-          <InfoBox className="mt-6">{message}</InfoBox>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="PDF pages"
-          title="Selected Images"
-          badge={`${images.length} files / ${formatBytes(totalSize)}`}
-        />
-
-        {images.length > 1 ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2.5 text-xs">
-            <span className="font-semibold text-[var(--ink-700)] px-1">Order:</span>
-            <button
-              type="button"
-              onClick={() => sortImages("asc")}
-              disabled={isConverting}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-            >
-              A → Z
-            </button>
-            <button
-              type="button"
-              onClick={() => sortImages("desc")}
-              disabled={isConverting}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-            >
-              Z → A
-            </button>
-            <button
-              type="button"
-              onClick={reverseImages}
-              disabled={isConverting}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-            >
-              Reverse
-            </button>
-            <div className="ml-auto flex items-center gap-2">
-              <span className="hidden text-[11px] font-medium text-[var(--ink-700)]/70 md:inline">
-                Drag cards to reorder
-              </span>
-              <button
-                type="button"
-                onClick={() => rotateAll(90)}
-                disabled={isConverting}
-                title="Rotate all pages 90° clockwise"
-                className="flex items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1 font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-              >
-                <RotateCwIcon className="h-3 w-3" />
-                <span>Rotate all</span>
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {images.length === 0 ? (
-          <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-            Your selected images will appear here in PDF page order.
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {images.map((image, index) => (
-              <article
-                key={image.id}
-                draggable={!isConverting}
-                onDragStart={(e) => handleDragStart(e, image.id)}
-                onDragOver={(e) => handleDragOver(e, index)}
-                onDragLeave={(e) => handleDragLeave(e, index)}
-                onDrop={(e) => handleDrop(e, index)}
-                onDragEnd={handleDragEnd}
-                className={`group flex flex-col justify-between overflow-hidden rounded-[1.4rem] border transition-all duration-200 cursor-grab active:cursor-grabbing ${
-                  draggedId === image.id
-                    ? "opacity-35 scale-[0.98] border-dashed border-[var(--accent-rust)] bg-[var(--page-cream)] shadow-inner"
-                    : dragOverIndex === index
-                    ? "scale-[1.02] border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)] ring-offset-2 shadow-lg"
-                    : "border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-xs hover:border-[var(--ink-900)]/20 hover:shadow-sm"
-                }`}
-              >
-                <div>
-                  <div
-                    className="flex items-center justify-between border-b border-[var(--ink-900)]/6 bg-white/60 px-3.5 py-2 text-xs select-none"
-                    title="Drag card to reorder page"
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold text-[var(--ink-800)]">
-                      <GripVerticalIcon className="h-3.5 w-3.5 text-[var(--ink-700)]/40 transition-colors group-hover:text-[var(--accent-rust)] shrink-0" />
-                      <span>
-                        Page {index + 1} of {images.length}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {background === "transparent" ? (
-                        <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-800)]">
-                          Alpha
-                        </span>
-                      ) : null}
-                      {colorMode !== "color" ? (
-                        <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-800)]">
-                          {colorMode === "grayscale"
-                            ? "Grayscale"
-                            : colorMode === "document"
-                            ? "Doc Scan"
-                            : "Monochrome"}
-                        </span>
-                      ) : null}
-                      {image.rotation > 0 ? (
-                        <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
-                          Rotated {image.rotation}°
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div
-                    className={`relative aspect-[4/3] flex items-center justify-center overflow-hidden p-2 transition-colors ${
-                      background === "transparent"
-                        ? "bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#f8fafc_0%_50%)] bg-[length:16px_16px]"
-                        : background === "black"
-                        ? "bg-neutral-950"
-                        : background === "cream"
-                        ? "bg-[#faf9f6]"
-                        : "bg-white"
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={image.url}
-                      alt={image.file.name}
-                      style={{
-                        transform: `rotate(${image.rotation}deg)`,
-                        maxHeight: image.rotation % 180 !== 0 ? "75%" : "100%",
-                        maxWidth: image.rotation % 180 !== 0 ? "75%" : "100%",
-                        filter:
-                          colorMode === "grayscale"
-                            ? "grayscale(100%)"
-                            : colorMode === "document"
-                            ? "grayscale(100%) contrast(140%) brightness(105%)"
-                            : colorMode === "mono"
-                            ? "grayscale(100%) contrast(350%)"
-                            : "none",
-                      }}
-                      className="object-contain transition-[transform,filter] duration-200"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3 p-4">
-                  <div>
-                    <p className="truncate text-sm font-semibold" title={image.file.name}>
-                      {image.file.name}
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--ink-700)]/75">
-                      {formatBytes(image.file.size)}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2" onMouseDown={(e) => e.stopPropagation()}>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => rotateImage(image.id, -90)}
-                        disabled={isConverting}
-                        title="Rotate 90° counter-clockwise"
-                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-                      >
-                        <RotateCcwIcon className="h-3 w-3" />
-                        <span>-90°</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => rotateImage(image.id, 90)}
-                        disabled={isConverting}
-                        title="Rotate 90° clockwise"
-                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-                      >
-                        <RotateCwIcon className="h-3 w-3" />
-                        <span>+90°</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => duplicateImage(image.id)}
-                        disabled={isConverting}
-                        title="Duplicate this page"
-                        className="flex items-center justify-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-                      >
-                        <CopyIcon className="h-3 w-3" />
-                        <span>Copy</span>
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => moveImage(image.id, -1)}
-                        disabled={index === 0 || isConverting}
-                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-                      >
-                        Up
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveImage(image.id, 1)}
-                        disabled={index === images.length - 1 || isConverting}
-                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
-                      >
-                        Down
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeImage(image.id)}
-                        disabled={isConverting}
-                        className="rounded-full border border-[var(--accent-rust)]/25 bg-white px-2 py-1.5 text-xs font-semibold text-[var(--accent-rust)] transition hover:bg-[var(--accent-rust)]/10 disabled:opacity-40"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
         )}
-      </ToolPanel>
-
-      {previewModal ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="preview-modal-title"
-          onClick={closePreview}
-        >
-          <div
-            className="flex flex-col w-full max-w-5xl h-[88vh] max-h-[920px] overflow-hidden rounded-[1.6rem] border border-[var(--ink-900)]/12 bg-[var(--page-cream)] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/85 px-5 py-3.5 backdrop-blur-md">
-              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2.5">
-                <div className="flex items-center gap-2">
-                  <h2 id="preview-modal-title" className="truncate text-base font-semibold text-[var(--ink-900)]">
-                    {previewModal.safeTitle}.{previewModal.type === "single" ? "pdf" : "zip"}
-                  </h2>
-                  <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
-                    {previewModal.type === "single"
-                      ? `${previewModal.pageCount} page${previewModal.pageCount === 1 ? "" : "s"} · ${formatBytes(previewModal.fileSizeBytes)}`
-                      : `${previewModal.files.length} PDFs · ${formatBytes(previewModal.zipBlob.size)}`}
-                  </span>
-                </div>
-
-                {previewModal.type === "separate" ? (
-                  <div className="flex items-center gap-1 rounded-full border border-[var(--ink-900)]/10 bg-white/90 px-2 py-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewModal((m) =>
-                          m && m.type === "separate"
-                            ? { ...m, currentIndex: Math.max(0, m.currentIndex - 1) }
-                            : m
-                        )
-                      }
-                      disabled={previewModal.currentIndex === 0}
-                      title="Previous PDF"
-                      className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold hover:bg-neutral-200 disabled:opacity-30"
-                    >
-                      ‹
-                    </button>
-                    <span className="max-w-[160px] sm:max-w-[240px] truncate px-1 font-semibold text-[var(--ink-800)]">
-                      {previewModal.files[previewModal.currentIndex].name} ({previewModal.currentIndex + 1}/{previewModal.files.length})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewModal((m) =>
-                          m && m.type === "separate"
-                            ? { ...m, currentIndex: Math.min(m.files.length - 1, m.currentIndex + 1) }
-                            : m
-                        )
-                      }
-                      disabled={previewModal.currentIndex === previewModal.files.length - 1}
-                      title="Next PDF"
-                      className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold hover:bg-neutral-200 disabled:opacity-30"
-                    >
-                      ›
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {previewModal.type === "single" ? (
+        steps={[
+          {
+            id: "images",
+            title: "Choose and order images",
+            content: (
+              <>
+                <FilePicker
+                  inputRef={pickerRef}
+                  label="Choose images"
+                  error={fileError || undefined}
+                  description="Select or drop JPG, PNG, WebP, or GIF files."
+                  accept="image/*"
+                  multiple
+                  disabled={isConverting}
+                  onFiles={handleFiles}
+                />
+                {images.length ? (
                   <>
-                    <a
-                      href={previewModal.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="Open in new browser tab"
-                      className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
+                    <ToolActions>
+                      <Badge>{images.length} files / {formatBytes(totalSize)}</Badge>
+                      {images.length > 1 ? (
+                        <>
+                          <Button variant="secondary" size="small" disabled={isConverting} onClick={() => sortImages("asc")}>A → Z</Button>
+                          <Button variant="secondary" size="small" disabled={isConverting} onClick={() => sortImages("desc")}>Z → A</Button>
+                          <Button variant="secondary" size="small" disabled={isConverting} onClick={reverseImages}>Reverse</Button>
+                          <Button variant="secondary" size="small" disabled={isConverting} onClick={() => rotateAll(90)}>Rotate all</Button>
+                        </>
+                      ) : null}
+                      <Button variant="secondary" size="small" disabled={isConverting} onClick={clearImages}>Clear</Button>
+                    </ToolActions>
+                    <ol
+                      ref={orderRef}
+                      tabIndex={-1}
+                      role="list"
+                      aria-label="PDF page order"
+                      className="grid min-w-0 gap-mds-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
-                      <ExternalLinkIcon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Open in Tab</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => triggerDownload(previewModal.blob, previewModal.safeTitle, "pdf")}
-                      title="Download PDF"
-                      className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
-                    >
-                      <DownloadIcon className="h-3.5 w-3.5" />
-                      <span>Download PDF</span>
-                    </button>
+                      {images.map((image, index) => (
+                        <li key={image.id} className="min-w-0">
+                          <article
+                            draggable={!isConverting}
+                            onDragStart={(event) => handleDragStart(event, image.id)}
+                            onDragOver={(event) => handleDragOver(event, index)}
+                            onDragLeave={(event) => handleDragLeave(event, index)}
+                            onDrop={(event) => handleDrop(event, index)}
+                            onDragEnd={handleDragEnd}
+                            className={"flex h-full flex-col overflow-hidden rounded-mds-lg border bg-mds-background " +
+                              (dragOverIndex === index ? "border-mds-focus-ring" : "border-mds-border") +
+                              (draggedId === image.id ? " opacity-60" : "")}
+                          >
+                            <div className="flex flex-wrap items-center gap-mds-2 px-mds-3 py-mds-2">
+                              <GripVerticalIcon className="shrink-0 text-mds-muted-foreground" />
+                              <span className="text-mds-label">Page {index + 1} of {images.length}</span>
+                              {background === "transparent" ? <Badge>Alpha</Badge> : null}
+                              {colorMode !== "color" ? <Badge>{colorMode === "grayscale" ? "Grayscale" : colorMode === "document" ? "Doc Scan" : "Monochrome"}</Badge> : null}
+                              {image.rotation > 0 ? <Badge tone="information">Rotated {image.rotation}°</Badge> : null}
+                            </div>
+                            <ImageThumbnail image={image} background={background} colorMode={colorMode} />
+                            <div className="mt-auto space-y-mds-2 p-mds-3">
+                              <div>
+                                <p className="wrap-anywhere text-mds-label">{image.file.name}</p>
+                                <p className="text-mds-caption text-mds-muted-foreground">{formatBytes(image.file.size)}</p>
+                              </div>
+                              <ToolActions gap={2}>
+                                <Button variant="secondary" size="small" aria-label={"-90° " + image.file.name} title="Rotate counterclockwise" disabled={isConverting} onClick={() => rotateImage(image.id, -90)}>-90°</Button>
+                                <Button variant="secondary" size="small" aria-label={"+90° " + image.file.name} title="Rotate clockwise" disabled={isConverting} onClick={() => rotateImage(image.id, 90)}>+90°</Button>
+                                <Button variant="secondary" size="small" aria-label={"Copy " + image.file.name} disabled={isConverting} onClick={() => duplicateImage(image.id)}>Copy</Button>
+                                <Button variant="secondary" size="small" aria-label={"Up " + image.file.name} title="Move earlier" disabled={index === 0 || isConverting} onClick={() => moveImage(image.id, -1)}>Up</Button>
+                                <Button variant="secondary" size="small" aria-label={"Down " + image.file.name} title="Move later" disabled={index === images.length - 1 || isConverting} onClick={() => moveImage(image.id, 1)}>Down</Button>
+                                <Button variant="secondary" size="small" aria-label={"Remove " + image.file.name} disabled={isConverting} onClick={() => removeImage(image.id)}>Remove</Button>
+                              </ToolActions>
+                            </div>
+                          </article>
+                        </li>
+                      ))}
+                    </ol>
                   </>
                 ) : (
-                  <>
-                    <a
-                      href={previewModal.files[previewModal.currentIndex].url}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="Open this PDF in new browser tab"
-                      className="flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 hover:bg-[var(--page-cream)]"
-                    >
-                      <ExternalLinkIcon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Open Tab</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        triggerDownload(
-                          previewModal.files[previewModal.currentIndex].blob,
-                          previewModal.files[previewModal.currentIndex].name,
-                          "pdf",
-                        )
-                      }
-                      title="Download this single PDF"
-                      className="hidden sm:flex items-center gap-1.5 rounded-full border border-[var(--ink-900)]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
-                    >
-                      <DownloadIcon className="h-3.5 w-3.5" />
-                      <span>This PDF</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => triggerDownload(previewModal.zipBlob, previewModal.safeTitle, "zip")}
-                      title="Download all PDFs as ZIP archive"
-                      className="flex items-center gap-1.5 rounded-full bg-[var(--ink-900)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
-                    >
-                      <DownloadIcon className="h-3.5 w-3.5" />
-                      <span>Download ZIP</span>
-                    </button>
-                  </>
+                  <EmptyState title="Your selected images will appear here in PDF page order." />
                 )}
+              </>
+            ),
+          },
+          {
+            id: "settings",
+            title: "Configure the PDF",
+            content: (
+              <fieldset disabled={isConverting} className="min-w-0">
+                <legend className="sr-only">PDF settings</legend>
+                <Grid gap={4} tabletColumns={2}>
+                  <PdfSelect id="conversion-mode" label="Conversion mode" value={conversionMode} options={CONVERSION_MODE_OPTIONS} onChange={setConversionMode} />
+                  <FormField
+                    id="filename"
+                    label={conversionMode === "single" ? "Output PDF filename" : "Output ZIP filename"}
+                    renderControl={(attributes) => (
+                      <Input
+                        {...attributes}
+                        value={filename}
+                        placeholder={conversionMode === "single" ? defaultFilename : "converted-pdfs"}
+                        onChange={(event) => setFilename(event.currentTarget.value)}
+                      />
+                    )}
+                  />
+                  <PdfSelect id="page-size" label="Page size" value={pageSize} options={PAGE_SIZE_OPTIONS} onChange={setPageSize} />
+                  <PdfSelect
+                    id="orientation" label="Orientation" value={orientation} options={ORIENTATION_OPTIONS} onChange={setOrientation}
+                    description={pageSize === "fit" ? "Auto-matches image dimensions in Fit mode." : undefined}
+                  />
+                  <PdfSelect id="margin" label="Margin" value={margin} options={MARGIN_OPTIONS} onChange={setMargin} />
+                  <PdfSelect id="background" label="Page background" value={background} options={BACKGROUND_OPTIONS} onChange={setBackground} />
+                  <PdfSelect id="color-mode" label="Color mode" value={colorMode} options={COLOR_MODE_OPTIONS} onChange={setColorMode} />
+                  <PdfSelect id="image-format" label="Image format & compression" value={imageFormat} options={IMAGE_FORMAT_OPTIONS} onChange={setImageFormat} />
+                  <div className="space-y-mds-1">
+                    <div className="flex flex-wrap justify-between gap-mds-2">
+                      <FormLabel htmlFor="quality">Image quality</FormLabel>
+                      <span id="quality-value" className="text-mds-caption text-mds-muted-foreground">
+                        {lossless ? "Lossless PNG" : Math.round(quality * 100) + "%"}
+                      </span>
+                    </div>
+                    <Slider
+                      id="quality"
+                      min={0.5}
+                      max={1}
+                      step={0.01}
+                      value={quality}
+                      aria-describedby="quality-value"
+                      disabled={lossless}
+                      onChange={(event) => setQuality(Number(event.currentTarget.value))}
+                    />
+                  </div>
+                  <PdfSelect id="page-numbers" label="Page numbering" value={pageNumberFormat} options={PAGE_NUMBER_FORMAT_OPTIONS} onChange={setPageNumberFormat} />
+                  {pageNumberFormat !== "none" ? (
+                    <PdfSelect id="number-position" label="Number position" value={pageNumberPosition} options={PAGE_NUMBER_POSITION_OPTIONS} onChange={setPageNumberPosition} />
+                  ) : null}
+                  <FormField
+                    id="watermark-text"
+                    label="Watermark or note (optional)"
+                    renderControl={(attributes) => (
+                      <Input {...attributes} value={watermarkText} placeholder="e.g. CONFIDENTIAL" onChange={(event) => setWatermarkText(event.currentTarget.value)} />
+                    )}
+                  />
+                  {watermarkText.trim() ? (
+                    <PdfSelect id="watermark-style" label="Watermark placement" value={watermarkStyle} options={WATERMARK_STYLE_OPTIONS} onChange={setWatermarkStyle} />
+                  ) : null}
+                </Grid>
+              </fieldset>
+            ),
+          },
+          {
+            id: "export",
+            title: "Preview and download",
+            content: (
+              <>
+                <ToolActions>
+                  <Button variant="secondary" icon={<EyeIcon />} disabled={!images.length} aria-disabled={isConverting} aria-busy={convertingAction === "preview"}
+                    className="aria-disabled:cursor-not-allowed aria-disabled:opacity-70" onClick={() => handleAction("preview")}
+                  >
+                    {conversionMode === "single" ? "Preview PDF" : "Preview PDFs"}
+                  </Button>
+                  <Button icon={<DownloadIcon />} disabled={!images.length} aria-disabled={isConverting} aria-busy={convertingAction === "download"}
+                    className="aria-disabled:cursor-not-allowed aria-disabled:opacity-70" onClick={() => handleAction("download")}
+                  >
+                    {conversionMode === "single" ? "Download PDF" : "Download ZIP"}
+                  </Button>
+                </ToolActions>
+                <p role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">{message}</p>
+              </>
+            ),
+          },
+        ]}
+      />
 
-                <button
-                  type="button"
-                  onClick={closePreview}
-                  title="Close preview (Esc)"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ink-900)]/10 bg-white text-[var(--ink-700)] transition hover:bg-neutral-100 hover:text-[var(--ink-900)]"
-                >
-                  <XCloseIcon className="h-4 w-4" />
-                  <span className="sr-only">Close preview</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Iframe Body */}
-            <div className="relative flex-1 w-full bg-neutral-100">
-              <iframe
-                src={`${
-                  previewModal.type === "single"
-                    ? previewModal.url
-                    : previewModal.files[previewModal.currentIndex].url
-                }#toolbar=1`}
-                title={`${previewModal.safeTitle} Preview`}
-                className="h-full w-full border-0"
-              />
-            </div>
-          </div>
-        </div>
+      {previewModal ? (
+        <PdfPreview
+          preview={previewModal}
+          onClose={closePreview}
+          onDownload={triggerDownload}
+          onSelect={(currentIndex) => setPreviewModal((current) => current?.type === "separate" ? { ...current, currentIndex } : current)}
+        />
       ) : null}
     </>
+  )
+}
+
+function PdfSelect<Value extends string>({ id, label, value, options, onChange, description }: {
+  id: string
+  label: string
+  value: Value
+  options: readonly { value: Value; label: string }[]
+  onChange: (value: Value) => void
+  description?: string
+}) {
+  return (
+    <FormField
+      id={id}
+      label={label}
+      description={description}
+      renderControl={(attributes) => (
+        <Select {...attributes} value={value} onChange={(event) => onChange(event.currentTarget.value as Value)}>
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </Select>
+      )}
+    />
+  )
+}
+
+const thumbnailBackgrounds = {
+  transparent: "bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#f8fafc_0%_50%)] bg-[length:16px_16px]",
+  black: "bg-neutral-950",
+  cream: "bg-[#faf9f6]",
+  white: "bg-white",
+}
+
+const thumbnailFilters = {
+  color: "none",
+  grayscale: "grayscale(100%)",
+  document: "grayscale(100%) contrast(140%) brightness(105%)",
+  mono: "grayscale(100%) contrast(350%)",
+}
+
+function ImageThumbnail({ image, background, colorMode }: {
+  image: ImageItem
+  background: BackgroundOption
+  colorMode: ColorModeOption
+}) {
+  const limit = image.rotation % 180 === 0 ? "100%" : "75%"
+  return (
+    <div className={"flex aspect-[4/3] items-center justify-center overflow-hidden p-mds-2 " + thumbnailBackgrounds[background]}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image.url}
+        alt={image.file.name}
+        className="object-contain motion-safe:transition-[transform,filter]"
+        style={{ transform: "rotate(" + image.rotation + "deg)", maxHeight: limit, maxWidth: limit, filter: thumbnailFilters[colorMode] }}
+      />
+    </div>
+  )
+}
+
+function PdfPreview({ preview, onClose, onSelect, onDownload }: {
+  preview: Preview
+  onClose: () => void
+  onSelect: (index: number) => void
+  onDownload: (blob: Blob, name: string, extension: "pdf" | "zip") => void
+}) {
+  const titleId = useId()
+  const separate = preview.type === "separate" ? preview : null
+  const currentFile = preview.type === "single" ? preview : preview.files[preview.currentIndex]
+  const archive = preview.type === "single" ? preview.blob : preview.zipBlob
+  const extension = separate ? "zip" : "pdf"
+  const pageCount = preview.type === "single" ? preview.pageCount : 0
+
+  return (
+    <Dialog labelledBy={titleId} onClose={onClose} theme="light" closeOnBackdrop className="max-w-5xl">
+      <Stack gap={3}>
+        <div className="flex flex-wrap items-start justify-between gap-mds-3">
+          <div className="min-w-0 space-y-mds-2">
+            <h2 id={titleId} className="wrap-anywhere text-mds-h3">{preview.safeTitle}.{extension}</h2>
+            <Badge>
+              {separate ? separate.files.length + " PDFs" : pageCount + (pageCount === 1 ? " page" : " pages")}
+              {" · " + formatBytes(archive.size)}
+            </Badge>
+          </div>
+          <IconButton aria-label="Close preview" icon={<XCloseIcon />} onClick={onClose} />
+        </div>
+        {separate ? (
+          <ToolActions>
+            <Button variant="secondary" size="small" disabled={separate.currentIndex === 0} onClick={() => onSelect(separate.currentIndex - 1)} title="Previous PDF">Previous PDF</Button>
+            <Button variant="secondary" size="small" disabled={separate.currentIndex === separate.files.length - 1} onClick={() => onSelect(separate.currentIndex + 1)} title="Next PDF">Next PDF</Button>
+            <p role="status" className="wrap-anywhere text-mds-body-sm">
+              {separate.files[separate.currentIndex].name} ({separate.currentIndex + 1}/{separate.files.length})
+            </p>
+          </ToolActions>
+        ) : null}
+        <ToolActions>
+          <a href={currentFile.url} target="_blank" rel="noreferrer"
+            className="inline-flex min-h-[var(--mds-target-size)] items-center gap-mds-2 rounded-mds-md border border-mds-input bg-mds-secondary px-mds-4 text-mds-label text-mds-secondary-foreground hover:bg-mds-secondary-hover"
+          >
+            <ExternalLinkIcon className="shrink-0" />
+            Open in tab
+          </a>
+          {separate ? (
+            <Button variant="secondary" icon={<DownloadIcon />} onClick={() => {
+              const file = separate.files[separate.currentIndex]
+              onDownload(file.blob, file.name, "pdf")
+            }}>This PDF</Button>
+          ) : null}
+          <Button icon={<DownloadIcon />} onClick={() => onDownload(archive, preview.safeTitle, extension)}>
+            {separate ? "Download ZIP" : "Download PDF"}
+          </Button>
+        </ToolActions>
+        <iframe
+          src={currentFile.url + "#toolbar=1"}
+          title={separate?.files[separate.currentIndex].name ?? preview.safeTitle + " PDF preview"}
+          className="h-[min(60dvh,42rem)] min-h-48 w-full rounded-mds-md border border-mds-border bg-mds-muted"
+        />
+      </Stack>
+    </Dialog>
   )
 }
 

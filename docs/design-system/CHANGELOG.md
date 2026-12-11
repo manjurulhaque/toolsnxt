@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 9, multi-step pilot
+
+- Added a reusable multi-step workspace and adopted it on Image to PDF. The ordered stages cover selecting and arranging images, configuring the PDF, and previewing or downloading the output.
+- Reused the shared file picker, fields, actions, and native dialog. Preserved merged PDF and separate ZIP output, including page order, dimensions, and entry names.
+
 ### Phase 9, lookup pilot
 
 - Added a reusable lookup workspace and adopted it on Regex Tester. It announces match counts and errors, supports keyboard scrolling through results, and reports the clipboard outcome.

@@ -19,7 +19,7 @@ Match the existing tool's trigger, including live updates where applicable. Duri
 | Image editor | Image Resizer | File selection, aspect ratio, fit and crop, responsive preview, quality, and output |
 | Comparison | Text Diff Checker | Two inputs, comparison output, empty inputs, long lines, and mobile reading order |
 | Lookup | Regex Tester | Live pattern search, flag configuration, match highlighting, indices, capture groups, empty and invalid queries, and copy |
-| Multi-step | Image to PDF as a candidate for staged actions | Validate file selection, ordering, settings, preview, and export. Preserve the existing workflow unless an explicit change is approved. |
+| Multi-step | Image to PDF | File selection, ordering, settings, preview, merged PDF, and separate PDFs in a ZIP |
 
 Before each pilot, capture representative input/output cases and user-visible defaults. Compare after migration and check reflow, keyboard operation, labels, errors, copy or download, and displayed feedback. For file tools, compare the generated artifact and test recovery from invalid input and relevant offline states. [Accessibility checks](ACCESSIBILITY.md) and [migration gates](MIGRATION_PLAN.md).
 
@@ -163,3 +163,19 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 [LookupWorkspace](../../src/components/tools/lookup.tsx) composes a labeled query panel, optional query and result actions, and a results panel with a polite status. A ready result accepts a preview and details. An empty result provides guidance and can retain a preview. An invalid query can reference its error from the field. A remote lookup can show a loading status and mark results busy while leaving the query available. Each caller owns validation, result order, and handling of pending requests. The pilot uses the light MDS palette and updates immediately without a loading step.
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
+
+## Multi-step pilot
+
+Image to PDF accepts multiple local images and uses the visible order for output. It produces a merged PDF or a ZIP with one PDF per image. Users can change settings and revisit the gallery before preview or download.
+
+| Case | Baseline |
+| --- | --- |
+| Selection and order | Add images in batches. Move, drag, sort, reverse, rotate, duplicate, or remove images before converting. |
+| Settings | Page size, orientation, margins, color, background, compression, numbering, and watermark settings carry into preview and download. Lossless output disables the quality slider. |
+| Merged PDF | Fit to Image with no margin uses the rotated image dimensions. The download follows the visible order and uses the chosen filename. |
+| Separate PDFs | Preview navigates individual PDFs. The ZIP preserves each image's output, and repeated filenames get numeric suffixes. |
+| Clear and recovery | Clear removes the images and keeps the PDF settings. A conversion failure leaves the draft available for correction and retry. |
+
+[MultiStepWorkspace](../../src/components/tools/multi-step.tsx) presents an ordered list of labeled sections. Each step supplies its own controls, availability, validation, and progress. Image to PDF uses three stages on one page. Preview is optional, and the export stage supports downloading directly. During conversion the image and settings controls are disabled so the visible setup continues to match the export in progress. The shared dialog restores focus to Preview when dismissed. The pilot uses the light MDS palette.
+
+The [production browser tests](../../tests/app/image-to-pdf.spec.ts) verify page order and dimensions in exported PDFs, ZIP contents, recovery, reflow, and keyboard access. The route retains its existing image processing, PDF generation, and ZIP packaging.
