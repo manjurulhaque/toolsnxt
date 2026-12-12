@@ -50,6 +50,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-044 | Share converter result and comparison layouts across Unit Converter and Time Zone Converter. | Each converter supplies its own input controls and owns its conversion logic. The workspace supports supplemental details and a target-specific selection label. The time zone picker keeps its browser-supplied options and includes the Kolkata default. |
 | MDS-045 | Compose Word / Character Counter from the shared text editor, statistics, and result panels. | Counts and keyword density are the output. A native table associates each keyword with its count and share. The route owns the analysis and summary format, and the shared copy control reports the actual clipboard result. |
 | MDS-046 | Compose the Markdown workspace from shared text editors, tool panels, and tabs. | Markdown retains separate rendered and read-only HTML views. The route owns its parser, generated HTML, clipboard actions, statistics, and per-edit remote-image consent. |
+| MDS-047 | Use the shared text-processing workspace for HTML to Markdown. | The workspace supports a page-owned header and results without mode controls. The converter uses the browser DOM after hydration and keeps its output and statistics calculations in the route. |
 
 ## Decisions pending their phase
 

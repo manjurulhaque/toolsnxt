@@ -472,6 +472,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "age-calculator": ["countdown-timer", "timezone-converter", "stopwatch"],
   "timezone-converter": ["age-calculator", "sleep-time-calculator", "countdown-timer"],
   "word-character-counter": ["case-converter", "text-diff-checker", "markdown-previewer", "html-to-markdown", "json-formatter", "base64-encoder-decoder", "qr-code-generator"],
+  "html-to-markdown": ["markdown-previewer", "html-css-js-minifier", "json-formatter", "yaml-json-converter", "base64-encoder-decoder", "url-encoder-decoder", "regex-tester", "text-diff-checker"],
   "percentage-calculator": ["scientific-calculator", "loan-calculator", "unit-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],

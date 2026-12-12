@@ -137,6 +137,18 @@ Markdown Previewer uses the shared page template, text editors, statistics, and 
 
 The [production browser tests](../../tests/app/markdown-previewer.spec.ts) cover the baseline, image request interception, keyboard focus and navigation, narrow-layout reflow, and offline preview.
 
+## HTML to Markdown migration
+
+HTML to Markdown uses the shared tool page and text-processing workspace. Both editors support native focus mode and the Markdown output stays read-only. The converter starts in the browser after the prerendered page hydrates. Clear and Load Sample retain their existing behavior, and Copy Markdown reports the clipboard outcome.
+
+| Case | Baseline |
+| --- | --- |
+| Mixed HTML | The release-notes fixture preserves heading levels, emphasis, relative links, quotes, and ordered list numbering. The table escapes a literal pipe and pads a short row. Existing leading spaces between source blocks carry through to the copied Markdown. |
+| Fenced code | Entity decoding and indentation in a code block carry through to its fenced Markdown. |
+| Defaults and recovery | The initial sample produces Markdown after hydration. Clear empties both fields and copying an empty result prompts for HTML. Load Sample restores both the input and the converted output. |
+
+The [production browser tests](../../tests/app/html-to-markdown.spec.ts) cover the baseline, clipboard denial and retry, focus return, responsive layout, and offline conversion.
+
 ## Generator pilot
 
 QR Code Generator starts with the site URL. Choosing a preset replaces the content, and editing content or appearance regenerates the preview immediately. Reload restores the original URL and appearance settings.

@@ -84,12 +84,12 @@ export function TextProcessingWorkspace({
   source,
   result,
 }: {
-  header: ReactNode
+  header?: ReactNode
   source: { field: TextEditorProps; stats: readonly TextStat[]; actions: ReactNode }
   result: {
     field: Omit<TextEditorProps, "onChange">
     title?: string
-    controls: ReactNode
+    controls?: ReactNode
     modeLabel: string
     badgeTone?: ComponentProps<typeof Badge>["tone"]
     message: string

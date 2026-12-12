@@ -4,6 +4,8 @@
 
 ### Phase 13, text utilities
 
+- Migrated HTML to Markdown to the shared tool page and text-processing workspace. Preserved its conversion, statistics, and copy format.
+- Delayed sample conversion until browser hydration completes and made Copy Markdown report clipboard denial and support retry.
 - Migrated Markdown Previewer to the shared tool page, text editors, and result panel. Preserved the renderer, both copy actions, and remote-image consent on each edit.
 - Added native focus mode to the generated HTML editor and keyboard scrolling to the syntax reference table.
 - Migrated Word / Character Counter to the shared tool page, text editor, and result panels. Kept the sample, whitespace toggle, counting rules, reading time, and copied summary.

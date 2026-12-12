@@ -1,9 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
+import { useMemo, useState, useSyncExternalStore } from "react"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { TextProcessingWorkspace } from "@/components/tools/text-processing"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { getTextStats } from "@/lib/browser-actions"
 import { SITE_URL } from "@/lib/site"
 
 const sampleHtml = `<article>
@@ -18,27 +20,17 @@ const sampleHtml = `<article>
   <p><a href="${SITE_URL}">Read the docs</a></p>
 </article>`
 
+const subscribeToBrowser = () => () => {}
+
 export function HtmlToMarkdownTool() {
   const [html, setHtml] = useState(sampleHtml)
   const [message, setMessage] = useState("Paste HTML to convert it into Markdown.")
 
-  const markdown = useMemo(() => htmlToMarkdown(html), [html])
+  // Match the prerendered workspace during hydration before using the browser's DOM parser.
+  const browserReady = useSyncExternalStore(subscribeToBrowser, () => true, () => false)
+  const markdown = useMemo(() => browserReady ? htmlToMarkdown(html) : "", [browserReady, html])
   const inputStats = useMemo(() => getDocumentStats(html), [html])
   const outputStats = useMemo(() => getDocumentStats(markdown), [markdown])
-
-  async function copyMarkdown() {
-    if (!markdown.trim()) {
-      setMessage("Add HTML before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(markdown)
-      setMessage("Markdown copied.")
-    } catch {
-      setMessage("Copy failed. Select the Markdown and copy it manually.")
-    }
-  }
 
   function clearAll() {
     setHtml("")
@@ -51,77 +43,63 @@ export function HtmlToMarkdownTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Text tool" title="HTML to Markdown">
-            Convert pasted HTML into Markdown locally in your browser, including common headings,
-            paragraphs, links, lists, quotes, code blocks, images, and simple tables. Developers,
-            technical writers, documentation teams, students, bloggers, content creators, and
-            open-source contributors can turn HTML snippets into editable lightweight markup.
-        </ToolIntro>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="html-input"
-              label="HTML input"
-              value={html}
-              onChange={(value) => {
-                setHtml(value)
-                setMessage("HTML updated.")
-              }}
-              rows={16}
-              placeholder="<h1>Paste HTML here</h1>"
-            />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={inputStats.characters} />
-            <SummaryTile label="Tags" value={inputStats.tags} />
-            <SummaryTile label="Lines" value={inputStats.lines} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={clearAll} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
-              Load Sample
-            </ActionButton>
-          </div>
-      </ToolPanel>
-
-      <ToolPanel>
-          <PanelHeader eyebrow="Conversion" title="Markdown Output" badge={`${outputStats.words} words`} />
-
-          <div className="mt-6">
-            <TextAreaField
-              id="markdown-output"
-              label="Markdown"
+    <TextProcessingWorkspace
+      source={{
+        field: {
+          id: "html-input",
+          label: "HTML input",
+          value: html,
+          onChange: (value) => {
+            setHtml(value)
+            setMessage("HTML updated.")
+          },
+          rows: 16,
+          mono: true,
+          placeholder: "<h1>Paste HTML here</h1>",
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Tags", value: inputStats.tags },
+          { label: "Lines", value: inputStats.lines },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      result={{
+        title: "Markdown Output",
+        field: {
+          id: "markdown-output",
+          label: "Markdown",
+          value: markdown,
+          rows: 16,
+          mono: true,
+          placeholder: "Converted Markdown will appear here...",
+        },
+        modeLabel: `${outputStats.words} words`,
+        stats: [
+          { label: "Characters", value: outputStats.characters },
+          { label: "Words", value: outputStats.words },
+          { label: "Lines", value: outputStats.lines },
+        ],
+        message,
+        actions: (
+          <ToolActions>
+            <CopyButton
+              label="Copy Markdown"
+              variant="primary"
               value={markdown}
-              readOnly
-              rows={16}
-              placeholder="Converted Markdown will appear here..."
+              announce={false}
+              onEmpty={() => setMessage("Add HTML before copying.")}
+              onResult={(copied) => setMessage(copied ? "Markdown copied." : "Copy failed. Select the Markdown and copy it manually.")}
             />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={outputStats.characters} />
-            <SummaryTile label="Words" value={outputStats.words} />
-            <SummaryTile label="Lines" value={outputStats.lines} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-            <div role="status" aria-live="polite">
-              <InfoBox className="leading-normal">
-                {message}
-              </InfoBox>
-            </div>
-            <ActionButton onClick={copyMarkdown}>
-              Copy Markdown
-            </ActionButton>
-          </div>
-      </ToolPanel>
-    </>
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 
