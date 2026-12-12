@@ -125,6 +125,18 @@ Word / Character Counter uses the shared page template, text editor, and statist
 
 The [production browser tests](../../tests/app/word-character-counter.spec.ts) cover counting and copied text, clipboard denial and retry, focus return, long-word wrapping, and offline analysis.
 
+## Markdown Previewer migration
+
+Markdown Previewer uses the shared page template, text editors, statistics, and workspace panels. Its tabs switch between the rendered document and read-only generated HTML. Both editors support native focus mode, and the Copy menu preserves the two output formats.
+
+| Case | Baseline |
+| --- | --- |
+| Render and copy | The release-notes fixture renders a heading and strong text, escapes raw HTML, and copies the exact Markdown or generated HTML. |
+| Remote images | Preview starts with a placeholder. Load remote images permits the image request with no referrer. Any source edit resets the preview to placeholders. Generated HTML keeps its image markup throughout. |
+| Defaults and recovery | Clear empties the source and displays the preview placeholder. Load Sample restores the bundled notes. A denied clipboard write leaves the result available for retry. |
+
+The [production browser tests](../../tests/app/markdown-previewer.spec.ts) cover the baseline, image request interception, keyboard focus and navigation, narrow-layout reflow, and offline preview.
+
 ## Generator pilot
 
 QR Code Generator starts with the site URL. Choosing a preset replaces the content, and editing content or appearance regenerates the preview immediately. Reload restores the original URL and appearance settings.

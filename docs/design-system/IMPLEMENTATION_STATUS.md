@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Word / Character Counter |
-| Current gate | Word / Character Counter migration complete. Review this batch before continuing with the remaining text utilities. |
+| Last completed batch | Phase 13 · Markdown Previewer |
+| Current gate | Markdown Previewer migration complete. Review this batch before continuing with the remaining text utilities. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, and Word / Character Counter. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Seven tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-045](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, and Markdown Previewer. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Seven tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-046](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -406,6 +406,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Counting and clipboard parity | Matched the baseline for whitespace, line and paragraph breaks, ASCII word tokens, UTF-16 character counting, keyword ranking, reading time, and the exact copied summary. |
 | Chromium accessibility, responsiveness, and offline | All 10 focused Word / Character Counter, Case Converter, and offline tests passed. Verified keyboard focus return, live counts, clipboard denial and retry, keyword table headers, and long-word wrapping at 320px, 768px, and 1280px with extra-large text. Axe passed on the main landmark at 320px. The cached counter still analyzed text with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Markdown Previewer
+
+[Markdown Previewer](TOOL_PATTERNS.md#markdown-previewer-migration) adopts the shared tool page, text editor, and workspace panels. It retains the renderer, the output tabs and copy menu, and the per-edit remote-image opt-in.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed, including the Markdown image privacy test. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 12 main-landmark link destinations, and all 65 sitemap URLs. |
+| Rendering and privacy | Preserved the HTML and clipboard outputs, raw HTML escaping, zero image requests before consent, no referrer on opt-in, and opt-in reset after edits. |
+| Chromium accessibility, responsiveness, and offline | All 10 focused Markdown Previewer, Case Converter, and offline tests passed. Verified editor focus, tab navigation, keyboard scrolling in the syntax table, clipboard denial and retry, and long-code wrapping at 320px, 768px, and 1280px with extra-large text. Axe passed on the main landmark at 320px. The cached previewer rendered Markdown with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Word / Character Counter migration](TOOL_PATTERNS.md#word--character-counter-migration). Continue the text-utility sequence in the [migration plan](MIGRATION_PLAN.md) with Markdown Previewer. Capture its rendering, clipboard actions, and remote-image opt-in baseline before changing its layout.
+Review the [Markdown Previewer migration](TOOL_PATTERNS.md#markdown-previewer-migration). Continue the text-utility sequence in the [migration plan](MIGRATION_PLAN.md) with HTML to Markdown. Capture its conversion, mode settings, clipboard actions, and output baseline before changing its layout.

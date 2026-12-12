@@ -4,6 +4,8 @@
 
 ### Phase 13, text utilities
 
+- Migrated Markdown Previewer to the shared tool page, text editors, and result panel. Preserved the renderer, both copy actions, and remote-image consent on each edit.
+- Added native focus mode to the generated HTML editor and keyboard scrolling to the syntax reference table.
 - Migrated Word / Character Counter to the shared tool page, text editor, and result panels. Kept the sample, whitespace toggle, counting rules, reading time, and copied summary.
 - Added a keyword table with count and share headers. Copy Stats now reports denied clipboard writes and allows a retry.
 
