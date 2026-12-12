@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 11
+
+- Redesigned the homepage with MDS tokens and shared controls. The hero leads to search and browsing, and discovery surfaces appear ahead of platform guidance and FAQs.
+- Carried the existing curated links into Popular and Featured groups. Added six recent releases separately from browsing history.
+
 ### Phase 10, batch 6
 
 - Added directory, category, and search templates and adopted them in the homepage directory. Preserved registry order, filters, favorites, recent visits, and saved display preferences.

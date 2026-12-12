@@ -15,7 +15,7 @@ export function CategoryPageTemplate({
 
   return (
     <section aria-labelledby={headingId}>
-      <div data-mds-theme="light" className="mb-mds-4 flex flex-wrap items-center justify-between gap-mds-3 border-b border-mds-border bg-transparent pb-mds-3">
+      <div className="mb-mds-4 flex flex-wrap items-center justify-between gap-mds-3 border-b border-mds-border pb-mds-3">
         <div className="flex items-center gap-mds-3">
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-mds-md bg-mds-accent text-mds-accent-foreground">
             <CategoryIcon category={category.id} />

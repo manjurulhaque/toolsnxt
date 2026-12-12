@@ -25,7 +25,7 @@ export function ToolCard({ tool, variant = "grid", favorite, onToggleFavorite }:
   if (variant === "list") {
     return (
       <article className="flex min-w-0 items-center gap-mds-2 rounded-mds-lg border border-mds-border bg-mds-surface p-mds-3 shadow-mds-card">
-        <Link href={tool.href} className="group flex min-w-0 flex-1 items-center gap-mds-2 rounded-mds-sm">
+        <Link href={tool.href} prefetch={false} className="group flex min-w-0 flex-1 items-center gap-mds-2 rounded-mds-sm">
           <CategoryIcon category={tool.icon} className="size-5 shrink-0 text-mds-accent-foreground" />
           <div className="min-w-0 flex-1">
             <h4 className="wrap-anywhere text-mds-label group-hover:underline">{tool.title}</h4>
@@ -48,7 +48,7 @@ export function ToolCard({ tool, variant = "grid", favorite, onToggleFavorite }:
         </span>
         {action}
       </div>
-      <Link href={tool.href} className="group flex flex-1 flex-col gap-mds-2 rounded-mds-sm">
+      <Link href={tool.href} prefetch={false} className="group flex flex-1 flex-col gap-mds-2 rounded-mds-sm">
         <h4 className="wrap-anywhere text-mds-h4 group-hover:underline">{tool.title}</h4>
         <p className="flex-1 text-mds-body-sm text-mds-muted-foreground">{tool.description}</p>
         <ArrowRightIcon className="mt-mds-1 size-4 self-end text-mds-accent-foreground" />
@@ -73,7 +73,7 @@ export function ToolGrid({ tools, view = "grid", pinned = false, isFavorite, onT
       : "gap-mds-4 sm:grid-cols-2 xl:grid-cols-4"
 
   return (
-    <div data-mds-theme="light" className={`grid min-w-0 bg-transparent ${columns}`}>
+    <div className={`grid min-w-0 ${columns}`}>
       {tools.map((tool) => (
         <ToolCard
           key={tool.id}

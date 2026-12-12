@@ -65,3 +65,9 @@ The [production browser tests](../../tests/app/homepage.spec.ts) exercise homepa
 [ToolDirectoryTemplate](../../src/templates/tool-directory-template.tsx) composes the named directory, its controls, saved-tool content, and the grouped catalog or filtered results. [CategoryPageTemplate](../../src/templates/category-page-template.tsx) supplies the category heading and count around the existing tool grid. [SearchPageTemplate](../../src/templates/search-page-template.tsx) supplies a named results section, reset controls, and an empty state with optional suggested queries.
 
 The [homepage directory](../../src/components/tool-search-directory.tsx) supplies the existing registry order, search results, favorites, and recent visits. A live status announces match counts. Clearing, resetting, or choosing a suggested query returns focus to the search field. This batch validates all three templates in the homepage directory and preserves its existing route and metadata. Dedicated discovery routes remain a later phase decision.
+
+## Homepage redesign
+
+The [homepage](../../src/app/page.tsx) uses the shared template and the site theme. The hero leads to the directory search and category filters. Popular tools sit next to the hero on desktop and stack below it on mobile. Featured tools and recently added tools appear above the categorized catalog in the directory's default view. Active searches and filters show their results in that space. The global search dialog and footer come from the shared shell.
+
+Popular and Featured split the existing curated registry links in their original order. Recently added shows six releases from December 10, 2026, ordered by their introducing commits. The registry list can be updated as tools are released. Recently Visited continues to reflect local browser history.

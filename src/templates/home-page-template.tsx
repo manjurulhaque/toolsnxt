@@ -1,28 +1,31 @@
 import type { ReactNode } from "react"
-import { Container } from "@/components/layout/layout-primitives"
-import { HeroIntro, ToolPanel } from "@/components/tool-page"
+import { Container, Inline, Stack } from "@/components/layout/layout-primitives"
 
-export function HomePageTemplate({ title, eyebrow, description, introductionDetails, directory, children }: {
+export function HomePageTemplate({ title, description, actions, quickLinks, directory, children }: {
   title: string
-  eyebrow: string
   description: string
-  introductionDetails?: ReactNode
+  actions?: ReactNode
+  quickLinks?: ReactNode
   directory: ReactNode
   children?: ReactNode
 }) {
   return (
-    <main data-mds-theme="light" className="bg-[var(--page-cream)] [--accent-rust:var(--mds-color-primary)] [--ink-700:var(--mds-color-muted-foreground)]">
-      <Container size="content" gutters={false} className="px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-        <ToolPanel className="sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl min-w-0">
-              <HeroIntro title={title} eyebrow={eyebrow}>{description}</HeroIntro>
-            </div>
-            {introductionDetails}
+    <main className="site-theme bg-mds-background font-mds-sans text-mds-foreground">
+      <Container size="content" className="py-mds-6 lg:py-mds-8">
+        <Stack gap={8}>
+          <div className="grid min-w-0 gap-mds-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <header className="min-w-0 rounded-mds-xl border border-mds-border bg-mds-accent p-mds-6 text-mds-accent-foreground sm:p-mds-8 lg:p-mds-10">
+              <Stack gap={5} className="items-start">
+                <h1 className="max-w-[17ch] wrap-anywhere text-balance text-mds-h2 leading-tight sm:text-mds-h1">{title}</h1>
+                <p className="max-w-[46ch] text-mds-body-lg text-mds-muted-foreground">{description}</p>
+                {actions ? <Inline className="items-center">{actions}</Inline> : null}
+              </Stack>
+            </header>
+            {quickLinks}
           </div>
-        </ToolPanel>
-        {directory}
-        {children}
+          {directory}
+          {children}
+        </Stack>
       </Container>
     </main>
   )

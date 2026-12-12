@@ -44,6 +44,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-038 | Pilot the recovery page template on the offline route. | The template owns the recovery landmark and its slots. The route keeps its metadata and offers document links for cached navigation. The service worker retains the original request URL and status when it serves the fallback. |
 | MDS-039 | Adopt the homepage template on `/` ahead of the Phase 11 redesign. | The template owns the main landmark and introduction. The homepage supplies existing directory and supporting content, and its route retains metadata and structured data. |
 | MDS-040 | Validate directory, category, and search templates on the existing homepage. | Templates own the structure of controls, grouped tools, filtered results, and empty states. Search and preferences stay with the directory feature, and the App Router page retains metadata. |
+| MDS-041 | Use the existing curated order for the homepage's Popular and Featured groups. | Popular uses the first four curated links. Featured uses the remaining six. The registry records the six most recent tool releases separately from browser-local visit history. |
 
 ## Decisions pending their phase
 

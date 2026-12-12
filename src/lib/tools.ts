@@ -458,6 +458,16 @@ const toolDefinitions = [
 
 export type ToolId = (typeof toolDefinitions)[number]["slug"]
 
+// Newest releases first. Registry order serves the directory and does not reflect release order.
+const recentAdditionIds = [
+  "target-heart-rate-calculator",
+  "pregnancy-due-date-calculator",
+  "blood-pressure-log",
+  "pdf-page-organizer",
+  "color-contrast-checker",
+  "batch-image-compressor",
+] as const satisfies readonly ToolId[]
+
 const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "percentage-calculator": ["scientific-calculator", "loan-calculator", "unit-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
@@ -509,6 +519,11 @@ export const indexableTools = tools.filter((tool) => tool.seo?.index !== false)
 export const featuredTools = tools
   .flatMap((tool) => tool.featured ? [{ ...tool.featured, href: tool.href, title: tool.featured.label ?? tool.title }] : [])
   .sort((first, second) => first.order - second.order)
+
+export const recentlyAddedTools = recentAdditionIds.flatMap((id) => {
+  const tool = toolsById.get(id)
+  return tool ? [tool] : []
+})
 
 export function getToolByHref(href: string) {
   return toolsByHref.get(href)

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
-test("the homepage preserves its introduction, directory, and supporting content order", async ({ page }) => {
+test("the redesigned homepage places discovery ahead of platform information", async ({ page }) => {
   await page.goto("/")
   await expect(page).toHaveTitle(/Free Browser Tools for PDFs, Images & More$/)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/)
@@ -9,14 +9,26 @@ test("the homepage preserves its introduction, directory, and supporting content
   await expect(main).toHaveCount(1)
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Free browser tools for everyday tasks.")
   await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "Popular tools",
+    "Featured tools",
+    "Recently added",
     "Browse by Category",
-    "Why In-Browser Utilities Outperform Traditional Cloud Tools",
-    "Comprehensive Browser Utilities Across 7 Disciplines",
+    "How the tools work",
     "Frequently Asked Questions",
-    "Popular Free Web Utilities",
   ])
   const popular = main.getByRole("navigation", { name: "Popular tools" })
-  await expect(popular.getByRole("link").first()).toHaveAttribute("href", "/pdf-merge")
+  const featured = main.getByRole("navigation", { name: "Featured tools" })
+  const curated = await popular.or(featured).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+  expect(curated).toEqual([
+    "/pdf-merge", "/image-converter", "/json-formatter", "/qr-code-generator", "/password-generator", "/html-css-js-minifier",
+    "/scientific-calculator", "/xml-sitemap-generator", "/base64-encoder-decoder", "/typing-speed-test",
+  ])
+  const additions = main.getByRole("navigation", { name: "Recently added" })
+  await expect(additions.getByRole("link")).toHaveCount(6)
+  await expect(additions.getByRole("link").first()).toHaveAttribute("href", "/target-heart-rate-calculator")
+  await expect(main.getByRole("heading", { name: "Recently Visited" })).toHaveCount(0)
+  const footer = page.getByRole("contentinfo").getByRole("navigation", { name: "Legal and transparency" })
+  await expect(footer.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy")
   const question = main.locator("summary").filter({ hasText: "Can I use these web tools offline" })
   await question.press("Enter")
   await expect(main.getByText(/wait for the offline-ready message/)).toBeVisible()
@@ -27,6 +39,7 @@ test("the homepage keeps search, category filters, favorites, and history workin
   const main = page.getByRole("main")
   const search = main.getByRole("searchbox", { name: "Search tools" })
   await search.fill("JSON Formatter")
+  await expect(main.getByRole("navigation", { name: "Recently added" })).toHaveCount(0)
   await expect(main.getByRole("heading", { name: /Search Results for/ })).toBeVisible()
   await expect(main.getByRole("article").getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/json-formatter")
   await main.getByRole("button", { name: /^PDF \(\d+\)$/ }).press("Enter")
@@ -47,6 +60,7 @@ test("the homepage keeps search, category filters, favorites, and history workin
   await page.goto("/")
   await expect(main.getByRole("heading", { name: "Pinned Favorites" })).toBeVisible()
   await expect(main.getByRole("heading", { name: "Recently Visited" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Recently added" }).getByRole("link")).toHaveCount(6)
   await expect(main.getByRole("button", { name: "Compact list view" })).toHaveAttribute("aria-pressed", "true")
   await main.getByRole("button", { name: "Clear history" }).press("Enter")
   await expect(main.getByRole("heading", { name: "Recently Visited" })).toHaveCount(0)
@@ -68,6 +82,9 @@ test("the homepage template supports skip-link navigation and narrow reflow", as
   await page.getByRole("link", { name: "Skip to main content", exact: true }).press("Enter")
   await expect(page.locator("#main-content")).toBeFocused()
   await page.keyboard.press("Tab")
+  const findTool = main.getByRole("link", { name: "Find a tool", exact: true })
+  await expect(findTool).toBeFocused()
+  await findTool.press("Enter")
   await expect(search).toBeFocused()
   await search.fill("a".repeat(200))
   await expect(directory.getByText("No matching tools found")).toBeVisible()
@@ -79,6 +96,28 @@ test("the homepage template supports skip-link navigation and narrow reflow", as
   expect(emptyResults.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
   await directory.getByRole("button", { name: "Reset Filters" }).press("Enter")
   await expect(search).toBeFocused()
+
+  const checks = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test("the homepage follows the system theme and keeps global tool search available", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("/")
+  const main = page.getByRole("main")
+  await expect(main).toHaveCSS("color-scheme", "dark")
+  const globalSearch = page.getByRole("button", { name: "Search tools", exact: true })
+  await globalSearch.press("Enter")
+  const dialog = page.getByRole("dialog", { name: "Search tools" })
+  await expect(dialog.getByRole("searchbox")).toBeFocused()
+  await dialog.getByRole("searchbox").fill("PDF merge")
+  await expect(dialog.getByRole("link", { name: /^PDF Merge/ })).toHaveAttribute("href", "/pdf-merge")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await expect(globalSearch).toBeFocused()
 
   const checks = await new AxeBuilder({ page })
     .include("main")

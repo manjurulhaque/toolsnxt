@@ -1,25 +1,19 @@
 "use client"
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
+import { Grid, Inline, Stack } from "@/components/layout/layout-primitives"
 import { ToolGrid } from "@/components/tool-discovery"
-import { getRecentTools, offlineTools, searchTools, suggestedToolQueries, tools, toolsByCategory, type Tool, type ToolFilter } from "@/lib/tools"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/field"
+import { Card } from "@/components/ui/surface"
+import { getRecentTools, searchTools, suggestedToolQueries, toolsByCategory, type Tool, type ToolFilter } from "@/lib/tools"
 import { showToast } from "@/components/toast"
 import { useToolPreferences } from "@/lib/user-preferences"
 import { CategoryPageTemplate } from "@/templates/category-page-template"
 import { SearchPageTemplate } from "@/templates/search-page-template"
 import { ToolDirectoryTemplate } from "@/templates/tool-directory-template"
-import {
-  ArrowRightIcon,
-  CategoryIcon,
-  ClockHistoryIcon,
-  GridIcon,
-  ListIcon,
-  SearchIcon,
-  StarIcon,
-  TrashIcon,
-  XIcon,
-} from "@/components/icons"
+import { ArrowRightIcon, CategoryIcon, GridIcon, ListIcon, SearchIcon, StarIcon, TrashIcon, XIcon } from "@/components/icons"
 
 const VIEW_STORAGE_KEY = "webtools_directory_view"
 const VIEW_EVENT = "webtools_view_change"
@@ -47,7 +41,7 @@ function getServerViewModeSnapshot(): "grid" | "list" {
   return "grid"
 }
 
-export function ToolSearchDirectory() {
+export function ToolSearchDirectory({ highlights }: { highlights?: ReactNode }) {
   const searchInput = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState("")
   const [activeCategory, setActiveCategory] = useState<ToolFilter>("All")
@@ -106,216 +100,98 @@ export function ToolSearchDirectory() {
       ? "Click the star icon (★) on any tool card or in the tool header to save it for quick access."
       : `We couldn't find any utilities matching "${search}". Try searching by category or task.`,
     suggestions: activeCategory !== "Favorites" ? (
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <span className="text-xs text-[var(--ink-700)]">Popular searches:</span>
+      <Inline className="mt-mds-4 justify-center">
         {suggestedToolQueries.map((keyword) => (
-          <button
-            key={keyword}
-            type="button"
-            onClick={() => setQueryAndFocus(keyword)}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-800)] transition hover:border-[var(--accent-rust)] hover:bg-white"
-          >
+          <Button key={keyword} variant="secondary" size="small" onClick={() => setQueryAndFocus(keyword)}>
             {keyword}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Inline>
     ) : undefined,
   } : undefined
   const savedTools = showGroups && (favoriteTools.length > 0 || recentTools.length > 0) ? (
-    <div className="space-y-6 rounded-[1.75rem] border border-[var(--ink-900)]/10 bg-white/70 p-6 backdrop-blur-sm sm:p-8">
+    <Stack gap={4}>
       {favoriteTools.length > 0 ? (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between border-b border-[var(--ink-900)]/10 pb-2">
-            <div className="flex items-center gap-2">
-              <StarIcon className="h-5 w-5 fill-amber-500 text-amber-500" />
-              <h2 className="text-lg font-semibold text-[var(--ink-900)]">Pinned Favorites</h2>
-            </div>
-            <span className="text-xs text-[var(--ink-700)]">
-              {favoriteTools.length} {favoriteTools.length === 1 ? "tool" : "tools"}
-            </span>
-          </div>
+        <section aria-labelledby="pinned-tools-heading" className="space-y-mds-3">
+          <h2 id="pinned-tools-heading" className="text-mds-h2">Pinned Favorites</h2>
           <ToolGrid tools={favoriteTools} pinned isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
-        </div>
+        </section>
       ) : null}
-
       {recentTools.length > 0 ? (
-        <div className="space-y-3 pt-2">
-          <div className="flex items-center justify-between border-b border-[var(--ink-900)]/10 pb-2">
-            <div className="flex items-center gap-2">
-              <ClockHistoryIcon className="h-5 w-5 text-[var(--accent-rust)]" />
-              <h2 className="text-lg font-semibold text-[var(--ink-900)]">Recently Visited</h2>
-            </div>
-            <button
-              type="button"
-              onClick={handleClearRecents}
-              className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-700)] hover:text-[var(--accent-rust)] transition-colors"
-            >
-              <TrashIcon className="h-3.5 w-3.5" />
-              <span>Clear history</span>
-            </button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {recentTools.slice(0, 4).map((tool) => (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3.5 shadow-xs transition hover:border-[var(--accent-rust)]/30 hover:bg-[var(--page-cream)]/50"
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--page-cream)] text-[var(--accent-rust)] transition group-hover:bg-[var(--accent-rust)]/10">
-                    <CategoryIcon category={tool.icon} className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--ink-900)] group-hover:text-[var(--accent-rust)]">
-                      {tool.title}
-                    </p>
-                    <p className="truncate text-[11px] text-[var(--ink-700)]">{tool.category}</p>
-                  </div>
-                </div>
-                <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-700)]/40 transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-rust)]" />
-              </Link>
-            ))}
-          </div>
-        </div>
+        <section aria-labelledby="visited-tools-heading">
+          <Card>
+            <Stack gap={3}>
+              <Inline className="items-center justify-between">
+                <h2 id="visited-tools-heading" className="text-mds-h3">Recently Visited</h2>
+                <Button variant="secondary" size="small" icon={<TrashIcon />} onClick={handleClearRecents}>Clear history</Button>
+              </Inline>
+              <Grid gap={2} tabletColumns={2} desktopColumns={4}>
+                {recentTools.slice(0, 4).map((tool) => (
+                  <Link key={tool.href} href={tool.href} prefetch={false} className="flex min-w-0 items-center gap-mds-2 rounded-mds-md border border-mds-border bg-mds-background p-mds-3 text-mds-label hover:bg-mds-secondary">
+                    <CategoryIcon category={tool.icon} aria-hidden="true" className="size-4 shrink-0 text-mds-primary" />
+                    <span className="min-w-0 flex-1 wrap-anywhere">{tool.title}</span>
+                    <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-mds-primary" />
+                  </Link>
+                ))}
+              </Grid>
+            </Stack>
+          </Card>
+        </section>
       ) : null}
-    </div>
+    </Stack>
   ) : null
 
   return (
     <ToolDirectoryTemplate
       showCategories={showGroups}
       savedTools={savedTools}
+      highlights={highlights}
       controls={(
-        <>
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="relative flex-1">
-              <label htmlFor="tool-search-input" className="sr-only">
-                Search tools
-              </label>
-              <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-700)]/50" />
-              <input
-                id="tool-search-input"
-                ref={searchInput}
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search for PDF, JSON, image tools, and more"
-                className="w-full rounded-full border border-[var(--ink-900)]/12 bg-[var(--page-cream)] pl-11 pr-20 py-3.5 text-sm text-[var(--ink-900)] placeholder:text-[var(--ink-700)]/60 outline-none transition focus:border-[var(--accent-rust)]"
-              />
+        <Stack gap={3}>
+          <Inline className="items-center justify-between">
+            <div className="flex min-w-0 basis-full items-center gap-mds-2 md:min-w-72 md:flex-1 md:basis-auto">
+              <label htmlFor="tool-search-input" className="sr-only">Search tools</label>
+              <div className="relative min-w-0 flex-1">
+                <SearchIcon aria-hidden="true" className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-mds-muted-foreground" />
+                <Input
+                  id="tool-search-input"
+                  ref={searchInput}
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.currentTarget.value)}
+                  placeholder="Search tools"
+                  className="scroll-mt-mds-4 ps-mds-8"
+                />
+              </div>
               {search ? (
-                <button
-                  type="button"
-                  onClick={() => setQueryAndFocus("")}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-full bg-black/5 px-2.5 py-1 text-xs font-semibold text-[var(--ink-700)] transition hover:bg-black/10 hover:text-[var(--ink-900)]"
-                  aria-label="Clear search input"
-                >
-                  <XIcon className="h-3 w-3" />
-                  <span>Clear</span>
-                </button>
+                <Button variant="secondary" aria-label="Clear search input" icon={<XIcon />} onClick={() => setQueryAndFocus("")}>Clear</Button>
               ) : null}
             </div>
+            <Inline gap={1} role="group" aria-label="Tool display" className="items-center">
+              <Button variant={viewMode === "grid" ? "primary" : "secondary"} size="small" aria-pressed={viewMode === "grid"} aria-label="Grid cards view" icon={<GridIcon />} onClick={() => handleViewModeChange("grid")}>Cards</Button>
+              <Button variant={viewMode === "list" ? "primary" : "secondary"} size="small" aria-pressed={viewMode === "list"} aria-label="Compact list view" icon={<ListIcon />} onClick={() => handleViewModeChange("list")}>Compact</Button>
+            </Inline>
+          </Inline>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--ink-700)]">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span role="status" className={showGroups || filteredTools.length === tools.length ? "sr-only" : undefined}>
-                  {showGroups ? "" : filteredTools.length + (filteredTools.length === 1 ? " match" : " matches")}
-                </span>
-                {offlineTools.length === tools.length ? (
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    <span>100% Offline Ready</span>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* View Mode Toggle (Cards vs Compact List) */}
-              <div className="flex items-center rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleViewModeChange("grid")}
-                  aria-pressed={viewMode === "grid"}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition ${
-                    viewMode === "grid"
-                      ? "bg-white text-[var(--ink-900)] shadow-xs"
-                      : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                  }`}
-                  aria-label="Grid cards view"
-                  title="Grid cards view"
-                >
-                  <GridIcon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Cards</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleViewModeChange("list")}
-                  aria-pressed={viewMode === "list"}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition ${
-                    viewMode === "list"
-                      ? "bg-white text-[var(--ink-900)] shadow-xs"
-                      : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                  }`}
-                  aria-label="Compact list view"
-                  title="Compact list view"
-                >
-                  <ListIcon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Compact</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2 pt-2 border-t border-[var(--ink-900)]/6">
-            <button
-              type="button"
-              onClick={() => setActiveCategory("All")}
-              aria-pressed={activeCategory === "All"}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
-                activeCategory === "All"
-                  ? "bg-[var(--ink-900)] text-white shadow-xs"
-                  : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:border-[var(--ink-900)]/25"
-              }`}
-            >
-              <GridIcon className="h-3.5 w-3.5 shrink-0" />
-              <span>All tools</span>
-            </button>
-
+          <Inline gap={2} role="group" aria-label="Filter by category">
+            <Button variant={activeCategory === "All" ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === "All"} onClick={() => setActiveCategory("All")}>
+              All tools
+            </Button>
             {favoriteTools.length > 0 || activeCategory === "Favorites" ? (
-              <button
-                type="button"
-                onClick={() => setActiveCategory("Favorites")}
-                aria-pressed={activeCategory === "Favorites"}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
-                  activeCategory === "Favorites"
-                    ? "bg-[var(--accent-rust)] text-white shadow-xs"
-                    : "border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/15 text-[var(--ink-900)] hover:border-[var(--accent-gold)]"
-                }`}
-              >
-                <StarIcon className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
-                <span>Favorites ({favoriteTools.length})</span>
-              </button>
+              <Button variant={activeCategory === "Favorites" ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === "Favorites"} icon={<StarIcon />} onClick={() => setActiveCategory("Favorites")}>
+                Favorites ({favoriteTools.length})
+              </Button>
             ) : null}
-
-            {toolsByCategory.map(({ id, name: cat, tools: categoryTools }) => {
-              const isSelected = activeCategory === cat
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  aria-pressed={isSelected}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition ${
-                    isSelected
-                      ? "bg-[var(--ink-900)] text-white shadow-xs"
-                      : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:border-[var(--ink-900)]/25"
-                  }`}
-                >
-                  <CategoryIcon category={id} className="h-3.5 w-3.5 shrink-0" />
-                  <span>{cat} ({categoryTools.length})</span>
-                </button>
-              )
-            })}
-          </div>
-        </>
+            {toolsByCategory.map(({ id, name, tools }) => (
+              <Button key={id} variant={activeCategory === name ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === name} onClick={() => setActiveCategory(name)}>
+                {name} ({tools.length})
+              </Button>
+            ))}
+          </Inline>
+          <span role="status" className={showGroups ? "sr-only" : "text-mds-body-sm text-mds-muted-foreground"}>
+            {showGroups ? "" : filteredTools.length + (filteredTools.length === 1 ? " match" : " matches")}
+          </span>
+        </Stack>
       )}
     >
       {showGroups ? toolsByCategory.map((category) => (
