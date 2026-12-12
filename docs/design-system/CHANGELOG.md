@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 10, batch 5
+
+- Added a homepage template for the introduction, directory, and supporting content. The homepage keeps its section order, discovery behavior, and metadata.
+
 ### Phase 10, batch 4
 
 - Added a recovery page template and adopted it on `/offline`. It keeps Retry and the cached tool links available in keyboard order. The service-worker fallback, original request URL, and indexing rules are preserved.

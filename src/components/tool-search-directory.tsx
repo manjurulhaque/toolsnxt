@@ -90,7 +90,7 @@ export function ToolSearchDirectory() {
   }
 
   return (
-    <section className="mt-8 space-y-8">
+    <section aria-label="Tool directory" className="mt-8 space-y-8">
       {/* Search and Category Filter Bar */}
       <div className="rounded-[1.5rem] border border-[var(--ink-900)]/10 bg-white p-4 shadow-[0_12px_32px_rgba(33,37,41,0.05)] sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -301,8 +301,8 @@ export function ToolSearchDirectory() {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--ink-900)]/10 pb-3">
-            <h3 className="text-xl font-semibold text-[var(--ink-900)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/10 pb-3">
+            <h3 className="min-w-0 wrap-anywhere text-xl font-semibold text-[var(--ink-900)]">
               {activeCategory === "Favorites"
                 ? "Your Favorite Tools"
                 : activeCategory !== "All"
@@ -328,7 +328,7 @@ export function ToolSearchDirectory() {
                   ? "No favorite tools yet"
                   : "No matching tools found"}
               </p>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[var(--ink-700)]">
+              <p className="mx-auto mt-2 max-w-md wrap-anywhere text-sm text-[var(--ink-700)]">
                 {activeCategory === "Favorites"
                   ? "Click the star icon (★) on any tool card or in the tool header to save it for quick access."
                   : `We couldn't find any utilities matching "${search}". Try searching by category or task.`}

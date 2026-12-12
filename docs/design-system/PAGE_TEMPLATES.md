@@ -4,7 +4,7 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 
 | Template | Initial consumer and responsibility |
 | --- | --- |
-| HomePageTemplate | `/`. Place site introduction, search, tool discovery, and platform content in a clear order. |
+| HomePageTemplate | `/`. Own the main landmark and page heading, followed by the interactive directory and supporting content. |
 | ToolDirectoryTemplate | The directory on `/`. Compose search, categories, cards or rows, favorites, recents, and empty results. |
 | CategoryPageTemplate | Existing category sections provide the initial validation content. Add a category route only after approval. |
 | ToolPageTemplate | Percentage Calculator. Compose breadcrumb, tool title, description, workspace, related tools, instructions, reference content, and FAQ when available. |
@@ -51,3 +51,11 @@ The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all fo
 The [offline route](../../src/app/offline/page.tsx) retains its indexing rules and the same 12 tool destinations in registry order. The directory and tool links request complete documents so the service worker can serve cached pages directly. Retry reloads the current browser URL. For an uncached navigation, the service worker still serves the offline document with a 503 at the requested URL.
 
 The [production browser tests](../../tests/app/offline.spec.ts) cover metadata, cached tool order, keyboard navigation, mobile reflow, and service-worker recovery. They exercise an uncached request, a retry after reconnecting, and a cached tool launch without a connection.
+
+## Homepage template pilot
+
+[HomePageTemplate](../../src/templates/home-page-template.tsx) renders the homepage main landmark, introduction, and optional introduction details. The interactive tool directory follows the introduction. Platform guidance, FAQs, and popular links follow the directory. The App Router page owns the copy, metadata, structured data, and registry inputs.
+
+The [existing directory](../../src/components/tool-search-directory.tsx) is a named landmark and remains a client component. It owns query and category state, display preferences, favorites, and visits. The pilot keeps the existing section order and content.
+
+The [production browser tests](../../tests/app/homepage.spec.ts) exercise homepage content order, search, category filtering, favorites and history, the skip link, and narrow-width reflow.

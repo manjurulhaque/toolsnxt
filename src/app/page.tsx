@@ -14,10 +14,11 @@ import {
   WrenchIcon,
   ZapIcon,
 } from "@/components/icons"
-import { HeroIntro, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { SummaryTile } from "@/components/tool-page"
 import { ToolSearchDirectory } from "@/components/tool-search-directory"
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
 import { featuredTools, toolsByCategory } from "@/lib/tools"
+import { HomePageTemplate } from "@/templates/home-page-template"
 
 const pageTitle = `${SITE_NAME} | Free Browser Tools for PDFs, Images & More`
 const pageDescription =
@@ -180,46 +181,38 @@ export default function HomePage() {
   }
 
   return (
-    <div className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-        <ToolPanel className="sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl min-w-0">
-              <HeroIntro eyebrow="100% Private & Offline" title="Free browser tools for everyday tasks.">
-                Merge PDFs, resize images, format JSON, and run calculations right in your browser.
-                The tools work offline once they’re ready.
-              </HeroIntro>
-            </div>
-
-            <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:w-auto lg:min-w-[420px] lg:shrink-0">
-              <SummaryTile
-                label="Pricing"
-                value="Free"
-                icon={<WrenchIcon className="h-4 w-4 shrink-0" />}
-              />
-              <SummaryTile
-                label="Categories"
-                value={toolsByCategory.length}
-                icon={<LayersIcon className="h-4 w-4 shrink-0" />}
-              />
-              <SummaryTile
-                label="Offline"
-                value="100% PWA"
-                icon={<ShieldCheckIcon className="h-4 w-4 shrink-0" />}
-                className="col-span-2 sm:col-span-1"
-              />
-            </div>
+      <HomePageTemplate
+        title="Free browser tools for everyday tasks."
+        eyebrow="100% Private & Offline"
+        description="Merge PDFs, resize images, format JSON, and run calculations right in your browser. The tools work offline once they’re ready."
+        introductionDetails={(
+          <div className="grid w-full grid-cols-2 gap-3 [--ink-700:var(--mds-slate-700)] sm:grid-cols-3 lg:w-auto lg:min-w-[420px] lg:shrink-0">
+            <SummaryTile
+              label="Pricing"
+              value="Free"
+              icon={<WrenchIcon className="h-4 w-4 shrink-0" />}
+            />
+            <SummaryTile
+              label="Categories"
+              value={toolsByCategory.length}
+              icon={<LayersIcon className="h-4 w-4 shrink-0" />}
+            />
+            <SummaryTile
+              label="Offline"
+              value="100% PWA"
+              icon={<ShieldCheckIcon className="h-4 w-4 shrink-0" />}
+              className="col-span-2 sm:col-span-1"
+            />
           </div>
-        </ToolPanel>
-
-        {/* Interactive Tool Search & Filter Directory */}
-        <ToolSearchDirectory />
-
+        )}
+        directory={<ToolSearchDirectory />}
+      >
         {/* Editorial Architecture & Trust Section */}
         <section aria-labelledby="why-in-browser-heading" className="mt-16 space-y-12 border-t border-[var(--ink-900)]/10 pt-12">
           {/* Section Header for Semantic Hierarchy */}
@@ -467,7 +460,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </main>
-    </div>
+      </HomePageTemplate>
+    </>
   )
 }
