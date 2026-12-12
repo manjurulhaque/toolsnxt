@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, simple calculators
+
+- Migrated Age Calculator to the shared tool page and calculator workspace. Kept its native date inputs, age and birthday calculations, related destinations, and metadata.
+- Associated date errors with their fields and added a live age result and a separate time summary.
+
 ### Phase 12
 
 - Linked the site navigation directly to the all-tools directory and added a keyboard-accessible index for its 15 category sections.

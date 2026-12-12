@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 10, batch 6 · Discovery templates |
-| Current gate | Phase 12 existing discovery surfaces complete. Awaiting approval for the first Phase 13 tool migration batch. |
+| Last completed batch | Phase 13 · Simple calculators |
+| Current gate | Age Calculator migration complete. Review the simple-calculator batch before starting converters. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
-| Pending phases | Phases 13–19 |
+| Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-042](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Five tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-043](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -373,6 +373,17 @@ The [directory and category migration](PAGE_TEMPLATES.md#directory-and-category-
 | Browser and accessibility checks | All 48 production browser tests passed. Chromium axe passed on the open mobile category index and global search dialog. Verified directory navigation from a tool, category focus and reload, tool order, and shared empty-result recovery. Cross-browser and manual screen-reader checks remain pending. |
 | Offline | With the network disabled, the header opened the cached directory, the category link focused the PDF heading, and the PDF Merge link opened its cached tool. |
 
+### Phase 13, simple calculators
+
+The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts the shared tool page template and calculator workspace. Percentage Calculator already uses both.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route parity | Matched 12 metadata and structured data entries, all eight main-landmark link destinations, and all 65 sitemap URLs. |
+| Browser workflows and accessibility | Matched the pre-migration calendar outputs. Verified leap-day and month-end dates, empty and reversed ranges, the keyboard Use Today action, and live result recovery. Chromium axe passed on the main landmark, and the page reflowed at 320px, 768px, and 1280px with extra-large text. Cross-browser and manual screen-reader checks remain pending. |
+| Browser suite and offline | The 50-test production suite passed. The follow-up run passed all seven Age Calculator and offline tests, including the new check that the service worker serves the cached calculator and it still computes with the network disabled. |
+
 ## Resume here
 
-Review the [directory and category migration](PAGE_TEMPLATES.md#directory-and-category-migration) against the Phase 12 gate in the [migration plan](MIGRATION_PLAN.md). After approval, start Phase 13 with the first simple-calculator batch and capture its route and output baselines.
+Review the [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration). The next batch in the [migration plan](MIGRATION_PLAN.md) covers converters. Unit Converter already uses the shared converter workspace. Capture Timezone Converter's behavior and route baseline before adopting the shared template.

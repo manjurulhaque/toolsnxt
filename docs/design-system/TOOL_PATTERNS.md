@@ -44,6 +44,18 @@ npm run build
 npx playwright test --config playwright.app.config.ts
 ```
 
+## Age Calculator migration
+
+Age Calculator uses native date fields for Date of birth and Age on. It defaults to January 1, 2000 and the current date. Use Today resets the second field to the browser's current date. The shared calculator workspace displays the live exact age and next birthday, followed by year, month, and day values and a Time Summary for the existing totals and countdown.
+
+| Case | Baseline |
+| --- | --- |
+| Leap-day anniversary | February 29, 2000 through February 28, 2023 gives 23 years, 0 months, and 0 days. The next birthday is February 28, 2023. The totals are 8,400 days and 1,200 weeks. |
+| Month end | January 31, 2024 through March 1, 2024 gives 0 years, 1 month, and 1 day. |
+| Invalid or missing date | A reversed range shows the existing warning. A blank date clears the result. Correcting the input updates the result immediately. |
+
+The [production browser tests](../../tests/app/age-calculator.spec.ts) cover those scenarios, keyboard activation of Use Today, field error associations, and page reflow and axe at the largest app text setting. The route keeps its URL, metadata, structured data, and related link destinations.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
