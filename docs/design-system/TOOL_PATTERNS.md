@@ -149,6 +149,18 @@ HTML to Markdown uses the shared tool page and text-processing workspace. Both e
 
 The [production browser tests](../../tests/app/html-to-markdown.spec.ts) cover the baseline, clipboard denial and retry, focus return, responsive layout, and offline conversion.
 
+## Typing Speed Test migration
+
+Typing Speed Test uses the shared tool page, workspace, controls, metrics, and progress bar. The passage is available as the input's accessible description. Incorrect characters retain a visual underline in forced colors, and the passage badge shows the current correct-character count.
+
+| Case | Baseline |
+| --- | --- |
+| Defaults and countdown | The test starts at 60 seconds and begins when the user types. The duration controls offer 30, 60, and 120 seconds. The input disables at zero. |
+| Scoring and copy | Typing Smaxl against the first passage counts four correct characters, one mistake, and 80% accuracy. The 30-second run begins at 48 WPM and ends at 2 WPM. Copy Results writes the exact five-line summary. |
+| Passage and reset | Completing a passage ends the test and reaches 100% progress. Restart and New Text clear the input, keep the selected duration, and return focus to the typing field. New Text cycles through the existing four passages. |
+
+The [production browser tests](../../tests/app/typing-speed-test.spec.ts) cover timed results, passage completion, keyboard focus, clipboard retry, responsive layout, and scoring offline.
+
 ## Generator pilot
 
 QR Code Generator starts with the site URL. Choosing a preset replaces the content, and editing content or appearance regenerates the preview immediately. Reload restores the original URL and appearance settings.

@@ -1,10 +1,16 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { PanelHeader, ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { Inline, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/feedback"
+import { FormLabel, Textarea } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
 
-type Duration = 30 | 60 | 120
+const durations = [30, 60, 120] as const
+type Duration = (typeof durations)[number]
 type TestStatus = "idle" | "running" | "finished"
 
 const passages = [
@@ -85,134 +91,115 @@ export function TypingSpeedTestTool() {
     resetTest(duration, (passageIndex + 1) % passages.length)
   }
 
-  async function copyResults() {
-    const summary = [
-      `WPM: ${stats.wpm}`,
-      `Accuracy: ${stats.accuracy}%`,
-      `Correct characters: ${stats.correctCharacters}`,
-      `Mistakes: ${stats.mistakes}`,
-      `Duration: ${duration} seconds`,
-    ].join("\n")
-
-    try {
-      await copyToClipboard(summary)
-      setMessage("Results copied.")
-    } catch {
-      setMessage("Copy failed. Select the results and copy them manually.")
-    }
-  }
+  const summary = [
+    `WPM: ${stats.wpm}`,
+    `Accuracy: ${stats.accuracy}%`,
+    `Correct characters: ${stats.correctCharacters}`,
+    `Mistakes: ${stats.mistakes}`,
+    `Duration: ${duration} seconds`,
+  ].join("\n")
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Focus tool" title="Typing Speed Test">
-            Practice typing with a timed passage and track words per minute, accuracy, mistakes, and
-            completion progress locally.
-          </ToolIntro>
-
-          <div className="mt-6 grid grid-cols-3 gap-2 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2">
-            {([30, 60, 120] as Duration[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => resetTest(option)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  duration === option
-                    ? "bg-[var(--ink-900)] text-white"
-                    : "bg-white text-[var(--ink-800)] hover:bg-white/70"
-                }`}
-              >
-                {option}s
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Time" value={formatSeconds(secondsLeft)} />
-            <SummaryTile label="WPM" value={stats.wpm} />
-            <SummaryTile label="Accuracy" value={`${stats.accuracy}%`} />
-            <SummaryTile label="Mistakes" value={stats.mistakes} />
-            <SummaryTile label="Progress" value={`${progress}%`} />
-            <SummaryTile label="Status" value={getStatusLabel(status)} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => resetTest()}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Restart
-            </button>
-            <button
-              type="button"
-              onClick={nextPassage}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              New Text
-            </button>
-            <button
-              type="button"
-              onClick={copyResults}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-            >
-              Copy Results
-            </button>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Test area" title="Passage" badge={"{stats.correctCharacters} correct chars"} />
-
-          <div className="mt-6 rounded-[1.35rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5 font-mono text-lg leading-9">
+    <ToolWorkspace
+      settings={(
+        <Stack>
+          <ToolSettings title="Test settings">
+            <ToolActions role="group" aria-label="Test duration" gap={2}>
+              {durations.map((option) => (
+                <Button
+                  key={option}
+                  variant={duration === option ? "primary" : "secondary"}
+                  aria-pressed={duration === option}
+                  onClick={() => resetTest(option)}
+                >
+                  {option}s
+                </Button>
+              ))}
+            </ToolActions>
+            <ToolActions gap={2}>
+              <ResetButton type="button" label="Restart" onClick={() => resetTest()} />
+              <Button variant="secondary" onClick={nextPassage}>New Text</Button>
+            </ToolActions>
+          </ToolSettings>
+          <ToolResult title="Results">
+            <Stack>
+              <ToolDetails details={[
+                { label: "Time", value: formatSeconds(secondsLeft) },
+                { label: "WPM", value: String(stats.wpm) },
+                { label: "Accuracy", value: `${stats.accuracy}%` },
+                { label: "Mistakes", value: String(stats.mistakes) },
+                { label: "Status", value: getStatusLabel(status) },
+              ]} />
+              <ToolActions>
+                <CopyButton
+                  label="Copy Results"
+                  variant="primary"
+                  value={summary}
+                  announce={false}
+                  onResult={(copied) => setMessage(copied ? "Results copied." : "Copy failed. Select the results and copy them manually.")}
+                />
+              </ToolActions>
+            </Stack>
+          </ToolResult>
+        </Stack>
+      )}
+    >
+      <ToolResult title="Passage" actions={<Badge>{stats.correctCharacters} correct chars</Badge>}>
+        <Stack>
+          <p
+            aria-hidden="true"
+            className="wrap-anywhere rounded-mds-md border border-mds-border bg-mds-background p-mds-4 font-mds-mono text-mds-body leading-relaxed"
+          >
             {passage.split("").map((character, index) => {
               const typedCharacter = typedText[index]
-              const state =
-                typedCharacter === undefined
-                  ? "pending"
-                  : typedCharacter === character
-                    ? "correct"
-                    : "wrong"
+              const state = typedCharacter === undefined ? "pending" : typedCharacter === character ? "correct" : "wrong"
 
               return (
                 <span
-                  key={`${character}-${index}`}
+                  key={index}
                   className={
                     state === "correct"
-                      ? "bg-emerald-100 text-emerald-800"
+                      ? "bg-mds-success-subtle text-mds-success-text"
                       : state === "wrong"
-                        ? "bg-red-100 text-red-800"
+                        ? "bg-mds-destructive-subtle text-mds-destructive-text underline decoration-wavy"
                         : index === typedText.length
-                          ? "border-b-2 border-[var(--accent-rust)]"
-                          : "text-[var(--ink-700)]"
+                          ? "border-b-2 border-mds-primary forced-colors:border-[Highlight]"
+                          : "text-mds-muted-foreground"
                   }
                 >
                   {character}
                 </span>
               )
             })}
-          </div>
-
-          <label htmlFor="typing-input" className="mt-6 block text-sm font-medium">
-            Type here
-          </label>
-          <textarea
-            ref={inputRef}
-            id="typing-input"
-            value={typedText}
-            onChange={(event) => handleTyping(event.target.value)}
-            rows={7}
-            disabled={status === "finished"}
-            spellCheck={false}
-            className="mt-2 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm leading-7 outline-none transition focus:border-[var(--accent-rust)] disabled:cursor-not-allowed disabled:opacity-65"
-            placeholder="Start typing the passage above..."
-          />
-
-          <InfoBox className="mt-5">
+          </p>
+          <p id="typing-passage-text" className="sr-only">{passage}</p>
+          <Stack gap={2}>
+            <Inline className="justify-between text-mds-label">
+              <span id="typing-progress-label">Progress</span>
+              <span aria-hidden="true" className="tabular-nums">{progress}%</span>
+            </Inline>
+            <Progress value={progress} max={100} aria-labelledby="typing-progress-label" />
+          </Stack>
+          <Stack gap={2}>
+            <FormLabel htmlFor="typing-input">Type here</FormLabel>
+            <Textarea
+              ref={inputRef}
+              id="typing-input"
+              aria-describedby="typing-passage-text"
+              value={typedText}
+              onChange={(event) => handleTyping(event.currentTarget.value)}
+              rows={7}
+              disabled={status === "finished"}
+              spellCheck={false}
+              placeholder="Start typing the passage above..."
+            />
+          </Stack>
+          <p role="status" className="rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
             {message}
-          </InfoBox>
-        </ToolPanel>
-    </>
+          </p>
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 

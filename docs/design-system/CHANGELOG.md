@@ -4,6 +4,8 @@
 
 ### Phase 13, text utilities
 
+- Migrated Typing Speed Test to the shared page, workspace, and controls. Preserved its passages, countdown, scoring, and copied results.
+- Fixed the correct-character count, added a named progress bar and keyboard access to the benchmark table, and made clipboard feedback follow the write result.
 - Migrated HTML to Markdown to the shared tool page and text-processing workspace. Preserved its conversion, statistics, and copy format.
 - Delayed sample conversion until browser hydration completes and made Copy Markdown report clipboard denial and support retry.
 - Migrated Markdown Previewer to the shared tool page, text editors, and result panel. Preserved the renderer, both copy actions, and remote-image consent on each edit.

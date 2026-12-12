@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · HTML to Markdown |
-| Current gate | HTML to Markdown migration complete. Review this batch before continuing with the remaining text utilities. |
+| Last completed batch | Phase 13 · Typing Speed Test |
+| Current gate | Typing Speed Test migration complete. Review this batch before starting the generator batch. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, and HTML to Markdown. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Eight tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-047](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, and Typing Speed Test. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Nine tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-048](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -428,6 +428,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Conversion and clipboard | Matched the baseline for headings, emphasis, links, lists, quotes, fenced code, table padding and pipe escaping, and exact copied Markdown. |
 | Chromium accessibility, responsiveness, and offline | All 13 focused HTML to Markdown, Case Converter, JSON Formatter, and offline tests passed. Verified hydration without the baseline React error, keyboard focus return in both editors, clipboard denial and retry, and reflow at 320px, 768px, and 1280px. Axe passed on the main landmark at 320px with extra-large text. The cached converter processed HTML with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Typing Speed Test
+
+[Typing Speed Test](TOOL_PATTERNS.md#typing-speed-test-migration) uses the shared tool page, workspace controls, metrics, and progress bar. It keeps the existing countdown and score calculations.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 11 main-landmark link destinations, and all 65 sitemap URLs. |
+| Timing and scoring | Matched the original defaults, duration changes, timer expiry, early passage completion, scoring, and exact copied results. |
+| Chromium accessibility, responsiveness, and offline | All seven focused Typing Speed Test and offline tests passed. Verified focus return, named progress, clipboard denial and retry, forced-colors error marking, keyboard table scrolling, and reflow at 320px, 768px, and 1280px with the largest text setting. Axe passed on the main landmark at 320px. The cached test scored input with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [HTML to Markdown migration](TOOL_PATTERNS.md#html-to-markdown-migration). Continue the text-utility sequence in the [migration plan](MIGRATION_PLAN.md) with Typing Speed Test. Capture its passages, timing, scoring, and restart behavior before changing its layout.
+Review the [Typing Speed Test migration](TOOL_PATTERNS.md#typing-speed-test-migration). Start the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Lorem Ipsum Generator. Capture its generation settings, output, clipboard actions, and downloads before changing its layout.

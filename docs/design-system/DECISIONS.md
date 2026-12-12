@@ -51,6 +51,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-045 | Compose Word / Character Counter from the shared text editor, statistics, and result panels. | Counts and keyword density are the output. A native table associates each keyword with its count and share. The route owns the analysis and summary format, and the shared copy control reports the actual clipboard result. |
 | MDS-046 | Compose the Markdown workspace from shared text editors, tool panels, and tabs. | Markdown retains separate rendered and read-only HTML views. The route owns its parser, generated HTML, clipboard actions, statistics, and per-edit remote-image consent. |
 | MDS-047 | Use the shared text-processing workspace for HTML to Markdown. | The workspace supports a page-owned header and results without mode controls. The converter uses the browser DOM after hydration and keeps its output and statistics calculations in the route. |
+| MDS-048 | Compose Typing Speed Test from shared workspace panels, metrics, and native progress. | The route owns the countdown, passages, and scoring. The input exposes the passage as its description, and the live status announces test and clipboard events without announcing each timer tick. |
 
 ## Decisions pending their phase
 
