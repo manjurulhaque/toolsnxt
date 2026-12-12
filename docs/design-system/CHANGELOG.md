@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, text utilities
+
+- Migrated Word / Character Counter to the shared tool page, text editor, and result panels. Kept the sample, whitespace toggle, counting rules, reading time, and copied summary.
+- Added a keyword table with count and share headers. Copy Stats now reports denied clipboard writes and allows a retry.
+
 ### Phase 13, converters
 
 - Migrated Time Zone Converter to the shared tool page and converter workspace. Kept its keyboard-searchable zone pickers, conversion and swap behavior, offsets, city comparison, and related destinations.

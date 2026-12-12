@@ -113,6 +113,18 @@ Case Converter starts with a sample in Title Case. It converts as either the sou
 
 The [production browser tests](../../tests/app/case-converter.spec.ts) exercise the baseline, native modal focus, responsive layout, and clipboard failure and retry.
 
+## Word / Character Counter migration
+
+Word / Character Counter uses the shared page template, text editor, and statistic tiles. Its focus dialog edits the same text as the main editor. Counts update as text or the whitespace checkbox changes, and the keyword table identifies each row and its count and share. Copy Stats writes the existing five-line summary and reports the clipboard outcome.
+
+| Case | Baseline |
+| --- | --- |
+| Mixed case, punctuation, and emoji | The Alpha and Beta fixture gives five words, 29 UTF-16 code units, 23 after whitespace removal, two sentences, two paragraphs, and three lines. Alpha and Beta tie at 40.0% and are sorted alphabetically. |
+| Accented text | Café and naïve use the existing ASCII word matching. The fixture with those two words and a waving emoji gives three word tokens and 13 UTF-16 code units. |
+| Defaults and recovery | Clear empties the editor and keeps the whitespace setting. Load Sample restores the bundled text and resets the checkbox. Reading time stays at one minute for empty input and rounds 201 words to two minutes. |
+
+The [production browser tests](../../tests/app/word-character-counter.spec.ts) cover counting and copied text, clipboard denial and retry, focus return, long-word wrapping, and offline analysis.
+
 ## Generator pilot
 
 QR Code Generator starts with the site URL. Choosing a preset replaces the content, and editing content or appearance regenerates the preview immediately. Reload restores the original URL and appearance settings.
