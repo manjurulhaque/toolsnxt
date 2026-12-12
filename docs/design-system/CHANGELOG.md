@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 10, batch 6
+
+- Added directory, category, and search templates and adopted them in the homepage directory. Preserved registry order, filters, favorites, recent visits, and saved display preferences.
+- Added a live match count and returned focus to search after clear, reset, or suggestion actions.
+
 ### Phase 10, batch 5
 
 - Added a homepage template for the introduction, directory, and supporting content. The homepage keeps its section order, discovery behavior, and metadata.

@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 9 · Tool interaction pattern pilots |
-| Last completed batch | Phase 10, batch 5 · Homepage template |
-| Current gate | Phase 10 homepage template pilot complete. Awaiting approval for the next template batch. |
-| Completed phases | Phase 0 audit through Phase 9 tool interaction pattern pilots |
-| Pending phases | Remaining Phase 10 template batches and Phases 11–19 |
+| Last completed phase | Phase 10 · Page templates |
+| Last completed batch | Phase 10, batch 6 · Discovery templates |
+| Current gate | Phase 10 discovery templates complete. Awaiting approval for the Phase 11 homepage redesign. |
+| Completed phases | Phase 0 audit through Phase 10 page templates |
+| Pending phases | Phases 11–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 10 covers the homepage, Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-039](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 10 covers the homepage and its directory, category, and search content, Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-040](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -337,6 +337,18 @@ The homepage uses the [shared homepage template](PAGE_TEMPLATES.md#homepage-temp
 | Accessibility and responsive behavior | Chromium axe passed on the homepage main landmark after improving introduction-label contrast. Verified skip-link focus and reflow at 320px, 768px, and 1280px with the largest app text setting. Long unbroken queries wrap without horizontal overflow. Cross-browser and manual screen-reader checks remain pending. |
 | Offline | The cached homepage loaded and its directory found JSON Formatter without a network connection. |
 
+### Phase 10, batch 6
+
+The homepage directory uses the [directory, category, and search templates](PAGE_TEMPLATES.md#discovery-template-batch). The directory feature retains registry data, search state, and preferences.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route, metadata, and static content | Matched the original 16 metadata and structured data entries, 89 headings, 72 link destinations in order, and all 65 sitemap URLs. |
+| Production browser suite | All 45 tests passed, including the four homepage tests for discovery behavior, accessibility, and empty-state recovery. |
+| Accessibility and reflow | Chromium axe passed on the homepage and the empty-results state. Verified skip-link focus, named results, match count, focus return after recovery actions, and reflow at 320px, 768px, and 1280px. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | The cached homepage reported zero matches, accepted a suggested query, and displayed the JSON Formatter result without a network connection. |
+
 ## Resume here
 
-Review the [homepage template](PAGE_TEMPLATES.md#homepage-template-pilot) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the directory, category, and search templates with their existing homepage content before the Phase 11 redesign.
+Review the [discovery template batch](PAGE_TEMPLATES.md#discovery-template-batch) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, begin the Phase 11 homepage redesign using the validated templates and existing tool registry.

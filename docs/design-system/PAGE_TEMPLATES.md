@@ -5,10 +5,10 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 | Template | Initial consumer and responsibility |
 | --- | --- |
 | HomePageTemplate | `/`. Own the main landmark and page heading, followed by the interactive directory and supporting content. |
-| ToolDirectoryTemplate | The directory on `/`. Compose search, categories, cards or rows, favorites, recents, and empty results. |
-| CategoryPageTemplate | Existing category sections provide the initial validation content. Add a category route only after approval. |
+| ToolDirectoryTemplate | The directory on `/`. Compose search and filter controls, saved tools, and category or results content. |
+| CategoryPageTemplate | The grouped category sections on `/`. Render a named category, tool count, and tool collection. |
 | ToolPageTemplate | Percentage Calculator. Compose breadcrumb, tool title, description, workspace, related tools, instructions, reference content, and FAQ when available. |
-| SearchPageTemplate | Start with the homepage’s search results as the content reference. A dedicated route needs approval. The search dialog retains its overlay behavior. |
+| SearchPageTemplate | The filtered results on `/`. Render a named result section, reset, and populated or empty content. |
 | ContentPageTemplate | About. Compose page heading, optional introductory details, article sections, in-page navigation, and a supporting footer. |
 | LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the article layout with publication dates, document highlights, section links, and legal navigation. |
 | ErrorPageTemplate | `/offline`. Compose a recovery heading, description, actions, and optional recovery resources. Framework error and not-found pages can use the template when approved. |
@@ -59,3 +59,9 @@ The [production browser tests](../../tests/app/offline.spec.ts) cover metadata, 
 The [existing directory](../../src/components/tool-search-directory.tsx) is a named landmark and remains a client component. It owns query and category state, display preferences, favorites, and visits. The pilot keeps the existing section order and content.
 
 The [production browser tests](../../tests/app/homepage.spec.ts) exercise homepage content order, search, category filtering, favorites and history, the skip link, and narrow-width reflow.
+
+## Discovery template batch
+
+[ToolDirectoryTemplate](../../src/templates/tool-directory-template.tsx) composes the named directory, its controls, saved-tool content, and the grouped catalog or filtered results. [CategoryPageTemplate](../../src/templates/category-page-template.tsx) supplies the category heading and count around the existing tool grid. [SearchPageTemplate](../../src/templates/search-page-template.tsx) supplies a named results section, reset controls, and an empty state with optional suggested queries.
+
+The [homepage directory](../../src/components/tool-search-directory.tsx) supplies the existing registry order, search results, favorites, and recent visits. A live status announces match counts. Clearing, resetting, or choosing a suggested query returns focus to the search field. This batch validates all three templates in the homepage directory and preserves its existing route and metadata. Dedicated discovery routes remain a later phase decision.

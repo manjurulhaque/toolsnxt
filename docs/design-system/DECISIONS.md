@@ -43,6 +43,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-037 | Build the legal page template on the shared content page template. | Privacy, Terms, Cookies, and Disclaimer share the article layout, publication details, and footer. Their route modules retain policy text, dates, section identifiers, and structured data. |
 | MDS-038 | Pilot the recovery page template on the offline route. | The template owns the recovery landmark and its slots. The route keeps its metadata and offers document links for cached navigation. The service worker retains the original request URL and status when it serves the fallback. |
 | MDS-039 | Adopt the homepage template on `/` ahead of the Phase 11 redesign. | The template owns the main landmark and introduction. The homepage supplies existing directory and supporting content, and its route retains metadata and structured data. |
+| MDS-040 | Validate directory, category, and search templates on the existing homepage. | Templates own the structure of controls, grouped tools, filtered results, and empty states. Search and preferences stay with the directory feature, and the App Router page retains metadata. |
 
 ## Decisions pending their phase
 
