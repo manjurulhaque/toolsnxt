@@ -11,7 +11,7 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 | SearchPageTemplate | Start with the homepage’s search results as the content reference. A dedicated route needs approval. The search dialog retains its overlay behavior. |
 | ContentPageTemplate | About. Compose page heading, optional introductory details, article sections, in-page navigation, and a supporting footer. |
 | LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the article layout with publication dates, document highlights, section links, and legal navigation. |
-| ErrorPageTemplate | Start with the offline page as a recovery-content reference. Validate framework error and not-found pages when their implementation is approved. |
+| ErrorPageTemplate | `/offline`. Compose a recovery heading, description, actions, and optional recovery resources. Framework error and not-found pages can use the template when approved. |
 | AccountPageTemplate and AdminPageTemplate | Defer until an approved feature supplies a consumer. |
 
 ## Tool page slots
@@ -43,3 +43,11 @@ The [production browser tests](../../tests/app/about.spec.ts) exercise metadata,
 Privacy, Terms, Cookies, and Disclaimer retain their existing section URLs and contents labels. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies keep their native storage tables in labeled, keyboard-scrollable regions.
 
 The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all four documents, including dates, fragment focus, responsive layout, native table headers, and keyboard scrolling.
+
+## Recovery page pilot
+
+[ErrorPageTemplate](../../src/templates/error-page-template.tsx) supplies one main landmark and one H1. A route provides the recovery message, optional icon and actions, and any resources that help users continue. Recovery actions precede supporting links in keyboard order.
+
+The [offline route](../../src/app/offline/page.tsx) retains its indexing rules and the same 12 tool destinations in registry order. The directory and tool links request complete documents so the service worker can serve cached pages directly. Retry reloads the current browser URL. For an uncached navigation, the service worker still serves the offline document with a 503 at the requested URL.
+
+The [production browser tests](../../tests/app/offline.spec.ts) cover metadata, cached tool order, keyboard navigation, mobile reflow, and service-worker recovery. They exercise an uncached request, a retry after reconnecting, and a cached tool launch without a connection.

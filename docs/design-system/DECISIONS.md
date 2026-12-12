@@ -41,6 +41,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-035 | Pilot the tool page template on Percentage Calculator. | The server template owns the page H1, breadcrumb, workspace landmark, and supporting slots. The page module owns route metadata and structured data. The calculator owns its inputs and results. |
 | MDS-036 | Pilot the content page template on About. | The route supplies section IDs, headings, and content once. The server template uses them for the article and responsive contents navigation. The route owns publication details, metadata, and structured data. |
 | MDS-037 | Build the legal page template on the shared content page template. | Privacy, Terms, Cookies, and Disclaimer share the article layout, publication details, and footer. Their route modules retain policy text, dates, section identifiers, and structured data. |
+| MDS-038 | Pilot the recovery page template on the offline route. | The template owns the recovery landmark and its slots. The route keeps its metadata and offers document links for cached navigation. The service worker retains the original request URL and status when it serves the fallback. |
 
 ## Decisions pending their phase
 

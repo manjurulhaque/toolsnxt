@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 9 · Tool interaction pattern pilots |
-| Last completed batch | Phase 10, batch 3 · Legal page template |
-| Current gate | Phase 10 legal page template batch complete. Awaiting approval for the next template batch. |
+| Last completed batch | Phase 10, batch 4 · Recovery page template |
+| Current gate | Phase 10 recovery page template pilot complete. Awaiting approval for the next template batch. |
 | Completed phases | Phase 0 audit through Phase 9 tool interaction pattern pilots |
 | Pending phases | Remaining Phase 10 template batches and Phases 11–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 10 covers Percentage Calculator, About, Privacy, Terms, Cookies, and Disclaimer. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-037](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 10 covers Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. The shared shell and homepage discovery use MDS components. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-038](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -312,6 +312,19 @@ Privacy, Terms, Cookies, and Disclaimer use the [shared legal page template](PAG
 | Component regression suite | All 14 Storybook Playwright tests passed, including the four existing visual baselines. |
 | Offline | All four cached legal documents loaded and their contents links focused the selected sections without a network connection. |
 
+### Phase 10, batch 4
+
+The offline route uses the [shared recovery page template](PAGE_TEMPLATES.md#recovery-page-pilot). The route retains metadata, recovery actions, and the directory of cached tools.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and metadata | Matched the original metadata, `robots.txt`, and all 65 sitemap URLs. The offline page remains `noindex, nofollow` and outside the sitemap. |
+| Production browser suite | All 41 tests passed across the final run and retry. The Case Converter test timed out in the full run and passed on its own. |
+| Component regression suite | All 14 Storybook Playwright tests passed after retrying a server startup timeout, including the four existing visual baselines. |
+| Accessibility and responsive behavior | Chromium axe passed on the main landmark. Verified skip-link focus, action and cached-tool tab order, and reflow at 320px, 768px, and 1280px with the largest app text setting. Cross-browser and manual screen-reader checks remain pending. |
+| Offline recovery | The real service worker returned a 503 at an uncached tool URL. Retry loaded that same tool after reconnecting, and a cached tool opened without a connection. All 12 cached tool destinations retained their order. |
+
 ## Resume here
 
-Review the [legal page template](PAGE_TEMPLATES.md#legal-page-batch) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the recovery page template with the existing offline page.
+Review the [recovery page template](PAGE_TEMPLATES.md#recovery-page-pilot) against the Phase 10 gate in the [migration plan](MIGRATION_PLAN.md). After approval, validate the homepage template using the existing homepage in advance of the Phase 11 redesign.

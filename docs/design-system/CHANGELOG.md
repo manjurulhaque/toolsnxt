@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 10, batch 4
+
+- Added a recovery page template and adopted it on `/offline`. It keeps Retry and the cached tool links available in keyboard order. The service-worker fallback, original request URL, and indexing rules are preserved.
+
 ### Phase 10, batch 3
 
 - Added a legal page template for Privacy, Terms, Cookies, and Disclaimer. It shares the article layout, brings the contents navigation to mobile, and preserves document text, dates, and links.
