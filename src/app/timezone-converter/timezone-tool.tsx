@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { PanelHeader, ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { ConverterWorkspace } from "@/components/tools/converter"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
 import { Combobox } from "@/components/ui/combobox"
-import { FormField } from "@/components/ui/field"
+import { FormField, Input } from "@/components/ui/field"
 
 const fallbackTimeZones = [
   "UTC",
@@ -34,14 +36,13 @@ const cityRows = [
 ]
 
 export function TimezoneTool() {
-  const [dateTime, setDateTime] = useState("")
+  const [dateTime, setDateTime] = useState<string | null>(null)
   const [fromZone, setFromZone] = useState("UTC")
   const [toZone, setToZone] = useState("Asia/Kolkata")
 
   const timeZones = useMemo(() => getSupportedTimeZones(), [])
   const zoneOptions = useMemo(() => timeZones.map((value) => ({ value, label: formatZoneName(value) })), [timeZones])
-  const sourceDate = useMemo(() => parseZonedDateTime(dateTime, fromZone), [dateTime, fromZone])
-  const hasValidDate = sourceDate != null
+  const sourceDate = useMemo(() => parseZonedDateTime(dateTime ?? "", fromZone), [dateTime, fromZone])
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -75,27 +76,23 @@ export function TimezoneTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Time tool" title="Time Zone Converter">
-          Convert a date and time from one time zone to another, compare major city times, and check
-          the UTC offsets used for the selected instant. Daylight saving changes are handled by your
-          browser&apos;s built-in time zone data.
-        </ToolIntro>
-
-        <div className="mt-6 space-y-4">
-          <label htmlFor="source-time" className="block">
-            <span className="text-sm font-medium">Source date and time</span>
-            <input
-              id="source-time"
-              type="datetime-local"
-              value={dateTime}
-              onChange={(event) => setDateTime(event.target.value)}
-              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-lg font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-            />
-          </label>
-
-          <div data-mds-theme="light" className="grid gap-3 bg-transparent sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+    <ConverterWorkspace
+      settings={(
+        <ToolSettings title="Conversion settings">
+          <FormField
+            id="source-time"
+            label="Source date and time"
+            error={dateTime !== null && !sourceDate ? "Enter a valid source date and time." : undefined}
+            renderControl={(attributes) => (
+              <Input
+                {...attributes}
+                type="datetime-local"
+                value={dateTime ?? ""}
+                onChange={(event) => setDateTime(event.currentTarget.value)}
+              />
+            )}
+          />
+          <div className="grid min-w-0 gap-mds-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
             <FormField
               id="from-zone"
               label="From"
@@ -103,13 +100,7 @@ export function TimezoneTool() {
                 <Combobox {...attributes} value={fromZone} options={zoneOptions} onValueChange={setFromZone} />
               )}
             />
-            <button
-              type="button"
-              onClick={swapZones}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Swap
-            </button>
+            <Button variant="secondary" className="justify-self-start" onClick={swapZones}>Swap</Button>
             <FormField
               id="to-zone"
               label="To"
@@ -118,65 +109,35 @@ export function TimezoneTool() {
               )}
             />
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={setNow}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-            >
-              Use Current Time
-            </button>
-            <InfoBox>
-              Difference: <span className="font-semibold text-[var(--ink-900)]">{difference}</span>
-            </InfoBox>
-          </div>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Result" title="Converted Time" badge={targetOffset} />
-
-        <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">{formatZoneName(toZone)}</p>
-          <p className="mt-3 break-words text-4xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-5xl">
-            {convertedTime ?? "Pick a valid time"}
-          </p>
-          <p className="mt-3 text-sm font-medium text-[var(--ink-700)]">
-            Source offset: {sourceOffset}
-          </p>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="From" value={formatZoneName(fromZone)} />
-          <SummaryTile label="To" value={formatZoneName(toZone)} />
-          <SummaryTile label="UTC" value={sourceDate ? formatDateTime(sourceDate, "UTC") : "--"} />
-        </div>
-
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            City Comparison
-          </h2>
-          <div className="mt-3 grid gap-2">
-            {cityRows.map((zone) => (
-              <div
-                key={zone}
-                className={`flex items-center justify-between gap-4 rounded-[1.1rem] border px-4 py-3 text-sm ${
-                  zone === toZone
-                    ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
-                    : "border-[var(--ink-900)]/8 bg-white"
-                }`}
-              >
-                <span className="font-medium">{formatZoneName(zone)}</span>
-                <span className="text-right font-semibold tabular-nums text-[var(--ink-800)]">
-                  {hasValidDate && sourceDate ? formatDateTime(sourceDate, zone) : "--"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </ToolPanel>
-    </>
+          <ToolActions>
+            <Button onClick={setNow}>Use Current Time</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      result={{
+        title: "Converted Time",
+        badge: targetOffset,
+        label: formatZoneName(toZone),
+        value: convertedTime ?? "Pick a valid time",
+        description: "Source offset: " + sourceOffset,
+      }}
+      details={[
+        { label: "From", value: formatZoneName(fromZone) },
+        { label: "To", value: formatZoneName(toZone) },
+        { label: "UTC", value: sourceDate ? formatDateTime(sourceDate, "UTC") : "--" },
+        { label: "Difference", value: difference },
+      ]}
+      comparison={{
+        title: "City Comparison",
+        rows: cityRows.map((zone) => ({
+          id: zone,
+          label: formatZoneName(zone),
+          value: sourceDate ? formatDateTime(sourceDate, zone) : "--",
+        })),
+        selectedId: toZone,
+        selectionLabel: "selected target time zone",
+      }}
+    />
   )
 }
 
@@ -184,7 +145,7 @@ function getSupportedTimeZones() {
   const supportedValuesOf = (Intl as typeof Intl & { supportedValuesOf?: (key: "timeZone") => string[] })
     .supportedValuesOf
   const zones = supportedValuesOf?.("timeZone") ?? fallbackTimeZones
-  return Array.from(new Set(["UTC", ...zones])).sort((first, second) => first.localeCompare(second))
+  return Array.from(new Set(["UTC", "Asia/Kolkata", ...zones])).sort((first, second) => first.localeCompare(second))
 }
 
 function parseZonedDateTime(value: string, timeZone: string) {

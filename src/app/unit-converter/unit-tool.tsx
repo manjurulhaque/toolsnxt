@@ -193,10 +193,10 @@ export function UnitTool() {
       }
       result={{
         title: `${category.label} Conversion`,
-        base: `Base: ${category.baseLabel}`,
-        source: `${formatInput(inputValue)} ${fromUnit.symbol} equals`,
+        badge: `Base: ${category.baseLabel}`,
+        label: `${formatInput(inputValue)} ${fromUnit.symbol} equals`,
         value: convertedValue === null ? "Enter a number" : formatNumber(convertedValue),
-        unit: toUnit.label,
+        description: toUnit.label,
       }}
       comparison={{
         title: `All ${category.label} Units`,

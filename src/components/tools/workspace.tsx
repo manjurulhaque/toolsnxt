@@ -100,6 +100,21 @@ export function ToolResult({ title, description, actions, status, busy, children
   )
 }
 
+export type ToolDetail = { label: string; value: string }
+
+export function ToolDetails({ details }: { details: readonly ToolDetail[] }) {
+  return (
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-mds-2">
+      {details.map(({ label, value }) => (
+        <div key={label} className="min-w-0 space-y-mds-1 rounded-mds-md border border-mds-border p-mds-3">
+          <dt className="text-mds-caption text-mds-muted-foreground">{label}</dt>
+          <dd className="wrap-anywhere text-mds-label tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function AdvancedSettings({ title = "Advanced settings", ...props }: Omit<ComponentProps<typeof Accordion>, "summary" | "title"> & {
   title?: string
 }) {

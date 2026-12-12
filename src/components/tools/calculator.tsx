@@ -1,8 +1,6 @@
 import type { ReactNode } from "react"
 import { Stack } from "@/components/layout/layout-primitives"
-import { ToolResult, ToolWorkspace } from "@/components/tools/workspace"
-
-type CalculatorDetail = { label: string; value: string }
+import { ToolDetails, ToolResult, ToolWorkspace, type ToolDetail } from "@/components/tools/workspace"
 
 export function CalculatorWorkspace({ settings, title, result, additionalDetails, examples }: {
   settings: ReactNode
@@ -11,9 +9,9 @@ export function CalculatorWorkspace({ settings, title, result, additionalDetails
     label: string
     value: string
     summary: string
-    details?: readonly CalculatorDetail[]
+    details?: readonly ToolDetail[]
   }
-  additionalDetails?: { title: string; details: readonly CalculatorDetail[] }
+  additionalDetails?: { title: string; details: readonly ToolDetail[] }
   examples?: ReactNode
 }) {
   return (
@@ -28,11 +26,11 @@ export function CalculatorWorkspace({ settings, title, result, additionalDetails
                 <span className="mt-mds-2 block wrap-anywhere text-mds-body-sm">{result.summary}</span>
               </output>
             </div>
-            {result.details?.length ? <CalculatorDetails details={result.details} /> : null}
+            {result.details?.length ? <ToolDetails details={result.details} /> : null}
             {additionalDetails ? (
               <Stack gap={2}>
                 <h3 className="text-mds-h4">{additionalDetails.title}</h3>
-                <CalculatorDetails details={additionalDetails.details} />
+                <ToolDetails details={additionalDetails.details} />
               </Stack>
             ) : null}
           </Stack>
@@ -40,18 +38,5 @@ export function CalculatorWorkspace({ settings, title, result, additionalDetails
         {examples}
       </Stack>
     </ToolWorkspace>
-  )
-}
-
-function CalculatorDetails({ details }: { details: readonly CalculatorDetail[] }) {
-  return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-mds-2">
-      {details.map(({ label, value }) => (
-        <div key={label} className="min-w-0 space-y-mds-1 rounded-mds-md border border-mds-border p-mds-3">
-          <dt className="text-mds-caption text-mds-muted-foreground">{label}</dt>
-          <dd className="wrap-anywhere text-mds-label tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }

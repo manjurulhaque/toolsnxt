@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Simple calculators |
-| Current gate | Age Calculator migration complete. Review the simple-calculator batch before starting converters. |
+| Last completed batch | Phase 13 · Time Zone Converter |
+| Current gate | Time Zone Converter migration complete. Review the converter batch before starting text utilities. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Five tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-043](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator and Time Zone Converter. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Six tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-044](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -384,6 +384,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Browser workflows and accessibility | Matched the pre-migration calendar outputs. Verified leap-day and month-end dates, empty and reversed ranges, the keyboard Use Today action, and live result recovery. Chromium axe passed on the main landmark, and the page reflowed at 320px, 768px, and 1280px with extra-large text. Cross-browser and manual screen-reader checks remain pending. |
 | Browser suite and offline | The 50-test production suite passed. The follow-up run passed all seven Age Calculator and offline tests, including the new check that the service worker serves the cached calculator and it still computes with the network disabled. |
 
+### Phase 13, converters
+
+[Time Zone Converter](TOOL_PATTERNS.md#time-zone-converter-migration) uses the shared tool page and converter workspace. Unit Converter continues to use the shared converter workspace. Both keep their own settings and calculation logic.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched all 12 metadata and structured data entries, nine main-landmark link destinations, and all 65 sitemap URLs. |
+| Conversion parity | Preserved the date parsing, UTC offsets, date rollover, seasonal offsets, swap behavior, and city time formatting. |
+| Browser, accessibility, and offline | All 54 production Chromium tests passed. Verified keyboard search and dismissal, invalid-time recovery, live output, and reflow at 320px, 768px, and 1280px with extra-large text. Axe passed with the zone picker open at 320px. The cached converter opened and calculated without a network connection. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration). The next batch in the [migration plan](MIGRATION_PLAN.md) covers converters. Unit Converter already uses the shared converter workspace. Capture Timezone Converter's behavior and route baseline before adopting the shared template.
+Review the [Time Zone Converter migration](TOOL_PATTERNS.md#time-zone-converter-migration). The next batch in the [migration plan](MIGRATION_PLAN.md) covers text utilities. Start by capturing route and output baselines for Word / Character Counter.

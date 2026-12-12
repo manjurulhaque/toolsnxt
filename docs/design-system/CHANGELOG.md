@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, converters
+
+- Migrated Time Zone Converter to the shared tool page and converter workspace. Kept its keyboard-searchable zone pickers, conversion and swap behavior, offsets, city comparison, and related destinations.
+- Made Kolkata available in the picker when browsers list its older IANA identifier. Associated date and time errors with the source field and exposed the converted time as a live result.
+
 ### Phase 13, simple calculators
 
 - Migrated Age Calculator to the shared tool page and calculator workspace. Kept its native date inputs, age and birthday calculations, related destinations, and metadata.

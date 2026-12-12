@@ -71,6 +71,18 @@ Unit Converter recalculates locally as its single value and two unit selectors c
 
 The [production browser tests](../../tests/app/unit-converter.spec.ts) cover the baseline and the migrated workspace. Run them using the application test configuration above.
 
+## Time Zone Converter migration
+
+Time Zone Converter uses the shared page template and converter result. Its native date and time field and searchable zone pickers remain route-owned. The browser's supported time zone initializes From, and the tool initializes To to UTC or to Kolkata when From is UTC. Kolkata remains available when the browser lists the older Calcutta identifier. Swap preserves the instant and rewrites the source wall time in the new source zone.
+
+| Case | Baseline |
+| --- | --- |
+| Midnight rollover | July 15, 2024 at 23:45 UTC gives July 16 at 05:15 in Kolkata. Swap sets that Kolkata wall time as the source and displays the reverse offset difference. |
+| Seasonal offsets | New York is UTC−04:00 for the July fixture and UTC−05:00 for the January fixture. January 15 at 12:00 UTC gives 07:00 in New York. |
+| Input recovery | Clearing the source time prompts for a valid time. Use Current Time restores the time in the selected source zone. |
+
+The [production browser tests](../../tests/app/timezone-converter.spec.ts) exercise time conversion, keyboard search and dismissal, the live result, the selected city, responsive layout, and operation from the service-worker cache.
+
 ## File-processing pilot
 
 PDF Page Organizer opens one local PDF. It preserves an open document and its edits if a replacement fails. Opening a valid replacement starts a new page list, and removing the source clears the workspace.
