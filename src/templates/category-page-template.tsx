@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { CategoryIcon } from "@/components/icons"
-import type { ToolCategory } from "@/lib/tool-categories"
+import { getCategoryHeadingId, type ToolCategory } from "@/lib/tool-categories"
 
 export function CategoryPageTemplate({
   category,
@@ -11,7 +11,7 @@ export function CategoryPageTemplate({
   count: number
   children: ReactNode
 }) {
-  const headingId = `${category.id}-tools`
+  const headingId = getCategoryHeadingId(category.id)
 
   return (
     <section aria-labelledby={headingId}>
@@ -20,7 +20,7 @@ export function CategoryPageTemplate({
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-mds-md bg-mds-accent text-mds-accent-foreground">
             <CategoryIcon category={category.id} />
           </span>
-          <h3 id={headingId} className="text-mds-h4">{category.name}</h3>
+          <h3 id={headingId} tabIndex={-1} className="scroll-mt-mds-4 text-mds-h4">{category.name}</h3>
         </div>
         <span className="text-mds-caption text-mds-muted-foreground">
           {count} {count === 1 ? "tool" : "tools"}

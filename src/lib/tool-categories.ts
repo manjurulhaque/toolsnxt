@@ -20,6 +20,10 @@ export type ToolCategory = (typeof toolCategories)[number]
 export type ToolCategoryName = ToolCategory["name"]
 export type ToolIconId = ToolCategory["id"]
 
+export function getCategoryHeadingId(id: ToolIconId) {
+  return `${id}-tools`
+}
+
 export const categoryByName = new Map<ToolCategoryName, ToolCategory>(
   toolCategories.map((category) => [category.name, category]),
 )

@@ -58,7 +58,7 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Primary" className="flex min-w-0 flex-wrap items-center gap-mds-2">
-            <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="inline-flex min-h-[var(--mds-button-height-md)] items-center gap-mds-1 rounded-mds-md px-mds-2 text-mds-label hover:bg-mds-secondary aria-[current=page]:bg-mds-selected aria-[current=page]:text-mds-selected-foreground">
+            <Link href="/#tool-directory" className="inline-flex min-h-[var(--mds-button-height-md)] items-center gap-mds-1 rounded-mds-md px-mds-2 text-mds-label hover:bg-mds-secondary">
               <GridIcon className="size-4 shrink-0" aria-hidden="true" />
               All tools
             </Link>

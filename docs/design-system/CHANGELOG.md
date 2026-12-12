@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 12
+
+- Linked the site navigation directly to the all-tools directory and added a keyboard-accessible index for its 15 category sections.
+- Shared category filters and suggested searches between the homepage directory and global search. Suggestions search all categories and return focus to the search field.
+
 ### Phase 11
 
 - Redesigned the homepage with MDS tokens and shared controls. The hero leads to search and browsing, and discovery surfaces appear ahead of platform guidance and FAQs.

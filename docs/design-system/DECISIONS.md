@@ -45,8 +45,9 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-039 | Adopt the homepage template on `/` ahead of the Phase 11 redesign. | The template owns the main landmark and introduction. The homepage supplies existing directory and supporting content, and its route retains metadata and structured data. |
 | MDS-040 | Validate directory, category, and search templates on the existing homepage. | Templates own the structure of controls, grouped tools, filtered results, and empty states. Search and preferences stay with the directory feature, and the App Router page retains metadata. |
 | MDS-041 | Use the existing curated order for the homepage's Popular and Featured groups. | Popular uses the first four curated links. Featured uses the remaining six. The registry records the six most recent tool releases separately from browser-local visit history. |
+| MDS-042 | Use homepage fragments for the existing discovery surfaces. | The header links to `/#tool-directory`. The category index links to existing registry-based heading IDs. The homepage directory and search dialog share filters and suggestions. |
 
 ## Decisions pending their phase
 
 - Evaluate future overlay and icon dependencies against concrete consumers and approved scope.
-- Phase 12 evaluates public discovery URLs. Phase 16 verifies the existing search-action mismatch before recommending a repair.
+- Dedicated public discovery routes require separate approval. Phase 16 verifies the existing search-action mismatch before recommending a repair.

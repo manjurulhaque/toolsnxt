@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 11 · Homepage redesign |
+| Last completed phase | Phase 12 · Existing directory and category surfaces |
 | Last completed batch | Phase 10, batch 6 · Discovery templates |
-| Current gate | Phase 11 homepage redesign complete. Awaiting approval for the Phase 12 directory and category migration. |
-| Completed phases | Phase 0 audit through Phase 11 homepage redesign |
-| Pending phases | Phases 12–19 |
+| Current gate | Phase 12 existing discovery surfaces complete. Awaiting approval for the first Phase 13 tool migration batch. |
+| Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
+| Pending phases | Phases 13–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Markdown Previewer, Image Converter, Time Zone Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-041](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-042](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -362,6 +362,17 @@ The [redesigned homepage](PAGE_TEMPLATES.md#homepage-redesign) uses the shared M
 | Offline | The cached homepage found JSON Formatter through directory search and opened the cached tool with the network disabled. |
 | Local performance | Five cold Chromium navigations per build at 1280×900 with the service worker disabled and external requests blocked. Median largest contentful paint was 208 ms before and 144 ms after. Median encoded same-origin JavaScript was 170,607 bytes before and 168,102 bytes after. Prerendered HTML was 277,041 bytes before and 287,483 bytes after. These are local measurements. |
 
+### Phase 12, existing directory and category surfaces
+
+The [directory and category migration](PAGE_TEMPLATES.md#directory-and-category-migration) uses existing homepage fragments for the all-tools directory and all 15 categories. The homepage and global search share registry-derived filters and suggestions. Dedicated public discovery routes require separate approval, and the registry has no populated subcategories.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched all 16 metadata and structured data entries, 83 homepage headings, 77 non-fragment links in order, and all 65 sitemap URLs. |
+| Browser and accessibility checks | All 48 production browser tests passed. Chromium axe passed on the open mobile category index and global search dialog. Verified directory navigation from a tool, category focus and reload, tool order, and shared empty-result recovery. Cross-browser and manual screen-reader checks remain pending. |
+| Offline | With the network disabled, the header opened the cached directory, the category link focused the PDF heading, and the PDF Merge link opened its cached tool. |
+
 ## Resume here
 
-Review the [homepage redesign](PAGE_TEMPLATES.md#homepage-redesign) against the Phase 11 gate in the [migration plan](MIGRATION_PLAN.md). After approval, begin Phase 12 with the existing directory and category surfaces. Obtain explicit approval before introducing public routes.
+Review the [directory and category migration](PAGE_TEMPLATES.md#directory-and-category-migration) against the Phase 12 gate in the [migration plan](MIGRATION_PLAN.md). After approval, start Phase 13 with the first simple-calculator batch and capture its route and output baselines.

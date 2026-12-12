@@ -4,16 +4,19 @@ import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 
 import Link from "next/link"
 import { Grid, Inline, Stack } from "@/components/layout/layout-primitives"
 import { ToolGrid } from "@/components/tool-discovery"
+import { ToolFilterControls, ToolSearchSuggestions } from "@/components/tool-discovery-controls"
+import { Accordion } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/field"
 import { Card } from "@/components/ui/surface"
-import { getRecentTools, searchTools, suggestedToolQueries, toolsByCategory, type Tool, type ToolFilter } from "@/lib/tools"
+import { getCategoryHeadingId } from "@/lib/tool-categories"
+import { getRecentTools, searchTools, toolsByCategory, type Tool, type ToolFilter } from "@/lib/tools"
 import { showToast } from "@/components/toast"
 import { useToolPreferences } from "@/lib/user-preferences"
 import { CategoryPageTemplate } from "@/templates/category-page-template"
 import { SearchPageTemplate } from "@/templates/search-page-template"
 import { ToolDirectoryTemplate } from "@/templates/tool-directory-template"
-import { ArrowRightIcon, CategoryIcon, GridIcon, ListIcon, SearchIcon, StarIcon, TrashIcon, XIcon } from "@/components/icons"
+import { ArrowRightIcon, CategoryIcon, GridIcon, ListIcon, SearchIcon, TrashIcon, XIcon } from "@/components/icons"
 
 const VIEW_STORAGE_KEY = "webtools_directory_view"
 const VIEW_EVENT = "webtools_view_change"
@@ -58,6 +61,7 @@ export function ToolSearchDirectory({ highlights }: { highlights?: ReactNode }) 
   }
 
   function handleToggleFavorite(tool: Tool) {
+    if (activeCategory === "Favorites" && isFavorite(tool.href)) searchInput.current?.focus()
     const added = toggleFavorite(tool.href)
     showToast(
       added ? `Pinned "${tool.title}" to favorites` : `Removed "${tool.title}" from favorites`,
@@ -66,6 +70,7 @@ export function ToolSearchDirectory({ highlights }: { highlights?: ReactNode }) 
   }
 
   function handleClearRecents() {
+    searchInput.current?.focus()
     clearRecents()
     showToast("Recently visited history cleared", "info")
   }
@@ -100,13 +105,10 @@ export function ToolSearchDirectory({ highlights }: { highlights?: ReactNode }) 
       ? "Click the star icon (★) on any tool card or in the tool header to save it for quick access."
       : `We couldn't find any utilities matching "${search}". Try searching by category or task.`,
     suggestions: activeCategory !== "Favorites" ? (
-      <Inline className="mt-mds-4 justify-center">
-        {suggestedToolQueries.map((keyword) => (
-          <Button key={keyword} variant="secondary" size="small" onClick={() => setQueryAndFocus(keyword)}>
-            {keyword}
-          </Button>
-        ))}
-      </Inline>
+      <ToolSearchSuggestions onSelect={(query) => {
+        setActiveCategory("All")
+        setQueryAndFocus(query)
+      }} />
     ) : undefined,
   } : undefined
   const savedTools = showGroups && (favoriteTools.length > 0 || recentTools.length > 0) ? (
@@ -173,32 +175,35 @@ export function ToolSearchDirectory({ highlights }: { highlights?: ReactNode }) 
             </Inline>
           </Inline>
 
-          <Inline gap={2} role="group" aria-label="Filter by category">
-            <Button variant={activeCategory === "All" ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === "All"} onClick={() => setActiveCategory("All")}>
-              All tools
-            </Button>
-            {favoriteTools.length > 0 || activeCategory === "Favorites" ? (
-              <Button variant={activeCategory === "Favorites" ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === "Favorites"} icon={<StarIcon />} onClick={() => setActiveCategory("Favorites")}>
-                Favorites ({favoriteTools.length})
-              </Button>
-            ) : null}
-            {toolsByCategory.map(({ id, name, tools }) => (
-              <Button key={id} variant={activeCategory === name ? "primary" : "secondary"} size="small" aria-pressed={activeCategory === name} onClick={() => setActiveCategory(name)}>
-                {name} ({tools.length})
-              </Button>
-            ))}
-          </Inline>
+          <ToolFilterControls category={activeCategory} favoriteCount={favoriteTools.length} onCategoryChange={setActiveCategory} />
           <span role="status" className={showGroups ? "sr-only" : "text-mds-body-sm text-mds-muted-foreground"}>
             {showGroups ? "" : filteredTools.length + (filteredTools.length === 1 ? " match" : " matches")}
           </span>
         </Stack>
       )}
     >
-      {showGroups ? toolsByCategory.map((category) => (
-        <CategoryPageTemplate key={category.id} category={category} count={category.tools.length}>
-          <ToolGrid tools={category.tools} view={viewMode} isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
-        </CategoryPageTemplate>
-      )) : (
+      {showGroups ? (
+        <>
+          <Accordion summary="Jump to a category">
+            <nav aria-label="Jump to a category">
+              <ul role="list" className="flex flex-wrap gap-x-mds-4 gap-y-mds-1">
+                {toolsByCategory.map(({ id, name }) => (
+                  <li key={id}>
+                    <a href={`#${getCategoryHeadingId(id)}`} className="inline-flex min-h-[var(--mds-target-size)] items-center rounded-mds-sm text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover">
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </Accordion>
+          {toolsByCategory.map((category) => (
+            <CategoryPageTemplate key={category.id} category={category} count={category.tools.length}>
+              <ToolGrid tools={category.tools} view={viewMode} isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
+            </CategoryPageTemplate>
+          ))}
+        </>
+      ) : (
         <SearchPageTemplate title={searchHeading} onReset={resetFilters} empty={empty}>
           <ToolGrid tools={filteredTools} view={viewMode} isFavorite={isFavorite} onToggleFavorite={handleToggleFavorite} />
         </SearchPageTemplate>

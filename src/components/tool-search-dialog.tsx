@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { ToolFilterControls, ToolSearchSuggestions } from "@/components/tool-discovery-controls"
 import { Button, IconButton } from "@/components/ui/button"
-import { getRecentTools, searchTools, suggestedToolQueries, toolsByCategory, type ToolFilter } from "@/lib/tools"
+import { getRecentTools, searchTools, type ToolFilter } from "@/lib/tools"
 import { useToolPreferences } from "@/lib/user-preferences"
 import {
   CategoryIcon,
   ClockHistoryIcon,
-  GridIcon,
   RotateCcwIcon,
   StarIcon,
   XIcon,
@@ -145,46 +145,7 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
           <IconButton icon={<XIcon />} aria-label="Close tool search" onClick={onClose} />
         </div>
 
-        <div role="group" aria-label="Filter by category" className="mt-mds-2 flex shrink-0 gap-mds-2 overflow-x-auto p-1">
-          <Button
-            icon={<GridIcon />}
-            size="small"
-            variant={activeCategory === "All" ? "accent" : "secondary"}
-            aria-pressed={activeCategory === "All"}
-            onClick={() => handleCategoryChange("All")}
-            className="shrink-0"
-          >
-            All tools
-          </Button>
-          {favoriteCount > 0 || activeCategory === "Favorites" ? (
-            <Button
-              icon={<StarIcon />}
-              size="small"
-              variant={activeCategory === "Favorites" ? "accent" : "secondary"}
-              aria-pressed={activeCategory === "Favorites"}
-              onClick={() => handleCategoryChange("Favorites")}
-              className="shrink-0"
-            >
-              Favorites ({favoriteCount})
-            </Button>
-          ) : null}
-          {toolsByCategory.map(({ id, name: category, tools: categoryTools }) => {
-            const selected = activeCategory === category
-            return (
-              <Button
-                key={category}
-                icon={<CategoryIcon category={id} />}
-                size="small"
-                variant={selected ? "accent" : "secondary"}
-                aria-pressed={selected}
-                onClick={() => handleCategoryChange(category)}
-                className="shrink-0"
-              >
-                {category} ({categoryTools.length})
-              </Button>
-            )
-          })}
-        </div>
+        <ToolFilterControls category={activeCategory} favoriteCount={favoriteCount} onCategoryChange={handleCategoryChange} scrollable />
 
         {recentTools.length > 0 && !query ? (
           <div className="flex shrink-0 items-center gap-mds-2 overflow-x-auto border-t border-mds-border p-1 text-mds-caption">
@@ -213,22 +174,11 @@ function ToolSearchModal({ onClose }: { onClose: () => void }) {
                 No matching tools for &ldquo;{query}&rdquo;
                 {activeCategory !== "All" ? ` in category "${activeCategory}"` : ""}.
               </p>
-              <div className="mt-mds-3 flex flex-wrap justify-center gap-mds-2">
-                {suggestedToolQueries.map((keyword) => (
-                  <Button
-                    key={keyword}
-                    size="small"
-                    variant="secondary"
-                    onClick={() => {
-                      handleQueryChange(keyword)
-                      handleCategoryChange("All")
-                      inputRef.current?.focus()
-                    }}
-                  >
-                    {keyword}
-                  </Button>
-                ))}
-              </div>
+              <ToolSearchSuggestions onSelect={(keyword) => {
+                handleQueryChange(keyword)
+                handleCategoryChange("All")
+                inputRef.current?.focus()
+              }} />
               <Button
                 size="small"
                 variant="secondary"

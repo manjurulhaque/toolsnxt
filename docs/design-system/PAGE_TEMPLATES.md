@@ -71,3 +71,9 @@ The [homepage directory](../../src/components/tool-search-directory.tsx) supplie
 The [homepage](../../src/app/page.tsx) uses the shared template and the site theme. The hero leads to the directory search and category filters. Popular tools sit next to the hero on desktop and stack below it on mobile. Featured tools and recently added tools appear above the categorized catalog in the directory's default view. Active searches and filters show their results in that space. The global search dialog and footer come from the shared shell.
 
 Popular and Featured split the existing curated registry links in their original order. Recently added shows six releases from December 10, 2026, ordered by their introducing commits. The registry list can be updated as tools are released. Recently Visited continues to reflect local browser history.
+
+## Directory and category migration
+
+The primary navigation links directly to the [homepage directory](../../src/components/tool-search-directory.tsx). Its category index links to all 15 [category sections](../../src/templates/category-page-template.tsx) using their existing heading IDs. Each category heading receives keyboard focus when its fragment link is activated. The directory and the global search dialog share [category filters and suggested queries](../../src/components/tool-discovery-controls.tsx). Selecting a suggested query searches all categories and returns focus to the search field.
+
+The registry supplies the category order, tool counts, and tool links. Dedicated directory, category, and search routes remain subject to approval. The registry currently has no populated subcategories.
