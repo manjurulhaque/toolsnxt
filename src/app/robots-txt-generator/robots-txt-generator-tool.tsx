@@ -1,11 +1,22 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { PanelHeader, ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile } from "@/lib/browser-actions"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Textarea } from "@/components/ui/field"
 import { SITE_URL } from "@/lib/site"
 
-type Preset = "public" | "block-all" | "admin-private"
+const presets = [
+  { id: "public", label: "Public" },
+  { id: "block-all", label: "Block All" },
+  { id: "admin-private", label: "Private" },
+] as const
+
+type Preset = (typeof presets)[number]["id"]
 
 const sampleAllow = "/"
 const sampleDisallow = ["/admin", "/api", "/private"].join("\n")
@@ -33,29 +44,10 @@ export function RobotsTxtGeneratorTool() {
   )
   const stats = useMemo(() => getRobotsStats(robotsText), [robotsText])
 
-  async function copyRobots() {
-    if (!robotsText.trim()) {
-      setMessage("Add rules before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(robotsText)
-      setMessage("robots.txt copied.")
-    } catch {
-      setMessage("Copy failed. Select the robots.txt output and copy it manually.")
-    }
-  }
-
-  function downloadRobots() {
-    if (!robotsText.trim()) {
-      setMessage("Add rules before downloading.")
-      return
-    }
-
-    downloadTextFile(robotsText, "robots.txt")
-    setMessage("robots.txt downloaded.")
-  }
+  const file = useMemo(() => ({
+    blob: new Blob([robotsText], { type: "text/plain;charset=utf-8" }),
+    name: "robots.txt",
+  }), [robotsText])
 
   function loadPreset(preset: Preset) {
     if (preset === "public") {
@@ -91,31 +83,19 @@ export function RobotsTxtGeneratorTool() {
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="SEO tool" title="Robots.txt Generator">
-            Build crawler rules with allow and disallow paths, sitemap references, host hints, and
-            optional crawl delay.
-          </ToolIntro>
-
-          <div className="mt-6 grid grid-cols-3 gap-2">
-            <PresetButton label="Public" onClick={() => loadPreset("public")} />
-            <PresetButton label="Block All" onClick={() => loadPreset("block-all")} />
-            <PresetButton label="Private" onClick={() => loadPreset("admin-private")} />
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Crawler rules">
+          <ToolActions role="group" aria-label="Rule presets" gap={2}>
+            {presets.map(({ id, label }) => (
+              <Button key={id} variant="secondary" onClick={() => loadPreset(id)}>{label}</Button>
+            ))}
+          </ToolActions>
+          <Grid gap={3} tabletColumns={2}>
             <TextInput id="robots-agent" label="User-agent" value={userAgent} onChange={setUserAgent} />
-            <TextInput
-              id="crawl-delay"
-              label="Crawl delay"
-              value={crawlDelay}
-              onChange={setCrawlDelay}
-              placeholder="Optional seconds"
-            />
-          </div>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <TextInput id="crawl-delay" label="Crawl delay" value={crawlDelay} onChange={setCrawlDelay} placeholder="Optional seconds" />
+          </Grid>
+          <Grid gap={3} tabletColumns={2}>
             <PathList
               id="allow-paths"
               label="Allow paths"
@@ -136,116 +116,73 @@ export function RobotsTxtGeneratorTool() {
               }}
               placeholder={"/admin\n/api"}
             />
-          </div>
-
-          <div className="mt-5 grid gap-4">
-            <TextInput
-              id="sitemap-url"
-              label="Sitemap URL"
-              value={sitemapUrl}
-              onChange={setSitemapUrl}
-              placeholder={`${SITE_URL}/sitemap.xml`}
-            />
-            <TextInput
-              id="host-url"
-              label="Host"
-              value={hostUrl}
-              onChange={setHostUrl}
-              placeholder={SITE_URL}
-            />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={clearAll}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              onClick={() => loadPreset("admin-private")}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Load Sample
-            </button>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Output" title="Generated robots.txt" badge={"{stats.directives} directives"} />
-
-          <textarea
-            value={robotsText}
-            readOnly
-            rows={21}
-            spellCheck={false}
-            className="mt-6 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm leading-7 outline-none"
-            placeholder="Generated robots.txt will appear here..."
+          </Grid>
+          <TextInput
+            id="sitemap-url"
+            label="Sitemap URL"
+            value={sitemapUrl}
+            onChange={setSitemapUrl}
+            placeholder={`${SITE_URL}/sitemap.xml`}
           />
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Allow" value={stats.allow} />
-            <SummaryTile label="Disallow" value={stats.disallow} />
-            <SummaryTile label="Lines" value={stats.lines} />
-          </div>
-
-          <div className="mt-5 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-              Summary
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
-              {stats.disallow === 0
-                ? "No blocked paths are listed."
-                : `${stats.disallow} blocked path${stats.disallow === 1 ? "" : "s"} listed.`}{" "}
-              {sitemapUrl.trim() ? "A sitemap reference is included." : "No sitemap reference is included."}
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-            <InfoBox>
-              {message}
-          </InfoBox>
-            <button
-              type="button"
-              onClick={copyRobots}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Copy
-            </button>
-            <button
-              type="button"
-              onClick={downloadRobots}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-            >
-              Download
-            </button>
-          </div>
-        </ToolPanel>
-    </>
+          <TextInput id="host-url" label="Host" value={hostUrl} onChange={setHostUrl} placeholder={SITE_URL} />
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={() => loadPreset("admin-private")}>Load Sample</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Generated robots.txt",
+        badge: `${stats.directives} ${stats.directives === 1 ? "directive" : "directives"}`,
+        framed: false,
+        content: (
+          <Stack>
+            <TextEditor
+              id="robots-output"
+              label="robots.txt output"
+              value={robotsText}
+              rows={21}
+              mono
+              placeholder="Generated robots.txt will appear here..."
+            />
+            <TextStats stats={[
+              { label: "Allow", value: stats.allow },
+              { label: "Disallow", value: stats.disallow },
+              { label: "Lines", value: stats.lines },
+            ]} />
+            <Stack gap={2}>
+              <h3 className="text-mds-h4">Summary</h3>
+              <p className="text-mds-body-sm text-mds-muted-foreground">
+                {stats.disallow === 0
+                  ? "No blocked paths are listed."
+                  : `${stats.disallow} blocked path${stats.disallow === 1 ? "" : "s"} listed.`}{" "}
+                {sitemapUrl.trim() ? "A sitemap reference is included." : "No sitemap reference is included."}
+              </p>
+            </Stack>
+          </Stack>
+        ),
+      }}
+      actions={(
+        <ToolActions gap={2}>
+          <CopyButton
+            value={robotsText}
+            announce={false}
+            onResult={(copied) => setMessage(copied ? "robots.txt copied." : "Copy failed. Select the robots.txt output and copy it manually.")}
+          />
+          <DownloadButton
+            variant="primary"
+            file={file}
+            announce={false}
+            onResult={(started) => setMessage(started ? "robots.txt download started." : "Could not start the robots.txt download.")}
+          />
+        </ToolActions>
+      )}
+      message={message}
+    />
   )
 }
 
-function PresetButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-2 text-xs font-semibold text-[var(--ink-700)] transition hover:bg-white sm:text-sm"
-    >
-      {label}
-    </button>
-  )
-}
-
-function TextInput({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
+function TextInput({ id, label, value, onChange, placeholder }: {
   id: string
   label: string
   value: string
@@ -253,26 +190,13 @@ function TextInput({
   placeholder?: string
 }) {
   return (
-    <label htmlFor={id} className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-      />
-    </label>
+    <FormField id={id} label={label} renderControl={(attributes) => (
+      <Input {...attributes} value={value} onChange={(event) => onChange(event.currentTarget.value)} placeholder={placeholder} />
+    )} />
   )
 }
 
-function PathList({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
+function PathList({ id, label, value, onChange, placeholder }: {
   id: string
   label: string
   value: string
@@ -280,18 +204,17 @@ function PathList({
   placeholder: string
 }) {
   return (
-    <label htmlFor={id} className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <textarea
-        id={id}
+    <FormField id={id} label={label} renderControl={(attributes) => (
+      <Textarea
+        {...attributes}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(event.currentTarget.value)}
         rows={7}
         spellCheck={false}
         placeholder={placeholder}
-        className="mt-2 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm leading-7 outline-none transition focus:border-[var(--accent-rust)]"
+        className="font-mds-mono"
       />
-    </label>
+    )} />
   )
 }
 

@@ -260,6 +260,18 @@ XML Sitemap Generator uses the shared tool page, generator workspace, and text e
 
 The [production browser tests](../../tests/app/xml-sitemap-generator.spec.ts) cover exact XML and downloaded bytes, browser-date initialization, read-only focus mode, export retry, responsive layout, and offline generation.
 
+## Robots.txt Generator migration
+
+Robots.txt Generator uses the shared tool page, generator workspace, and read-only editor. Rules update as the source fields change. The directive badge and summary reflect the displayed output.
+
+| Case | Baseline |
+| --- | --- |
+| Presets and sample | Public, Block All, Private, and Load Sample update the user agent and path rules while retaining the optional sitemap, host, and crawl delay fields. Clear resets the workspace to `User-agent: *`. |
+| Directive formatting | Paths are trimmed and deduplicated after normalization, and wildcard rules are retained. Nonnegative numeric crawl delay is normalized and negative delay is omitted. |
+| Exports | Copy and Download use the exact current text, including the blank line before Sitemap. The download is a UTF-8 text file named `robots.txt`. |
+
+The [production browser tests](../../tests/app/robots-txt-generator.spec.ts) cover the baseline, export failure recovery, read-only focus mode, keyboard table scrolling, and offline generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

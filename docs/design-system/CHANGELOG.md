@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated Robots.txt Generator to the shared tool page and generator workspace. Preserved its presets, directive formatting, and exact UTF-8 exports.
+- Added the directive count, a labeled read-only output, keyboard access to the directives table, and export failure feedback.
 - Migrated XML Sitemap Generator to the shared tool page, generator workspace, and editors. Preserved URL handling, XML output, and the sitemap file format.
 - Initialize the default Last modified date in the browser, show the number of unique URLs, and report copy and download failures.
 - Migrated Hash Generator to the shared tool page, editor, file picker, and result panels. Preserved digest algorithms, text-file decoding, and per-algorithm copy actions.

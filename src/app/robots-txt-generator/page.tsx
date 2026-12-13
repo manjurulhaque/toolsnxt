@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { FileTextIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { RobotsTxtGeneratorTool } from "./robots-txt-generator-tool"
 
 const pagePath = "/robots-txt-generator"
@@ -224,17 +227,76 @@ export const metadata: Metadata = {
 
 export default function RobotsTxtGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <RobotsTxtGeneratorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Robots.txt Generator"
+        category="SEO tool"
+        icon={<FileTextIcon />}
+        description="Build crawler rules with allow and disallow paths, sitemap references, host hints, and optional crawl delay."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<RobotsTxtGeneratorTool />}
+        workspaceId="robots-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related SEO & Webmaster Tools" />
+            <RelatedTools
+              toolId="robots-txt-generator"
+              labels={{ "html-css-js-minifier": "HTML, CSS & JS Minifier", "svg-optimizer": "SVG Optimizer" }}
+            />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Create and Install robots.txt" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Choose base rule:</strong> Select <em>Allow All</em> (recommended for public sites) or
+                <em>Disallow All</em> (for staging/private environments).
+              </li>
+              <li>
+                <strong>Specify disallowed paths:</strong> Enter internal paths (e.g. <code>/admin/</code>,
+                <code>/cart/</code>, <code>/checkout/</code>) that should not be crawled.
+              </li>
+              <li>
+                <strong>Add sitemap link:</strong> Enter your full XML sitemap address (e.g. <code className="wrap-anywhere">https://example.com/sitemap.xml</code>).
+              </li>
+              <li>
+                <strong>Download file:</strong> Click <em>Download robots.txt</em> to save the file locally.
+              </li>
+              <li>
+                <strong>Deploy to site root:</strong> Upload the file via FTP, SSH, or CI/CD to your public web root so it
+                resolves at <code className="wrap-anywhere">https://yourdomain.com/robots.txt</code>.
+              </li>
+              <li>
+                <strong>Verify in Search Console:</strong> Use Google Search Console&apos;s Robots Testing Tool to verify your
+                rules match expected crawler behaviors.
+              </li>
+            </ol>
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is robots.txt and How Does It Work?" />
@@ -257,13 +319,14 @@ export default function RobotsTxtGeneratorPage() {
         {/* Directives Breakdown Table */}
         <ToolPanel>
           <PanelHeader eyebrow="Specification" title="RFC 9309 Directives Breakdown" />
-          <div className="mt-6 overflow-x-auto">
+          <div role="region" aria-label="Robots.txt directives table" tabIndex={0} className="mt-6 overflow-x-auto rounded-mds-sm">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <caption className="sr-only">Robots.txt directive examples</caption>
               <thead>
                 <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
-                  <th className="py-3 pr-4 font-semibold">Directive</th>
-                  <th className="py-3 pr-4 font-semibold">Syntax Example</th>
-                  <th className="py-3 font-semibold">Function &amp; Scope</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Directive</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Syntax Example</th>
+                  <th scope="col" className="py-3 font-semibold">Function &amp; Scope</th>
                 </tr>
               </thead>
               <tbody className="text-[var(--ink-700)]">
@@ -277,7 +340,7 @@ export default function RobotsTxtGeneratorPage() {
                   ["End of Line ($)", "Disallow: /*.json$", "Designates the end of the URL pattern for strict extension matching."],
                 ].map(([directive, example, func]) => (
                   <tr key={directive} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{directive}</td>
+                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{directive}</th>
                     <td className="py-3 pr-4 font-mono text-xs text-[var(--accent-rust)]">{example}</td>
                     <td className="py-3">{func}</td>
                   </tr>
@@ -354,35 +417,6 @@ export default function RobotsTxtGeneratorPage() {
               takes precedence under modern search engine conventions.
             </p>
           </div>
-        </ToolPanel>
-
-        {/* Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Create and Install robots.txt" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Choose base rule:</strong> Select <em>Allow All</em> (recommended for public sites) or
-              <em>Disallow All</em> (for staging/private environments).
-            </li>
-            <li>
-              <strong>Specify disallowed paths:</strong> Enter internal paths (e.g. <code>/admin/</code>,
-              <code>/cart/</code>, <code>/checkout/</code>) that should not be crawled.
-            </li>
-            <li>
-              <strong>Add sitemap link:</strong> Enter your full XML sitemap address (e.g. <code>https://example.com/sitemap.xml</code>).
-            </li>
-            <li>
-              <strong>Download file:</strong> Click <em>Download robots.txt</em> to save the file locally.
-            </li>
-            <li>
-              <strong>Deploy to site root:</strong> Upload the file via FTP, SSH, or CI/CD to your public web root so it
-              resolves at <code>https://yourdomain.com/robots.txt</code>.
-            </li>
-            <li>
-              <strong>Verify in Search Console:</strong> Use Google Search Console&apos;s Robots Testing Tool to verify your
-              rules match expected crawler behaviors.
-            </li>
-          </ol>
         </ToolPanel>
 
         {/* Use Cases */}
@@ -465,50 +499,6 @@ export default function RobotsTxtGeneratorPage() {
           </ToolPanel>
         </div>
 
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related SEO & Webmaster Tools" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["XML Sitemap Generator", "/xml-sitemap-generator"],
-              ["Meta Tag Generator", "/meta-tag-generator"],
-              ["URL Encoder / Decoder", "/url-encoder-decoder"],
-              ["HTML, CSS & JS Minifier", "/html-css-js-minifier"],
-              ["Text Diff Checker", "/text-diff-checker"],
-              ["SVG Optimizer", "/svg-optimizer"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
         {/* Glossary */}
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Robots & Crawler Terminology Glossary" />
@@ -572,14 +562,14 @@ export default function RobotsTxtGeneratorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="technical">
+        <EducationalDisclaimerCard type="technical" headingLevel={2}>
           <p>
             A robots.txt file provides cooperative guidance for automated crawlers adhering
             to the Robots Exclusion Protocol (RFC 9309). It is not an access-control or security barrier. Never rely
             on robots.txt to protect sensitive personal records, financial data, or administrative passwords.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

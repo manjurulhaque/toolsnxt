@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · XML Sitemap Generator |
-| Current gate | XML Sitemap Generator migration complete. Review this batch before continuing with generators. |
+| Last completed batch | Phase 13 · Robots.txt Generator |
+| Current gate | Robots.txt Generator migration complete. Review this batch before continuing with generators. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, and XML Sitemap Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Sixteen tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-055](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, and Robots.txt Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Seventeen tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-056](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -516,6 +516,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Generation and export parity | Matched relative and absolute URL handling, deduplication, XML escaping, metadata options, priority clamping, and exact copied and downloaded XML. |
 | Chromium accessibility, responsiveness, and offline | All ten focused XML Sitemap Generator, UUID Generator, and offline tests passed. Verified UTC date initialization without hydration errors, read-only focus mode, clipboard and download retry, and keyboard table scrolling. Reflow passed at 320px, 768px, and 1280px after wrapping two documentation URLs. Axe passed at 320px with extra-large text. The cached generator resolved paths and used the current UTC date offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Robots.txt Generator
+
+[Robots.txt Generator](TOOL_PATTERNS.md#robotstxt-generator-migration) uses the shared tool page, generator workspace, and read-only editor. It retains the current directive rules and text-file format.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 11 main-landmark link destinations, and all 65 sitemap URLs. |
+| Generation and export parity | Matched the baseline presets, path trimming and deduplication, crawl-delay handling, sitemap and host directives, and exact copied and downloaded text. |
+| Chromium accessibility, responsiveness, and offline | All ten focused Robots.txt Generator, XML Sitemap Generator, and offline tests passed. Verified read-only focus mode, export retry, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached generator updated crawler rules offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [XML Sitemap Generator migration](TOOL_PATTERNS.md#xml-sitemap-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Robots.txt Generator. Capture its directives, presets, output, and export behavior before changing its layout.
+Review the [Robots.txt Generator migration](TOOL_PATTERNS.md#robotstxt-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Meta Tag Generator. Capture the existing pilot's settings, previews, generated metadata, and copy behavior before adopting the page template.
