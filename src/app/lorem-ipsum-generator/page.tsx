@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { FileTextIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { LoremIpsumGeneratorTool } from "./lorem-ipsum-generator-tool"
 
 const pagePath = "/lorem-ipsum-generator"
@@ -48,11 +51,29 @@ export const metadata: Metadata = {
 
 export default function LoremIpsumGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:py-12"><LoremIpsumGeneratorTool /></section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Lorem Ipsum Generator"
+        category="Text tool"
+        icon={<FileTextIcon />}
+        description="Create placeholder words, sentences, or paragraphs for UI mockups, content tests, and design reviews. Choose the classic, product UI, or editorial word set, then copy or download the generated text for a non-production layout."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<LoremIpsumGeneratorTool />}
+        workspaceId="lorem-generator-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="lorem-ipsum-generator" labels={{ "word-character-counter": "Word & Character Counter" }} />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel><PanelHeader eyebrow="Workflow" title="How to Use the Lorem Ipsum Generator" /><ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Select Paragraphs, Sentences, or Words.</li><li>Enter a quantity within the limit for that output mode.</li><li>Select a word set and choose whether eligible Classic lorem output begins with lorem ipsum.</li><li>Review the generated text and its statistics.</li><li>Copy the text or download it as lorem-ipsum.txt.</li></ol></ToolPanel>
+        )}
+        faq={(
+          <ToolPanel><PanelHeader eyebrow="Questions" title="FAQ" /><div className="mt-6 grid gap-4">{faqs.map((faq) => <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p></details>)}</div></ToolPanel>
+        )}
+      >
         <ToolPanel><PanelHeader eyebrow="Overview" title="What Is a Lorem Ipsum Generator?" /><div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]"><p>A Lorem Ipsum Generator creates filler copy that helps teams evaluate visual hierarchy, spacing, component states, and text flow before final content is ready. It is useful for wireframes, prototypes, presentation mockups, interface demos, and editorial layout checks.</p><p>This page produces placeholder words, sentences, or paragraphs from one of three built-in word sets. It includes an optional classic opening phrase, current-output statistics, copy functionality, and a downloadable plain-text file.</p></div></ToolPanel>
 
         <ToolPanel><PanelHeader eyebrow="Features" title="Lorem Ipsum Generator Features" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Three output modes", "Generate paragraphs, sentences, or individual words."], ["Three word sets", "Select Classic lorem, Product UI, or Editorial placeholder vocabulary."], ["Quantity limits", "Use 1–50 paragraphs or sentences, or 1–500 words."], ["Classic opening phrase", "Start Classic lorem output with lorem ipsum when eligible."], ["Generated text panel", "Read the current text in a labelled, read-only text area."], ["Output statistics", "Review current word, character, sentence, and paragraph counts."], ["Copy Text", "Copy the current placeholder output through the browser clipboard API."], ["Download", "Save the current output as a UTF-8 plain-text file named lorem-ipsum.txt."]].map(([title, text]) => <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p></div>)}</div></ToolPanel>
@@ -61,28 +82,22 @@ export default function LoremIpsumGeneratorPage() {
 
         <ToolPanel><PanelHeader eyebrow="Method" title="How the Generator Works" /><div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]"><p>The page uses the selected built-in word list and quantity to assemble the current output. In sentence and paragraph modes, the sentence length is selected from the implementation&apos;s eight-to-fifteen-word range. Paragraphs are separated by blank lines.</p><p>The tool is designed for placeholder content, not factual copy, translation, proofreading, spelling correction, accessibility copy, or final publishing. Review and replace placeholder text before sending, publishing, or presenting a finished product.</p></div></ToolPanel>
 
-        <ToolPanel><PanelHeader eyebrow="Workflow" title="How to Use the Lorem Ipsum Generator" /><ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Select Paragraphs, Sentences, or Words.</li><li>Enter a quantity within the limit for that output mode.</li><li>Select a word set and choose whether eligible Classic lorem output begins with lorem ipsum.</li><li>Review the generated text and its statistics.</li><li>Copy the text or download it as lorem-ipsum.txt.</li></ol></ToolPanel>
-
         <ToolPanel><PanelHeader eyebrow="Examples" title="Common Uses" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Wireframes", "Fill content areas while testing layout, hierarchy, and component dimensions."], ["Product mockups", "Use Product UI words to create neutral example copy for dashboards and interface states."], ["Editorial layouts", "Use Editorial words while testing article cards, pull quotes, or publication templates."], ["Design review", "Populate a prototype with non-final copy so feedback can focus on the structure and flow."], ["Development fixtures", "Create temporary text for visual regression work or a component demonstration."]].map(([title, text]) => <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p></div>)}</div></ToolPanel>
 
         <div className="grid gap-6 lg:grid-cols-2"><ToolPanel><PanelHeader eyebrow="Advantages" title="Benefits" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Creates layout-ready placeholder content quickly.</li><li>Supports compact word output and longer sentence or paragraph output.</li><li>Offers word sets suited to general, product, and editorial contexts.</li><li>Shows basic current-output statistics for sizing and review.</li><li>Copies or downloads the exact current text without extra dependencies.</li></ul></ToolPanel><ToolPanel><PanelHeader eyebrow="Boundaries" title="Limitations" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Text is placeholder content and is not intended to be factual, meaningful, or publish-ready.</li><li>Only the three built-in word sets are available; custom lists and templates are not supported.</li><li>Sentence and paragraph mode can vary because sentence lengths use randomness.</li><li>Quantity limits are 50 for paragraphs/sentences and 500 for words.</li><li>Clipboard access can be unavailable where browser permissions or secure-context requirements prevent it.</li></ul></ToolPanel></div>
 
         <div className="grid gap-6 lg:grid-cols-2"><ToolPanel><PanelHeader eyebrow="Guidance" title="Tips for Best Results" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Choose the output mode that matches the component or layout you are testing.</li><li>Use Product UI or Editorial vocabulary when a generic Latin-like list makes the mockup harder to assess.</li><li>Use realistic text lengths when testing truncation, wrapping, and responsive layouts.</li><li>Replace all placeholder content before publishing or shipping a product.</li><li>Keep a copy of the downloaded text when a review requires a stable sample.</li></ul></ToolPanel><ToolPanel><PanelHeader eyebrow="Avoid" title="Common Mistakes" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Using placeholder text as final customer-facing content.</li><li>Assuming sentence output will be identical after every mode or setting change.</li><li>Expecting the opening-phrase option to alter Product UI or Editorial output.</li><li>Using a text count as a guarantee of visual fit across fonts and screen sizes.</li><li>Ignoring browser clipboard permissions when Copy Text is unavailable.</li></ul></ToolPanel></div>
 
-        <ToolPanel><PanelHeader eyebrow="Questions" title="FAQ" /><div className="mt-6 grid gap-4">{faqs.map((faq) => <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p></details>)}</div></ToolPanel>
-
-        <ToolPanel><PanelHeader eyebrow="More Tools" title="Related Tools" /><nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">{[["Word & Character Counter", "/word-character-counter"], ["Case Converter", "/case-converter"], ["Markdown Previewer", "/markdown-previewer"], ["HTML to Markdown", "/html-to-markdown"], ["JSON Formatter", "/json-formatter"], ["QR Code Generator", "/qr-code-generator"]].map(([label, href]) => <Link key={href} href={href} className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40">{label}</Link>)}</nav></ToolPanel>
-
         <ToolPanel><PanelHeader eyebrow="Terms" title="Glossary" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Placeholder Text", "Temporary copy used to test a layout before final content is available."], ["Lorem Ipsum", "A conventional label for filler text used in design and typesetting workflows."], ["Paragraph", "A block of one or more sentences separated here by blank lines."], ["Sentence", "A generated group of words ending with a period in this implementation."], ["Word Set", "One of the page's fixed lists of available placeholder words."], ["Quantity", "The requested number of paragraphs, sentences, or words."], ["Character Count", "The current output string length reported by the tool."], ["Copy", "Writing the current output to the system clipboard through the browser."], ["Download", "Saving the current output as a plain-text file in the browser."], ["Mockup", "A visual representation of a design or interface before final production content."]].map(([term, definition]) => <div key={term}><h3 className="font-semibold">{term}</h3><p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p></div>)}</div></ToolPanel>
 
         <ToolPanel><PanelHeader eyebrow="Sources" title="References" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: &lt;textarea&gt;</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Clipboard.writeText()</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: URL.createObjectURL()</a></li></ul></ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool generates placeholder text from its implemented word sets and generation rules. Output is intended for design, testing, prototyping, and general productivity use. It is not a source of factual content, professional writing, legal text, accessibility copy, or publish-ready material.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

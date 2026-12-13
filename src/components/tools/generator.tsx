@@ -12,21 +12,24 @@ export function GeneratorWorkspace({
   message,
   details,
 }: {
-  header: ReactNode
+  header?: ReactNode
   settings: ReactNode
-  preview: { title: string; badge: string; content: ReactNode; emptyTitle: string }
+  preview: { title: string; badge: string; content: ReactNode; emptyTitle?: string; framed?: boolean }
   actions: ReactNode
   message?: string
   details?: ReactNode
 }) {
+  const previewContent = preview.content ?? (preview.emptyTitle ? <EmptyState title={preview.emptyTitle} /> : null)
   return (
     <ToolWorkspace header={header} settings={settings}>
       <Stack>
         <ToolResult title={preview.title} actions={<Badge>{preview.badge}</Badge>}>
           <Stack>
-            <div className="grid min-h-64 min-w-0 place-items-center rounded-mds-md border border-mds-border bg-mds-background p-mds-3 sm:p-mds-4">
-              {preview.content ?? <EmptyState title={preview.emptyTitle} />}
-            </div>
+            {preview.framed === false ? previewContent : (
+              <div className="grid min-h-64 min-w-0 place-items-center rounded-mds-md border border-mds-border bg-mds-background p-mds-3 sm:p-mds-4">
+                {previewContent}
+              </div>
+            )}
             {actions}
             {message ? <p role="status" className="wrap-anywhere text-mds-body-sm text-mds-muted-foreground">{message}</p> : null}
           </Stack>

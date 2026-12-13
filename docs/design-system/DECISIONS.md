@@ -52,6 +52,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-046 | Compose the Markdown workspace from shared text editors, tool panels, and tabs. | Markdown retains separate rendered and read-only HTML views. The route owns its parser, generated HTML, clipboard actions, statistics, and per-edit remote-image consent. |
 | MDS-047 | Use the shared text-processing workspace for HTML to Markdown. | The workspace supports a page-owned header and results without mode controls. The converter uses the browser DOM after hydration and keeps its output and statistics calculations in the route. |
 | MDS-048 | Compose Typing Speed Test from shared workspace panels, metrics, and native progress. | The route owns the countdown, passages, and scoring. The input exposes the passage as its description, and the live status announces test and clipboard events without announcing each timer tick. |
+| MDS-049 | Support text output in the shared generator workspace. | Lorem Ipsum Generator supplies a read-only editor and counts without the centered image frame. Its existing random sample is generated after hydration. The shared copy and download controls report their outcomes. |
 
 ## Decisions pending their phase
 

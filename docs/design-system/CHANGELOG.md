@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, generators
+
+- Migrated Lorem Ipsum Generator to the shared tool page and generator workspace. Preserved its presets, vocabulary, quantity rules, and text exports.
+- Fixed first-load hydration and added copy and download failure feedback with retry.
+
 ### Phase 13, text utilities
 
 - Migrated Typing Speed Test to the shared page, workspace, and controls. Preserved its passages, countdown, scoring, and copied results.

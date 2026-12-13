@@ -176,6 +176,18 @@ QR Code Generator starts with the site URL. Choosing a preset replaces the conte
 
 The [production browser tests](../../tests/app/qr-code-generator.spec.ts) exercise the baseline, decode the downloaded SVG, and verify responsive preview bounds and retry behavior.
 
+## Lorem Ipsum Generator migration
+
+Lorem Ipsum Generator uses the shared tool page and generator workspace with a read-only editor. The default is four paragraphs of Classic lorem. Presets, quantity, vocabulary, and the opening-phrase checkbox update the output locally. Copy Text and Download use the current text. The random sample initializes after hydration.
+
+| Case | Baseline |
+| --- | --- |
+| Modes and quantities | Four paragraphs contain 3, 4, 5, and 3 sentences. Sentences have 8–15 words. Quantities clamp to 1–50 for paragraphs or sentences and 1–500 for words. A fractional quantity rounds down. |
+| Vocabulary and presets | The 50 Words preset switches to Classic lorem and selects 50 words. A quantity of 4.9 produces four words. The Product UI preset produces three paragraphs and keeps the opening-phrase checkbox setting. |
+| Exports | Copy Text writes the current text exactly. Download starts a UTF-8 plain-text file named `lorem-ipsum.txt` with the same content. |
+
+The [production browser tests](../../tests/app/lorem-ipsum-generator.spec.ts) cover the baseline, hydration, export failure and retry, read-only focus mode, responsive layout, and offline generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.
