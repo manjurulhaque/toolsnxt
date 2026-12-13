@@ -69,6 +69,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-063 | Keep the Blood Pressure Log print report outside the screen workspace. | The form, trend, and history use shared panels. The print portal retains its full history, local time zone, summary, and print styles. |
 | MDS-064 | Use one persistent live result for pregnancy due dates and validation. | The result preserves machine-readable dates, and the invalid field references the same validation message. |
 | MDS-065 | Announce the maximum heart rate and both ranges together. | One live region presents the complete estimate. The visual scale repeats the percentage information already available in each range. |
+| MDS-066 | Retain a shared time and delay when switching sleep planning modes. | The mode buttons expose which direction is active, and the live result recalculates using the existing entries. |
 
 ## Decisions pending their phase
 

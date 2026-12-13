@@ -9,6 +9,8 @@
 
 ### Phase 13, health calculators
 
+- Migrated Sleep Calculator to the shared tool page and workspace. Preserved both planning modes, delay handling, and cycle options.
+- Added a live suggested time, exposed the selected mode and suggested cycle, and made the reference table keyboard-scrollable.
 - Migrated Target Heart Rate Calculator to the shared tool page and workspace. Preserved maximum estimates, rounded zone endpoints, and reset.
 - Associated age validation with the input, spaced the scale labels on narrow screens, and made the examples table keyboard-scrollable.
 - Migrated Pregnancy Due Date Calculator to the shared tool page and workspace. Preserved local-date calculations, cycle adjustments, and reset behavior.

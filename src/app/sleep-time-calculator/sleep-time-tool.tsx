@@ -1,7 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { PanelHeader, ToolIntro, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Grid } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
 
 type Mode = "wake" | "bed"
 
@@ -27,111 +33,89 @@ export function SleepTimeTool() {
   )
   const bestOption = options.find((option) => option.cycles === 5) ?? options[0]
 
+  const planningBedtime = mode === "wake"
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Sleep tool" title="Sleep Time Calculator">
-          Plan sleep around 90-minute cycles. Choose when you want to wake up or when you want to
-          go to bed, add how long you usually take to fall asleep, then compare practical bedtime or
-          wake-up options based on 3 to 6 sleep cycles.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-1">
-          {(["wake", "bed"] as Mode[]).map((nextMode) => (
-            <button
-              key={nextMode}
-              type="button"
-              onClick={() => setMode(nextMode)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                mode === nextMode
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "text-[var(--ink-700)] hover:bg-white"
-              }`}
+    <CalculatorWorkspace
+      title={planningBedtime ? "Suggested Bedtimes" : "Suggested Wake Times"}
+      settings={
+        <ToolSettings title="Sleep schedule">
+          <ToolActions gap={2} role="group" aria-label="Planning mode">
+            <Button
+              aria-pressed={planningBedtime}
+              variant={planningBedtime ? "primary" : "secondary"}
+              onClick={() => setMode("wake")}
             >
-              {nextMode === "wake" ? "Wake Up At" : "Sleep At"}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <label htmlFor="target-time" className="block">
-            <span className="text-sm font-medium">
-              {mode === "wake" ? "Wake-up time" : "Bedtime"}
-            </span>
-            <input
+              Wake Up At
+            </Button>
+            <Button
+              aria-pressed={!planningBedtime}
+              variant={planningBedtime ? "secondary" : "primary"}
+              onClick={() => setMode("bed")}
+            >
+              Sleep At
+            </Button>
+          </ToolActions>
+          <Grid gap={3} tabletColumns={2}>
+            <FormField
               id="target-time"
-              type="time"
-              value={targetTime}
-              onChange={(event) => setTargetTime(event.target.value)}
-              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-2xl font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+              label={planningBedtime ? "Wake-up time" : "Bedtime"}
+              renderControl={(attributes) => (
+                <Input
+                  {...attributes}
+                  type="time"
+                  value={targetTime}
+                  onChange={(event) => setTargetTime(event.currentTarget.value)}
+                />
+              )}
             />
-          </label>
-
-          <label htmlFor="fall-asleep" className="block">
-            <span className="text-sm font-medium">Minutes to fall asleep</span>
-            <input
+            <ToolNumberField
               id="fall-asleep"
-              type="number"
-              min="0"
+              label="Minutes to fall asleep"
+              step={1}
+              min={0}
               inputMode="numeric"
               value={fallAsleepMinutes}
-              onChange={(event) => setFallAsleepMinutes(event.target.value)}
-              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-2xl font-semibold outline-none transition focus:border-[var(--accent-rust)]"
+              onChange={setFallAsleepMinutes}
             />
-          </label>
-        </div>
-
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm leading-6 text-[var(--ink-700)]">
-          Most adults need about 7 to 9 hours of sleep. This is a planning aid, not medical
-          advice.
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Result" title={mode === "wake" ? "Suggested Bedtimes" : "Suggested Wake Times"} badge={"90 min cycles"} />
-
-        <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">
-            {mode === "wake" ? "Best bedtime to try" : "Best wake time to try"}
+          </Grid>
+          <p className="text-mds-body-sm text-mds-muted-foreground">
+            Most adults need about 7 to 9 hours of sleep. This is a planning aid, not medical advice.
           </p>
-          <p className="mt-3 text-6xl font-semibold tabular-nums text-[var(--ink-900)]">
-            {bestOption?.clockTime ?? "--:--"}
-          </p>
-          <p className="mt-3 text-sm font-medium text-[var(--ink-700)]">
-            {bestOption ? `${bestOption.cycles} cycles / ${formatDuration(bestOption.sleepMinutes)} asleep` : ""}
-          </p>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Target" value={targetTime || "--:--"} />
-          <SummaryTile label="Wind-down" value={`${fallAsleep} min`} />
-          <SummaryTile label="Cycle" value={`${cycleMinutes} min`} />
-        </div>
-
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            Sleep Cycle Options
-          </h2>
-          <div className="mt-3 grid gap-2">
-            {options.map((option) => (
+        </ToolSettings>
+      }
+      result={{
+        label: planningBedtime ? "Best bedtime to try" : "Best wake time to try",
+        value: bestOption?.clockTime ?? "--:--",
+        summary: bestOption ? `${bestOption.cycles} cycles / ${formatDuration(bestOption.sleepMinutes)} asleep` : "",
+        actions: <Badge>90 min cycles</Badge>,
+        details: [
+          { label: "Target", value: targetTime || "--:--" },
+          { label: "Wind-down", value: `${fallAsleep} min` },
+          { label: "Cycle", value: `${cycleMinutes} min` },
+        ],
+      }}
+    >
+      <ToolResult title="Sleep Cycle Options">
+        <dl className="space-y-mds-2">
+          {options.map((option) => {
+            const isSuggested = option === bestOption
+            return (
               <div
                 key={option.cycles}
-                className={`flex items-center justify-between gap-4 rounded-[1.1rem] border px-4 py-3 text-sm ${
-                  option.cycles === 5
-                    ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
-                    : "border-[var(--ink-900)]/8 bg-white"
-                }`}
+                aria-current={isSuggested || undefined}
+                className={"flex flex-wrap items-baseline justify-between gap-x-mds-3 gap-y-mds-1 rounded-mds-md border p-mds-3 " + (
+                  isSuggested ? "border-mds-primary bg-mds-secondary text-mds-secondary-foreground" : "border-mds-border"
+                )}
               >
-                <span className="font-medium">{option.label}</span>
-                <span className="text-right font-semibold tabular-nums text-[var(--ink-800)]">
-                  {option.clockTime}
-                </span>
+                <dt className="text-mds-body-sm">{option.label}</dt>
+                <dd className="text-mds-label tabular-nums">{option.clockTime}</dd>
               </div>
-            ))}
-          </div>
-        </div>
-      </ToolPanel>
-    </>
+            )
+          })}
+        </dl>
+      </ToolResult>
+    </CalculatorWorkspace>
   )
 }
 

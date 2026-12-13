@@ -149,6 +149,19 @@ Target Heart Rate Calculator uses shared numeric input and result panels. It rec
 
 The [production browser tests](../../tests/app/target-heart-rate-calculator.spec.ts) cover these fixtures, accessible validation, large-text reflow, scale labels, keyboard table scrolling, and offline recalculation.
 
+## Sleep Calculator migration
+
+Sleep Calculator uses the shared tool page, native time field, and calculator workspace. Switching modes keeps the same clock time and delay. The suggested time updates in a live output, and the comparison panel lists the original three- to six-cycle options and exposes the suggested option.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Default wake-up target | At 07:00 with a 15-minute delay, the four bedtimes are 02:15, 00:45, 23:15, and 21:45. The five-cycle result is suggested. |
+| Midnight rollover | A bedtime of 23:30 with a 15-minute delay gives a suggested wake time of 07:15. |
+| Delay entry | A positive fractional delay is rounded down. A blank or negative delay uses zero. |
+| Empty target | Clearing the clock field uses midnight for the calculation and displays a placeholder in the target summary. |
+
+The [production browser tests](../../tests/app/sleep-time-calculator.spec.ts) cover these fixtures, mode selection, accessible results, large-text reflow, keyboard table scrolling, and offline calculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
