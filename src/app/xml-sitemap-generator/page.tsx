@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { GlobeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { XmlSitemapGeneratorTool } from "./xml-sitemap-generator-tool"
 
 const pagePath = "/xml-sitemap-generator"
@@ -224,17 +227,74 @@ export const metadata: Metadata = {
 
 export default function XmlSitemapGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <XmlSitemapGeneratorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="XML Sitemap Generator"
+        category="SEO tool"
+        icon={<GlobeIcon />}
+        description="Build a valid sitemap.xml from page paths or full URLs. Add metadata once, then copy or download the generated XML."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<XmlSitemapGeneratorTool />}
+        workspaceId="xml-sitemap-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related SEO & Webmaster Tools" />
+            <RelatedTools
+              toolId="xml-sitemap-generator"
+              labels={{ "html-css-js-minifier": "HTML, CSS & JS Minifier", "svg-optimizer": "SVG Optimizer" }}
+            />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="Step-by-Step Deployment Guide" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Define your base URL:</strong> Enter your full canonical website domain (e.g. <code>https://example.com</code>).
+              </li>
+              <li>
+                <strong>List your URLs:</strong> Paste your website paths, one URL per line, into the input workspace.
+              </li>
+              <li>
+                <strong>Configure defaults:</strong> Set your preferred change frequency, priority, and check the current date.
+              </li>
+              <li>
+                <strong>Download file:</strong> Click <em>Download sitemap.xml</em> to save the generated file to your local computer.
+              </li>
+              <li>
+                <strong>Upload to server:</strong> Place the file in your website&apos;s public root directory so it resolves at
+                <code className="wrap-anywhere">https://example.com/sitemap.xml</code>.
+              </li>
+              <li>
+                <strong>Submit to search engines:</strong> Open Google Search Console, navigate to <em>Sitemaps</em>, enter
+                <code>sitemap.xml</code>, and click <em>Submit</em>. Repeat in Bing Webmaster Tools.
+              </li>
+            </ol>
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is an XML Sitemap and Why Is It Vital for SEO?" />
@@ -257,13 +317,14 @@ export default function XmlSitemapGeneratorPage() {
         {/* XML Sitemap Schema Tags Breakdown */}
         <ToolPanel>
           <PanelHeader eyebrow="Specification" title="Sitemaps.org XML Schema Tags Explained" />
-          <div className="mt-6 overflow-x-auto">
+          <div role="region" aria-label="Sitemap XML schema table" tabIndex={0} className="mt-6 overflow-x-auto rounded-mds-sm">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <caption className="sr-only">Sitemaps.org XML schema tags</caption>
               <thead>
                 <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
-                  <th className="py-3 pr-4 font-semibold">XML Tag</th>
-                  <th className="py-3 pr-4 font-semibold">Requirement</th>
-                  <th className="py-3 font-semibold">Purpose &amp; Formatting Rules</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">XML Tag</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Requirement</th>
+                  <th scope="col" className="py-3 font-semibold">Purpose &amp; Formatting Rules</th>
                 </tr>
               </thead>
               <tbody className="text-[var(--ink-700)]">
@@ -276,7 +337,7 @@ export default function XmlSitemapGeneratorPage() {
                   ["<priority>", "Optional", "Priority relative to other URLs on your site (0.0 to 1.0, default 0.5). Does not affect external rankings."],
                 ].map(([tag, req, desc]) => (
                   <tr key={tag} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{tag}</td>
+                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{tag}</th>
                     <td className="py-3 pr-4 font-medium">{req}</td>
                     <td className="py-3">{desc}</td>
                   </tr>
@@ -353,33 +414,6 @@ export default function XmlSitemapGeneratorPage() {
           </div>
         </ToolPanel>
 
-        {/* Step-by-Step Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="Step-by-Step Deployment Guide" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Define your base URL:</strong> Enter your full canonical website domain (e.g. <code>https://example.com</code>).
-            </li>
-            <li>
-              <strong>List your URLs:</strong> Paste your website paths, one URL per line, into the input workspace.
-            </li>
-            <li>
-              <strong>Configure defaults:</strong> Set your preferred change frequency, priority, and check the current date.
-            </li>
-            <li>
-              <strong>Download file:</strong> Click <em>Download sitemap.xml</em> to save the generated file to your local computer.
-            </li>
-            <li>
-              <strong>Upload to server:</strong> Place the file in your website&apos;s public root directory so it resolves at
-              <code>https://example.com/sitemap.xml</code>.
-            </li>
-            <li>
-              <strong>Submit to search engines:</strong> Open Google Search Console, navigate to <em>Sitemaps</em>, enter
-              <code>sitemap.xml</code>, and click <em>Submit</em>. Repeat in Bing Webmaster Tools.
-            </li>
-          </ol>
-        </ToolPanel>
-
         {/* Use Cases */}
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common SEO & Development Scenarios" />
@@ -442,7 +476,7 @@ export default function XmlSitemapGeneratorPage() {
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for Optimal Sitemap SEO" />
             <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Add a reference link at the bottom of your robots.txt: <code>Sitemap: https://yourdomain.com/sitemap.xml</code>.</li>
+              <li>Add a reference link at the bottom of your robots.txt: <code className="wrap-anywhere">Sitemap: https://yourdomain.com/sitemap.xml</code>.</li>
               <li>Keep the <code>&lt;lastmod&gt;</code> date accurate—do not falsely update it without changing content.</li>
               <li>Ensure all URLs end consistently with or without trailing slashes according to your canonical rule.</li>
               <li>Verify that all submitted URLs return HTTP 200 OK status codes.</li>
@@ -459,50 +493,6 @@ export default function XmlSitemapGeneratorPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related SEO & Webmaster Tools" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["Robots.txt Generator", "/robots-txt-generator"],
-              ["Meta Tag Generator", "/meta-tag-generator"],
-              ["URL Encoder / Decoder", "/url-encoder-decoder"],
-              ["HTML to Markdown", "/html-to-markdown"],
-              ["HTML, CSS & JS Minifier", "/html-css-js-minifier"],
-              ["SVG Optimizer", "/svg-optimizer"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         {/* Glossary */}
         <ToolPanel>
@@ -567,14 +557,14 @@ export default function XmlSitemapGeneratorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="technical">
+        <EducationalDisclaimerCard type="technical" headingLevel={2}>
           <p>
             This XML Sitemap Generator formats URLs according to the Sitemaps.org XML schema.
             Submitting a sitemap provides search engines with discovery hints, but does not guarantee indexation,
             ranking, or traffic. Ensure all included URLs are active, canonical 200 OK responses before publishing.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

@@ -248,6 +248,18 @@ Hash Generator uses the shared tool page, editor, file picker, and workspace pan
 
 The [production browser tests](../../tests/app/hash-generator.spec.ts) compare all five algorithms against independent expected digests and exercise clipboard retry, clearing during hashing, digest failure recovery, keyboard access, and offline hashing.
 
+## XML Sitemap Generator migration
+
+XML Sitemap Generator uses the shared tool page, generator workspace, and text editors. Output updates as URLs and metadata change. The browser supplies the default UTC date after hydration, including on a cached page.
+
+| Case | Baseline |
+| --- | --- |
+| URL handling | A base without a scheme receives HTTPS and trailing slashes are trimmed. Relative paths resolve against the base, duplicates collapse, and absolute URLs retain their values. Without a base, only absolute URLs are included. |
+| Metadata | The defaults are weekly frequency, 0.8 priority, and Last modified enabled. Priority is clamped to 0–1 and formatted with one decimal place. Disabling Last modified omits the date and disables the field. |
+| Exports | The copied text and UTF-8 file named `sitemap.xml` contain the exact displayed XML. Empty URL lists retain the XML wrapper and prompt for entries when an export action is used. |
+
+The [production browser tests](../../tests/app/xml-sitemap-generator.spec.ts) cover exact XML and downloaded bytes, browser-date initialization, read-only focus mode, export retry, responsive layout, and offline generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

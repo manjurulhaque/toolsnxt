@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated XML Sitemap Generator to the shared tool page, generator workspace, and editors. Preserved URL handling, XML output, and the sitemap file format.
+- Initialize the default Last modified date in the browser, show the number of unique URLs, and report copy and download failures.
 - Migrated Hash Generator to the shared tool page, editor, file picker, and result panels. Preserved digest algorithms, text-file decoding, and per-algorithm copy actions.
 - Added keyboard scrolling to the comparison table and feedback for failed hashing or clipboard writes. Clearing or editing the source discards pending results.
 - Migrated Password Generator to the shared tool page and generator workspace. Preserved password and passphrase generation, presets, strength estimates, and in-memory session history.
