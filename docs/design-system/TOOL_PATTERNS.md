@@ -175,6 +175,20 @@ YAML JSON Converter uses the shared code editor workspace with editable source a
 
 The [production browser tests](../../tests/app/yaml-json-converter.spec.ts) cover these fixtures, export retry, keyboard focus mode, large-text reflow, comparison table scrolling, and offline conversion.
 
+## HTML CSS JS Minifier migration
+
+The minifier uses the shared tool page and code editors. It still runs on demand from the Minify button or Ctrl or Command + Enter in the source editor, including focus mode. Source changes clear the previous result and prevent a pending run from publishing outdated output. The workspace keeps byte savings and parser messages visible and reports whether copying or downloading succeeded.
+
+| Case | Minifier baseline |
+| --- | --- |
+| HTML | A paragraph sample retains the original text while removing redundant whitespace and a comment. |
+| CSS | The sample shortens a six-digit color and removes the unit from a zero value. |
+| JavaScript | The sample keeps its function name and shortens the parameter using the existing Terser settings. |
+| Invalid or empty source | The result stays empty and the workspace shows the existing input message. |
+| Export | Copy transfers the exact result. Downloads preserve UTF-8 content and the `minified.html`, `minified.css`, and `minified.js` filenames. |
+
+The [production browser tests](../../tests/app/html-css-js-minifier.spec.ts) cover these fixtures, keyboard execution, editor focus, export retry, delayed runs, large-text reflow, and offline HTML minification.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

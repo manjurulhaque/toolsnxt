@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated HTML CSS JS Minifier to the shared tool page and code editors. Preserved all three engines, keyboard execution, statistics, and exact exports.
+- Linked errors to the source, reported failed exports, and discarded outdated output when source code changed during editing or minification.
 - Migrated YAML JSON Converter to the shared tool page and code editors. Preserved both directions, indentation options, key sorting, and exact file exports.
 - Added editor focus mode, linked parser feedback to the input, and reported copy and download failures with retry.
 
