@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated Base64 Encoder / Decoder to the shared tool page, code editors, and file picker. Preserved UTF-8 conversion, data URLs, file uploads, and exact decoded-byte downloads.
+- Added focus mode, linked validation to the relevant input, and reported failed copies and downloads.
 - Migrated URL Encoder / Decoder to the shared tool page and code editors. Preserved all five transforms and the query preview.
 - Added read-only result focus mode, linked transform errors to the input, and made the query preview keyboard-scrollable.
 - Migrated CSV to JSON Converter to the shared tool page and code editors. Preserved comma parsing, output modes, header and trim controls, and exact JSON exports.

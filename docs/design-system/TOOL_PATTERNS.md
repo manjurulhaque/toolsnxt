@@ -216,6 +216,19 @@ URL Encoder / Decoder uses the shared code editor workspace. The selected mode t
 
 The [production browser tests](../../tests/app/url-encoder-decoder.spec.ts) cover these fixtures, focus mode, keyboard scrolling, large-text reflow, and offline transformation.
 
+## Base64 Encoder / Decoder migration
+
+Base64 Encoder / Decoder uses the shared code editors and file picker. It still encodes UTF-8 text as entered, accepts plain Base64 and data URLs for decoding, and uses Swap to move the current result into the other mode. Uploads retain the file MIME type for data URLs and the original filename for decoded downloads. Edits or newer uploads take precedence over pending file reads.
+
+| Case | Converter baseline |
+| --- | --- |
+| Text | Unicode, spaces, and line breaks survive a round trip. Surrounding and embedded whitespace in the encoded input is ignored on decode. |
+| Uploaded bytes | The plain result contains one Base64 encoding of the file. Data URL output adds the file MIME type. |
+| Decoded export | The download contains the original bytes, including non-UTF-8 bytes. |
+| Errors and retry | The editor describes invalid Base64. File read errors are associated with the picker, and failed copies and downloads can be retried. |
+
+The [production browser tests](../../tests/app/base64-encoder-decoder.spec.ts) cover these workflows, large-text reflow, read-only focus mode, clipboard retry, and offline conversion.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
