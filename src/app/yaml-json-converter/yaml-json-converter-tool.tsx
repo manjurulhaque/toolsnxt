@@ -2,17 +2,13 @@
 
 import yaml from "js-yaml"
 import { useMemo, useState } from "react"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile, getTextStats } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME } from "@/lib/site"
 
 type Mode = "yaml-to-json" | "json-to-yaml"
@@ -66,32 +62,6 @@ export function YamlJsonConverterTool() {
     setMessage(`${nextMode === "yaml-to-json" ? "YAML to JSON" : "JSON to YAML"} selected.`)
   }
 
-  async function copyOutput() {
-    if (!result.output.trim()) {
-      setMessage("Create valid output before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Converted output copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
-  function downloadOutput() {
-    if (!result.output.trim()) {
-      setMessage("Create valid output before downloading.")
-      return
-    }
-
-    const extension = mode === "yaml-to-json" ? "json" : "yaml"
-    const mimeType = mode === "yaml-to-json" ? "application/json" : "application/yaml"
-    downloadTextFile(result.output, `converted.${extension}`, `${mimeType};charset=utf-8`)
-    setMessage(`Downloaded converted.${extension}.`)
-  }
-
   function clearAll() {
     setInputText("")
     setMessage("Workspace cleared.")
@@ -103,100 +73,119 @@ export function YamlJsonConverterTool() {
     setMessage("Sample YAML loaded.")
   }
 
+  const outputIsJson = mode === "yaml-to-json"
+  const fileName = outputIsJson ? "converted.json" : "converted.yaml"
+  const mimeType = outputIsJson ? "application/json" : "application/yaml"
+  const downloadFile = useMemo(() => result.output.trim()
+    ? { blob: new Blob([result.output], { type: mimeType + ";charset=utf-8" }), name: fileName }
+    : null, [fileName, mimeType, result.output])
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="YAML JSON Converter">
-            Convert YAML to JSON or JSON to YAML in your browser for configs, API samples, and docs.
-        </ToolIntro>
-
-          <div className="mt-6">
-            <SegmentedControl value={mode} options={modeOptions} onChange={switchMode} />
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="yaml-json-input"
-              label={mode === "yaml-to-json" ? "YAML input" : "JSON input"}
-              value={inputText}
-              onChange={(value) => {
-                setInputText(value)
-                setMessage("Input updated.")
-              }}
-              rows={16}
-              placeholder={mode === "yaml-to-json" ? `name: ${SITE_NAME}` : `{ "name": "${SITE_NAME}" }`}
+    <CodeEditorWorkspace
+      header={
+        <ToolActions gap={2} role="group" aria-label="Conversion direction">
+          {modeOptions.map(({ key, label }) => (
+            <Button
+              key={key}
+              aria-pressed={mode === key}
+              variant={mode === key ? "primary" : "secondary"}
+              onClick={() => switchMode(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </ToolActions>
+      }
+      source={{
+        field: {
+          id: "yaml-json-input",
+          label: outputIsJson ? "YAML input" : "JSON input",
+          value: inputText,
+          onChange: (value) => {
+            setInputText(value)
+            setMessage("Input updated.")
+          },
+          rows: 16,
+          placeholder: outputIsJson ? "name: " + SITE_NAME : '{ "name": "' + SITE_NAME + '" }',
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Lines", value: inputStats.lines },
+          { label: "Bytes", value: inputStats.bytes },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      validation={{
+        state: result.isValid ? "valid" : inputText.trim() ? "invalid" : "empty",
+        label: result.isValid ? "Valid input" : "Check input",
+        message: result.error ?? (message + " Output is " + outputStats.characters + " characters."),
+      }}
+      result={{
+        title: outputIsJson ? "JSON Output" : "YAML Output",
+        controls: (
+          <Stack gap={2}>
+            {outputIsJson ? (
+              <ToolActions gap={2} role="group" aria-label="JSON indentation">
+                {jsonIndentOptions.map(({ key, label }) => (
+                  <Button
+                    key={key}
+                    aria-pressed={jsonIndent === key}
+                    variant={jsonIndent === key ? "primary" : "secondary"}
+                    onClick={() => setJsonIndent(key)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </ToolActions>
+            ) : null}
+            <Checkbox
+              label="Sort object keys"
+              checked={sortKeys}
+              onChange={(event) => setSortKeys(event.currentTarget.checked)}
             />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={inputStats.characters} />
-            <SummaryTile label="Lines" value={inputStats.lines} />
-            <SummaryTile label="Bytes" value={inputStats.bytes} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={clearAll} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
-              Load Sample
-            </ActionButton>
-          </div>
-      </ToolPanel>
-
-      <ToolPanel>
-          <PanelHeader
-            eyebrow="Conversion"
-            title={mode === "yaml-to-json" ? "JSON Output" : "YAML Output"}
-            badge={result.isValid ? "Valid input" : "Check input"}
-          />
-
-          {mode === "yaml-to-json" ? (
-            <div className="mt-6">
-              <SegmentedControl
-                value={jsonIndent}
-                options={jsonIndentOptions}
-                onChange={setJsonIndent}
-                columns="grid-cols-2 sm:grid-cols-4"
-              />
-            </div>
-          ) : null}
-
-          <div className="mt-4">
-            <CheckboxOption label="Sort object keys" checked={sortKeys} onChange={setSortKeys} />
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="yaml-json-output"
-              label="Result"
+          </Stack>
+        ),
+        field: {
+          id: "yaml-json-output",
+          label: "Result",
+          value: result.output,
+          rows: 13,
+          placeholder: "Converted output will appear here...",
+        },
+        stats: [
+          { label: "Objects", value: result.stats.objects },
+          { label: "Arrays", value: result.stats.arrays },
+          { label: "Keys", value: result.stats.keys },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <CopyButton
+              label="Copy Output"
+              variant="primary"
               value={result.output}
-              readOnly
-              rows={13}
-              placeholder="Converted output will appear here..."
+              announce={false}
+              onEmpty={() => setMessage("Create valid output before copying.")}
+              onResult={(copied) => setMessage(copied
+                ? "Converted output copied."
+                : "Copy failed. Select the result and copy it manually.")}
             />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Objects" value={result.stats.objects} />
-            <SummaryTile label="Arrays" value={result.stats.arrays} />
-            <SummaryTile label="Keys" value={result.stats.keys} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={copyOutput}>
-              Copy Output
-            </ActionButton>
-            <ActionButton onClick={downloadOutput} variant="secondary">
-              Download
-            </ActionButton>
-          </div>
-
-          <InfoBox className={result.error ? "mt-5 border-red-100 bg-red-50 text-red-700" : "mt-5 leading-normal"}>
-            {result.error ?? `${message} Output is ${outputStats.characters} characters.`}
-          </InfoBox>
-      </ToolPanel>
-    </>
+            <DownloadButton
+              file={downloadFile}
+              announce={false}
+              onEmpty={() => setMessage("Create valid output before downloading.")}
+              onResult={(started) => setMessage(started
+                ? "Downloaded " + fileName + "."
+                : "Could not start the download. Try again.")}
+            />
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { YamlJsonConverterTool } from "./yaml-json-converter-tool"
 
 const pagePath = "/yaml-json-converter"
@@ -224,17 +227,71 @@ export const metadata: Metadata = {
 
 export default function YamlJsonConverterPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <YamlJsonConverterTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="YAML JSON Converter"
+        category="Developer tool"
+        description="Convert YAML to JSON or JSON to YAML in your browser for configs, API samples, and docs."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<YamlJsonConverterTool />}
+        workspaceId="yaml-json-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Developer Utilities" />
+            <RelatedTools toolId="yaml-json-converter" labels={{
+              "csv-to-json": "CSV to JSON Converter",
+              "html-css-js-minifier": "HTML, CSS & JS Minifier",
+            }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="Step-by-Step Conversion Guide" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Choose conversion direction:</strong> Use the toggle button to switch between
+                <em>YAML to JSON</em> or <em>JSON to YAML</em>.
+              </li>
+              <li>
+                <strong>Paste source content:</strong> Enter your YAML or JSON into the left-hand workspace.
+              </li>
+              <li>
+                <strong>Adjust formatting:</strong> Select 2 spaces, 4 spaces, or tabs, and toggle
+                <em>Sort keys</em> if you want consistent alphabetical ordering.
+              </li>
+              <li>
+                <strong>Verify conversion:</strong> Review the live converted output and confirm there are no syntax errors.
+              </li>
+              <li>
+                <strong>Copy or export:</strong> Click <em>Copy Output</em> to clipboard or <em>Download</em> to save the file.
+              </li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is YAML and Why Convert to JSON?" />
@@ -258,16 +315,17 @@ export default function YamlJsonConverterPage() {
         {/* Comparison Table */}
         <ToolPanel>
           <PanelHeader eyebrow="Comparison" title="YAML vs JSON: Feature Breakdown" />
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
-                  <th className="py-3 pr-4 font-semibold">Feature</th>
-                  <th className="py-3 pr-4 font-semibold">YAML</th>
-                  <th className="py-3 font-semibold">JSON</th>
+          <div role="region" aria-label="YAML and JSON comparison table" tabIndex={0} className="mt-mds-4 overflow-x-auto rounded-mds-md border border-mds-border">
+            <table className="w-full min-w-[36rem] border-collapse text-left text-mds-body-sm">
+              <caption className="sr-only">Feature comparison of YAML and JSON</caption>
+              <thead className="bg-mds-secondary text-mds-secondary-foreground">
+                <tr className="border-b border-mds-border">
+                  <th scope="col" className="px-mds-3 py-mds-2">Feature</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">YAML</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">JSON</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-foreground">
                 {[
                   ["Syntax Style", "Indentation-based, clean whitespace", "Braces {}, brackets [], quotes"],
                   ["Comments", "Supported natively with #", "Not supported (RFC 8259)"],
@@ -277,10 +335,10 @@ export default function YamlJsonConverterPage() {
                   ["Parsing Speed", "Moderate (complex grammar)", "Extremely fast (native browser parser)"],
                   ["Security Concerns", "Complex types can risk code execution", "Safe (pure data representation)"],
                 ].map(([feature, yaml, json]) => (
-                  <tr key={feature} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{feature}</td>
-                    <td className="py-3 pr-4">{yaml}</td>
-                    <td className="py-3">{json}</td>
+                  <tr key={feature} className="border-b border-mds-border last:border-0">
+                    <th scope="row" className="px-mds-3 py-mds-2 font-medium">{feature}</th>
+                    <td className="px-mds-3 py-mds-2">{yaml}</td>
+                    <td className="px-mds-3 py-mds-2">{json}</td>
                   </tr>
                 ))}
               </tbody>
@@ -354,30 +412,6 @@ export default function YamlJsonConverterPage() {
               into YAML using <code>js-yaml.dump()</code> with strict indentation control.
             </p>
           </div>
-        </ToolPanel>
-
-        {/* Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="Step-by-Step Conversion Guide" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Choose conversion direction:</strong> Use the toggle button to switch between
-              <em>YAML to JSON</em> or <em>JSON to YAML</em>.
-            </li>
-            <li>
-              <strong>Paste source content:</strong> Enter your YAML or JSON into the left-hand workspace.
-            </li>
-            <li>
-              <strong>Adjust formatting:</strong> Select 2 spaces, 4 spaces, or tabs, and toggle
-              <em>Sort keys</em> if you want consistent alphabetical ordering.
-            </li>
-            <li>
-              <strong>Verify conversion:</strong> Review the live converted output and confirm there are no syntax errors.
-            </li>
-            <li>
-              <strong>Copy or export:</strong> Click <em>Copy Output</em> to clipboard or <em>Download</em> to save the file.
-            </li>
-          </ol>
         </ToolPanel>
 
         {/* Use Cases */}
@@ -462,50 +496,6 @@ export default function YamlJsonConverterPage() {
           </ToolPanel>
         </div>
 
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Developer Utilities" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["JSON Formatter", "/json-formatter"],
-              ["JSON to TypeScript", "/json-to-typescript"],
-              ["CSV to JSON Converter", "/csv-to-json"],
-              ["Text Diff Checker", "/text-diff-checker"],
-              ["HTML, CSS & JS Minifier", "/html-css-js-minifier"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
         {/* Glossary */}
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="YAML & JSON Terminology Glossary" />
@@ -579,7 +569,7 @@ export default function YamlJsonConverterPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="technical">
+        <EducationalDisclaimerCard type="technical" headingLevel={2}>
           <p>
             This conversion utility processes YAML and JSON according to standard
             specification rules using client-side JavaScript. While output is syntactically validated, it does
@@ -587,7 +577,7 @@ export default function YamlJsonConverterPage() {
             Always test generated configurations in staging environments before applying to production infrastructure.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, developer tools
+
+- Migrated YAML JSON Converter to the shared tool page and code editors. Preserved both directions, indentation options, key sorting, and exact file exports.
+- Added editor focus mode, linked parser feedback to the input, and reported copy and download failures with retry.
+
 ### Phase 13, health trackers
 
 - Migrated Blood Pressure Log to the shared tool page, form, and results. Preserved local storage, the seven-day trend, and print output.

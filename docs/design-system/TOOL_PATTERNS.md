@@ -162,6 +162,19 @@ Sleep Calculator uses the shared tool page, native time field, and calculator wo
 
 The [production browser tests](../../tests/app/sleep-time-calculator.spec.ts) cover these fixtures, mode selection, accessible results, large-text reflow, keyboard table scrolling, and offline calculation.
 
+## YAML JSON Converter migration
+
+YAML JSON Converter uses the shared code editor workspace with editable source and read-only result fields. Switching direction uses the current result as the next source. Users can choose JSON indentation, sort keys in either direction, and open either editor in focus mode. Parser errors are associated with the source field and export feedback reports successful or failed attempts.
+
+| Case | Converter baseline |
+| --- | --- |
+| YAML to JSON | Nested mappings, arrays, booleans, and non-ASCII text convert in each of the four indentation modes. |
+| Key sorting and direction change | Sorting applies to nested objects. Switching direction transfers the converted text and keeps formatting settings. |
+| Invalid or empty source | Invalid input clears the result and displays the parser message. Switching direction from invalid input starts with an empty source. |
+| Export | Copy transfers the exact result. Downloads retain UTF-8 content and use `converted.json` or `converted.yaml` according to the active direction. |
+
+The [production browser tests](../../tests/app/yaml-json-converter.spec.ts) cover these fixtures, export retry, keyboard focus mode, large-text reflow, comparison table scrolling, and offline conversion.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

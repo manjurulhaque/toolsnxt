@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Sleep Calculator |
-| Current gate | Health tool migrations complete. Review this batch before starting developer tools. |
+| Last completed batch | Phase 13 · YAML JSON Converter |
+| Current gate | YAML JSON Converter migration complete. Review this batch before continuing with developer tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, and Sleep Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-six tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-066](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, and YAML JSON Converter. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-seven tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-067](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -637,6 +637,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Calculation parity | The same regression covered both modes, all four cycle options, midnight rollover, delay handling, empty time, and defaults after reload before and after migration. |
 | Chromium accessibility, responsiveness, and offline | All ten focused Sleep Calculator, Target Heart Rate Calculator, and offline tests passed. Verified keyboard mode selection, the live suggestion, the suggested cycle, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached calculator switched modes and recalculated offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, YAML JSON Converter
+
+[YAML JSON Converter](TOOL_PATTERNS.md#yaml-json-converter-migration) uses the shared page and code editor workspace. It retains conversion on input changes and adds focus mode, accessible errors, and export feedback.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 12 main-landmark link destinations, and all 65 sitemap URLs. |
+| Conversion and export parity | The same regression covered both directions, all indentation modes, recursive key sorting, invalid input, sample and clear behavior, exact copied JSON, and both UTF-8 download formats. |
+| Chromium accessibility, responsiveness, and offline | All 11 focused YAML JSON Converter, JSON Formatter, and offline tests passed. Verified focus mode and focus restoration, error descriptions, copy and download retry, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached converter worked in both directions offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Sleep Calculator migration](TOOL_PATTERNS.md#sleep-calculator-migration). Continue with developer tools in the [migration plan](MIGRATION_PLAN.md), starting with YAML JSON Converter. Capture conversions in both directions, formatting options, invalid input, and clipboard behavior before changing its layout.
+Review the [YAML JSON Converter migration](TOOL_PATTERNS.md#yaml-json-converter-migration). Continue with HTML CSS JS Minifier in the [migration plan](MIGRATION_PLAN.md). Capture all three input modes, minification options, invalid input, and copy and download behavior before changing its layout.
