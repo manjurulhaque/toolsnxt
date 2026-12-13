@@ -189,6 +189,19 @@ The minifier uses the shared tool page and code editors. It still runs on demand
 
 The [production browser tests](../../tests/app/html-css-js-minifier.spec.ts) cover these fixtures, keyboard execution, editor focus, export retry, delayed runs, large-text reflow, and offline HTML minification.
 
+## CSV to JSON Converter migration
+
+CSV to JSON Converter uses the shared code editor for live, one-way conversion of comma-delimited CSV. Objects, Rows, and Minify retain their existing behavior. Rows hides the header option, Load Sample restores the default settings, and the result is read-only. Export failures leave the generated JSON available for retry.
+
+| Case | Converter baseline |
+| --- | --- |
+| Quoted fields | Quoted commas, line breaks, and doubled quotes are retained in the output text. The trim control applies to the decoded field values. |
+| Objects with headers | Missing cells become empty strings. Duplicate headers and rows wider than the header display an error and clear the result. |
+| Rows and Minify | Rows retains all cells, including duplicate header cells and extra fields. Minify uses the header setting and emits compact JSON. |
+| Export | Copy transfers the exact result. The UTF-8 download uses the filename `data.json`. |
+
+The [production browser tests](../../tests/app/csv-to-json.spec.ts) cover these fixtures, export retry, focus mode, keyboard table scrolling, large-text reflow, and offline conversion.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

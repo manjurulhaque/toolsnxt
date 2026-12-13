@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { CsvToJsonTool } from "./csv-to-json-tool"
 
 const pagePath = "/csv-to-json"
@@ -237,19 +240,54 @@ export const metadata: Metadata = {
 
 export default function CsvToJsonPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <CsvToJsonTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="CSV to JSON Converter"
+        category="Developer tool"
+        description="Convert pasted comma-separated values into JSON directly in the browser. Use the header and trim options to control how rows map to JSON, then copy or download the generated output for development, data cleanup, API fixtures, or quick structured-data checks."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<CsvToJsonTool />}
+        workspaceId="csv-to-json-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="csv-to-json" />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Method" title="How CSV to JSON Conversion Works" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Paste comma-separated text into the CSV input area.</li>
+              <li>Choose whether the first row should be treated as headers.</li>
+              <li>Choose whether parsed field values should be trimmed.</li>
+              <li>Select Objects, Rows, or Minify for the displayed JSON presentation.</li>
+              <li>Review row, column, cell, and record counts along with the JSON output.</li>
+              <li>Copy the output or download it as data.json.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a CSV to JSON Converter?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -307,18 +345,6 @@ export default function CsvToJsonPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Method" title="How CSV to JSON Conversion Works" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Paste comma-separated text into the CSV input area.</li>
-            <li>Choose whether the first row should be treated as headers.</li>
-            <li>Choose whether parsed field values should be trimmed.</li>
-            <li>Select Objects, Rows, or Minify for the displayed JSON presentation.</li>
-            <li>Review row, column, cell, and record counts along with the JSON output.</li>
-            <li>Copy the output or download it as data.json.</li>
-          </ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Behavior" title="Conversion Behavior and Accuracy" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
             <p>
@@ -367,7 +393,7 @@ export default function CsvToJsonPage() {
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <div>
               <h3 className="font-semibold">CSV input</h3>
-              <pre className="mt-3 overflow-x-auto rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
 {`name,age,city
 Alice,30,London
 Bob,25,Paris`}
@@ -375,7 +401,7 @@ Bob,25,Paris`}
             </div>
             <div>
               <h3 className="font-semibold">Object output with headers enabled</h3>
-              <pre className="mt-3 overflow-x-auto rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
 {`[
   {
     "name": "Alice",
@@ -395,16 +421,17 @@ Bob,25,Paris`}
 
         <ToolPanel>
           <PanelHeader eyebrow="Comparison" title="CSV vs JSON" />
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--ink-900)]/10">
-                  <th className="py-3 pr-4 font-semibold">Topic</th>
-                  <th className="py-3 pr-4 font-semibold">CSV</th>
-                  <th className="py-3 pr-4 font-semibold">JSON</th>
+          <div role="region" aria-label="CSV and JSON comparison table" tabIndex={0} className="mt-mds-4 overflow-x-auto rounded-mds-md border border-mds-border">
+            <table className="w-full min-w-[36rem] border-collapse text-left text-mds-body-sm">
+              <caption className="sr-only">Feature comparison of CSV and JSON</caption>
+              <thead className="bg-mds-secondary text-mds-secondary-foreground">
+                <tr className="border-b border-mds-border">
+                  <th scope="col" className="px-mds-3 py-mds-2">Topic</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">CSV</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">JSON</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-foreground">
                 {[
                   ["Structure", "Rows and fields", "Objects, arrays, and values"],
                   ["Best fit", "Flat tabular data", "Structured application data"],
@@ -413,10 +440,10 @@ Bob,25,Paris`}
                   ["API use", "Possible, but less common for web APIs", "Common for APIs and application data"],
                   ["Nested data", "Not naturally represented", "Naturally supports nested structures"],
                 ].map(([topic, csv, json]) => (
-                  <tr key={topic} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{topic}</td>
-                    <td className="py-3 pr-4">{csv}</td>
-                    <td className="py-3 pr-4">{json}</td>
+                  <tr key={topic} className="border-b border-mds-border last:border-0">
+                    <th scope="row" className="px-mds-3 py-mds-2 font-medium">{topic}</th>
+                    <td className="px-mds-3 py-mds-2">{csv}</td>
+                    <td className="px-mds-3 py-mds-2">{json}</td>
                   </tr>
                 ))}
               </tbody>
@@ -491,41 +518,6 @@ Bob,25,Paris`}
         </div>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["JSON Formatter", "/json-formatter"],
-              ["YAML JSON Converter", "/yaml-json-converter"],
-              ["XML Sitemap Generator", "/xml-sitemap-generator"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["URL Encoder / Decoder", "/url-encoder-decoder"],
-              ["Regex Tester", "/regex-tester"],
-              ["Text Diff Checker", "/text-diff-checker"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -580,7 +572,7 @@ Bob,25,Paris`}
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool converts CSV data according to its implemented parsing
             and JSON serialization methods. Results depend on the input structure, comma delimiter,
@@ -590,7 +582,7 @@ Bob,25,Paris`}
             workflows.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

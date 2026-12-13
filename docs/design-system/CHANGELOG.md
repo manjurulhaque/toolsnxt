@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated CSV to JSON Converter to the shared tool page and code editors. Preserved comma parsing, output modes, header and trim controls, and exact JSON exports.
+- Linked conversion errors to the source and added editor focus mode, keyboard table scrolling, and export failure feedback.
 - Migrated HTML CSS JS Minifier to the shared tool page and code editors. Preserved all three engines, keyboard execution, statistics, and exact exports.
 - Linked errors to the source, reported failed exports, and discarded outdated output when source code changed during editing or minification.
 - Migrated YAML JSON Converter to the shared tool page and code editors. Preserved both directions, indentation options, key sorting, and exact file exports.
