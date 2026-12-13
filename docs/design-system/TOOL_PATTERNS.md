@@ -95,6 +95,20 @@ Body Weight Calculator recalculates locally as the height, unit system, or formu
 
 The [production browser tests](../../tests/app/body-weight-calculator.spec.ts) cover formula parity, keyboard selection and table scrolling, large-text reflow, and offline recalculation.
 
+## Creatinine Clearance Calculator migration
+
+Creatinine Clearance Calculator uses the shared tool page, numeric fields, and calculator workspace. Unit switches retain the input text and recalculate using the selected units. The result shows the estimate and the converted values, and the native output announces updates and validation messages. The reference table has a named keyboard-scrollable region and associates its ranges with row headers.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Default example | The built-in example displays 85.86 mL/min. |
+| Alternate units | The equivalent pound and micromole-per-liter input displays the same estimate and converted values. |
+| Formula sex | Changing the formula sex to Female with equivalent inputs displays 72.98 mL/min. |
+| Invalid input | Under-minimum age, zero weight, blank creatinine, and an age producing a zero estimate show the existing messages. |
+| Load Example | Restores all default values, units, and formula sex. |
+
+The [production browser tests](../../tests/app/creatinine-clearance-calculator.spec.ts) cover those fixtures, selected states, accessible units, keyboard table scrolling, large-text reflow, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

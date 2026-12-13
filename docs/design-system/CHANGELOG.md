@@ -4,6 +4,8 @@
 
 ### Phase 13, health calculators
 
+- Migrated Creatinine Clearance Calculator to the shared tool page and workspace. Preserved the calculation, unit conversions, validation, and example reset.
+- Exposed the selected units and formula sex, announced result and validation updates, and made the reference table keyboard-scrollable.
 - Migrated Body Weight Calculator to the shared tool page and workspace. Preserved all four formulas, both unit systems, and invalid-height behavior.
 - Labeled the unit and formula sex controls, added a live average, and made the formula reference table keyboard-scrollable.
 - Migrated BMI Calculator to the shared tool page and workspace. Preserved metric and U.S. inputs, calculations, category boundaries, and range formatting.

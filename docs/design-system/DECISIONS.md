@@ -65,6 +65,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-059 | Place the loan amortization preview below the monthly payment in the shared calculator workspace. | The payment remains a live result. The first 12 payments and final payoff month stay available in a separate, keyboard-scrollable table. |
 | MDS-060 | Keep separate metric and U.S. inputs in BMI Calculator. | The unit controls expose their pressed state and switching back restores the values entered in that system. |
 | MDS-061 | Present the body weight formula average and comparison in separate shared result panels. | The average updates live, and each of the four estimates keeps its formula name and description. |
+| MDS-062 | Retain entered values when changing units in Creatinine Clearance Calculator. | The controls expose the selected unit and the numeric field describes it. The result still reports the converted values used by the equation. |
 
 ## Decisions pending their phase
 

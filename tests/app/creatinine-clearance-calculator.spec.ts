@@ -1,0 +1,125 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test } from "@playwright/test"
+
+test.use({ locale: "en-US" })
+
+test("Creatinine Clearance Calculator preserves unit interpretation, results, validation, and example reset", async ({ page }) => {
+  const response = await page.goto("/creatinine-clearance-calculator")
+  expect(response?.status()).toBe(200)
+  await expect(page).toHaveTitle("Creatinine Clearance Calculator | Cockcroft-Gault CrCl")
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/creatinine-clearance-calculator$/)
+
+  const main = page.getByRole("main")
+  const age = main.getByRole("spinbutton", { name: /^Age/ })
+  const weight = main.getByRole("spinbutton", { name: /^Body weight/ })
+  const creatinine = main.getByRole("spinbutton", { name: /^Serum creatinine/ })
+  const button = (name: string) => main.getByRole("button", { name, exact: true })
+  const value = (text: string) => main.getByText(text, { exact: true })
+  await expect(age).toHaveValue("55")
+  await expect(weight).toHaveValue("80")
+  await expect(creatinine).toHaveValue("1.1")
+  await expect(value("85.86 mL/min")).toBeVisible()
+
+  await button("lb").press("Enter")
+  await button("umol/L").press("Enter")
+  await expect(weight).toHaveValue("80")
+  await expect(creatinine).toHaveValue("1.1")
+  await weight.fill("176.369809744")
+  await creatinine.fill("97.24")
+  await expect(value("85.86 mL/min")).toBeVisible()
+  await expect(value("Using 80 kg and 1.1 mg/dL serum creatinine.")).toBeVisible()
+  await button("Female").press("Enter")
+  await expect(value("72.98 mL/min")).toBeVisible()
+  await expect(value("0.85")).toBeVisible()
+
+  await age.fill("17")
+  await expect(value("Enter an age of 18 years or older. This calculator is for adults.")).toBeVisible()
+  await age.fill("18")
+  await expect(value("Using 80 kg and 1.1 mg/dL serum creatinine.")).toBeVisible()
+  await weight.fill("0")
+  await expect(value("Enter weight and serum creatinine values greater than zero.")).toBeVisible()
+  await weight.fill("176.369809744")
+  await creatinine.fill("")
+  await expect(value("Enter weight and serum creatinine values greater than zero.")).toBeVisible()
+  await creatinine.fill("97.24")
+  await age.fill("140")
+  await expect(value("The Cockcroft-Gault equation is not valid for these inputs.")).toBeVisible()
+  await button("Load Example").press("Enter")
+  await expect(age).toHaveValue("55")
+  await expect(weight).toHaveValue("80")
+  await expect(creatinine).toHaveValue("1.1")
+  await expect(value("85.86 mL/min")).toBeVisible()
+})
+
+test("Creatinine Clearance Calculator exposes unit states, live results, and keyboard table scrolling", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("webtools_text_size", "xlarge"))
+  await page.goto("/creatinine-clearance-calculator")
+  const main = page.getByRole("main")
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Creatinine Clearance Calculator")
+  const workspace = main.getByRole("region", { name: "Creatinine Clearance Calculator workspace" })
+  const settings = workspace.getByRole("region", { name: "Calculator settings" })
+  const result = workspace.getByRole("region", { name: "Estimated Creatinine Clearance" })
+  for (const width of [1280, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    const settingsBox = (await settings.boundingBox())!
+    const resultBox = (await result.boundingBox())!
+    if (width < 1024) {
+      expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(resultBox.y)
+    } else {
+      expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(resultBox.x)
+    }
+  }
+
+  const age = settings.getByRole("spinbutton", { name: "Age" })
+  const weight = settings.getByRole("spinbutton", { name: "Body weight" })
+  const creatinine = settings.getByRole("spinbutton", { name: "Serum creatinine" })
+  await expect(age).toHaveAccessibleDescription("Years")
+  await expect(weight).toHaveAccessibleDescription("Kilograms")
+  await expect(creatinine).toHaveAccessibleDescription("Milligrams per deciliter")
+  const pounds = settings.getByRole("group", { name: "Weight unit" }).getByRole("button", { name: "lb", exact: true })
+  await pounds.press("Space")
+  await expect(pounds).toHaveAttribute("aria-pressed", "true")
+  await expect(weight).toHaveAccessibleDescription("Pounds")
+  const micromoles = settings.getByRole("group", { name: "Creatinine unit" }).getByRole("button", { name: "umol/L", exact: true })
+  await micromoles.press("Enter")
+  await expect(micromoles).toHaveAttribute("aria-pressed", "true")
+  await expect(creatinine).toHaveAccessibleDescription("Micromoles per liter")
+  await age.fill("17")
+  await expect(result.getByRole("status")).toContainText("Enter an age of 18 years or older.")
+
+  const table = main.getByRole("region", { name: "Creatinine clearance reference table" })
+  await expect(table.getByRole("rowheader", { name: "Below 30 mL/min" })).toBeVisible()
+  await table.focus()
+  await expect(table).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  expect(await related.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+    .toEqual(["/bmi-calculator", "/body-weight-calculator", "/unit-converter"])
+  const checks = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Creatinine Clearance Calculator recalculates offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/creatinine-clearance-calculator")))).toBe(true)
+    await context.setOffline(true)
+
+    const response = await page.goto("/creatinine-clearance-calculator")
+    expect(response?.status()).toBe(200)
+    expect(response?.fromServiceWorker()).toBe(true)
+    const result = page.getByRole("region", { name: "Estimated Creatinine Clearance" }).getByRole("status")
+    await page.getByRole("button", { name: "Female", exact: true }).press("Enter")
+    await expect(result).toContainText("72.98 mL/min")
+    await page.getByRole("button", { name: "Load Example", exact: true }).press("Enter")
+    await expect(result).toContainText("85.86 mL/min")
+  })
+})
