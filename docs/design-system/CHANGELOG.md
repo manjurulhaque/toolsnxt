@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, health trackers
+
+- Migrated Blood Pressure Log to the shared tool page, form, and results. Preserved local storage, the seven-day trend, and print output.
+- Added keyboard scrolling for saved readings and used shared alerts for validation and storage failures.
+
 ### Phase 13, health calculators
 
 - Migrated Creatinine Clearance Calculator to the shared tool page and workspace. Preserved the calculation, unit conversions, validation, and example reset.

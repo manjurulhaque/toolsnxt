@@ -109,6 +109,20 @@ Creatinine Clearance Calculator uses the shared tool page, numeric fields, and c
 
 The [production browser tests](../../tests/app/creatinine-clearance-calculator.spec.ts) cover those fixtures, selected states, accessible units, keyboard table scrolling, large-text reflow, and offline recalculation.
 
+## Blood Pressure Log migration
+
+Blood Pressure Log uses shared settings and result panels for reading entry, the seven-day trend, and saved history. It retains the browser storage key and record shape, cross-tab updates, and the in-tab fallback when writes fail. Form status reports successful changes, and alerts surface validation and storage failures.
+
+| Case | Log baseline |
+| --- | --- |
+| Entry and edit | A future reading is rejected. Saving trims surrounding note whitespace. Edit focuses the timestamp, and Cancel edit preserves the saved record. |
+| Trend | The summary averages readings in seven local calendar days. The chart displays daily means and gaps, and pulse averages use entries with a pulse. |
+| History and print | Older readings stay in the history and printout. Printing shows the time zone, summary, and all readings without controls. |
+| Multiple tabs | Changes appear in other tabs. Saving an edit to a reading removed elsewhere reports the conflict. |
+| Storage and offline | A failed write keeps new readings in the tab. The cached page can save to available browser storage and reload without a connection. |
+
+The [production browser tests](../../tests/app/blood-pressure-log.spec.ts) use synthetic readings and check these workflows, large-text reflow, keyboard table scrolling, and print media.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

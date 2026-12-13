@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Creatinine Clearance Calculator |
-| Current gate | Creatinine Clearance Calculator migration complete. Review this batch before continuing with health tools. |
+| Last completed batch | Phase 13 · Blood Pressure Log |
+| Current gate | Blood Pressure Log migration complete. Review this batch before continuing with health tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, and Creatinine Clearance Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-two tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-062](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, and Blood Pressure Log. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-three tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-063](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -593,6 +593,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Calculation parity | The same regression covered the default estimate, equivalent inputs in alternate units, formula sex, invalid inputs, and example restoration before and after migration. |
 | Chromium accessibility, responsiveness, and offline | All ten focused Creatinine Clearance Calculator, Body Weight Calculator, and offline tests passed. Verified selected states, accessible units, live validation, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached calculator recalculated and restored the example offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Blood Pressure Log
+
+[Blood Pressure Log](TOOL_PATTERNS.md#blood-pressure-log-migration) uses the shared tool page, form, and results. The persisted record shape, trend calculation, and print stylesheet carry forward.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs, and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 9 main-landmark link destinations, and all 65 sitemap URLs. |
+| Reading and print parity | The same regression covered validation, persistence, editing, removing, clearing, daily and seven-day averages, optional pulse, and the print report before and after migration. |
+| Chromium accessibility, responsiveness, storage, and offline | All 12 focused Blood Pressure Log, Creatinine Clearance Calculator, and offline tests passed. Verified keyboard table scrolling, reflow at 320px, 768px, and 1280px, and axe at 320px with extra-large text. Verified cross-tab edit conflicts, the storage failure fallback, and saving and reloading a reading offline. Print checks used Chromium print media. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Creatinine Clearance Calculator migration](TOOL_PATTERNS.md#creatinine-clearance-calculator-migration). Continue with Blood Pressure Log in the [migration plan](MIGRATION_PLAN.md). Capture reading entry and validation, local storage, the trend, and print output before changing its layout.
+Review the [Blood Pressure Log migration](TOOL_PATTERNS.md#blood-pressure-log-migration). Continue with Pregnancy Due Date Calculator in the [migration plan](MIGRATION_PLAN.md). Capture the date fields, cycle adjustment, gestational age, and invalid states before changing the layout.

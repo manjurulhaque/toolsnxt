@@ -66,6 +66,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-060 | Keep separate metric and U.S. inputs in BMI Calculator. | The unit controls expose their pressed state and switching back restores the values entered in that system. |
 | MDS-061 | Present the body weight formula average and comparison in separate shared result panels. | The average updates live, and each of the four estimates keeps its formula name and description. |
 | MDS-062 | Retain entered values when changing units in Creatinine Clearance Calculator. | The controls expose the selected unit and the numeric field describes it. The result still reports the converted values used by the equation. |
+| MDS-063 | Keep the Blood Pressure Log print report outside the screen workspace. | The form, trend, and history use shared panels. The print portal retains its full history, local time zone, summary, and print styles. |
 
 ## Decisions pending their phase
 

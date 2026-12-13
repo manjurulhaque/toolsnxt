@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { EducationalDisclaimerCard, PanelHeader, ToolIntro, ToolPage, ToolPanel } from "@/components/tool-page"
+import { HeartPulseIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { BloodPressureLogTool } from "./blood-pressure-log-tool"
 
 const pagePath = "/blood-pressure-log"
@@ -84,33 +86,52 @@ export const metadata: Metadata = {
 
 export default function BloodPressureLogPage() {
   return (
-    <ToolPage columns="wide-output">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <ToolPanel className="lg:col-span-2">
-        <ToolIntro eyebrow="Health tool" title={toolName}>
-          Record home blood pressure readings, review seven-day averages, and print a summary to bring
-          to an appointment. Your readings are stored in this browser.
-        </ToolIntro>
-      </ToolPanel>
-      <BloodPressureLogTool />
-
-      <section aria-label="Blood Pressure Log guide" className="space-y-6 lg:col-span-2">
+      <ToolPageTemplate
+        title={toolName}
+        category="Health tool"
+        description="Record home blood pressure readings, review seven-day averages, and print a summary to bring to an appointment. Your readings are stored in this browser."
+        icon={<HeartPulseIcon />}
+        workspace={<BloodPressureLogTool />}
+        workspaceId="blood-pressure-log-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Health Tools" />
+            <RelatedTools toolId="blood-pressure-log" labels={{ "sleep-time-calculator": "Sleep Calculator" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Use" title="How to Log a Home Blood Pressure Reading" />
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Set the date and time to when you took the reading.</li>
+              <li>Enter the top number in <strong>Systolic</strong> and the bottom number in <strong>Diastolic</strong>. Both use mmHg.</li>
+              <li>Add pulse and notes if you have them, then select <strong>Save reading</strong>.</li>
+              <li>Find the entry under <strong>Saved readings</strong>. The newest measurements appear first.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
+            <div className="mt-4 grid gap-3">
+              {faqs.map(({ question, answer }) => (
+                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Blood Pressure Log?" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
             A blood pressure log records readings from your home monitor alongside the date and time.
             You can review changes over several days and bring the individual measurements to a healthcare appointment.
           </p>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Use" title="How to Log a Home Blood Pressure Reading" />
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Set the date and time to when you took the reading.</li>
-            <li>Enter the top number in <strong>Systolic</strong> and the bottom number in <strong>Diastolic</strong>. Both use mmHg.</li>
-            <li>Add pulse and notes if you have them, then select <strong>Save reading</strong>.</li>
-            <li>Find the entry under <strong>Saved readings</strong>. The newest measurements appear first.</li>
-          </ol>
         </ToolPanel>
 
         <ToolPanel>
@@ -188,29 +209,6 @@ export default function BloodPressureLogPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
-          <div className="mt-4 grid gap-3">
-            {faqs.map(({ question, answer }) => (
-              <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Health Tools" />
-          <nav aria-label="Related tools" className="mt-4 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            <Link href="/target-heart-rate-calculator" className="hover:underline">Target Heart Rate Calculator</Link>
-            <Link href="/pregnancy-due-date-calculator" className="hover:underline">Pregnancy Due Date Calculator</Link>
-            <Link href="/bmi-calculator" className="hover:underline">BMI Calculator</Link>
-            <Link href="/body-weight-calculator" className="hover:underline">Body Weight Calculator</Link>
-            <Link href="/sleep-time-calculator" className="hover:underline">Sleep Calculator</Link>
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Blood Pressure Terms" />
           <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
             {glossary.map(([term, definition]) => (
@@ -228,10 +226,10 @@ export default function BloodPressureLogPage() {
           </ul>
         </ToolPanel>
 
-        <EducationalDisclaimerCard type="medical" badge="Reading log">
+        <EducationalDisclaimerCard type="medical" badge="Reading log" headingLevel={2}>
           <p>Share your readings with a qualified healthcare professional for interpretation. Follow the measurement schedule and treatment plan you agreed on with them.</p>
         </EducationalDisclaimerCard>
-      </section>
-    </ToolPage>
+      </ToolPageTemplate>
+    </>
   )
 }
