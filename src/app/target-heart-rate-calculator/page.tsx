@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { EducationalDisclaimerCard, PanelHeader, ToolIntro, ToolPage, ToolPanel } from "@/components/tool-page"
+import { HeartPulseIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { calculateTargetHeartRates, intensityZones, maxAge, minAge } from "./heart-rate"
 import { TargetHeartRateTool } from "./target-heart-rate-tool"
 
@@ -86,26 +88,45 @@ export const metadata: Metadata = {
 
 export default function TargetHeartRateCalculatorPage() {
   return (
-    <ToolPage columns="wide-output">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <ToolPanel className="lg:col-span-2">
-        <ToolIntro eyebrow="Health tool" title={toolName}>
-          Use your age to estimate your maximum heart rate and compare target ranges for moderate
-          and vigorous aerobic exercise. Results are shown in beats per minute.
-        </ToolIntro>
-      </ToolPanel>
-      <TargetHeartRateTool />
-
-      <section aria-label="Target heart rate guide" className="space-y-6 lg:col-span-2">
-        <ToolPanel>
-          <PanelHeader eyebrow="Use" title="How to Calculate Your Target Heart Rate" />
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter your age in completed years ({minAge}–{maxAge}).</li>
-            <li>Find the moderate or vigorous range in beats per minute (bpm).</li>
-            <li>Compare the range with your pulse during activity and how hard the effort feels.</li>
-          </ol>
-        </ToolPanel>
-
+      <ToolPageTemplate
+        title={toolName}
+        category="Health tool"
+        description="Use your age to estimate your maximum heart rate and compare target ranges for moderate and vigorous aerobic exercise. Results are shown in beats per minute."
+        icon={<HeartPulseIcon />}
+        workspace={<TargetHeartRateTool />}
+        workspaceId="target-heart-rate-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Health Tools" />
+            <RelatedTools toolId="target-heart-rate-calculator" labels={{ "sleep-time-calculator": "Sleep Calculator" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Use" title="How to Calculate Your Target Heart Rate" />
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Enter your age in completed years ({minAge}–{maxAge}).</li>
+              <li>Find the moderate or vigorous range in beats per minute (bpm).</li>
+              <li>Compare the range with your pulse during activity and how hard the effort feels.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
+            <div className="mt-4 grid gap-3">
+              {faqs.map(({ question, answer }) => (
+                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Target Heart Rate?" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -134,24 +155,24 @@ export default function TargetHeartRateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Examples" title="Target Heart Rate Examples by Age" />
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm leading-6">
+          <div role="region" aria-label="Target heart rate examples table" tabIndex={0} className="mt-mds-4 overflow-x-auto rounded-mds-md border border-mds-border">
+            <table className="w-full min-w-96 text-left text-mds-body-sm">
               <caption className="sr-only">Estimated maximum, moderate, and vigorous heart rates by age</caption>
-              <thead className="border-b border-[var(--ink-900)]/15">
+              <thead className="border-b border-mds-border bg-mds-secondary text-mds-secondary-foreground">
                 <tr>
-                  <th scope="col" className="px-2 py-2">Age</th>
-                  <th scope="col" className="px-2 py-2">Estimated max (bpm)</th>
-                  <th scope="col" className="px-2 py-2">Moderate (bpm)</th>
-                  <th scope="col" className="px-2 py-2">Vigorous (bpm)</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Age</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Estimated max (bpm)</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Moderate (bpm)</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Vigorous (bpm)</th>
                 </tr>
               </thead>
               <tbody>
                 {ageExamples.map(({ age, result }) => result ? (
-                  <tr key={age} className="border-b border-[var(--ink-900)]/8 last:border-0">
-                    <th scope="row" className="px-2 py-2 font-medium">{age}</th>
-                    <td className="px-2 py-2 tabular-nums">{result.maximum}</td>
+                  <tr key={age} className="border-b border-mds-border last:border-0">
+                    <th scope="row" className="px-mds-3 py-mds-2 font-medium">{age}</th>
+                    <td className="px-mds-3 py-mds-2 tabular-nums">{result.maximum}</td>
                     {result.zones.map(({ id, lowBpm, highBpm }) => (
-                      <td key={id} className="px-2 py-2 tabular-nums">{lowBpm}–{highBpm}</td>
+                      <td key={id} className="px-mds-3 py-mds-2 tabular-nums">{lowBpm}–{highBpm}</td>
                     ))}
                   </tr>
                 ) : null)}
@@ -207,27 +228,6 @@ export default function TargetHeartRateCalculatorPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
-          <div className="mt-4 grid gap-3">
-            {faqs.map(({ question, answer }) => (
-              <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Health Tools" />
-          <nav aria-label="Related tools" className="mt-4 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            <Link href="/blood-pressure-log" className="hover:underline">Blood Pressure Log</Link>
-            <Link href="/bmi-calculator" className="hover:underline">BMI Calculator</Link>
-            <Link href="/sleep-time-calculator" className="hover:underline">Sleep Calculator</Link>
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Heart Rate Terms" />
           <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
             {glossary.map(([term, definition]) => (
@@ -245,10 +245,10 @@ export default function TargetHeartRateCalculatorPage() {
           </ul>
         </ToolPanel>
 
-        <EducationalDisclaimerCard type="medical">
+        <EducationalDisclaimerCard type="medical" headingLevel={2}>
           <p>Use the results as general exercise-intensity estimates. Follow the activity advice and any heart rate targets your healthcare professional gives you.</p>
         </EducationalDisclaimerCard>
-      </section>
-    </ToolPage>
+      </ToolPageTemplate>
+    </>
   )
 }

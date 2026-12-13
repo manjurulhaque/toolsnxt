@@ -490,6 +490,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "creatinine-clearance-calculator": ["bmi-calculator", "body-weight-calculator", "unit-converter"],
   "blood-pressure-log": ["target-heart-rate-calculator", "pregnancy-due-date-calculator", "bmi-calculator", "body-weight-calculator", "sleep-time-calculator"],
   "pregnancy-due-date-calculator": ["blood-pressure-log", "age-calculator", "sleep-time-calculator"],
+  "target-heart-rate-calculator": ["blood-pressure-log", "bmi-calculator", "sleep-time-calculator"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],

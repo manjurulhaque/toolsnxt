@@ -9,6 +9,8 @@
 
 ### Phase 13, health calculators
 
+- Migrated Target Heart Rate Calculator to the shared tool page and workspace. Preserved maximum estimates, rounded zone endpoints, and reset.
+- Associated age validation with the input, spaced the scale labels on narrow screens, and made the examples table keyboard-scrollable.
 - Migrated Pregnancy Due Date Calculator to the shared tool page and workspace. Preserved local-date calculations, cycle adjustments, and reset behavior.
 - Linked validation messages to the relevant field, kept the due date in a live result, and made the examples table keyboard-scrollable.
 - Migrated Creatinine Clearance Calculator to the shared tool page and workspace. Preserved the calculation, unit conversions, validation, and example reset.

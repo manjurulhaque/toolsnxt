@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Pregnancy Due Date Calculator |
-| Current gate | Pregnancy Due Date Calculator migration complete. Review this batch before continuing with health tools. |
+| Last completed batch | Phase 13 · Target Heart Rate Calculator |
+| Current gate | Target Heart Rate Calculator migration complete. Review this batch before continuing with health tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, and Pregnancy Due Date Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-064](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, and Target Heart Rate Calculator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twenty-five tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-065](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -615,6 +615,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Calculation parity | The same regression covered default and adjusted cycles, the browser's local date, validation, unavailable pregnancy age, reset, and transient inputs before and after migration. |
 | Chromium accessibility, responsiveness, and offline | All 12 focused Pregnancy Due Date Calculator, Blood Pressure Log, and offline tests passed. Verified field error descriptions, live results, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached calculator updated and reset its estimate offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Target Heart Rate Calculator
+
+[Target Heart Rate Calculator](TOOL_PATTERNS.md#target-heart-rate-calculator-migration) uses the shared page, number field, and result panel. The live region includes the estimated maximum and both ranges, and the age field references its validation message.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 7 main-landmark link destinations, and all 65 sitemap URLs. |
+| Calculation parity | The same regression covered both rounded ranges, the age limits, invalid ages, and reset and reload before and after migration. |
+| Chromium accessibility, responsiveness, and offline | All ten focused Target Heart Rate Calculator, Pregnancy Due Date Calculator, and offline tests passed. Verified the age error description, live ranges, scale label spacing, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached tool recalculated and reset offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Pregnancy Due Date Calculator migration](TOOL_PATTERNS.md#pregnancy-due-date-calculator-migration). Continue with Target Heart Rate Calculator in the [migration plan](MIGRATION_PLAN.md). Capture its estimated maximum, both intensity ranges, rounding boundaries, and invalid ages before changing the layout.
+Review the [Target Heart Rate Calculator migration](TOOL_PATTERNS.md#target-heart-rate-calculator-migration). Continue with Sleep Calculator in the [migration plan](MIGRATION_PLAN.md). Capture both modes, selections around midnight, cycle durations, and the time-to-fall-asleep adjustment before changing the layout.

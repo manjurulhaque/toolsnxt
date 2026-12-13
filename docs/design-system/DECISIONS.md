@@ -68,6 +68,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-062 | Retain entered values when changing units in Creatinine Clearance Calculator. | The controls expose the selected unit and the numeric field describes it. The result still reports the converted values used by the equation. |
 | MDS-063 | Keep the Blood Pressure Log print report outside the screen workspace. | The form, trend, and history use shared panels. The print portal retains its full history, local time zone, summary, and print styles. |
 | MDS-064 | Use one persistent live result for pregnancy due dates and validation. | The result preserves machine-readable dates, and the invalid field references the same validation message. |
+| MDS-065 | Announce the maximum heart rate and both ranges together. | One live region presents the complete estimate. The visual scale repeats the percentage information already available in each range. |
 
 ## Decisions pending their phase
 

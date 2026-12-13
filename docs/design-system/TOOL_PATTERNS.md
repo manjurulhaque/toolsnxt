@@ -136,6 +136,19 @@ Pregnancy Due Date Calculator uses a native date field, shared number field, and
 
 The [production browser tests](../../tests/app/pregnancy-due-date-calculator.spec.ts) cover those fixtures, the browser's local date, reset, large-text reflow, keyboard scrolling, and offline recalculation.
 
+## Target Heart Rate Calculator migration
+
+Target Heart Rate Calculator uses shared numeric input and result panels. It recalculates as the age changes and keeps the maximum, both zone ranges, and their percentages together in one live region. The visual scale staggers the 85% label on narrow screens. The examples table has a named keyboard-scrollable region.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Shared rounded boundary | Age 55 displays a maximum of 165 bpm, with 83–116 bpm and 116–140 bpm as the two ranges. |
+| Upper endpoint rounding | Age 70 displays 105–128 bpm for the second range. |
+| Minimum and maximum inputs | Age 18 displays a maximum of 202 bpm, and age 120 displays 100 bpm. |
+| Invalid input and reset | Under-range, over-range, fractional, and exponential input shows the existing validation message. Reset or reload returns to the empty state. |
+
+The [production browser tests](../../tests/app/target-heart-rate-calculator.spec.ts) cover these fixtures, accessible validation, large-text reflow, scale labels, keyboard table scrolling, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
