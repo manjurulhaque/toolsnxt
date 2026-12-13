@@ -478,6 +478,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "barcode-generator": ["qr-code-generator", "uuid-generator", "base64-encoder-decoder", "case-converter", "hash-generator", "url-encoder-decoder", "password-generator"],
   "gradient-generator": ["color-converter", "color-contrast-checker", "image-converter", "image-resizer", "svg-optimizer", "qr-code-generator", "base64-encoder-decoder"],
   "uuid-generator": ["password-generator", "hash-generator", "base64-encoder-decoder", "json-formatter", "jwt-decoder", "timezone-converter", "qr-code-generator"],
+  "password-generator": ["hash-generator", "uuid-generator", "base64-encoder-decoder"],
   "percentage-calculator": ["scientific-calculator", "loan-calculator", "unit-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],

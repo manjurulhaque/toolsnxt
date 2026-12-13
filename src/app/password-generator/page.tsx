@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ShieldLockIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { PasswordTool } from "./password-tool"
 
 const pagePath = "/password-generator"
@@ -229,109 +232,21 @@ export default function PasswordGeneratorPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-          <PasswordTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Password Generator"
+        category="Security tool"
+        icon={<ShieldLockIcon />}
+        description="Create strong random passwords or memorable passphrases locally for personal, business, developer, and enterprise accounts. Nothing is uploaded or stored outside this page."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<PasswordTool />}
+        workspaceId="password-workspace"
+        relatedTools={(
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a Password Generator?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A password generator creates random credentials that are harder to predict than
-                human-made passwords. Strong, unique passwords help protect personal accounts,
-                business systems, developer tools, cloud dashboards, banking logins, and enterprise
-                services from guessing and reuse attacks.
-              </p>
-              <p>
-                This secure password generator runs in the browser and supports both random
-                passwords and passphrases. Length and randomness matter because attackers often try
-                automated guessing, leaked passwords, dictionary words, and personal information.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="password-generator" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Generator Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Password mode", "Generates a random character string using the selected character sets."],
-                ["Passphrase mode", "Draws words independently from the EFF Large Wordlist, joins them with a separator, and adds a random two-digit suffix."],
-                ["Length", "Password length is adjustable from 8 to 128 characters."],
-                ["Character sets", "Lowercase, uppercase, numbers, and symbols can be included or excluded."],
-                ["Avoid ambiguous", "When enabled, the generator removes I, l, 1, O, and 0 from selected character sets."],
-                ["Copy and history", "Copy the current value or recent generated values from the session history."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Options" title="Password Options Explained" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Lowercase", "Adds letters a-z to the password pool."],
-                ["Uppercase", "Adds letters A-Z to the password pool."],
-                ["Numbers", "Adds digits 0-9 unless ambiguous characters are removed."],
-                ["Symbols", "Adds punctuation symbols such as !, @, #, brackets, and operators."],
-                ["Length", "Longer random passwords generally increase guessing resistance."],
-                ["Passphrase words", "Choose 3 to 10 words. Each draw has 7,776 possible words."],
-                ["Separator", "Passphrase mode joins words with the separator you enter, defaulting to a hyphen when blank."],
-                ["Strength label", "Weak, Moderate, Strong, and Very strong reflect the estimated bits of entropy for the generated value."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Security" title="Password Security Best Practices" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Use long passwords", "Current NIST guidance sets 15 characters as the minimum for single-factor passwords and 8 when used with MFA."],
-                ["Use unique passwords", "Never reuse the same password across accounts."],
-                ["Prefer randomness", "Randomly generated passwords avoid common human patterns and personal details."],
-                ["Use a password manager", "Store generated passwords in a trusted password manager instead of insecure notes or screenshots."],
-                ["Enable MFA", "Use multi-factor authentication for important accounts whenever available."],
-                ["Change when needed", "Update passwords after suspected compromise rather than on arbitrary schedules."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Example Password Configurations" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Online banking</strong>
-                Length 16 with uppercase, lowercase, numbers, and symbols. Save the generated value
-                in a password manager and enable MFA.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Email accounts</strong>
-                Length 20 with uppercase, lowercase, and numbers. Add symbols if the email provider
-                accepts them.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Administrator accounts</strong>
-                Length 24 or more with all character types, or a long passphrase if the system
-                accepts it. Do not reuse examples as real passwords.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
+        )}
+        instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Password Generator" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
@@ -343,87 +258,8 @@ export default function PasswordGeneratorPage() {
               <li>Copy the value and store it securely in a password manager.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Strength" title="Understanding Password Strength" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Weak", "Below 40 estimated bits of entropy."],
-                ["Moderate", "At least 40 and below 64 estimated bits of entropy."],
-                ["Strong", "At least 64 and below 80 estimated bits of entropy."],
-                ["Very strong", "At least 80 estimated bits of entropy."],
-                ["Passwords", "The estimate uses the output length and the sizes of the selected character pools."],
-                ["Passphrases", "The estimate uses the number of random words, the size of the word list, and the random suffix. Ambiguous separators can lower the estimate."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Uses" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Online accounts", "Create unique credentials for shopping, media, and productivity accounts."],
-                ["Banking and email", "Use long unique passwords with MFA for high-value accounts."],
-                ["Enterprise systems", "Generate credentials for business apps, admin portals, and shared workflows only when policy allows."],
-                ["Wi-Fi passwords", "Create long random passwords for network access."],
-                ["Developer accounts", "Protect code hosting, package registries, dashboards, and cloud consoles."],
-                ["API-like secrets", "Use dedicated secret-management tools when a system requires tokens, keys, rotation, or audit logs."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Safety" title="Benefits, Limits, Tips and Common Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Generates unpredictable passwords quickly.</li>
-                  <li>Reduces password reuse when combined with a password manager.</li>
-                  <li>Supports modern guidance that favors length and uniqueness.</li>
-                  <li>Helps defend against brute-force and dictionary guessing.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Password security also depends on the account provider and storage habits.</li>
-                  <li>No password alone prevents phishing or malware.</li>
-                  <li>Weak storage can expose even strong passwords.</li>
-                  <li>MFA and secure recovery methods remain important.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Better Security</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Use a different password for every account.</li>
-                  <li>Choose longer passwords whenever a service allows them.</li>
-                  <li>Enable MFA and keep account recovery methods secure.</li>
-                  <li>Beware of phishing and never share passwords.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Reusing passwords across accounts.</li>
-                  <li>Using short passwords or personal information.</li>
-                  <li>Relying on predictable substitutions like @ for a.</li>
-                  <li>Saving passwords in plain text or ignoring MFA.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        )}
+        faq={(
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
@@ -440,103 +276,257 @@ export default function PasswordGeneratorPage() {
               ))}
             </div>
           </ToolPanel>
+        )}
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a Password Generator?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              A password generator creates random credentials that are harder to predict than
+              human-made passwords. Strong, unique passwords help protect personal accounts,
+              business systems, developer tools, cloud dashboards, banking logins, and enterprise
+              services from guessing and reuse attacks.
+            </p>
+            <p>
+              This secure password generator runs in the browser and supports both random
+              passwords and passphrases. Length and randomness matter because attackers often try
+              automated guessing, leaked passwords, dictionary words, and personal information.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <div className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/hash-generator"
-              >
-                Hash Generator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/uuid-generator"
-              >
-                UUID Generator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/base64-encoder-decoder"
-              >
-                Base64 Encoder / Decoder
-              </Link>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Generator Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Password mode", "Generates a random character string using the selected character sets."],
+              ["Passphrase mode", "Draws words independently from the EFF Large Wordlist, joins them with a separator, and adds a random two-digit suffix."],
+              ["Length", "Password length is adjustable from 8 to 128 characters."],
+              ["Character sets", "Lowercase, uppercase, numbers, and symbols can be included or excluded."],
+              ["Avoid ambiguous", "When enabled, the generator removes I, l, 1, O, and 0 from selected character sets."],
+              ["Copy and history", "Copy the current value or recent generated values from the session history."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Options" title="Password Options Explained" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Lowercase", "Adds letters a-z to the password pool."],
+              ["Uppercase", "Adds letters A-Z to the password pool."],
+              ["Numbers", "Adds digits 0-9 unless ambiguous characters are removed."],
+              ["Symbols", "Adds punctuation symbols such as !, @, #, brackets, and operators."],
+              ["Length", "Longer random passwords generally increase guessing resistance."],
+              ["Passphrase words", "Choose 3 to 10 words. Each draw has 7,776 possible words."],
+              ["Separator", "Passphrase mode joins words with the separator you enter, defaulting to a hyphen when blank."],
+              ["Strength label", "Weak, Moderate, Strong, and Very strong reflect the estimated bits of entropy for the generated value."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Security" title="Password Security Best Practices" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Use long passwords", "Current NIST guidance sets 15 characters as the minimum for single-factor passwords and 8 when used with MFA."],
+              ["Use unique passwords", "Never reuse the same password across accounts."],
+              ["Prefer randomness", "Randomly generated passwords avoid common human patterns and personal details."],
+              ["Use a password manager", "Store generated passwords in a trusted password manager instead of insecure notes or screenshots."],
+              ["Enable MFA", "Use multi-factor authentication for important accounts whenever available."],
+              ["Change when needed", "Update passwords after suspected compromise rather than on arbitrary schedules."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Example Password Configurations" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">Online banking</strong>
+              Length 16 with uppercase, lowercase, numbers, and symbols. Save the generated value
+              in a password manager and enable MFA.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">Email accounts</strong>
+              Length 20 with uppercase, lowercase, and numbers. Add symbols if the email provider
+              accepts them.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-[var(--ink-900)]">Administrator accounts</strong>
+              Length 24 or more with all character types, or a long passphrase if the system
+              accepts it. Do not reuse examples as real passwords.
+            </InfoBox>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Strength" title="Understanding Password Strength" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Weak", "Below 40 estimated bits of entropy."],
+              ["Moderate", "At least 40 and below 64 estimated bits of entropy."],
+              ["Strong", "At least 64 and below 80 estimated bits of entropy."],
+              ["Very strong", "At least 80 estimated bits of entropy."],
+              ["Passwords", "The estimate uses the output length and the sizes of the selected character pools."],
+              ["Passphrases", "The estimate uses the number of random words, the size of the word list, and the random suffix. Ambiguous separators can lower the estimate."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Uses" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Online accounts", "Create unique credentials for shopping, media, and productivity accounts."],
+              ["Banking and email", "Use long unique passwords with MFA for high-value accounts."],
+              ["Enterprise systems", "Generate credentials for business apps, admin portals, and shared workflows only when policy allows."],
+              ["Wi-Fi passwords", "Create long random passwords for network access."],
+              ["Developer accounts", "Protect code hosting, package registries, dashboards, and cloud consoles."],
+              ["API-like secrets", "Use dedicated secret-management tools when a system requires tokens, keys, rotation, or audit logs."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Safety" title="Benefits, Limits, Tips and Common Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h2 className="text-lg font-semibold">Benefits</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Generates unpredictable passwords quickly.</li>
+                <li>Reduces password reuse when combined with a password manager.</li>
+                <li>Supports modern guidance that favors length and uniqueness.</li>
+                <li>Helps defend against brute-force and dictionary guessing.</li>
+              </ul>
             </div>
-          </ToolPanel>
+            <div>
+              <h2 className="text-lg font-semibold">Limitations</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Password security also depends on the account provider and storage habits.</li>
+                <li>No password alone prevents phishing or malware.</li>
+                <li>Weak storage can expose even strong passwords.</li>
+                <li>MFA and secure recovery methods remain important.</li>
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold">Tips for Better Security</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Use a different password for every account.</li>
+                <li>Choose longer passwords whenever a service allows them.</li>
+                <li>Enable MFA and keep account recovery methods secure.</li>
+                <li>Beware of phishing and never share passwords.</li>
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold">Common Mistakes</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Reusing passwords across accounts.</li>
+                <li>Using short passwords or personal information.</li>
+                <li>Relying on predictable substitutions like @ for a.</li>
+                <li>Saving passwords in plain text or ignoring MFA.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Password Security Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Password", "A secret string used to authenticate access to an account."],
-                ["Password Manager", "Software that stores, fills, and often generates passwords."],
-                ["Entropy", "A measure of unpredictability in a generated secret."],
-                ["Brute Force Attack", "Trying many possible passwords until one works."],
-                ["Dictionary Attack", "Trying common words, phrases, and leaked password patterns."],
-                ["MFA", "Multi-factor authentication, which combines more than one authentication factor."],
-                ["Authentication", "The process of proving control of an account or identity."],
-                ["Encryption", "Protecting data by transforming it so it cannot be read without the right key."],
-                ["Randomness", "Unpredictability used to make generated passwords harder to guess."],
-                ["Character Set", "The pool of characters a password can use."],
-                ["Passphrase", "A password made from multiple words, often easier to type or remember."],
-                ["Symbol", "A non-letter, non-number character such as ! or #."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Password Security Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            {[
+              ["Password", "A secret string used to authenticate access to an account."],
+              ["Password Manager", "Software that stores, fills, and often generates passwords."],
+              ["Entropy", "A measure of unpredictability in a generated secret."],
+              ["Brute Force Attack", "Trying many possible passwords until one works."],
+              ["Dictionary Attack", "Trying common words, phrases, and leaked password patterns."],
+              ["MFA", "Multi-factor authentication, which combines more than one authentication factor."],
+              ["Authentication", "The process of proving control of an account or identity."],
+              ["Encryption", "Protecting data by transforming it so it cannot be read without the right key."],
+              ["Randomness", "Unpredictability used to make generated passwords harder to guess."],
+              ["Character Set", "The pool of characters a password can use."],
+              ["Passphrase", "A password made from multiple words, often easier to type or remember."],
+              ["Symbol", "A non-letter, non-number character such as ! or #."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.eff.org/dice"
-                >
-                  EFF Large Wordlist
-                </a>
-                {" by the Electronic Frontier Foundation. Bundled without dice-roll identifiers under "}
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://creativecommons.org/licenses/by/4.0/"
-                >
-                  CC BY 4.0
-                </a>
-                .
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://pages.nist.gov/800-63-4/sp800-63b.html"
-                >
-                  NIST SP 800-63B. Digital Identity Guidelines: Authentication and Authenticator Management.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
-                >
-                  OWASP Authentication Cheat Sheet.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.ncsc.gov.uk/collection/passwords/updating-your-approach"
-                >
-                  UK National Cyber Security Centre. Password policy: updating your approach.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.eff.org/dice"
+              >
+                EFF Large Wordlist
+              </a>
+              {" by the Electronic Frontier Foundation. Bundled without dice-roll identifiers under "}
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://creativecommons.org/licenses/by/4.0/"
+              >
+                CC BY 4.0
+              </a>
+              .
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://pages.nist.gov/800-63-4/sp800-63b.html"
+              >
+                NIST SP 800-63B. Digital Identity Guidelines: Authentication and Authenticator Management.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+              >
+                OWASP Authentication Cheat Sheet.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.ncsc.gov.uk/collection/passwords/updating-your-approach"
+              >
+                UK National Cyber Security Centre. Password policy: updating your approach.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="security">
+        <EducationalDisclaimerCard type="security" headingLevel={2}>
           <p>
             Passwords are generated based on this page&apos;s implemented random generation
             method and are intended to improve account security. You remain responsible for
@@ -545,8 +535,7 @@ export default function PasswordGeneratorPage() {
             password generator can guarantee protection against all cybersecurity threats.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

@@ -14,7 +14,7 @@ export function GeneratorWorkspace({
 }: {
   header?: ReactNode
   settings: ReactNode
-  preview: { title: string; badge: string; content: ReactNode; emptyTitle?: string; framed?: boolean }
+  preview: { title: string; badge?: string; content: ReactNode; emptyTitle?: string; framed?: boolean }
   actions: ReactNode
   message?: string
   details?: ReactNode
@@ -23,7 +23,7 @@ export function GeneratorWorkspace({
   return (
     <ToolWorkspace header={header} settings={settings}>
       <Stack>
-        <ToolResult title={preview.title} actions={<Badge>{preview.badge}</Badge>}>
+        <ToolResult title={preview.title} actions={preview.badge ? <Badge>{preview.badge}</Badge> : undefined}>
           <Stack>
             {preview.framed === false ? previewContent : (
               <div className="grid min-h-64 min-w-0 place-items-center rounded-mds-md border border-mds-border bg-mds-background p-mds-3 sm:p-mds-4">

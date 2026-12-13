@@ -224,6 +224,18 @@ UUID Generator uses the shared tool page and generator workspace with a read-onl
 
 The [production browser tests](../../tests/app/uuid-generator.spec.ts) cover the baseline, first-load browser generation, format parity, read-only focus mode, export failure recovery, and generation offline.
 
+## Password Generator migration
+
+Password Generator uses the shared tool page and generator workspace. Its read-only field associates the generated value with the existing strength estimate. The live status reports actions without reading the generated value automatically. The six-entry history stays in memory for the current page session.
+
+| Case | Baseline |
+| --- | --- |
+| Password mode | Starts at 18 characters. The 16-character preset includes each enabled character class and excludes the configured ambiguous characters. Disabling every character set reports an error and preserves the last result. |
+| Passphrase mode | The four-word preset uses hyphens and a two-digit suffix. A word count below three clamps to three. A custom separator is used between the words and before the suffix. |
+| PIN and history | The PIN preset generates six digits. Regenerate uses the regular slider minimum of eight. History keeps the six most recent distinct values. Clear History leaves the current output available and reload clears the workspace. |
+
+The [production browser tests](../../tests/app/password-generator.spec.ts) cover these baselines, clipboard denial and retry, long-value reflow, the strength description, and offline generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

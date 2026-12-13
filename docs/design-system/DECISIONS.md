@@ -56,6 +56,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-050 | Use the framed generator workspace for Barcode Generator. | The route owns Code 128 encoding and SVG serialization. CSS fits the preview to the workspace while the copied and downloaded SVG keeps its generated dimensions. |
 | MDS-051 | Use the shared generator workspace for the CSS gradient canvas and output. | The route owns its palettes, stop ordering, randomization, and CSS generation. Each stop uses labeled native color and range controls. The preview keeps its gradient in forced colors. |
 | MDS-052 | Generate the first UUID batch in the browser after hydration. | The prerendered workspace contains no generated IDs. The route retains the current UUID batch and derives the display format from the two checkboxes. Copy and download use the same formatted text. |
+| MDS-053 | Keep generated passwords and passphrases outside the live feedback region. | A selectable read-only field exposes the value on focus and associates its strength estimate. The shared copy action reports the actual clipboard result. The route retains its generator and in-memory history. |
 
 ## Decisions pending their phase
 

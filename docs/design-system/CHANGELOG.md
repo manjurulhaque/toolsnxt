@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated Password Generator to the shared tool page and generator workspace. Preserved password and passphrase generation, presets, strength estimates, and in-memory session history.
+- Made generated values selectable in a read-only field. Live feedback reports generation and clipboard outcomes without reading the generated value automatically.
 - Migrated UUID Generator to the shared tool page and generator workspace. The first batch now generates in the browser, and formatting keeps the existing IDs.
 - Added read-only focus mode and feedback for failed clipboard writes and downloads.
 - Migrated Gradient Generator to the shared tool page and generator workspace. Preserved all three modes, palette shortcuts, randomization, and copied CSS.
