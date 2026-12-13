@@ -53,6 +53,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-047 | Use the shared text-processing workspace for HTML to Markdown. | The workspace supports a page-owned header and results without mode controls. The converter uses the browser DOM after hydration and keeps its output and statistics calculations in the route. |
 | MDS-048 | Compose Typing Speed Test from shared workspace panels, metrics, and native progress. | The route owns the countdown, passages, and scoring. The input exposes the passage as its description, and the live status announces test and clipboard events without announcing each timer tick. |
 | MDS-049 | Support text output in the shared generator workspace. | Lorem Ipsum Generator supplies a read-only editor and counts without the centered image frame. Its existing random sample is generated after hydration. The shared copy and download controls report their outcomes. |
+| MDS-050 | Use the framed generator workspace for Barcode Generator. | The route owns Code 128 encoding and SVG serialization. CSS fits the preview to the workspace while the copied and downloaded SVG keeps its generated dimensions. |
 
 ## Decisions pending their phase
 

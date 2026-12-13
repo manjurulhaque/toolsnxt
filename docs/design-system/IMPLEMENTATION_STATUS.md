@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Lorem Ipsum Generator |
-| Current gate | Lorem Ipsum Generator migration complete. Review this batch before continuing with generators. |
+| Last completed batch | Phase 13 · Barcode Generator |
+| Current gate | Barcode Generator migration complete. Review this batch before continuing with generators. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, and Lorem Ipsum Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Ten tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-049](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, and Barcode Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Eleven tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-050](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -450,6 +450,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Generation and exports | Matched presets, clamping and fractional input, classic opening phrase, vocabulary, sentence and paragraph counts, and exact clipboard and downloaded text. |
 | Chromium accessibility, responsiveness, and offline | All nine focused Lorem Ipsum Generator, QR Code Generator, and offline tests passed. Verified hydration without the baseline React error, read-only focus mode and focus return, and copy and download denial recovery. Reflow passed at 320px, 768px, and 1280px, and axe passed at 320px with the largest text setting. The cached generator produced text with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Barcode Generator
+
+[Barcode Generator](TOOL_PATTERNS.md#barcode-generator-migration) uses the shared tool page, generator workspace, and SVG editor. CSS scales the preview while export retains the original serialized SVG.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 14 main-landmark link destinations, and all 65 sitemap URLs. |
+| Encoding and exports | Matched the baseline presets, SVG dimensions, colors, label state, escaped text, and invalid-input behavior. The recorded SVG digest, copied markup, and downloaded bytes matched. |
+| Chromium accessibility, responsiveness, and offline | All nine focused Barcode Generator, QR Code Generator, and offline tests passed. Verified associated errors, read-only focus mode, and retry after failed copy or download. The long preview scaled at 320px, 768px, and 1280px, and the example URL wraps with extra-large text. Axe passed at 320px. The cached generator rendered a new barcode offline. Cross-browser, manual screen-reader, and physical scanner checks remain pending. |
+
 ## Resume here
 
-Review the [Lorem Ipsum Generator migration](TOOL_PATTERNS.md#lorem-ipsum-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Barcode Generator. Capture its settings, encoded output, clipboard actions, and exports before changing its layout.
+Review the [Barcode Generator migration](TOOL_PATTERNS.md#barcode-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Gradient Generator. Capture its gradient modes, presets, stop editing, and exported CSS before changing its layout.

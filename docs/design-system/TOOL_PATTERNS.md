@@ -188,6 +188,18 @@ Lorem Ipsum Generator uses the shared tool page and generator workspace with a r
 
 The [production browser tests](../../tests/app/lorem-ipsum-generator.spec.ts) cover the baseline, hydration, export failure and retry, read-only focus mode, responsive layout, and offline generation.
 
+## Barcode Generator migration
+
+Barcode Generator uses the shared page template, generator workspace, and read-only SVG editor. The preview scales with the available space and the SVG retains its generated size in the clipboard and download. The input exposes errors for empty or unsupported values.
+
+| Case | Baseline |
+| --- | --- |
+| Presets and encoding | Product, URL, Asset, and Ticket load the existing values. The default product SVG is 322 × 186. The single-character A fixture matches the original serialized SVG byte for byte. |
+| Appearance | Bar width, height, quiet zone, foreground, background, and the readable-label checkbox keep their existing behavior. The clamped fixture with its label hidden renders a 292 × 76 SVG. |
+| Error and export | Non-ASCII and blank values clear the preview and SVG. Valid input restores both. Copy SVG and Download SVG use the exact displayed markup, and the download is named `barcode.svg`. |
+
+The [production browser tests](../../tests/app/barcode-generator.spec.ts) cover the baseline, input errors, narrow preview scaling, copy and download failure recovery, and generation offline.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

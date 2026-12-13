@@ -475,6 +475,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "html-to-markdown": ["markdown-previewer", "html-css-js-minifier", "json-formatter", "yaml-json-converter", "base64-encoder-decoder", "url-encoder-decoder", "regex-tester", "text-diff-checker"],
   "typing-speed-test": ["word-character-counter", "pomodoro-timer", "stopwatch", "interval-timer", "case-converter", "lorem-ipsum-generator"],
   "lorem-ipsum-generator": ["word-character-counter", "case-converter", "markdown-previewer", "html-to-markdown", "json-formatter", "qr-code-generator"],
+  "barcode-generator": ["qr-code-generator", "uuid-generator", "base64-encoder-decoder", "case-converter", "hash-generator", "url-encoder-decoder", "password-generator"],
   "percentage-calculator": ["scientific-calculator", "loan-calculator", "unit-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
