@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated UUID Generator to the shared tool page and generator workspace. The first batch now generates in the browser, and formatting keeps the existing IDs.
+- Added read-only focus mode and feedback for failed clipboard writes and downloads.
 - Migrated Gradient Generator to the shared tool page and generator workspace. Preserved all three modes, palette shortcuts, randomization, and copied CSS.
 - Added distinct labels and values for each color stop and feedback when copying fails.
 - Migrated Barcode Generator to the shared tool page and generator workspace. Preserved Code 128 encoding, color and sizing controls, and exact SVG exports.

@@ -212,6 +212,18 @@ Gradient Generator uses the shared tool page, canvas, controls, and read-only CS
 
 The [production browser tests](../../tests/app/gradient-generator.spec.ts) cover the baseline, keyboard stop editing, responsive layout, clipboard denial and retry, and offline generation.
 
+## UUID Generator migration
+
+UUID Generator uses the shared tool page and generator workspace with a read-only text editor. Browser Web Crypto generates the initial ten UUIDs after hydration and creates a new batch when Generate UUIDs is activated.
+
+| Case | Baseline |
+| --- | --- |
+| Quantity | The initial quantity is 10. Editing quantity keeps the current batch until generation. A quantity of 3.9 generates three IDs, a blank quantity generates one, and 501 clamps to 500. |
+| Formatting | Uppercase and Remove hyphens update the displayed IDs without replacing them. Switching both options off restores the original lowercase hyphenated values. |
+| Exports | Copy and Download use the current newline-separated output with no trailing newline. The download is a UTF-8 text file named `uuids.txt`. |
+
+The [production browser tests](../../tests/app/uuid-generator.spec.ts) cover the baseline, first-load browser generation, format parity, read-only focus mode, export failure recovery, and generation offline.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

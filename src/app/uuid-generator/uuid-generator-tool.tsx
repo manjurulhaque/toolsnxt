@@ -1,150 +1,137 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile } from "@/lib/browser-actions"
+import { useEffect, useMemo, useState } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
 
 const defaultCount = "10"
+const downloadName = "uuids.txt"
 
 export function UuidGeneratorTool() {
   const [count, setCount] = useState(defaultCount)
   const [uppercase, setUppercase] = useState(false)
   const [withoutHyphens, setWithoutHyphens] = useState(false)
-  const [uuids, setUuids] = useState<string[]>(() => generateUuids(Number(defaultCount), false, false))
+  const [uuids, setUuids] = useState<string[]>([])
   const [message, setMessage] = useState("Generate UUID v4 values locally in your browser.")
 
-  const stats = useMemo(
-    () => ({
-      count: uuids.length,
-      characters: uuids.join("\n").length,
-      length: uuids[0]?.length ?? 0,
-    }),
-    [uuids],
-  )
+  useEffect(() => {
+    // Generate the first batch in the browser and keep any batch already requested by the user.
+    const timer = window.setTimeout(() => {
+      const initialBatch = generateUuids(Number(defaultCount))
+      setUuids((current) => current.length ? current : initialBatch)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const formatted = useMemo(() => formatUuids(uuids, uppercase, withoutHyphens), [uuids, uppercase, withoutHyphens])
+  const output = formatted.join("\n")
+  const file = useMemo(() => output ? {
+    blob: new Blob([output], { type: "text/plain;charset=utf-8" }),
+    name: downloadName,
+  } : null, [output])
 
   function generate() {
     const safeCount = clampCount(count)
     setCount(String(safeCount))
-    setUuids(generateUuids(safeCount, uppercase, withoutHyphens))
+    setUuids(generateUuids(safeCount))
     setMessage(`${safeCount} UUID${safeCount === 1 ? "" : "s"} generated.`)
   }
 
   function updateUppercase(value: boolean) {
     setUppercase(value)
-    setUuids((currentUuids) => formatUuids(currentUuids, value, withoutHyphens))
     setMessage("Letter case updated.")
   }
 
   function updateHyphens(value: boolean) {
     setWithoutHyphens(value)
-    setUuids((currentUuids) => formatUuids(currentUuids, uppercase, value))
     setMessage("Hyphen format updated.")
   }
 
-  async function copyUuids() {
-    if (uuids.length === 0) {
-      setMessage("Generate UUIDs before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(uuids.join("\n"))
-      setMessage("UUIDs copied.")
-    } catch {
-      setMessage("Copy failed. Select the UUIDs and copy them manually.")
-    }
-  }
-
-  function downloadUuids() {
-    if (uuids.length === 0) {
-      setMessage("Generate UUIDs before downloading.")
-      return
-    }
-
-    downloadTextFile(uuids.join("\n"), "uuids.txt")
-    setMessage("uuids.txt downloaded.")
-  }
-
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="UUID Generator">
-          Generate UUID v4 identifiers with browser Web Crypto randomness. Choose a quantity,
-          optionally uppercase letters or remove hyphens, then copy or download newline-separated
-          UUIDs for fixtures, database rows, request IDs, test data, and development workflows.
-        </ToolIntro>
-
-        <label htmlFor="uuid-count" className="mt-6 block text-sm font-medium">
-          Quantity
-        </label>
-        <input
-          id="uuid-count"
-          type="number"
-          min="1"
-          max="500"
-          value={count}
-          onChange={(event) => {
-            setCount(event.target.value)
-            setMessage("Quantity updated.")
-          }}
-          className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-2xl font-semibold outline-none transition focus:border-[var(--accent-rust)]"
-        />
-
-        <div className="mt-5 grid gap-3">
-          <CheckboxOption label="Uppercase letters" checked={uppercase} onChange={updateUppercase} />
-          <CheckboxOption label="Remove hyphens" checked={withoutHyphens} onChange={updateHyphens} />
-        </div>
-
-        <ActionButton onClick={generate} className="mt-6 w-full">
-          Generate UUIDs
-        </ActionButton>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Count" value={stats.count} />
-          <SummaryTile label="Length" value={stats.length} />
-          <SummaryTile label="Chars" value={stats.characters} />
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Output" title="Generated IDs" badge="UUID v4" />
-
-        <textarea
-          value={uuids.join("\n")}
-          readOnly
-          rows={20}
-          spellCheck={false}
-          className="mt-6 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm leading-7 outline-none"
-          placeholder="Generated UUIDs will appear here..."
-          aria-label="Generated UUID output"
-        />
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-          <div role="status" aria-live="polite">
-            <InfoBox className="leading-normal">{message}</InfoBox>
-          </div>
-          <ActionButton onClick={copyUuids} variant="secondary">
-            Copy
-          </ActionButton>
-          <ActionButton onClick={downloadUuids}>Download</ActionButton>
-        </div>
-      </ToolPanel>
-    </>
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Generation settings">
+          <ToolNumberField
+            id="uuid-count"
+            label="Quantity"
+            min={1}
+            max={500}
+            step={1}
+            value={count}
+            onChange={(value) => {
+              setCount(value)
+              setMessage("Quantity updated.")
+            }}
+          />
+          <Stack gap={2}>
+            <Checkbox
+              label="Uppercase letters"
+              checked={uppercase}
+              onChange={(event) => updateUppercase(event.currentTarget.checked)}
+            />
+            <Checkbox
+              label="Remove hyphens"
+              checked={withoutHyphens}
+              onChange={(event) => updateHyphens(event.currentTarget.checked)}
+            />
+          </Stack>
+          <ToolActions>
+            <Button onClick={generate}>Generate UUIDs</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Generated IDs",
+        badge: "UUID v4",
+        framed: false,
+        content: (
+          <Stack>
+            <TextEditor
+              id="uuid-output"
+              label="Generated UUID output"
+              value={output}
+              rows={20}
+              mono
+              placeholder="Generated UUIDs will appear here..."
+            />
+            <TextStats stats={[
+              { label: "Count", value: uuids.length },
+              { label: "Length", value: formatted[0]?.length ?? 0 },
+              { label: "Chars", value: output.length },
+            ]} />
+          </Stack>
+        ),
+      }}
+      actions={(
+        <ToolActions gap={2}>
+          <CopyButton
+            value={output}
+            announce={false}
+            onEmpty={() => setMessage("Generate UUIDs before copying.")}
+            onResult={(copied) => setMessage(copied ? "UUIDs copied." : "Copy failed. Select the UUIDs and copy them manually.")}
+          />
+          <DownloadButton
+            variant="primary"
+            file={file}
+            announce={false}
+            onEmpty={() => setMessage("Generate UUIDs before downloading.")}
+            onResult={(started) => setMessage(started ? "uuids.txt download started." : "Could not start the UUID download.")}
+          />
+        </ToolActions>
+      )}
+      message={message}
+    />
   )
 }
 
-function generateUuids(count: number, uppercase: boolean, withoutHyphens: boolean) {
-  return Array.from({ length: clampCount(String(count)) }, () =>
-    formatUuid(crypto.randomUUID(), uppercase, withoutHyphens),
-  )
+function generateUuids(count: number) {
+  return Array.from({ length: count }, () => crypto.randomUUID())
 }
 
 function formatUuids(values: string[], uppercase: boolean, withoutHyphens: boolean) {

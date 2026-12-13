@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { UuidGeneratorTool } from "./uuid-generator-tool"
 
 const pagePath = "/uuid-generator"
@@ -201,17 +204,39 @@ export const metadata: Metadata = {
 
 export default function UuidGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:py-12">
-        <UuidGeneratorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="UUID Generator"
+        category="Developer tool"
+        icon={<CodeIcon />}
+        description="Generate UUID v4 identifiers with browser Web Crypto randomness. Choose a quantity, optionally uppercase letters or remove hyphens, then copy or download newline-separated UUIDs for fixtures, database rows, request IDs, test data, and development workflows."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<UuidGeneratorTool />}
+        workspaceId="uuid-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="uuid-generator" />
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a UUID?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -379,41 +404,6 @@ export default function UuidGeneratorPage() {
         </div>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Password Generator", "/password-generator"],
-              ["Hash Generator", "/hash-generator"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["JSON Formatter", "/json-formatter"],
-              ["JWT Decoder", "/jwt-decoder"],
-              ["Timezone Converter", "/timezone-converter"],
-              ["QR Code Generator", "/qr-code-generator"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -459,7 +449,7 @@ export default function UuidGeneratorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool generates UUID v4 identifiers according to its
             implemented browser-based generation and formatting methods. UUID uniqueness is not an
@@ -468,7 +458,7 @@ export default function UuidGeneratorPage() {
             against the requirements of the application using them.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Gradient Generator |
-| Current gate | Gradient Generator migration complete. Review this batch before continuing with generators. |
+| Last completed batch | Phase 13 · UUID Generator |
+| Current gate | UUID Generator migration complete. Review this batch before continuing with generators. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, and Gradient Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Twelve tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-051](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, and UUID Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirteen tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Meta Tag Generator, Image Converter, and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-052](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -472,6 +472,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | CSS and input parity | Matched the baseline defaults, direct controls for all three modes, presets, stop ordering and count limits, randomize behavior, and exact copied CSS. |
 | Chromium accessibility, responsiveness, and offline | All nine focused Gradient Generator, QR Code Generator, and offline tests passed. Verified keyboard focus during stop reordering, named sliders, copy retry, and the canvas in forced colors. Reflow passed at 320px, 768px, and 1280px with extra-large text, and axe passed at 320px. The cached generator updated its CSS with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, UUID Generator
+
+[UUID Generator](TOOL_PATTERNS.md#uuid-generator-migration) uses the shared tool page, generator workspace, and read-only text editor. The first batch is generated in the browser, and formatting updates leave the existing IDs intact.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 12 main-landmark link destinations, and all 65 sitemap URLs. |
+| Generation and export parity | Matched initial quantity, explicit generation, v4 identifier format, quantity clamping, checkbox behavior, and exact clipboard and downloaded text. |
+| Chromium accessibility, responsiveness, and offline | All ten focused UUID Generator, Lorem Ipsum Generator, and offline tests passed. Verified an empty prerendered output, browser generation without page errors, read-only focus mode and focus return, and export failure recovery. Reflow passed at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached generator produced a fresh ID with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Gradient Generator migration](TOOL_PATTERNS.md#gradient-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with UUID Generator. Capture its generation settings, output formats, clipboard actions, and downloads before changing its layout.
+Review the [UUID Generator migration](TOOL_PATTERNS.md#uuid-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Password Generator. Capture its modes, generation settings, strength feedback, and copy behavior before changing its layout.
