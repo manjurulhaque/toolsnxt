@@ -6,12 +6,14 @@ type ToolNumberFieldProps = Omit<ComponentProps<typeof Input>, "id" | "type" | "
   label: string
   value: string
   onChange: (value: string) => void
+  prefix?: string
   suffix?: string
 }
 
 export function ToolNumberField({
   id,
   label,
+  prefix,
   suffix,
   value,
   onChange,
@@ -25,6 +27,7 @@ export function ToolNumberField({
       describedBy={describedBy}
       renderControl={(attributes) => (
         <div className="flex min-w-0 items-center gap-mds-2">
+          {prefix ? <span aria-hidden="true" className="shrink-0 text-mds-label">{prefix}</span> : null}
           <Input
             inputMode="decimal"
             step="any"

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, financial calculators
+
+- Migrated Loan Calculator to the shared tool page and calculator workspace. Preserved presets, payment and payoff calculations, and amortization rows.
+- Added spoken units to the number fields, a live monthly payment result, and keyboard scrolling for the amortization preview.
+
 ### Phase 13, generators
 
 - Migrated Cron Expression Builder to the shared tool page and workspace. Preserved presets, validation rules, expressions, and upcoming-run calculations.

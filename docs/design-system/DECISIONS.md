@@ -62,6 +62,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-056 | Use the shared generator workspace for Robots.txt Generator. | The tool retains its presets, path normalization, directive ordering, and export format. The read-only editor, clipboard action, and download action all use the same generated text. |
 | MDS-057 | Adopt the shared page template for the Meta Tag Generator pilot. | The shared workspace contains the existing metadata fields, separate previews, and a read-only markup editor. The route owns tag generation and preview values. |
 | MDS-058 | Calculate upcoming cron runs in the browser after hydration. | The shared workspace displays the existing expression and validation. The browser supplies the clock, locale, and time zone for the upcoming runs. |
+| MDS-059 | Place the loan amortization preview below the monthly payment in the shared calculator workspace. | The payment remains a live result. The first 12 payments and final payoff month stay available in a separate, keyboard-scrollable table. |
 
 ## Decisions pending their phase
 

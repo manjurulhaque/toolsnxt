@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Stack } from "@/components/layout/layout-primitives"
 import { ToolDetails, ToolResult, ToolWorkspace, type ToolDetail } from "@/components/tools/workspace"
 
-export function CalculatorWorkspace({ settings, title, result, additionalDetails, examples }: {
+export function CalculatorWorkspace({ settings, title, result, additionalDetails, examples, children }: {
   settings: ReactNode
   title: string
   result: {
@@ -10,14 +10,16 @@ export function CalculatorWorkspace({ settings, title, result, additionalDetails
     value: string
     summary: string
     details?: readonly ToolDetail[]
+    actions?: ReactNode
   }
   additionalDetails?: { title: string; details: readonly ToolDetail[] }
   examples?: ReactNode
+  children?: ReactNode
 }) {
   return (
     <ToolWorkspace settings={settings}>
       <Stack>
-        <ToolResult title={title}>
+        <ToolResult title={title} actions={result.actions}>
           <Stack>
             <div className="space-y-mds-2 rounded-mds-md bg-mds-secondary p-mds-4 text-mds-secondary-foreground">
               <p className="text-mds-label">{result.label}</p>
@@ -36,6 +38,7 @@ export function CalculatorWorkspace({ settings, title, result, additionalDetails
           </Stack>
         </ToolResult>
         {examples}
+        {children}
       </Stack>
     </ToolWorkspace>
   )

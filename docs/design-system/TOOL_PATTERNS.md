@@ -56,6 +56,19 @@ Age Calculator uses native date fields for Date of birth and Age on. It defaults
 
 The [production browser tests](../../tests/app/age-calculator.spec.ts) cover those scenarios, keyboard activation of Use Today, field error associations, and page reflow and axe at the largest app text setting. The route keeps its URL, metadata, structured data, and related link destinations.
 
+## Loan Calculator migration
+
+Loan Calculator recalculates locally as the amount, annual interest rate, term, or extra monthly principal changes. Each preset supplies a new amount, rate, and term and clears the extra payment. The shared calculator workspace displays the required monthly payment as a live result, followed by total interest, total paid, payoff time, and interest saved. The schedule preview keeps the original first 12 months and final payoff row in a labeled, keyboard-scrollable region.
+
+| Case | Baseline |
+| --- | --- |
+| Default loan | $250,000 at 6.5% for 30 years displays $1,580 monthly, $318,861 interest, and $568,861 total paid. |
+| Extra principal | $200 extra per month keeps the required payment at $1,580, saves $97,618 in interest, and reduces payoff to 22 years and 1 month. |
+| Zero interest | $12,000 over one year displays a $1,000 required payment. With $500 extra per month, payoff takes 8 months. |
+| Missing or invalid rate | A blank rate is treated as zero. A negative rate clears the current result and schedule. |
+
+The [production browser tests](../../tests/app/loan-calculator.spec.ts) check payment and payoff parity, keyboard scrolling, accessible unit descriptions, large-text reflow, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
