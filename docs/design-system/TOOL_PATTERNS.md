@@ -272,6 +272,18 @@ Robots.txt Generator uses the shared tool page, generator workspace, and read-on
 
 The [production browser tests](../../tests/app/robots-txt-generator.spec.ts) cover the baseline, export failure recovery, read-only focus mode, keyboard table scrolling, and offline generation.
 
+## Meta Tag Generator migration
+
+Meta Tag Generator builds on the earlier fields and clipboard pilot. The shared page template contains the workspace, related tools, instructions, and FAQ. The search and social previews update from the current fields, and generated markup is available in a read-only editor.
+
+| Case | Baseline |
+| --- | --- |
+| Settings and previews | The sample starts with Large image selected. Changing the title updates both previews. The social preview uses the entered image URL, and the sample loader restores all defaults. |
+| Generated markup | The fixture uses the Summary card and noindex, nofollow. All 14 output lines match the original order, escaping, and values. Clear retains the three default tags for robots, Open Graph type, and Twitter card. |
+| Clipboard | Copy tags uses the exact displayed markup. Clipboard denial reports a failure and keeps the markup available for retry. |
+
+The [production browser tests](../../tests/app/meta-tag-generator.spec.ts) cover the baseline, long preview values, read-only focus mode, keyboard table scrolling, and offline tag generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.
