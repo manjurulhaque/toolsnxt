@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated Cron Expression Builder to the shared tool page and workspace. Preserved presets, validation rules, expressions, and upcoming-run calculations.
+- Calculate the run preview after hydration using the browser clock and time zone. Associate custom-expression errors with the input and report failed clipboard writes.
 - Migrated Meta Tag Generator to the shared tool page and workspace panels. Preserved its fields, search and social previews, and escaped HTML output.
 - Added read-only focus mode for generated markup and keyboard scrolling to the reference table.
 - Migrated Robots.txt Generator to the shared tool page and generator workspace. Preserved its presets, directive formatting, and exact UTF-8 exports.

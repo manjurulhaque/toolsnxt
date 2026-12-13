@@ -284,6 +284,18 @@ Meta Tag Generator builds on the earlier fields and clipboard pilot. The shared 
 
 The [production browser tests](../../tests/app/meta-tag-generator.spec.ts) cover the baseline, long preview values, read-only focus mode, keyboard table scrolling, and offline tag generation.
 
+## Cron Expression Builder migration
+
+Cron Expression Builder uses the shared page template, schedule controls, and result panel. Its numeric fields clamp when generating expressions, and custom-expression errors are associated with the input. Upcoming runs use the browser's clock, locale, and time zone after hydration.
+
+| Case | Baseline |
+| --- | --- |
+| Presets and limits | Starts at `30 9 * * *`. Every Minute generates `* * * * *`. A minute above 59 clamps to 59, and a monthly day below one clamps to one. |
+| Custom expressions | A valid list, range, or step expression can be copied while the simple run preview remains unavailable. A field outside its range shows the existing error and prevents copying. |
+| Copy | Valid custom expressions are trimmed before copying. The shared clipboard action reports the result and supports retry. |
+
+The [production browser tests](../../tests/app/cron-expression-builder.spec.ts) cover both time zones, exact expressions, keyboard validation, clipboard retry, reflow, and offline previews.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

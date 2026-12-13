@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Meta Tag Generator |
-| Current gate | Meta Tag Generator migration complete. Review this batch before continuing with generators. |
+| Last completed batch | Phase 13 · Cron Expression Builder |
+| Current gate | Cron Expression Builder migration complete. Review this batch before starting financial calculators. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, and Meta Tag Generator. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Seventeen tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-057](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, and Cron Expression Builder. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Eighteen tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-058](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -538,6 +538,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Generation and clipboard parity | Matched the baseline preview fields, social image handling, robots and Twitter options, escaped markup, reset, sample, and exact copied tags. |
 | Chromium accessibility, responsiveness, and offline | All ten focused Meta Tag Generator, Robots.txt Generator, and offline tests passed. Verified copy denial and retry, read-only focus mode, keyboard table scrolling, and long title and URL wrapping. Reflow passed at 320px, 768px, and 1280px, and axe passed at 320px with extra-large text. The cached generator produced new markup offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Cron Expression Builder
+
+[Cron Expression Builder](TOOL_PATTERNS.md#cron-expression-builder-migration) uses the shared page and workspace panels. It retains schedule generation, validation, and preview logic. Upcoming runs initialize in the browser after hydration.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 12 main-landmark link destinations, and all 65 sitemap URLs. |
+| Schedule and clipboard parity | Matched the baseline presets, field clamping, custom validation, simple run previews, and exact copied expressions. |
+| Chromium accessibility, responsiveness, and offline | All ten focused Cron Expression Builder, Time Zone Converter, and offline tests passed. Verified hydration, input error associations, clipboard retry, diagram focus, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text. The cached builder previewed local runs in Asia/Kolkata with the network disabled. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Meta Tag Generator migration](TOOL_PATTERNS.md#meta-tag-generator-migration). Continue the generator sequence in the [migration plan](MIGRATION_PLAN.md) with Cron Expression Builder. Capture its presets, run previews, expression output, and copy behavior before changing its layout.
+Review the [Cron Expression Builder migration](TOOL_PATTERNS.md#cron-expression-builder-migration). Continue with financial calculators in the [migration plan](MIGRATION_PLAN.md), starting with Loan Calculator. Capture its defaults, payment and payoff results, and extra-payment scenarios before changing its layout.

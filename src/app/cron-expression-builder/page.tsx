@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CalendarIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { CronExpressionBuilderTool } from "./cron-expression-builder-tool"
 
 const pagePath = "/cron-expression-builder"
@@ -188,17 +191,52 @@ export const metadata: Metadata = {
 
 export default function CronExpressionBuilderPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <CronExpressionBuilderTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Cron Expression Builder"
+        category="Developer tool"
+        icon={<CalendarIcon />}
+        description="Create numeric five-field cron expressions for recurring jobs, automations, and scheduled scripts. Choose a common schedule, edit simple fields, or paste a supported custom expression, then review the generated expression, description, validation status, and simple next-run preview."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<CronExpressionBuilderTool />}
+        workspaceId="cron-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="cron-expression-builder" labels={{ "timezone-converter": "Time Zone Converter" }} />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Build a Cron Expression" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Select a preset: Every Minute, Hourly, Daily, Weekly, Monthly, or Custom.</li>
+              <li>Enter the displayed minute, hour, day-of-month, or weekday values where available.</li>
+              <li>Use Custom for supported five-field numeric expressions such as */15 9-17 * * 1-5.</li>
+              <li>Review the generated expression, validation badge, and description.</li>
+              <li>Check the next-run preview when the expression is simple enough to be previewed.</li>
+              <li>Copy the expression and test it in the scheduler that will execute the job.</li>
+            </ol>
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Cron Expression Builder?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -218,7 +256,7 @@ export default function CronExpressionBuilderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Format" title="Cron Expression Format" />
-          <pre className="mt-5 overflow-x-auto rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-sm leading-7">
+          <pre role="region" aria-label="Cron field diagram" tabIndex={0} className="mt-5 overflow-x-auto rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-sm leading-7">
 {`minute hour day-of-month month day-of-week
 *      *    *            *     *`}
           </pre>
@@ -293,18 +331,6 @@ export default function CronExpressionBuilderPage() {
               restricted day field matches, so always check the target scheduler&apos;s documentation.
             </p>
           </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Build a Cron Expression" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Select a preset: Every Minute, Hourly, Daily, Weekly, Monthly, or Custom.</li>
-            <li>Enter the displayed minute, hour, day-of-month, or weekday values where available.</li>
-            <li>Use Custom for supported five-field numeric expressions such as */15 9-17 * * 1-5.</li>
-            <li>Review the generated expression, validation badge, and description.</li>
-            <li>Check the next-run preview when the expression is simple enough to be previewed.</li>
-            <li>Copy the expression and test it in the scheduler that will execute the job.</li>
-          </ol>
         </ToolPanel>
 
         <ToolPanel>
@@ -393,40 +419,6 @@ export default function CronExpressionBuilderPage() {
         </div>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Time Zone Converter", "/timezone-converter"],
-              ["Countdown Timer", "/countdown-timer"],
-              ["Stopwatch", "/stopwatch"],
-              ["JSON Formatter", "/json-formatter"],
-              ["Regex Tester", "/regex-tester"],
-              ["URL Encoder / Decoder", "/url-encoder-decoder"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -477,7 +469,7 @@ export default function CronExpressionBuilderPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="technical">
+        <EducationalDisclaimerCard type="technical" headingLevel={2}>
           <p>
             This builder generates expressions according to the numeric
             five-field syntax supported by this page. Cron syntax varies between schedulers, and a
@@ -486,7 +478,7 @@ export default function CronExpressionBuilderPage() {
             tool builds schedule expressions; it does not execute cron jobs.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }
