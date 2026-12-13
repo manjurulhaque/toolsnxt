@@ -202,6 +202,20 @@ CSV to JSON Converter uses the shared code editor for live, one-way conversion o
 
 The [production browser tests](../../tests/app/csv-to-json.spec.ts) cover these fixtures, export retry, focus mode, keyboard table scrolling, large-text reflow, and offline conversion.
 
+## URL Encoder / Decoder migration
+
+URL Encoder / Decoder uses the shared code editor workspace. The selected mode transforms the source as it changes, and the read-only result supports focus mode. A named scroll region lists query pairs from the source, including repeated names and identical pairs.
+
+| Case | Transform baseline |
+| --- | --- |
+| Full URL and component encoding | Full URL encoding preserves URL separators. Component encoding encodes those separators when they occur in the input value. |
+| URL decoding | Decodes percent-encoded Unicode and spaces while retaining encoded reserved characters under the existing full-URL decoding behavior. |
+| Base64 | Encodes and decodes Unicode text and trims surrounding whitespace on decode. |
+| Query preview | Retains order and repeated names, decodes query values, and excludes the fragment. |
+| Invalid input and copy | The result clears on invalid input, with the error associated with the source. Copy reports failure and leaves the result available for retry. |
+
+The [production browser tests](../../tests/app/url-encoder-decoder.spec.ts) cover these fixtures, focus mode, keyboard scrolling, large-text reflow, and offline transformation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

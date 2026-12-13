@@ -495,6 +495,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "yaml-json-converter": ["json-formatter", "json-to-typescript", "csv-to-json", "text-diff-checker", "html-css-js-minifier", "base64-encoder-decoder"],
   "html-css-js-minifier": ["json-formatter", "html-to-markdown", "markdown-previewer", "base64-encoder-decoder", "url-encoder-decoder", "regex-tester", "svg-optimizer", "text-diff-checker"],
   "csv-to-json": ["json-formatter", "yaml-json-converter", "xml-sitemap-generator", "base64-encoder-decoder", "url-encoder-decoder", "regex-tester", "text-diff-checker"],
+  "url-encoder-decoder": ["base64-encoder-decoder", "meta-tag-generator", "json-formatter", "html-to-markdown", "jwt-decoder", "regex-tester"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],

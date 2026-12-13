@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated URL Encoder / Decoder to the shared tool page and code editors. Preserved all five transforms and the query preview.
+- Added read-only result focus mode, linked transform errors to the input, and made the query preview keyboard-scrollable.
 - Migrated CSV to JSON Converter to the shared tool page and code editors. Preserved comma parsing, output modes, header and trim controls, and exact JSON exports.
 - Linked conversion errors to the source and added editor focus mode, keyboard table scrolling, and export failure feedback.
 - Migrated HTML CSS JS Minifier to the shared tool page and code editors. Preserved all three engines, keyboard execution, statistics, and exact exports.

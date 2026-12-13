@@ -73,6 +73,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-067 | Retain output-to-input transfer when switching YAML and JSON directions. | The shared editors keep live conversion, associate parser errors with the source, and report the outcome of each export. |
 | MDS-068 | Tie each minification result to the source and language used to start it. | Editing, clearing, loading a sample, or switching languages invalidates the current result and any pending run. |
 | MDS-069 | Keep the existing CSV conversion modes and lossless Rows fallback in the shared editor. | The converter retains comma parsing, header and trim settings, and errors that direct users to Rows when object output would drop cells. |
+| MDS-070 | Keep the query preview tied to the source text in every transform mode. | The preview preserves the order and multiplicity of query parameters and uses a named scroll region. |
 
 ## Decisions pending their phase
 

@@ -109,6 +109,7 @@ export function TextProcessingWorkspace({
     message: string
     messageId?: string
     stats?: readonly TextStat[]
+    details?: ReactNode
     actions: ReactNode
   }
 }) {
@@ -128,6 +129,7 @@ export function TextProcessingWorkspace({
           {result.controls}
           <TextEditor {...result.field} />
           {result.stats?.length ? <TextStats stats={result.stats} /> : null}
+          {result.details}
           <p id={result.messageId} role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
             {result.message}
           </p>
