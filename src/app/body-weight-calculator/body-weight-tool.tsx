@@ -1,8 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { NumberField, SegmentedControl } from "@/components/form-controls"
-import { InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 import { formatNumber } from "@/lib/numbers"
 
 type UnitSystem = "metric" | "us"
@@ -86,114 +90,110 @@ export function BodyWeightTool() {
     : "Add height"
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Health tool" title="Body Weight Calculator">
-          Estimate adult ideal body weight from height using Devine, Robinson, Miller, and Hamwi
-          formulas, then compare the result with a BMI-based healthy weight range. This tool is
-          useful for quick education, fitness planning, and informed conversations with clinicians.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <SegmentedControl value={unitSystem} options={unitOptions} onChange={setUnitSystem} />
-        </div>
-
-        <div className="mt-5">
-          <SegmentedControl value={sex} options={sexOptions} onChange={setSex} />
-        </div>
-
-        {unitSystem === "metric" ? (
-          <div className="mt-6">
-            <NumberField
-              id="height-cm"
-              label="Height"
-              suffix="cm"
-              value={heightCm}
-              onChange={setHeightCm}
-            />
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <NumberField
-              id="height-ft"
-              label="Feet"
-              suffix="ft"
-              value={heightFeet}
-              onChange={setHeightFeet}
-            />
-            <NumberField
-              id="height-in"
-              label="Inches"
-              suffix="in"
-              value={heightInches}
-              onChange={setHeightInches}
-            />
-          </div>
-        )}
-
-        <InfoBox className="mt-6">
-          Ideal weight formulas are screening estimates for adults. They do not account for body
-          composition, pregnancy, athletic build, age, or medical history.
-        </InfoBox>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Result" title="Estimated Body Weight" badge="Adult estimate" />
-
-          <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-            <p className="text-sm text-[var(--ink-700)]">Formula average</p>
-            <p className="mt-3 text-5xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-6xl">
-              {displayedAverage}
-            </p>
-            <p className="mt-3 text-sm font-medium text-[var(--ink-700)]">
-              {averageKg == null
-                ? "Enter a valid height."
-                : "Average of Devine, Robinson, Miller, and Hamwi estimates."}
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <SummaryTile label="Healthy BMI Range" value={displayedRange} />
-            <SummaryTile
-              label="Height"
-              value={height ? formatHeight(height.totalInches, unitSystem) : "Not calculated"}
-            />
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Formulas" title="Comparison" badge={capitalize(sex)} />
-
-          <div className="mt-5 grid gap-3">
-            {results.length === 0 ? (
-              <div className="rounded-[1.2rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-6 text-center text-sm text-[var(--ink-700)]">
-                Formula results will appear after you enter a valid height.
-              </div>
-            ) : (
-              results.map((result) => (
-                <div
-                  key={result.label}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+    <CalculatorWorkspace
+      title="Estimated Body Weight"
+      settings={
+        <ToolSettings title="Calculator settings">
+          <Stack gap={2}>
+            <p id="body-weight-unit-system" className="text-mds-label">Unit system</p>
+            <ToolActions gap={2} role="group" aria-labelledby="body-weight-unit-system">
+              {unitOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={unitSystem === key}
+                  variant={unitSystem === key ? "primary" : "secondary"}
+                  onClick={() => setUnitSystem(key)}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-base font-semibold">{result.label}</p>
-                      <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">
-                        {result.description}
-                      </p>
-                    </div>
-                    <p className="text-2xl font-semibold tabular-nums">
-                      {formatWeight(result.weightKg, unitSystem)}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </ToolPanel>
-      </div>
-    </>
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <Stack gap={2}>
+            <p id="body-weight-formula-sex" className="text-mds-label">Formula sex</p>
+            <ToolActions gap={2} role="group" aria-labelledby="body-weight-formula-sex">
+              {sexOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={sex === key}
+                  variant={sex === key ? "primary" : "secondary"}
+                  onClick={() => setSex(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          {unitSystem === "metric" ? (
+            <>
+              <span id="body-weight-centimeters" className="sr-only">Centimeters</span>
+              <ToolNumberField
+                id="height-cm"
+                label="Height"
+                suffix="cm"
+                aria-describedby="body-weight-centimeters"
+                min={0}
+                value={heightCm}
+                onChange={setHeightCm}
+              />
+            </>
+          ) : (
+            <Grid gap={3} tabletColumns={2}>
+              <ToolNumberField
+                id="height-ft"
+                label="Feet"
+                min={0}
+                value={heightFeet}
+                onChange={setHeightFeet}
+              />
+              <ToolNumberField
+                id="height-in"
+                label="Inches"
+                min={0}
+                value={heightInches}
+                onChange={setHeightInches}
+              />
+            </Grid>
+          )}
+          <p className="text-mds-body-sm text-mds-muted-foreground">
+            Ideal weight formulas are screening estimates for adults. They do not account for body
+            composition, pregnancy, athletic build, age, or medical history.
+          </p>
+        </ToolSettings>
+      }
+      result={{
+        label: "Formula average",
+        value: displayedAverage,
+        summary: averageKg == null
+          ? "Enter a valid height."
+          : "Average of Devine, Robinson, Miller, and Hamwi estimates.",
+        actions: <Badge>Adult estimate</Badge>,
+        details: [
+          { label: "Healthy BMI Range", value: displayedRange },
+          { label: "Height", value: height ? formatHeight(height.totalInches, unitSystem) : "Not calculated" },
+        ],
+      }}
+    >
+      <ToolResult title="Comparison" actions={<Badge>{capitalize(sex)}</Badge>}>
+        {results.length === 0 ? (
+          <p className="rounded-mds-md border border-dashed border-mds-border p-mds-4 text-mds-body-sm text-mds-muted-foreground">
+            Formula results will appear after you enter a valid height.
+          </p>
+        ) : (
+          <dl className="space-y-mds-2">
+            {results.map((result) => (
+              <div key={result.label} className="flex flex-wrap items-baseline justify-between gap-x-mds-2 gap-y-mds-1 rounded-mds-md border border-mds-border p-mds-3">
+                <dt className="text-mds-label">{result.label}</dt>
+                <dd className="min-w-0 wrap-anywhere text-mds-h4 tabular-nums">
+                  {formatWeight(result.weightKg, unitSystem)}
+                </dd>
+                <dd className="w-full text-mds-body-sm text-mds-muted-foreground">{result.description}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </ToolResult>
+    </CalculatorWorkspace>
   )
 }
 

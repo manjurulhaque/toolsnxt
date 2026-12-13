@@ -4,6 +4,8 @@
 
 ### Phase 13, health calculators
 
+- Migrated Body Weight Calculator to the shared tool page and workspace. Preserved all four formulas, both unit systems, and invalid-height behavior.
+- Labeled the unit and formula sex controls, added a live average, and made the formula reference table keyboard-scrollable.
 - Migrated BMI Calculator to the shared tool page and workspace. Preserved metric and U.S. inputs, calculations, category boundaries, and range formatting.
 - Added accessible unit selection, a live BMI result, a text marker for the current category, and keyboard scrolling for the reference chart.
 

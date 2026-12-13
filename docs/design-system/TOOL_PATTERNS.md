@@ -82,6 +82,19 @@ BMI Calculator recalculates locally as height or weight changes. The unit button
 
 The [production browser tests](../../tests/app/bmi-calculator.spec.ts) cover these fixtures, unit switching, large-text reflow, keyboard scrolling, and offline recalculation.
 
+## Body Weight Calculator migration
+
+Body Weight Calculator recalculates locally as the height, unit system, or formula sex changes. The unit controls retain independent metric and U.S. height values. Both control groups expose the pressed button. The shared calculator workspace announces the formula average and keeps all four named estimates and descriptions in a comparison panel. The article's formula table has a named keyboard-scrollable region with row and column headers.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Metric default | The female setting at 170 cm displays an average of 62.2 kg and estimates of 61.4, 60.8, 62.5, and 64.2 kg. |
+| U.S. alternate | The male setting at 5 ft 7 in displays an average of 145 lb and estimates of 146, 141, 145, and 147 lb. |
+| Height below 5 ft | The male setting at 4 ft 11 in displays the same formula estimates as 5 ft because the existing calculation floors the height adjustment at zero. |
+| Invalid height | A blank or negative metric height clears the average and estimates. Switching units restores the height last entered in that system. |
+
+The [production browser tests](../../tests/app/body-weight-calculator.spec.ts) cover formula parity, keyboard selection and table scrolling, large-text reflow, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.
