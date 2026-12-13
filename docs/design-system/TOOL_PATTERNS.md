@@ -123,6 +123,19 @@ Blood Pressure Log uses shared settings and result panels for reading entry, the
 
 The [production browser tests](../../tests/app/blood-pressure-log.spec.ts) use synthetic readings and check these workflows, large-text reflow, keyboard table scrolling, and print media.
 
+## Pregnancy Due Date Calculator migration
+
+Pregnancy Due Date Calculator uses a native date field, shared number field, and calculator panels. It retains the browser's local date for the comparison, and entered dates remain in the tab until reset or reload. The live output contains the due date or validation message. Validation identifies the affected field, and the available due and comparison dates use semantic time elements.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Default cycle | May 1, 2026 with a blank cycle field displays February 5, 2027. On July 3 the calculator displays 9 completed weeks and 0 extra days. |
+| Cycle adjustment | A 31-day cycle moves the result three days later and displays 8 weeks and 4 days for the same inputs. A 25-day cycle moves the result three days earlier. |
+| Validation | A future start date or fractional cycle shows its existing validation message. The message is associated with the relevant field. |
+| Unavailable pregnancy age | The due date remains visible when the adjustment puts the estimated start after today or the estimated age exceeds the supported range. |
+
+The [production browser tests](../../tests/app/pregnancy-due-date-calculator.spec.ts) cover those fixtures, the browser's local date, reset, large-text reflow, keyboard scrolling, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

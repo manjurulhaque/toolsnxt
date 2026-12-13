@@ -9,6 +9,8 @@
 
 ### Phase 13, health calculators
 
+- Migrated Pregnancy Due Date Calculator to the shared tool page and workspace. Preserved local-date calculations, cycle adjustments, and reset behavior.
+- Linked validation messages to the relevant field, kept the due date in a live result, and made the examples table keyboard-scrollable.
 - Migrated Creatinine Clearance Calculator to the shared tool page and workspace. Preserved the calculation, unit conversions, validation, and example reset.
 - Exposed the selected units and formula sex, announced result and validation updates, and made the reference table keyboard-scrollable.
 - Migrated Body Weight Calculator to the shared tool page and workspace. Preserved all four formulas, both unit systems, and invalid-height behavior.

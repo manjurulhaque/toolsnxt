@@ -1,8 +1,11 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import { DateField, NumberField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
 import {
   calculatePregnancyDates, defaultCycleLength, maxCycleLength, minCycleLength,
   type PregnancyEstimate,
@@ -37,64 +40,94 @@ export function PregnancyDueDateTool() {
   const [cycleInput, setCycleInput] = useState("")
   const today = useSyncExternalStore(subscribeToToday, getToday, () => null)
   const result = lastPeriod && today ? calculatePregnancyDates(lastPeriod, cycleInput, today) : null
+  const estimate = result?.estimate
+  const invalidDate = result?.invalidField === "lastPeriod"
+  const invalidCycle = result?.invalidField === "cycleLength"
+  const feedbackId = "pregnancy-result-feedback"
+  const cycleHelpId = "pregnancy-cycle-help"
 
   return (
-    <>
-      <ToolPanel>
-        <PanelHeader eyebrow="Dates" title="Enter your cycle dates" />
-        <div className="mt-5 grid gap-5">
-          <DateField
+    <ToolWorkspace
+      settings={
+        <ToolSettings title="Enter your cycle dates">
+          <FormField
             id="pregnancy-last-period"
             label="First day of your last period"
-            value={lastPeriod}
-            onChange={setLastPeriod}
+            describedBy={invalidDate ? feedbackId : undefined}
+            renderControl={(attributes) => (
+              <Input
+                {...attributes}
+                aria-invalid={invalidDate || undefined}
+                type="date"
+                value={lastPeriod}
+                onChange={(event) => setLastPeriod(event.currentTarget.value)}
+              />
+            )}
           />
-          <div>
-            <NumberField
+          <Stack gap={2}>
+            <ToolNumberField
               id="pregnancy-cycle-length"
               label="Usual cycle length (optional)"
               value={cycleInput}
               onChange={setCycleInput}
-              min={String(minCycleLength)}
-              max={String(maxCycleLength)}
+              min={minCycleLength}
+              max={maxCycleLength}
+              step={1}
               suffix="days"
+              aria-invalid={invalidCycle || undefined}
+              aria-describedby={invalidCycle ? cycleHelpId + " " + feedbackId : cycleHelpId}
             />
-            <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+            <p id={cycleHelpId} className="text-mds-body-sm text-mds-muted-foreground">
               Count from the first day of one period to the first day of the next. Leave this blank to use
               a {defaultCycleLength}-day cycle. Adjustments use regular cycles of {minCycleLength}–{maxCycleLength} days.
             </p>
-          </div>
-        </div>
-
-        <div className="mt-5">
-          <ActionButton variant="secondary" disabled={!lastPeriod && !cycleInput} onClick={() => {
-            setLastPeriod("")
-            setCycleInput("")
-          }}>
-            Reset dates
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel className="min-w-0">
-        <PanelHeader eyebrow="Result" title="Estimated due date" />
-        {result?.estimate ? (
-          <EstimateDetails estimate={result.estimate} />
-        ) : (
-          <InfoBox className="mt-5">
-            <p role="status">{result?.error ?? "Enter the first day of your last period to see an estimate."}</p>
-          </InfoBox>
-        )}
-        <p className="mt-4 text-sm leading-6 text-[var(--ink-700)]">
-          Use the due date your clinician or midwife gives you for decisions about your care.
-        </p>
-      </ToolPanel>
-    </>
+          </Stack>
+          <ToolActions>
+            <Button variant="secondary" disabled={!lastPeriod && !cycleInput} onClick={() => {
+              setLastPeriod("")
+              setCycleInput("")
+            }}>
+              Reset dates
+            </Button>
+          </ToolActions>
+        </ToolSettings>
+      }
+    >
+      <ToolResult title="Estimated due date">
+        <Stack>
+          <output aria-atomic="true" className="block rounded-mds-md bg-mds-secondary p-mds-4 text-mds-secondary-foreground">
+            {estimate ? (
+              <>
+                <time dateTime={estimate.dueDate} className="block wrap-anywhere text-mds-h1">{formatDate(estimate.dueDate)}</time>
+                <span className="mt-mds-2 block text-mds-body-sm">Based on a {estimate.cycleLength}-day cycle.</span>
+              </>
+            ) : (
+              <span id={feedbackId} className="text-mds-body-sm">
+                {result?.error ?? "Enter the first day of your last period to see an estimate."}
+              </span>
+            )}
+          </output>
+          {estimate ? <EstimateDetails estimate={estimate} /> : null}
+          <p className="text-mds-body-sm text-mds-muted-foreground">
+            Use the due date your clinician or midwife gives you for decisions about your care.
+          </p>
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 
 function EstimateDetails({ estimate }: { estimate: PregnancyEstimate }) {
-  const { dueDate, asOfDate, cycleLength, gestationalAge, daysUntilDueDate } = estimate
+  const { asOfDate, gestationalAge, daysUntilDueDate } = estimate
+  if (!gestationalAge) {
+    return (
+      <p className="text-mds-body-sm text-mds-muted-foreground">
+        {daysUntilDueDate > 0
+          ? "The cycle adjustment places the estimated start of pregnancy dating after today. Pregnancy weeks and days are unavailable."
+          : "These dates put today's pregnancy age estimate beyond 42 weeks. Check the date you entered and discuss your dating with your maternity care team."}
+      </p>
+    )
+  }
   const countdown = daysUntilDueDate === 0
     ? "Estimated due date is today"
     : daysUntilDueDate > 0
@@ -102,31 +135,15 @@ function EstimateDetails({ estimate }: { estimate: PregnancyEstimate }) {
       : `${plural(-daysUntilDueDate, "day")} past the estimate`
 
   return (
-    <div className="mt-5">
-      <div className="rounded-2xl border border-[var(--accent-rust)]/20 bg-[var(--page-cream)] px-5 py-6">
-        <p role="status" aria-atomic="true" className="text-3xl font-semibold text-[var(--ink-900)] sm:text-4xl">
-          <time dateTime={dueDate}>{formatDate(dueDate)}</time>
-        </p>
-        <p className="mt-3 text-sm text-[var(--ink-700)]">Based on a {cycleLength}-day cycle.</p>
-      </div>
-      {gestationalAge ? (
-        <>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <SummaryTile label="Completed weeks" value={gestationalAge.weeks} />
-            <SummaryTile label="Extra days" value={gestationalAge.days} />
-          </div>
-          <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">
-            Estimated pregnancy age as of <time dateTime={asOfDate}>{formatDate(asOfDate)}</time>.
-            {" "}{countdown}.
-          </p>
-        </>
-      ) : (
-        <p className="mt-4 text-sm leading-6 text-[var(--ink-700)]">
-          {daysUntilDueDate > 0
-            ? "The cycle adjustment places the estimated start of pregnancy dating after today. Pregnancy weeks and days are unavailable."
-            : "These dates put today's pregnancy age estimate beyond 42 weeks. Check the date you entered and discuss your dating with your maternity care team."}
-        </p>
-      )}
-    </div>
+    <>
+      <ToolDetails details={[
+        { label: "Completed weeks", value: String(gestationalAge.weeks) },
+        { label: "Extra days", value: String(gestationalAge.days) },
+      ]} />
+      <p className="text-mds-body-sm text-mds-muted-foreground">
+        Estimated pregnancy age as of <time dateTime={asOfDate}>{formatDate(asOfDate)}</time>.
+        {" "}{countdown}.
+      </p>
+    </>
   )
 }

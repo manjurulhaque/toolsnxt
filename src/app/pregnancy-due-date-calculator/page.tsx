@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { EducationalDisclaimerCard, PanelHeader, ToolIntro, ToolPage, ToolPanel } from "@/components/tool-page"
+import { CalendarIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { maxCycleLength, minCycleLength } from "./pregnancy-dates"
 import { PregnancyDueDateTool } from "./pregnancy-due-date-tool"
 
@@ -92,26 +94,45 @@ export const metadata: Metadata = {
 
 export default function PregnancyDueDateCalculatorPage() {
   return (
-    <ToolPage columns="wide-output">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <ToolPanel className="lg:col-span-2">
-        <ToolIntro eyebrow="Health tool" title={toolName}>
-          Enter the first day of your last period to estimate your due date and how many weeks and days
-          pregnant you are. If your cycle is regular, you can adjust the estimate for your usual cycle length.
-        </ToolIntro>
-      </ToolPanel>
-      <PregnancyDueDateTool />
-
-      <section aria-label="Pregnancy due date guide" className="space-y-6 lg:col-span-2">
-        <ToolPanel>
-          <PanelHeader eyebrow="Use" title="How to Calculate Your Due Date From Your Last Period" />
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter the first day of your last period.</li>
-            <li>Enter your usual cycle length if your periods are regular. A blank field uses 28 days.</li>
-            <li>Read the estimated due date and pregnancy age for today.</li>
-          </ol>
-        </ToolPanel>
-
+      <ToolPageTemplate
+        title={toolName}
+        category="Health tool"
+        description="Enter the first day of your last period to estimate your due date and how many weeks and days pregnant you are. If your cycle is regular, you can adjust the estimate for your usual cycle length."
+        icon={<CalendarIcon />}
+        workspace={<PregnancyDueDateTool />}
+        workspaceId="pregnancy-due-date-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Health and Date Tools" />
+            <RelatedTools toolId="pregnancy-due-date-calculator" labels={{ "sleep-time-calculator": "Sleep Calculator" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Use" title="How to Calculate Your Due Date From Your Last Period" />
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Enter the first day of your last period.</li>
+              <li>Enter your usual cycle length if your periods are regular. A blank field uses 28 days.</li>
+              <li>Read the estimated due date and pregnancy age for today.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
+            <div className="mt-4 grid gap-3">
+              {faqs.map(({ question, answer }) => (
+                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Your Estimated Due Date Means" />
           <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -145,22 +166,22 @@ export default function PregnancyDueDateCalculatorPage() {
             These examples all use May 1, 2026, as the first day of the last period. Pregnancy age
             is shown as of July 3, 2026.
           </p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm leading-6">
+          <div role="region" aria-label="Due date examples table" tabIndex={0} className="mt-mds-3 overflow-x-auto rounded-mds-md border border-mds-border">
+            <table className="w-full min-w-96 text-left text-mds-body-sm">
               <caption className="sr-only">Comparison of due dates and pregnancy ages for 25-, 28-, and 31-day cycles</caption>
-              <thead className="border-b border-[var(--ink-900)]/15">
+              <thead className="border-b border-mds-border bg-mds-secondary text-mds-secondary-foreground">
                 <tr>
-                  <th scope="col" className="px-2 py-2">Cycle length</th>
-                  <th scope="col" className="px-2 py-2">Estimated due date</th>
-                  <th scope="col" className="px-2 py-2">Pregnancy age</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Cycle length</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Estimated due date</th>
+                  <th scope="col" className="px-mds-3 py-mds-2">Pregnancy age</th>
                 </tr>
               </thead>
               <tbody>
                 {examples.map(({ cycle, dueDate, age }) => (
-                  <tr key={cycle} className="border-b border-[var(--ink-900)]/8 last:border-0">
-                    <th scope="row" className="px-2 py-2 font-medium">{cycle} days</th>
-                    <td className="px-2 py-2">{dueDate}</td>
-                    <td className="px-2 py-2">{age}</td>
+                  <tr key={cycle} className="border-b border-mds-border last:border-0">
+                    <th scope="row" className="px-mds-3 py-mds-2 font-medium">{cycle} days</th>
+                    <td className="px-mds-3 py-mds-2">{dueDate}</td>
+                    <td className="px-mds-3 py-mds-2">{age}</td>
                   </tr>
                 ))}
               </tbody>
@@ -202,27 +223,6 @@ export default function PregnancyDueDateCalculatorPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
-          <div className="mt-4 grid gap-3">
-            {faqs.map(({ question, answer }) => (
-              <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Health and Date Tools" />
-          <nav aria-label="Related tools" className="mt-4 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            <Link href="/blood-pressure-log" className="hover:underline">Blood Pressure Log</Link>
-            <Link href="/age-calculator" className="hover:underline">Age Calculator</Link>
-            <Link href="/sleep-time-calculator" className="hover:underline">Sleep Calculator</Link>
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Pregnancy Dating Terms" />
           <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
             {glossary.map(([term, definition]) => (
@@ -240,10 +240,10 @@ export default function PregnancyDueDateCalculatorPage() {
           </ul>
         </ToolPanel>
 
-        <EducationalDisclaimerCard type="medical">
+        <EducationalDisclaimerCard type="medical" headingLevel={2}>
           <p>Use this estimate for general planning. Your clinician or midwife can confirm the due date to use for prenatal care.</p>
         </EducationalDisclaimerCard>
-      </section>
-    </ToolPage>
+      </ToolPageTemplate>
+    </>
   )
 }
