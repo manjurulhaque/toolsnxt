@@ -1,10 +1,17 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { InfoBox, PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { Grid, Inline, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Textarea } from "@/components/ui/field"
+import { Slider } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
 
-type GradientType = "linear" | "radial" | "conic"
+const gradientTypes = ["linear", "radial", "conic"] as const
+type GradientType = (typeof gradientTypes)[number]
 
 type ColorStop = {
   id: string
@@ -95,185 +102,178 @@ export function GradientGeneratorTool() {
     setMessage("Gradient randomized.")
   }
 
-  async function copyCss() {
-    try {
-      await copyToClipboard(cssBlock)
-      setMessage("CSS copied.")
-    } catch {
-      setMessage("Copy failed. Select the CSS and copy it manually.")
-    }
-  }
+  const direction = clampNumber(angle, 0, 360, 135)
+  const typeLabel = capitalize(gradientType)
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Design tool" title="Gradient Generator">
-          Build CSS gradients with editable HEX color stops, a direction control, palette shortcuts,
-          a live preview, and ready-to-copy background CSS. Choose linear, radial, or conic output
-          for web interfaces, banners, decorative backgrounds, and design experiments.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-3 gap-2" aria-label="Gradient type">
-          {(["linear", "radial", "conic"] as GradientType[]).map((type) => (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={gradientType === type}
-              onClick={() => {
-                setGradientType(type)
-                setMessage(`${capitalize(type)} gradient selected.`)
-              }}
-              className={`rounded-full px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                gradientType === type
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
-              }`}
-            >
-              {capitalize(type)}
-            </button>
-          ))}
-        </div>
-
-        <label htmlFor="angle" className="mt-6 block text-sm font-medium">
-          {gradientType === "linear" ? "Angle" : "Rotation"}: {clampNumber(angle, 0, 360, 135)}deg
-        </label>
-        <input
-          id="angle"
-          type="range"
-          min="0"
-          max="360"
-          value={clampNumber(angle, 0, 360, 135)}
-          onChange={(event) => {
-            setAngle(event.target.value)
-            setMessage("Direction updated.")
-          }}
-          className="mt-3 w-full accent-[var(--accent-rust)]"
-        />
-
-        <div className="mt-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold">Color stops</h2>
-            <button
-              type="button"
-              onClick={addStop}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Add Stop
-            </button>
-          </div>
-
-          <div className="mt-3 space-y-3">
-            {stops.map((stop, index) => (
-              <div
-                key={stop.id}
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Gradient settings">
+          <ToolActions role="group" aria-label="Gradient type" gap={2}>
+            {gradientTypes.map((type) => (
+              <Button
+                key={type}
+                variant={gradientType === type ? "primary" : "secondary"}
+                aria-pressed={gradientType === type}
+                onClick={() => {
+                  setGradientType(type)
+                  setMessage(`${capitalize(type)} gradient selected.`)
+                }}
               >
-                <div className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-                  <label className="flex items-center gap-3 text-sm font-medium">
-                    <input
-                      type="color"
-                      value={stop.color}
-                      aria-label={`Color stop ${index + 1} color`}
-                      onChange={(event) => updateStop(stop.id, { color: event.target.value })}
-                      className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0"
-                    />
-                    <span className="font-mono">{stop.color}</span>
-                  </label>
-                  <label className="text-sm font-medium">
-                    Position: {stop.position}%
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={stop.position}
-                      onChange={(event) =>
-                        updateStop(stop.id, { position: Number(event.target.value) })
-                      }
-                      className="mt-2 w-full accent-[var(--accent-rust)]"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => removeStop(stop.id)}
-                    disabled={stops.length <= 2}
-                    className="rounded-full border border-[var(--ink-900)]/10 bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    Remove {index + 1}
-                  </button>
-                </div>
-              </div>
+                {capitalize(type)}
+              </Button>
             ))}
-          </div>
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Gradient palettes">
-          {palettes.map((palette) => (
-            <button
-              key={palette.label}
-              type="button"
-              onClick={() => loadPalette(palette.stops)}
-              className="overflow-hidden rounded-[1.1rem] border border-[var(--ink-900)]/10 bg-white text-left text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              <span
-                className="block h-10"
-                style={{ background: createGradientCss("linear", "90", paletteToStops(palette.stops)) }}
+          </ToolActions>
+          <FormField
+            id="angle"
+            label={<>{gradientType === "linear" ? "Angle" : "Rotation"} <span aria-hidden="true">{direction}?</span></>}
+            renderControl={(attributes) => (
+              <Slider
+                {...attributes}
+                min={0}
+                max={360}
+                value={direction}
+                aria-valuetext={`${direction} degrees`}
+                onChange={(event) => {
+                  setAngle(event.currentTarget.value)
+                  setMessage("Direction updated.")
+                }}
               />
-              <span className="block px-3 py-2">{palette.label}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={randomize}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-          >
-            Randomize
-          </button>
-          <button
-            type="button"
-            onClick={copyCss}
-            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-          >
-            Copy CSS
-          </button>
-        </div>
-
-        <div className="mt-6" role="status" aria-live="polite">
-          <InfoBox>{message}</InfoBox>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Preview" title="Gradient Canvas" badge={capitalize(gradientType)} />
-
+            )}
+          />
+          <Stack gap={3}>
+            <Inline className="items-center justify-between">
+              <h3 className="text-mds-h4">Color stops</h3>
+              <Button variant="secondary" onClick={addStop}>Add Stop</Button>
+            </Inline>
+            {stops.map((stop, index) => (
+              <GradientStopEditor
+                key={stop.id}
+                stop={stop}
+                number={index + 1}
+                onChange={(changes) => updateStop(stop.id, changes)}
+                onRemove={() => removeStop(stop.id)}
+                canRemove={stops.length > 2}
+              />
+            ))}
+          </Stack>
+          <Stack gap={2}>
+            <h3 id="gradient-palettes-title" className="text-mds-h4">Gradient palettes</h3>
+            <Grid columns={2} gap={2} role="group" aria-labelledby="gradient-palettes-title">
+              {palettes.map((palette) => (
+                <Button
+                  key={palette.label}
+                  variant="secondary"
+                  className="overflow-hidden p-0! [&>span]:w-full"
+                  onClick={() => loadPalette(palette.stops)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block h-10 border-b border-mds-input forced-colors:forced-color-adjust-none"
+                    style={{ background: createGradientCss("linear", "90", paletteToStops(palette.stops)) }}
+                  />
+                  <span className="block px-mds-2 py-mds-1">{palette.label}</span>
+                </Button>
+              ))}
+            </Grid>
+          </Stack>
+          <ToolActions>
+            <Button variant="secondary" onClick={randomize}>Randomize</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Gradient Canvas",
+        badge: typeLabel,
+        framed: false,
+        content: (
           <div
-            className="mt-6 min-h-[360px] rounded-[1.5rem] border border-[var(--ink-900)]/10"
+            className="min-h-64 w-full rounded-mds-md border border-mds-border forced-colors:forced-color-adjust-none sm:min-h-[360px]"
             role="img"
-            aria-label={`${capitalize(gradientType)} gradient preview`}
+            aria-label={`${typeLabel} gradient preview`}
             style={{ background: cssValue }}
           />
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Code" title="CSS Output" badge={`${stops.length} stops`} />
-
-          <label htmlFor="gradient-css-output" className="sr-only">
-            Generated CSS background declaration
-          </label>
-          <textarea
+        ),
+      }}
+      actions={(
+        <ToolActions>
+          <CopyButton
+            label="Copy CSS"
+            variant="primary"
+            value={cssBlock}
+            announce={false}
+            onResult={(copied) => setMessage(copied ? "CSS copied." : "Copy failed. Select the CSS and copy it manually.")}
+          />
+        </ToolActions>
+      )}
+      message={message}
+      details={(
+        <ToolResult title="CSS Output" actions={<Badge>{stops.length} stops</Badge>}>
+          <Textarea
             id="gradient-css-output"
+            aria-label="Generated CSS background declaration"
             value={cssBlock}
             readOnly
             rows={8}
             spellCheck={false}
-            className="mt-6 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm leading-7 outline-none"
+            className="font-mds-mono"
           />
-        </ToolPanel>
-      </div>
-    </>
+        </ToolResult>
+      )}
+    />
+  )
+}
+
+function GradientStopEditor({ stop, number, onChange, onRemove, canRemove }: {
+  stop: ColorStop
+  number: number
+  onChange: (changes: Partial<ColorStop>) => void
+  onRemove: () => void
+  canRemove: boolean
+}) {
+  return (
+    <fieldset className="min-w-0 rounded-mds-md border border-mds-border p-mds-3">
+      <legend className="px-mds-1 text-mds-label">Stop {number}</legend>
+      <Stack gap={2}>
+        <div className="grid min-w-0 gap-mds-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+          <FormField
+            id={`${stop.id}-color`}
+            label="Color"
+            renderControl={(attributes) => (
+              <Inline gap={2} className="items-center">
+                <Input
+                  {...attributes}
+                  type="color"
+                  aria-label={`Color stop ${number} color`}
+                  value={stop.color}
+                  onChange={(event) => onChange({ color: event.currentTarget.value })}
+                  className="w-12! shrink-0 cursor-pointer px-mds-1! py-mds-1!"
+                />
+                <span aria-hidden="true" className="font-mds-mono text-mds-caption">{stop.color}</span>
+              </Inline>
+            )}
+          />
+          <FormField
+            id={`${stop.id}-position`}
+            label={<>Position <span aria-hidden="true">{stop.position}%</span></>}
+            renderControl={(attributes) => (
+              <Slider
+                {...attributes}
+                min={0}
+                max={100}
+                value={stop.position}
+                aria-label={`Color stop ${number} position`}
+                aria-valuetext={`${stop.position}%`}
+                onChange={(event) => onChange({ position: Number(event.currentTarget.value) })}
+              />
+            )}
+          />
+        </div>
+        <ToolActions>
+          <Button variant="secondary" onClick={onRemove} disabled={!canRemove}>Remove {number}</Button>
+        </ToolActions>
+      </Stack>
+    </fieldset>
   )
 }
 

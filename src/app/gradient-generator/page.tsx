@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PaletteIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { GradientGeneratorTool } from "./gradient-generator-tool"
 
 const pagePath = "/gradient-generator"
@@ -166,17 +169,51 @@ export const metadata: Metadata = {
 
 export default function GradientGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <GradientGeneratorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Gradient Generator"
+        category="Design tool"
+        icon={<PaletteIcon />}
+        description="Build CSS gradients with editable HEX color stops, a direction control, palette shortcuts, a live preview, and ready-to-copy background CSS. Choose linear, radial, or conic output for web interfaces, banners, decorative backgrounds, and design experiments."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<GradientGeneratorTool />}
+        workspaceId="gradient-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="gradient-generator" />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the Gradient Generator" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Select Linear, Radial, or Conic.</li>
+              <li>Adjust the angle or rotation value.</li>
+              <li>Edit each HEX color and its percentage position, or load a palette.</li>
+              <li>Add or remove color stops within the available two-to-six range.</li>
+              <li>Review the canvas preview and use Copy CSS when the result is ready.</li>
+            </ol>
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a CSS Gradient Generator?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -249,17 +286,6 @@ export default function GradientGeneratorPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the Gradient Generator" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Select Linear, Radial, or Conic.</li>
-            <li>Adjust the angle or rotation value.</li>
-            <li>Edit each HEX color and its percentage position, or load a palette.</li>
-            <li>Add or remove color stops within the available two-to-six range.</li>
-            <li>Review the canvas preview and use Copy CSS when the result is ready.</li>
-          </ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Examples" title="Common CSS Gradient Examples" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -326,37 +352,6 @@ export default function GradientGeneratorPage() {
         </div>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Color Converter", "/color-converter"],
-              ["Color Contrast Checker", "/color-contrast-checker"],
-              ["Image Converter", "/image-converter"],
-              ["Image Resizer", "/image-resizer"],
-              ["SVG Optimizer / Viewer", "/svg-optimizer"],
-              ["QR Code Generator", "/qr-code-generator"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40">
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -389,7 +384,7 @@ export default function GradientGeneratorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool generates CSS gradients using its implemented HEX color,
             stop-position, and direction controls. Results are intended for design, learning, and web
@@ -397,7 +392,7 @@ export default function GradientGeneratorPage() {
             browser support, and visual requirements before production use.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

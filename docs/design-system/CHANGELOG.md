@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated Gradient Generator to the shared tool page and generator workspace. Preserved all three modes, palette shortcuts, randomization, and copied CSS.
+- Added distinct labels and values for each color stop and feedback when copying fails.
 - Migrated Barcode Generator to the shared tool page and generator workspace. Preserved Code 128 encoding, color and sizing controls, and exact SVG exports.
 - Scaled the preview to fit narrow screens, linked invalid values to the input, and added copy and download failure recovery.
 - Migrated Lorem Ipsum Generator to the shared tool page and generator workspace. Preserved its presets, vocabulary, quantity rules, and text exports.

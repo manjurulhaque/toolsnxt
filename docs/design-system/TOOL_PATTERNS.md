@@ -200,6 +200,18 @@ Barcode Generator uses the shared page template, generator workspace, and read-o
 
 The [production browser tests](../../tests/app/barcode-generator.spec.ts) cover the baseline, input errors, narrow preview scaling, copy and download failure recovery, and generation offline.
 
+## Gradient Generator migration
+
+Gradient Generator uses the shared tool page, canvas, controls, and read-only CSS output. The browser renders the generated gradient locally. Copy CSS writes the full background declaration and reports the clipboard outcome.
+
+| Case | Baseline |
+| --- | --- |
+| Modes and direction | Starts at a 135-degree linear gradient with stops at 0%, 52%, and 100%. Radial output stays centered. Conic output uses the selected rotation. Changing mode keeps the stops. |
+| Palettes and stop editing | Ember sets three colors at 0%, 50%, and 100%. Add Stop inserts white at 25%, halfway through the first widest gap. Editing position updates CSS in sorted order. The tool allows two through six stops. |
+| Randomize and copy | Randomize changes stop colors and direction while keeping positions. The browser test fixes randomness and checks the exact copied declaration. |
+
+The [production browser tests](../../tests/app/gradient-generator.spec.ts) cover the baseline, keyboard stop editing, responsive layout, clipboard denial and retry, and offline generation.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.
