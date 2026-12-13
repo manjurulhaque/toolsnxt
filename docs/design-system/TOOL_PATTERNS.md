@@ -236,6 +236,18 @@ Password Generator uses the shared tool page and generator workspace. Its read-o
 
 The [production browser tests](../../tests/app/password-generator.spec.ts) cover these baselines, clipboard denial and retry, long-value reflow, the strength description, and offline generation.
 
+## Hash Generator migration
+
+Hash Generator uses the shared tool page, editor, file picker, and workspace panels. Generate computes all five digests for the current text. The algorithm buttons control visibility, and selecting a digest copies it. Selecting a file loads and hashes its decoded text.
+
+| Case | Baseline |
+| --- | --- |
+| Defaults and visibility | The sample starts with SHA-256 and SHA-512 visible. MD5 for the sample is available when its algorithm is selected. Generating computes all five digests even when some are hidden. |
+| Text and files | UTF-8 text retains whitespace for hashing. The file fixture removes the leading UTF-8 BOM, preserves CRLF for hashing, and uses the replacement character for the invalid byte. |
+| Clear, sample, and copy | Clear empties the source and results. Load Sample restores and hashes the sample. Copy writes exact lowercase hexadecimal for the selected result. |
+
+The [production browser tests](../../tests/app/hash-generator.spec.ts) compare all five algorithms against independent expected digests and exercise clipboard retry, clearing during hashing, digest failure recovery, keyboard access, and offline hashing.
+
 ## Code-editor pilot
 
 JSON Formatter opens a sample in two-space mode with sorting off. Edits update validation, results, and counts immediately. Clear and Load Sample preserve the current output settings. Reload restores the defaults.

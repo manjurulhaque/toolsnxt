@@ -4,6 +4,8 @@
 
 ### Phase 13, generators
 
+- Migrated Hash Generator to the shared tool page, editor, file picker, and result panels. Preserved digest algorithms, text-file decoding, and per-algorithm copy actions.
+- Added keyboard scrolling to the comparison table and feedback for failed hashing or clipboard writes. Clearing or editing the source discards pending results.
 - Migrated Password Generator to the shared tool page and generator workspace. Preserved password and passphrase generation, presets, strength estimates, and in-memory session history.
 - Made generated values selectable in a read-only field. Live feedback reports generation and clipboard outcomes without reading the generated value automatically.
 - Migrated UUID Generator to the shared tool page and generator workspace. The first batch now generates in the browser, and formatting keeps the existing IDs.
