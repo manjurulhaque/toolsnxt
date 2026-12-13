@@ -1,8 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { NumberField } from "@/components/form-controls"
-import { InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Grid, Inline } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 import { formatNumber } from "@/lib/numbers"
 
 type UnitSystem = "metric" | "us"
@@ -10,7 +14,6 @@ type UnitSystem = "metric" | "us"
 type BmiCategory = {
   label: string
   range: string
-  tone: string
   description: string
 }
 
@@ -18,25 +21,21 @@ const bmiCategories: BmiCategory[] = [
   {
     label: "Underweight",
     range: "Below 18.5",
-    tone: "bg-sky-500",
     description: "Below the adult healthy weight range.",
   },
   {
     label: "Healthy Weight",
     range: "18.5 to less than 25",
-    tone: "bg-emerald-500",
     description: "Within the adult healthy weight range.",
   },
   {
     label: "Overweight",
     range: "25 to less than 30",
-    tone: "bg-[var(--accent-gold)]",
     description: "Above the adult healthy weight range.",
   },
   {
     label: "Obesity",
     range: "30 or greater",
-    tone: "bg-[var(--accent-rust)]",
     description: "In the adult obesity BMI range.",
   },
 ]
@@ -79,123 +78,117 @@ export function BmiTool() {
   }, [heightCm, heightFeet, heightInches, unitSystem])
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Health tool" title="BMI Calculator">
-          Calculate adult body mass index from height and weight using metric or U.S. units. BMI is
-          a quick screening measure that helps classify weight status, compare results with standard
-          adult BMI categories, and discuss weight trends with a qualified healthcare professional.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-1">
-          {(["metric", "us"] as UnitSystem[]).map((system) => (
-            <button
-              key={system}
-              type="button"
-              onClick={() => setUnitSystem(system)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                unitSystem === system
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "text-[var(--ink-700)] hover:bg-white"
-              }`}
+    <CalculatorWorkspace
+      title="Your BMI"
+      settings={
+        <ToolSettings title="Height and weight">
+          <ToolActions gap={2} role="group" aria-label="Unit system">
+            <Button
+              aria-pressed={unitSystem === "metric"}
+              variant={unitSystem === "metric" ? "primary" : "secondary"}
+              onClick={() => setUnitSystem("metric")}
             >
-              {system === "metric" ? "Metric" : "U.S."}
-            </button>
-          ))}
-        </div>
-
-        {unitSystem === "metric" ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <NumberField
-              id="height-cm"
-              label="Height"
-              suffix="cm"
-              value={heightCm}
-              onChange={setHeightCm}
-            />
-            <NumberField
-              id="weight-kg"
-              label="Weight"
-              suffix="kg"
-              value={weightKg}
-              onChange={setWeightKg}
-            />
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <NumberField
-              id="height-ft"
-              label="Feet"
-              suffix="ft"
-              value={heightFeet}
-              onChange={setHeightFeet}
-            />
-            <NumberField
-              id="height-in"
-              label="Inches"
-              suffix="in"
-              value={heightInches}
-              onChange={setHeightInches}
-            />
-            <NumberField
-              id="weight-lb"
-              label="Weight"
-              suffix="lb"
-              value={weightPounds}
-              onChange={setWeightPounds}
-            />
-          </div>
-        )}
-
-        <InfoBox className="mt-6">
-          Adult categories follow CDC BMI ranges. For children and teens, BMI is interpreted by
-          age and sex percentiles.
-        </InfoBox>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Result" title="Your BMI" badge="Adult screening" />
-
-        <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">BMI score</p>
-          <p className="mt-3 text-6xl font-semibold tabular-nums text-[var(--ink-900)]">
-            {bmi == null ? "--" : formatNumber(bmi, 1)}
+              Metric
+            </Button>
+            <Button
+              aria-pressed={unitSystem === "us"}
+              variant={unitSystem === "us" ? "primary" : "secondary"}
+              onClick={() => setUnitSystem("us")}
+            >
+              U.S.
+            </Button>
+          </ToolActions>
+          {unitSystem === "metric" ? (
+            <Grid gap={3} tabletColumns={2}>
+              <span id="bmi-centimeters" className="sr-only">Centimeters</span>
+              <span id="bmi-kilograms" className="sr-only">Kilograms</span>
+              <ToolNumberField
+                id="height-cm"
+                label="Height"
+                suffix="cm"
+                aria-describedby="bmi-centimeters"
+                min={0}
+                value={heightCm}
+                onChange={setHeightCm}
+              />
+              <ToolNumberField
+                id="weight-kg"
+                label="Weight"
+                suffix="kg"
+                aria-describedby="bmi-kilograms"
+                min={0}
+                value={weightKg}
+                onChange={setWeightKg}
+              />
+            </Grid>
+          ) : (
+            <Grid gap={3} tabletColumns={2}>
+              <ToolNumberField
+                id="height-ft"
+                label="Feet"
+                min={0}
+                value={heightFeet}
+                onChange={setHeightFeet}
+              />
+              <ToolNumberField
+                id="height-in"
+                label="Inches"
+                min={0}
+                value={heightInches}
+                onChange={setHeightInches}
+              />
+              <span id="bmi-pounds" className="sr-only">Pounds</span>
+              <ToolNumberField
+                id="weight-lb"
+                label="Weight"
+                suffix="lb"
+                aria-describedby="bmi-pounds"
+                min={0}
+                value={weightPounds}
+                onChange={setWeightPounds}
+              />
+            </Grid>
+          )}
+          <p className="text-mds-body-sm text-mds-muted-foreground">
+            Adult categories follow CDC BMI ranges. For children and teens, BMI is interpreted by
+            age and sex percentiles.
           </p>
-          <p className="mt-3 text-sm font-medium text-[var(--ink-700)]">
-            {activeCategory?.description ?? "Enter a valid height and weight."}
-          </p>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <SummaryTile label="Category" value={activeCategory?.label ?? "Not calculated"} />
-          <SummaryTile label="Healthy Range" value={healthyRange ?? "Add height"} />
-        </div>
-
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            Adult BMI Categories
-          </h2>
-          <div className="mt-3 grid grid-cols-1 gap-2">
-            {bmiCategories.map((category) => (
-              <div
+        </ToolSettings>
+      }
+      result={{
+        label: "BMI score",
+        value: bmi == null ? "--" : formatNumber(bmi, 1),
+        summary: activeCategory?.description ?? "Enter a valid height and weight.",
+        actions: <Badge>Adult screening</Badge>,
+        details: [
+          { label: "Category", value: activeCategory?.label ?? "Not calculated" },
+          { label: "Healthy Range", value: healthyRange ?? "Add height" },
+        ],
+      }}
+    >
+      <ToolResult title="Adult BMI Categories">
+        <ul className="space-y-mds-2">
+          {bmiCategories.map((category) => {
+            const isCurrent = activeCategory === category
+            return (
+              <li
                 key={category.label}
-                className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[1.1rem] border px-4 py-3 text-sm ${
-                  activeCategory?.label === category.label
-                    ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
-                    : "border-[var(--ink-900)]/8 bg-white"
-                }`}
+                aria-current={isCurrent || undefined}
+                className={isCurrent
+                  ? "rounded-mds-md border border-mds-primary bg-mds-secondary p-mds-3 text-mds-secondary-foreground"
+                  : "rounded-mds-md border border-mds-border p-mds-3"}
               >
-                <span className="flex items-center gap-3 font-medium">
-                  <span className={`h-2.5 w-2.5 rounded-full ${category.tone}`} />
-                  {category.label}
-                </span>
-                <span className="text-right text-[var(--ink-700)]">{category.range}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </ToolPanel>
-    </>
+                <Inline gap={2} className="items-center justify-between">
+                  <span className="text-mds-label">{category.label}</span>
+                  <span className="text-mds-body-sm">{category.range}</span>
+                  {isCurrent ? <Badge aria-hidden="true">Current result</Badge> : null}
+                </Inline>
+              </li>
+            )
+          })}
+        </ul>
+      </ToolResult>
+    </CalculatorWorkspace>
   )
 }
 

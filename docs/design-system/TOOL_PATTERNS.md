@@ -69,6 +69,19 @@ Loan Calculator recalculates locally as the amount, annual interest rate, term, 
 
 The [production browser tests](../../tests/app/loan-calculator.spec.ts) check payment and payoff parity, keyboard scrolling, accessible unit descriptions, large-text reflow, and offline recalculation.
 
+## BMI Calculator migration
+
+BMI Calculator recalculates locally as height or weight changes. The unit buttons expose their selected state, and each unit system retains its own inputs until reload. The shared calculator workspace announces the BMI score and summary and displays the category and weight range. The category list marks the current result in text and uses `aria-current` to expose it. The article's classification table has a named keyboard-scrollable region.
+
+| Case | Calculator baseline |
+| --- | --- |
+| Metric defaults | 170 cm and 70 kg display 24.2 and a range of 53.5–72.0 kg. |
+| U.S. defaults | 5 ft 9 in and 165 lb display 24.4 and a range of 125–169 lb. |
+| Category boundary | At 200 cm, both 73.96 kg and 74 kg round to a displayed score of 18.5. The underlying score determines the category. |
+| Incomplete or invalid input | An invalid weight clears the score and category, while a valid height still supplies the range. A blank inches field contributes zero in U.S. units. |
+
+The [production browser tests](../../tests/app/bmi-calculator.spec.ts) cover these fixtures, unit switching, large-text reflow, keyboard scrolling, and offline recalculation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

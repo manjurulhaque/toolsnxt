@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, health calculators
+
+- Migrated BMI Calculator to the shared tool page and workspace. Preserved metric and U.S. inputs, calculations, category boundaries, and range formatting.
+- Added accessible unit selection, a live BMI result, a text marker for the current category, and keyboard scrolling for the reference chart.
+
 ### Phase 13, financial calculators
 
 - Migrated Loan Calculator to the shared tool page and calculator workspace. Preserved presets, payment and payoff calculations, and amortization rows.
