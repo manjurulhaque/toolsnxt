@@ -1,8 +1,17 @@
 "use client"
 
-import { ChangeEvent, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { useEffect, useRef, useState } from "react"
+import type { PDFDocumentProxy } from "pdfjs-dist"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ResetButton } from "@/components/tools/actions"
+import { FileList, FilePicker } from "@/components/tools/files"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Select } from "@/components/ui/field"
+import { Slider } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
+import { requestBlobDownload } from "@/lib/browser-actions"
+import { formatBytes } from "@/lib/numbers"
 import { openPdfForRendering } from "@/lib/pdf-rendering"
 
 type LoadedPdf = {
@@ -15,7 +24,7 @@ type ImageFormat = "png" | "jpeg"
 type RenderedImage = {
   pageNumber: number
   url: string
-  size: number
+  blob: Blob
   width: number
   height: number
   fileName: string
@@ -29,46 +38,67 @@ export function PdfToImagesTool() {
   const [startPage, setStartPage] = useState(1)
   const [endPage, setEndPage] = useState(1)
   const [images, setImages] = useState<RenderedImage[]>([])
-  const [isWorking, setIsWorking] = useState(false)
+  const [job, setJob] = useState<"reading" | "rendering" | null>(null)
+  const [fileError, setFileError] = useState("")
   const [message, setMessage] = useState("Select a PDF file to convert pages into images locally.")
+  const picker = useRef<HTMLInputElement>(null)
+  const rangeStart = useRef<HTMLInputElement>(null)
+  const operation = useRef(false)
+  const mounted = useRef(false)
 
-  const selectedPageCount = useMemo(() => {
-    if (!pdfFile) {
-      return 0
-    }
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  useEffect(() => () => {
+    images.forEach((image) => URL.revokeObjectURL(image.url))
+  }, [images])
 
-    const start = clampPage(startPage, pdfFile.pageCount)
-    const end = clampPage(endPage, pdfFile.pageCount)
-    return Math.max(0, end - start + 1)
-  }, [endPage, pdfFile, startPage])
+  const isWorking = job !== null
+  const pageCount = pdfFile?.pageCount ?? 0
+  const start = clampPage(startPage, pageCount)
+  const end = clampPage(endPage, pageCount)
+  const selectedPageCount = pdfFile ? Math.max(0, end - start + 1) : 0
+  const rangeError = pdfFile && start > end ? "Start page must be before or equal to end page." : ""
 
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-
-    if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+  async function handleFile(file: File) {
+    if (operation.current) return
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setFileError("Choose a PDF file.")
       setMessage("Choose a PDF file.")
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setJob("reading")
+    setFileError("")
     setMessage("Reading PDF details...")
-    clearRenderedImages()
+    setImages([])
 
     try {
-      const pdf = await (await openPdfForRendering(file)).promise
-      const pageCount = pdf.numPages
+      const pageCount = await withPdf(file, async (pdf) => pdf.numPages)
+      if (!mounted.current) return
+      if (pageCount === 0) {
+        setPdfFile(null)
+        setFileError("This PDF contains no pages.")
+        setMessage("This PDF contains no pages.")
+        return
+      }
 
       setPdfFile({ file, pageCount })
       setStartPage(1)
       setEndPage(pageCount)
       setMessage(`${file.name} loaded with ${pageCount} page${pageCount === 1 ? "" : "s"}.`)
     } catch (error) {
+      if (!mounted.current) return
       console.error("PDF load failed", error)
       setPdfFile(null)
-      setMessage("That PDF could not be read. Password-protected PDFs may not be supported.")
+      const errorMessage = "That PDF could not be read. Password-protected PDFs may not be supported."
+      setFileError(errorMessage)
+      setMessage(errorMessage)
     } finally {
-      setIsWorking(false)
-      event.target.value = ""
+      operation.current = false
+      if (mounted.current) setJob(null)
     }
   }
 
@@ -76,88 +106,90 @@ export function PdfToImagesTool() {
     setPdfFile(null)
     setStartPage(1)
     setEndPage(1)
-    clearRenderedImages()
+    setImages([])
+    setFileError("")
     setMessage("Selection cleared.")
-  }
-
-  function clearRenderedImages() {
-    setImages((currentImages) => {
-      currentImages.forEach((image) => URL.revokeObjectURL(image.url))
-      return []
-    })
+    picker.current?.focus()
   }
 
   async function renderImages() {
+    if (operation.current) return
     if (!pdfFile) {
       setMessage("Choose a PDF before converting.")
       return
     }
 
-    const start = clampPage(startPage, pdfFile.pageCount)
-    const end = clampPage(endPage, pdfFile.pageCount)
-
-    if (start > end) {
-      setMessage("Start page must be before or equal to end page.")
+    if (rangeError) {
+      rangeStart.current?.focus()
       return
     }
 
-    setIsWorking(true)
-    clearRenderedImages()
+    operation.current = true
+    setJob("rendering")
+    setImages([])
     setMessage(`Rendering ${end - start + 1} page${end === start ? "" : "s"}...`)
 
+    const nextImages: RenderedImage[] = []
+    let published = false
     try {
-      const pdf = await (await openPdfForRendering(pdfFile.file)).promise
-      const nextImages: RenderedImage[] = []
+      await withPdf(pdfFile.file, async (pdf) => {
+        for (let pageNumber = start; pageNumber <= end && mounted.current; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber)
+          const viewport = page.getViewport({ scale })
+          const canvas = document.createElement("canvas")
+          const context = canvas.getContext("2d")
 
-      for (let pageNumber = start; pageNumber <= end; pageNumber += 1) {
-        const page = await pdf.getPage(pageNumber)
-        const viewport = page.getViewport({ scale })
-        const canvas = document.createElement("canvas")
-        const context = canvas.getContext("2d")
+          if (!context) {
+            throw new Error("Canvas is unavailable")
+          }
 
-        if (!context) {
-          throw new Error("Canvas is unavailable")
+          canvas.width = Math.ceil(viewport.width)
+          canvas.height = Math.ceil(viewport.height)
+
+          if (format === "jpeg") {
+            context.fillStyle = "#ffffff"
+            context.fillRect(0, 0, canvas.width, canvas.height)
+          }
+
+          await page.render({ canvas, canvasContext: context, viewport }).promise
+
+          const blob = await canvasToBlob(canvas, format, quality)
+          if (!mounted.current) return
+          const extension = format === "jpeg" ? "jpg" : "png"
+          const fileName = `${stripExtension(pdfFile.file.name)}-page-${String(pageNumber).padStart(2, "0")}.${extension}`
+
+          nextImages.push({
+            pageNumber,
+            url: URL.createObjectURL(blob),
+            blob,
+            width: canvas.width,
+            height: canvas.height,
+            fileName,
+          })
         }
+      })
 
-        canvas.width = Math.ceil(viewport.width)
-        canvas.height = Math.ceil(viewport.height)
-
-        if (format === "jpeg") {
-          context.fillStyle = "#ffffff"
-          context.fillRect(0, 0, canvas.width, canvas.height)
-        }
-
-        await page.render({ canvas, canvasContext: context, viewport }).promise
-
-        const blob = await canvasToBlob(canvas, format, quality)
-        const extension = format === "jpeg" ? "jpg" : "png"
-        const fileName = `${stripExtension(pdfFile.file.name)}-page-${String(pageNumber).padStart(2, "0")}.${extension}`
-
-        nextImages.push({
-          pageNumber,
-          url: URL.createObjectURL(blob),
-          size: blob.size,
-          width: canvas.width,
-          height: canvas.height,
-          fileName,
-        })
-      }
-
+      if (!mounted.current) return
       setImages(nextImages)
+      published = true
       setMessage(`Rendered ${nextImages.length} image${nextImages.length === 1 ? "" : "s"}.`)
     } catch (error) {
+      if (!mounted.current) return
       console.error("PDF render failed", error)
       setMessage("Something went wrong while rendering the PDF pages.")
     } finally {
-      setIsWorking(false)
+      if (!published) nextImages.forEach((image) => URL.revokeObjectURL(image.url))
+      operation.current = false
+      if (mounted.current) setJob(null)
     }
   }
 
   function downloadImage(image: RenderedImage) {
-    const link = document.createElement("a")
-    link.href = image.url
-    link.download = image.fileName
-    link.click()
+    try {
+      requestBlobDownload(image.blob, image.fileName)
+    } catch {
+      if (mounted.current) setMessage("Could not start the image download. Try again.")
+    }
   }
 
   function downloadAllImages() {
@@ -173,191 +205,126 @@ export function PdfToImagesTool() {
   }
 
   return (
-    <>
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <ToolPanel>
-          <ToolIntro eyebrow="Local PDF tool" title="PDF to Images">
-            Convert PDF pages into PNG or JPEG images in your browser. Your document stays on your
-            device.
-          </ToolIntro>
-
+    <Stack gap={4}>
+      <ToolWorkspace settings={(
+        <ToolSettings title="Source PDF">
           <FilePicker
-            className="mt-6"
+            inputRef={picker}
             label="Choose PDF"
-            description="Select or drag & drop one document to render"
+            description="Select or drop one PDF document."
             accept="application/pdf,.pdf"
-            onChange={handleFile}
-            selectedFileName={pdfFile?.file.name}
-            selectedFileSize={pdfFile?.file.size}
-            onClear={clearFile}
+            disabled={isWorking}
+            error={fileError}
+            onFiles={([file]) => handleFile(file)}
           />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={renderImages}
-              disabled={!pdfFile || isWorking}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isWorking ? "Rendering..." : "Render Images"}
-            </button>
-            <button
-              type="button"
-              onClick={clearFile}
-              disabled={!pdfFile || isWorking}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Clear
-            </button>
-          </div>
-
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">{message}</InfoBox>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Render settings" title="Output" badge={pdfFile ? `${pdfFile.pageCount} pages / ${formatBytes(pdfFile.file.size)}` : "No file"} />
-
           {pdfFile ? (
-            <div className="mt-6 space-y-5">
-              <div className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <p className="truncate text-sm font-semibold">{pdfFile.file.name}</p>
-                <p className="mt-1 text-xs text-[var(--ink-700)]/75">
-                  {selectedPageCount} selected page{selectedPageCount === 1 ? "" : "s"}
-                </p>
+            <FileList label="Selected PDF" items={[{ id: pdfFile.file.name, file: pdfFile.file }]}
+              onRemove={clearFile} disabled={isWorking} />
+          ) : null}
+          <ToolActions gap={2}>
+            <Button disabled={!pdfFile || isWorking} loading={job === "rendering"} onClick={renderImages}>
+              {job === "rendering" ? "Rendering..." : "Render Images"}
+            </Button>
+            <ResetButton type="button" label="Clear" onClick={clearFile}
+              disabled={isWorking || (!pdfFile && !fileError)} />
+          </ToolActions>
+          <p role="status" className={message === fileError ? "sr-only" : "wrap-anywhere text-mds-body-sm text-mds-muted-foreground"}>
+            {message}
+          </p>
+        </ToolSettings>
+      )}>
+        <ToolResult title="Render settings" busy={isWorking}
+          actions={<Badge>{pdfFile ? pageCount + (pageCount === 1 ? " page" : " pages") : "No file"}</Badge>}>
+          {pdfFile ? (
+            <div className="space-y-mds-4 @container">
+              <div className="grid gap-mds-3 @sm:grid-cols-2">
+                <FormField id="pdf-image-start" label="Start page" describedBy="pdf-image-range"
+                  renderControl={(attributes) => (
+                    <Input {...attributes} ref={rangeStart} type="number" min={1} max={pageCount} value={startPage}
+                      aria-invalid={rangeError ? true : undefined} disabled={isWorking}
+                      onChange={(event) => setStartPage(Number(event.target.value))} />
+                  )} />
+                <FormField id="pdf-image-end" label="End page" describedBy="pdf-image-range"
+                  renderControl={(attributes) => (
+                    <Input {...attributes} type="number" min={1} max={pageCount} value={endPage}
+                      aria-invalid={rangeError ? true : undefined} disabled={isWorking}
+                      onChange={(event) => setEndPage(Number(event.target.value))} />
+                  )} />
               </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block">
-                  <span className="text-sm font-medium">Start page</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max={pdfFile.pageCount}
-                    value={startPage}
-                    onChange={(event) => setStartPage(Number(event.target.value))}
-                    className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-sm font-medium">End page</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max={pdfFile.pageCount}
-                    value={endPage}
-                    onChange={(event) => setEndPage(Number(event.target.value))}
-                    className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                  />
-                </label>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block">
-                  <span className="text-sm font-medium">Format</span>
-                  <select
-                    value={format}
-                    onChange={(event) => setFormat(event.target.value as ImageFormat)}
-                    className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                  >
+              <p id="pdf-image-range" aria-live="polite"
+                className={rangeError ? "text-mds-body-sm text-mds-destructive-text" : "text-mds-body-sm text-mds-muted-foreground"}>
+                {rangeError || selectedPageCount + (selectedPageCount === 1 ? " selected page" : " selected pages")}
+              </p>
+              <div className="grid gap-mds-3 @sm:grid-cols-2">
+                <FormField id="pdf-image-format" label="Format" renderControl={(attributes) => (
+                  <Select {...attributes} value={format} disabled={isWorking}
+                    onChange={(event) => setFormat(event.target.value as ImageFormat)}>
                     <option value="png">PNG</option>
                     <option value="jpeg">JPEG</option>
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="text-sm font-medium">Scale</span>
-                  <select
-                    value={scale}
-                    onChange={(event) => setScale(Number(event.target.value))}
-                    className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                  >
+                  </Select>
+                )} />
+                <FormField id="pdf-image-scale" label="Scale" renderControl={(attributes) => (
+                  <Select {...attributes} value={scale} disabled={isWorking}
+                    onChange={(event) => setScale(Number(event.target.value))}>
                     <option value="1">1x</option>
                     <option value="1.5">1.5x</option>
                     <option value="2">2x</option>
                     <option value="3">3x</option>
-                  </select>
-                </label>
+                  </Select>
+                )} />
               </div>
-
               {format === "jpeg" ? (
-                <label className="block">
-                  <span className="text-sm font-medium">JPEG quality: {Math.round(quality * 100)}%</span>
-                  <input
-                    type="range"
-                    min="0.55"
-                    max="1"
-                    step="0.01"
-                    value={quality}
-                    onChange={(event) => setQuality(Number(event.target.value))}
-                    className="mt-3 w-full accent-[var(--accent-rust)]"
-                  />
-                </label>
+                <FormField id="pdf-image-quality"
+                  label={<>JPEG quality <span aria-hidden="true">{Math.round(quality * 100)}%</span></>}
+                  renderControl={(attributes) => (
+                    <Slider {...attributes} min={0.55} max={1} step={0.01} value={quality} disabled={isWorking}
+                      aria-valuetext={Math.round(quality * 100) + "%"}
+                      onChange={(event) => setQuality(Number(event.target.value))} />
+                  )} />
               ) : null}
-
-              <button
-                type="button"
-                onClick={downloadAllImages}
-                disabled={images.length === 0 || isWorking}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                Download All Images
-              </button>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+            <p className="rounded-mds-md border border-dashed border-mds-input bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
               Choose a PDF to see render settings.
-            </div>
+            </p>
           )}
-        </ToolPanel>
-      </section>
-
+        </ToolResult>
+      </ToolWorkspace>
       {images.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
-          <PanelHeader
-            eyebrow="Rendered pages"
-            title="Images"
-            badge={`${images.length} image${images.length === 1 ? "" : "s"}`}
-            badgeClassName="bg-white text-sm normal-case tracking-normal"
-            className="mb-4"
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ToolResult title="Images" description={images.length + (images.length === 1 ? " image" : " images")}
+          actions={<Button variant="secondary" onClick={downloadAllImages}>Download All Images</Button>}>
+          <div className="grid gap-mds-4 sm:grid-cols-2 lg:grid-cols-3">
             {images.map((image) => (
-              <article
-                key={image.url}
-                className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-white shadow-[0_14px_36px_rgba(33,37,41,0.06)]"
-              >
-                <div className="aspect-[4/3] bg-[var(--page-cream)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={image.url}
-                    alt={`Page ${image.pageNumber}`}
-                    className="h-full w-full object-contain"
-                  />
+              <article key={image.url} className="min-w-0 overflow-hidden rounded-mds-lg border border-mds-border bg-mds-surface">
+                <div className="aspect-[4/3] bg-mds-background">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Local blob previews need no optimization. */}
+                  <img src={image.url} alt={"Page " + image.pageNumber} className="h-full w-full object-contain" />
                 </div>
-                <div className="space-y-3 p-4">
-                  <div>
-                    <p className="truncate text-sm font-semibold">{image.fileName}</p>
-                    <p className="mt-1 text-xs text-[var(--ink-700)]/75">
-                      {image.width} x {image.height} / {formatBytes(image.size)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => downloadImage(image)}
-                    className="w-full rounded-full bg-[var(--ink-900)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
-                  >
+                <div className="space-y-mds-2 p-mds-4">
+                  <p className="wrap-anywhere text-mds-label">{image.fileName}</p>
+                  <p className="text-mds-caption text-mds-muted-foreground">
+                    {image.width} ? {image.height} / {formatBytes(image.blob.size)}
+                  </p>
+                  <Button size="small" aria-label={"Download page " + image.pageNumber} onClick={() => downloadImage(image)}>
                     Download
-                  </button>
+                  </Button>
                 </div>
               </article>
             ))}
           </div>
-        </section>
+        </ToolResult>
       ) : null}
-    </>
+    </Stack>
   )
+}
+
+async function withPdf<T>(file: File, run: (pdf: PDFDocumentProxy) => Promise<T>) {
+  const task = await openPdfForRendering(file)
+  try {
+    return await run(await task.promise)
+  } finally {
+    await task.destroy().catch(() => {})
+  }
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement, format: ImageFormat, quality: number) {
@@ -382,17 +349,6 @@ function clampPage(page: number, pageCount: number) {
   }
 
   return Math.min(Math.max(Math.trunc(page), 1), pageCount)
-}
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) {
-    return "0 B"
-  }
-
-  const units = ["B", "KB", "MB", "GB"]
-  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
-  const value = bytes / 1024 ** unitIndex
-  return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
 }
 
 function stripExtension(fileName: string) {

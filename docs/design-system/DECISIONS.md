@@ -85,6 +85,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-079 | Give PDF Split one source panel and one output panel. | Output mode and page-range fields remain together. The normalized range drives the preview and export, and both fields describe a reversed range without changing the page clamp. |
 | MDS-080 | Put the existing PDF Page Organizer workspace inside the shared tool page template. | The template owns the title, breadcrumbs, and supporting content. The FileProcessingWorkspace continues to own the source file and the page editor. |
 | MDS-081 | Use the shared workspace and size summary for PDF Compress. | The summary reflects the downloaded copy. Both modes still produce an optimized PDF even when there is no size saving. |
+| MDS-082 | Keep PDF to Images previews in a full-width results panel beneath the shared workspace. | Page range, scale, format, and quality stay together. A completed render publishes the gallery, and a failed render releases partial previews. |
 
 ## Decisions pending their phase
 

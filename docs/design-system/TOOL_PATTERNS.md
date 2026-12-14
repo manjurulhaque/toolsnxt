@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## PDF to Images migration
+
+PDF to Images uses the shared single-file picker, render settings, and full-width previews. The range retains the existing clamp to available pages, and both fields describe a reversed range. Format, scale, and JPEG quality apply when users render again.
+
+PDF.js renders pages at the chosen scale and respects source rotation. The gallery offers individual and batch downloads with source-derived filenames. The tool closes PDF.js documents after reading or rendering and releases partial preview URLs after a failed render.
+
+The [production browser tests](../../tests/app/pdf-to-images.spec.ts) verify PNG and JPEG filenames and dimensions, rotated pages, range validation, failure recovery, reflow, and offline rendering.
+
 ## PDF Compress migration
 
 PDF Compress uses the shared single-file picker, source panel, and output summary. The picker describes unreadable files, and clearing the source returns focus to it.

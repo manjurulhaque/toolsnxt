@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { FileTextIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { Badge } from "@/components/ui/surface"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { PdfToImagesTool } from "./pdf-to-images-tool"
@@ -228,151 +231,21 @@ export default function PdfToImagesPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <PdfToImagesTool />
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="PDF to Images"
+        category="PDF tool"
+        description="Render PDF pages as PNG or JPEG images. Choose a range and scale, preview the output, and download it in your browser."
+        icon={<FileTextIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<PdfToImagesTool />}
+        workspaceId="pdf-to-images-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a PDF to Images Converter?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A PDF to Images converter renders PDF pages as raster image files. This is useful
-                when a page needs to be shared in a presentation, social media post, website,
-                design mockup, printed handout, classroom material, or digital publishing workflow.
-              </p>
-              <p>
-                PDFs are fixed-layout documents that can contain text, fonts, vector graphics, and
-                embedded images. PNG and JPEG are raster image formats, so converting a PDF page to
-                an image turns the rendered page appearance into pixels.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="pdf-to-images" labels={{ "image-to-pdf": "Image to PDF Converter" }} />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How PDF to Images Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Upload PDF", "Choose one PDF file from your device."],
-                ["Read page count", "PDF.js loads the document and reports the number of pages."],
-                ["Select page range", "Start page and End page define one continuous range."],
-                ["Render pages", "Each selected page is rendered to a browser canvas at the chosen scale."],
-                ["Export images", "Each canvas is exported as PNG or JPEG."],
-                ["Preview and download", "Rendered page images appear with dimensions, file size, and download buttons."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                This page relies on PDF.js browser rendering. It supports PDFs that PDF.js can load
-                and render through the display layer, including single-page and multi-page
-                documents, text rendering, embedded images, vector graphics, and fonts as rendered
-                by the engine. Password entry, annotation controls, form export, and PDF editing are
-                not implemented.
-              </p>
-              <InfoBox>
-                Corrupted, unsupported, or password-protected PDFs may fail to load or render.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Formats" title="Supported Output Formats" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["PNG", "Useful for crisp text, line art, interface screenshots, and graphics-heavy pages."],
-                ["JPEG", "Useful for photo-heavy pages or smaller files when lossy compression is acceptable."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Options" title="Conversion Options" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Start page", "First page in the continuous range to render."],
-                ["End page", "Last page in the continuous range to render."],
-                ["Format", "Choose PNG or JPEG output."],
-                ["Scale", "Choose 1x, 1.5x, 2x, or 3x rendering scale."],
-                ["JPEG quality", "Shown only for JPEG and adjustable from 55% to 100%."],
-                ["Download all images", "Starts individual downloads for all rendered image files."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Rendering engine", "Each page is rendered using the implemented PDF.js workflow."],
-                ["Page order", "Rendered images follow ascending page order from start to end."],
-                ["Rasterization", "Text, vector graphics, and embedded images become pixels in the output image."],
-                ["Dimensions", "Image dimensions come from the PDF.js viewport at the selected scale."],
-                ["JPEG background", "JPEG output fills the canvas with white before rendering."],
-                ["Quality", "Output quality depends on the original PDF, scale, format, and JPEG quality setting."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Presentation pages", "Convert slides from a PDF into PNG images."],
-                ["Social media", "Render selected document pages for visual posts."],
-                ["Scanned documents", "Convert scanned PDF pages into JPEG files."],
-                ["Website assets", "Create page images for documentation or previews."],
-                ["Digital publishing", "Prepare document preview images for online articles or catalogs."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Implemented Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Single PDF input", "Load one PDF file at a time."],
-                ["Multi-page conversion", "Render a continuous page range from a multi-page PDF."],
-                ["PNG and JPEG output", "Choose the implemented raster image format."],
-                ["Scale control", "Render at 1x, 1.5x, 2x, or 3x."],
-                ["Image previews", "Preview rendered pages in a responsive grid."],
-                ["Downloads", "Download each image or start all rendered image downloads."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF to Images" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
@@ -384,87 +257,8 @@ export default function PdfToImagesPage() {
               <li>Click Render Images, preview the pages, then download individual images or all rendered images.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Understanding the Output" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Converted images", "Each rendered page appears as one image file."],
-                ["File name", "Each output includes the original PDF name and page number."],
-                ["Dimensions", "Each preview lists image width and height in pixels."],
-                ["File size", "Each preview lists the output image size."],
-                ["Download", "Every image has a Download button."],
-                ["No ZIP archive", "Download All starts multiple image downloads rather than creating a ZIP file."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Presentations", "Turn PDF slides into images for decks or thumbnails."],
-                ["Social media", "Share page visuals where PDFs are not accepted."],
-                ["Graphic design", "Use rendered page images in layouts or mockups."],
-                ["Documentation", "Create visual examples from manual or report pages."],
-                ["Education", "Share worksheets, excerpts, or study pages as images."],
-                ["OCR preprocessing", "Create page images for OCR workflows outside this tool."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Converts PDF pages in the browser without installing desktop software.</li>
-                  <li>Supports PNG and JPEG output for common sharing workflows.</li>
-                  <li>Provides page-range, scale, JPEG quality, previews, and download controls.</li>
-                  <li>Useful for personal, educational, and professional document imaging tasks.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Only PDFs that PDF.js can load and render are supported.</li>
-                  <li>Password entry and ZIP archive export are not implemented.</li>
-                  <li>Large PDFs or high scale settings can take more time and memory.</li>
-                  <li>Raster images do not retain editable text, vector scalability, forms, or layers.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Use a high-quality source PDF.</li>
-                  <li>Choose PNG for text-heavy pages and graphics.</li>
-                  <li>Choose JPEG for photo-heavy pages or smaller files.</li>
-                  <li>Preview converted pages and keep the original PDF for future edits.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Uploading corrupted or password-protected PDFs.</li>
-                  <li>Expecting editable text after conversion.</li>
-                  <li>Using JPEG for pages that need crisp text edges.</li>
-                  <li>Confusing PDF page size with output image pixel resolution.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
@@ -481,107 +275,306 @@ export default function PdfToImagesPage() {
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a PDF to Images Converter?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              A PDF to Images converter renders PDF pages as raster image files. This is useful
+              when a page needs to be shared in a presentation, social media post, website,
+              design mockup, printed handout, classroom material, or digital publishing workflow.
+            </p>
+            <p>
+              PDFs are fixed-layout documents that can contain text, fonts, vector graphics, and
+              embedded images. PNG and JPEG are raster image formats, so converting a PDF page to
+              an image turns the rendered page appearance into pixels.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["PDF Compress", "/pdf-compress"],
-                ["PDF Merge", "/pdf-merge"],
-                ["PDF Split", "/pdf-split"],
-                ["Image Converter", "/image-converter"],
-                ["Image Resizer", "/image-resizer"],
-                ["Image to PDF Converter", "/image-to-pdf"],
-                ["QR Code Generator", "/qr-code-generator"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How PDF to Images Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Upload PDF", "Choose one PDF file from your device."],
+              ["Read page count", "PDF.js loads the document and reports the number of pages."],
+              ["Select page range", "Start page and End page define one continuous range."],
+              ["Render pages", "Each selected page is rendered to a browser canvas at the chosen scale."],
+              ["Export images", "Each canvas is exported as PNG or JPEG."],
+              ["Preview and download", "Rendered page images appear with dimensions, file size, and download buttons."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="PDF and Image Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["PDF", "Portable Document Format, a fixed-layout document format."],
-                ["Raster Image", "An image made from pixels."],
-                ["Vector Graphics", "Shapes described mathematically rather than as fixed pixels."],
-                ["DPI", "Dots per inch, commonly used for print output discussions."],
-                ["Resolution", "The pixel dimensions or detail level of an output image."],
-                ["PNG", "A lossless raster image format often useful for text and graphics."],
-                ["JPEG", "A lossy raster image format often useful for photos and smaller files."],
-                ["WebP", "A web image format not implemented as an output on this page."],
-                ["Page Rendering", "Drawing a PDF page's visual appearance into a canvas or display surface."],
-                ["Rasterization", "Converting text, vectors, and page content into pixels."],
-                ["Compression", "Encoding data to reduce file size."],
-                ["Rendering Engine", "Software that interprets document content and draws the visible result."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              This page relies on PDF.js browser rendering. It supports PDFs that PDF.js can load
+              and render through the display layer, including single-page and multi-page
+              documents, text rendering, embedded images, vector graphics, and fonts as rendered
+              by the engine. Password entry, annotation controls, form export, and PDF editing are
+              not implemented.
+            </p>
+            <InfoBox>
+              Corrupted, unsupported, or password-protected PDFs may fail to load or render.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iso.org/standard/51502.html"
-                  rel="noreferrer"
-                >
-                  ISO 32000-1:2008. Document management - Portable document format - Part 1: PDF 1.7.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
-                  rel="noreferrer"
-                >
-                  Adobe Acrobat. What is a PDF?
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://mozilla.github.io/pdf.js/getting_started/?lang=en"
-                  rel="noreferrer"
-                >
-                  Mozilla PDF.js. Getting Started.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://mozilla.github.io/pdf.js/examples/index.html"
-                  rel="noreferrer"
-                >
-                  Mozilla PDF.js. Rendering PDF pages to canvas.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. HTMLCanvasElement: toBlob() method.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Formats" title="Supported Output Formats" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["PNG", "Useful for crisp text, line art, interface screenshots, and graphics-heavy pages."],
+              ["JPEG", "Useful for photo-heavy pages or smaller files when lossy compression is acceptable."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Options" title="Conversion Options" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Start page", "First page in the continuous range to render."],
+              ["End page", "Last page in the continuous range to render."],
+              ["Format", "Choose PNG or JPEG output."],
+              ["Scale", "Choose 1x, 1.5x, 2x, or 3x rendering scale."],
+              ["JPEG quality", "Shown only for JPEG and adjustable from 55% to 100%."],
+              ["Download all images", "Starts individual downloads for all rendered image files."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Rendering engine", "Each page is rendered using the implemented PDF.js workflow."],
+              ["Page order", "Rendered images follow ascending page order from start to end."],
+              ["Rasterization", "Text, vector graphics, and embedded images become pixels in the output image."],
+              ["Dimensions", "Image dimensions come from the PDF.js viewport at the selected scale."],
+              ["JPEG background", "JPEG output fills the canvas with white before rendering."],
+              ["Quality", "Output quality depends on the original PDF, scale, format, and JPEG quality setting."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Presentation pages", "Convert slides from a PDF into PNG images."],
+              ["Social media", "Render selected document pages for visual posts."],
+              ["Scanned documents", "Convert scanned PDF pages into JPEG files."],
+              ["Website assets", "Create page images for documentation or previews."],
+              ["Digital publishing", "Prepare document preview images for online articles or catalogs."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Implemented Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Single PDF input", "Load one PDF file at a time."],
+              ["Multi-page conversion", "Render a continuous page range from a multi-page PDF."],
+              ["PNG and JPEG output", "Choose the implemented raster image format."],
+              ["Scale control", "Render at 1x, 1.5x, 2x, or 3x."],
+              ["Image previews", "Preview rendered pages in a responsive grid."],
+              ["Downloads", "Download each image or start all rendered image downloads."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Output" title="Understanding the Output" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Converted images", "Each rendered page appears as one image file."],
+              ["File name", "Each output includes the original PDF name and page number."],
+              ["Dimensions", "Each preview lists image width and height in pixels."],
+              ["File size", "Each preview lists the output image size."],
+              ["Download", "Every image has a Download button."],
+              ["No ZIP archive", "Download All starts multiple image downloads rather than creating a ZIP file."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Presentations", "Turn PDF slides into images for decks or thumbnails."],
+              ["Social media", "Share page visuals where PDFs are not accepted."],
+              ["Graphic design", "Use rendered page images in layouts or mockups."],
+              ["Documentation", "Create visual examples from manual or report pages."],
+              ["Education", "Share worksheets, excerpts, or study pages as images."],
+              ["OCR preprocessing", "Create page images for OCR workflows outside this tool."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Converts PDF pages in the browser without installing desktop software.</li>
+                <li>Supports PNG and JPEG output for common sharing workflows.</li>
+                <li>Provides page-range, scale, JPEG quality, previews, and download controls.</li>
+                <li>Useful for personal, educational, and professional document imaging tasks.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Only PDFs that PDF.js can load and render are supported.</li>
+                <li>Password entry and ZIP archive export are not implemented.</li>
+                <li>Large PDFs or high scale settings can take more time and memory.</li>
+                <li>Raster images do not retain editable text, vector scalability, forms, or layers.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Use a high-quality source PDF.</li>
+                <li>Choose PNG for text-heavy pages and graphics.</li>
+                <li>Choose JPEG for photo-heavy pages or smaller files.</li>
+                <li>Preview converted pages and keep the original PDF for future edits.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Uploading corrupted or password-protected PDFs.</li>
+                <li>Expecting editable text after conversion.</li>
+                <li>Using JPEG for pages that need crisp text edges.</li>
+                <li>Confusing PDF page size with output image pixel resolution.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="PDF and Image Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            {[
+              ["PDF", "Portable Document Format, a fixed-layout document format."],
+              ["Raster Image", "An image made from pixels."],
+              ["Vector Graphics", "Shapes described mathematically rather than as fixed pixels."],
+              ["DPI", "Dots per inch, commonly used for print output discussions."],
+              ["Resolution", "The pixel dimensions or detail level of an output image."],
+              ["PNG", "A lossless raster image format often useful for text and graphics."],
+              ["JPEG", "A lossy raster image format often useful for photos and smaller files."],
+              ["WebP", "A web image format not implemented as an output on this page."],
+              ["Page Rendering", "Drawing a PDF page's visual appearance into a canvas or display surface."],
+              ["Rasterization", "Converting text, vectors, and page content into pixels."],
+              ["Compression", "Encoding data to reduce file size."],
+              ["Rendering Engine", "Software that interprets document content and draws the visible result."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.iso.org/standard/51502.html"
+                rel="noreferrer"
+              >
+                ISO 32000-1:2008. Document management - Portable document format - Part 1: PDF 1.7.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
+                rel="noreferrer"
+              >
+                Adobe Acrobat. What is a PDF?
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://mozilla.github.io/pdf.js/getting_started/?lang=en"
+                rel="noreferrer"
+              >
+                Mozilla PDF.js. Getting Started.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://mozilla.github.io/pdf.js/examples/index.html"
+                rel="noreferrer"
+              >
+                Mozilla PDF.js. Rendering PDF pages to canvas.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
+                rel="noreferrer"
+              >
+                MDN Web Docs. HTMLCanvasElement: toBlob() method.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This PDF to Images tool converts PDF pages into raster images using the implemented
             PDF.js rendering workflow. Results are intended for educational, informational, and
@@ -591,8 +584,7 @@ export default function PdfToImagesPage() {
             use.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

@@ -4,6 +4,7 @@
 
 ### Phase 13, PDF tools
 
+- Migrated PDF to Images to the shared page, render settings, and image gallery. Linked range errors to both fields and released partial previews after failed renders.
 - Migrated PDF Compress to the shared page, source picker, and size summary. Balanced and Smallest retain their existing metadata and download behavior.
 - Moved PDF Page Organizer onto the shared page template, including its instructions, FAQ, and existing related links.
 - Migrated PDF Split to the shared page and workspace. Range errors now point to both page fields, and empty or unreadable documents show an error at the file picker.
