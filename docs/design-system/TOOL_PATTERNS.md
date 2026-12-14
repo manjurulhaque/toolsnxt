@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Color Contrast Checker migration
+
+Color Contrast Checker uses the shared settings and results. Each HEX field links to its validation feedback. Swap and reset retain their existing behavior, and a denied clipboard write exposes the CSS for manual copying.
+
+The live preview uses the selected pair. The results table keeps text labels for pass and fail, the existing thresholds, and full-precision comparisons. The ratio displayed above the table is rounded to two decimal places.
+
+The [production browser tests](../../tests/app/color-contrast-checker.spec.ts) verify rounding near a threshold, swap and reset, exact CSS, clipboard retry, validation, reflow, and offline calculation.
+
 ## Color Converter migration
 
 Color Converter uses the shared settings and results for the color picker, HEX input, RGB and HSL channels, and presets. The conversion still accepts three- and six-digit HEX and emits RGBA and HSLA with alpha fixed at 1. The HEX field describes invalid input and the output list appears once the value is valid.

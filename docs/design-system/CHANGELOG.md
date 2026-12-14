@@ -4,6 +4,7 @@
 
 ### Phase 13, design tools
 
+- Migrated Color Contrast Checker to the shared page and workspace. Kept full-precision threshold comparisons and added a selectable CSS fallback when clipboard access fails.
 - Migrated Color Converter to the shared workspace, with labeled channel groups, a readable swatch preview, and clipboard feedback beside the output values.
 
 ### Phase 13, PDF tools
