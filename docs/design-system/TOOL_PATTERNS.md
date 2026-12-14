@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Scientific Calculator migration
+
+Scientific Calculator uses the shared editor, settings, and result panels. Use Calculate or Ctrl or Command + Enter in the expression editor to evaluate and save a result. The angle mode, keypad, live preview, and six-entry history preserve the existing calculator behavior.
+
+Calculation errors describe the expression field. Memory controls keep their existing behavior, and the history panel displays the current memory value.
+
+The [production browser tests](../../tests/app/scientific-calculator.spec.ts) verify expression evaluation, angle modes, history and memory, validation, focus mode, and offline calculation.
+
 ## SVG Optimizer migration
 
 SVG Optimizer uses shared editors for the source, optimized markup, and data URI. Plain source edits clear the output, and a late file read cannot replace a newer edit. Use Optimize or the editor shortcut to run the selected SVGO settings.

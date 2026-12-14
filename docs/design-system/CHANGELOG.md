@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, math tools
+
+- Migrated Scientific Calculator to the shared page, expression editor, keypad, and history panels. Added keyboard calculation from the editor and fixed the displayed memory value.
+
 ### Phase 13, design tools
 
 - Migrated SVG Optimizer to the shared page, editors, and file picker. Linked optimization errors to the source and added focus mode and export failure feedback.

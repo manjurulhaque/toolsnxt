@@ -510,6 +510,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "color-converter": ["gradient-generator", "color-contrast-checker", "image-converter", "image-resizer", "svg-optimizer", "base64-encoder-decoder", "qr-code-generator", "case-converter"],
   "color-contrast-checker": ["color-converter", "gradient-generator", "screen-reader-simulator"],
   "svg-optimizer": ["image-converter", "image-resizer", "html-css-js-minifier", "qr-code-generator", "base64-encoder-decoder", "color-converter"],
+  "scientific-calculator": ["percentage-calculator", "loan-calculator", "unit-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],
