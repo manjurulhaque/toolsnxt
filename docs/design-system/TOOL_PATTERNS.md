@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Image to Favicon migration
+
+Image to Favicon uses the shared single-image picker, settings, and result panels. Loading an unreadable file leaves the last valid image available. Clearing the source or editing render settings discards any pending render.
+
+The source preview, context mockups, and pixel inspector update before generation. The inspector accepts either pointer movement or arrow keys on the focused canvas. Generated files and integration code appear in separate result panels, and the manifest and snippets stay selectable if a clipboard write fails.
+
+The [production browser tests](../../tests/app/image-to-favicon.spec.ts) cover PNG dimensions, ICO directory entries, ZIP contents, file recovery, cancellation, clipboard retry, reflow, and offline generation.
+
 ## Multi-step pilot
 
 Image to PDF accepts multiple local images and uses the visible order for output. It produces a merged PDF or a ZIP with one PDF per image. Users can change settings and revisit the gallery before preview or download.

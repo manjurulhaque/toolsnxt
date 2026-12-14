@@ -1,7 +1,8 @@
 "use client"
 
 import { CSSProperties, useMemo, useState } from "react"
-import { ToolPanel } from "@/components/tool-page"
+import { ToolActions, ToolResult } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
 
 export type MockupMode = "browser" | "ios" | "serp" | "bookmarks"
 export type MockupTheme = "light" | "dark"
@@ -67,72 +68,46 @@ export function RealWorldMockups({
   const displayShortName = shortName.trim() || "Website"
 
   return (
-    <ToolPanel>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
-            Real-World Preview
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[var(--ink-900)]">
-            Interactive Context Mockups
-          </h2>
-          <p className="text-xs text-[var(--ink-700)]/80 mt-0.5">
-            Test legibility, contrast, and scaling across browser tabs, mobile screens, and search results.
-          </p>
-        </div>
-
-        {/* Mode Selector */}
-        <div className="flex flex-wrap items-center rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/60 p-1 shadow-2xs gap-1">
-          <button
-            type="button"
+    <ToolResult title="Interactive Context Mockups" description="Test legibility, contrast, and scaling across browser tabs, mobile screens, and search results.">
+      <ToolActions gap={2} role="group" aria-label="Preview context">
+          <Button
+            size="small"
             onClick={() => setMode("browser")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              mode === "browser"
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={mode === "browser"}
+            variant={mode === "browser" ? "primary" : "secondary"}
           >
             <TabIcon className="h-3.5 w-3.5" />
             <span>Browser Tab</span>
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="small"
             onClick={() => setMode("ios")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              mode === "ios"
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={mode === "ios"}
+            variant={mode === "ios" ? "primary" : "secondary"}
           >
             <MobileIcon className="h-3.5 w-3.5" />
             <span>iOS Home</span>
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="small"
             onClick={() => setMode("serp")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              mode === "serp"
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={mode === "serp"}
+            variant={mode === "serp" ? "primary" : "secondary"}
           >
             <SearchIcon className="h-3.5 w-3.5" />
             <span>Google SERP</span>
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="small"
             onClick={() => setMode("bookmarks")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              mode === "bookmarks"
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={mode === "bookmarks"}
+            variant={mode === "bookmarks" ? "primary" : "secondary"}
           >
             <StarIcon className="h-3.5 w-3.5" />
             <span>Bookmarks</span>
-          </button>
-        </div>
-      </div>
+          </Button>
+      </ToolActions>
+
 
       {/* Sub-toolbar with Theme / Device Toggles */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -199,7 +174,7 @@ export function RealWorldMockups({
           ) : null}
         </div>
 
-        <div className="text-[11px] text-[var(--ink-700)]/70">
+        <div className="text-[11px] text-mds-muted-foreground">
           {!hasGenerated && activeIconUrl
             ? "Showing live source preview (Click Generate for exact 16px raster)"
             : hasGenerated
@@ -261,7 +236,7 @@ export function RealWorldMockups({
           <strong>Favicon Contrast Pro-Tip:</strong> Check both <strong>Light</strong> and <strong>Dark</strong> browser themes. If your logo has dark elements with a transparent background, it may become invisible when users switch their browser or OS to Dark Mode. Adding 8%–12% padding or a subtle background fill ensures high visibility anywhere.
         </div>
       </div>
-    </ToolPanel>
+    </ToolResult>
   )
 }
 
@@ -308,7 +283,7 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle, contai
         <div className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar">
           {/* Active Tab (User's Favicon) */}
           <div
-            className={`flex items-center gap-2 rounded-t-xl px-3.5 py-2 text-xs font-semibold shadow-xs max-w-[210px] sm:max-w-[240px] truncate ${bgActiveTab} ${textActiveTab}`}
+            className={`flex items-center gap-2 rounded-t-xl px-3.5 py-2 text-xs font-semibold shadow-xs max-w-[210px] @sm:max-w-[240px] truncate ${bgActiveTab} ${textActiveTab}`}
           >
             {iconUrl ? (
               <span
@@ -334,7 +309,7 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle, contai
 
           {/* Inactive Tab 2 */}
           <div
-            className={`hidden sm:flex items-center gap-2 rounded-t-xl px-3 py-2 text-xs font-medium max-w-[160px] truncate opacity-70 ${textInactiveTab}`}
+            className={`hidden @sm:flex items-center gap-2 rounded-t-xl px-3 py-2 text-xs font-medium max-w-[160px] truncate opacity-70 ${textInactiveTab}`}
           >
             <span className="h-3.5 w-3.5 rounded-full bg-slate-400/40 inline-block shrink-0" />
             <span className="truncate">Google Search</span>
@@ -377,7 +352,7 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle, contai
       </div>
 
       {/* Simulated Webpage Body */}
-      <div className={`p-6 sm:p-8 ${bgWebpage} min-h-[170px] flex flex-col justify-center`}>
+      <div className={`p-6 @sm:p-8 ${bgWebpage} min-h-[170px] flex flex-col justify-center`}>
         <div className="max-w-md mx-auto text-center space-y-3">
           <div className="inline-flex items-center justify-center p-2 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/10 shadow-xs">
             {iconUrl ? (
@@ -387,7 +362,7 @@ function BrowserTabMockup({ iconUrl, siteName, domain, theme, imageStyle, contai
               <span className="text-2xl">🌐</span>
             )}
           </div>
-          <h3 className={`text-base sm:text-lg font-bold ${textWebpage}`}>
+          <h3 className={`text-base @sm:text-lg font-bold ${textWebpage}`}>
             Welcome to {siteName}
           </h3>
           <p className={`text-xs ${textMuted}`}>
@@ -412,7 +387,7 @@ interface IosHomeScreenMockupProps {
 
 function IosHomeScreenMockup({ iconUrl, shortName, imageStyle, containerStyle }: IosHomeScreenMockupProps) {
   return (
-    <div className="relative w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 p-5 sm:p-7 text-white select-none font-sans">
+    <div className="relative w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 p-5 @sm:p-7 text-white select-none font-sans">
       {/* iOS Status Bar */}
       <div className="flex items-center justify-between px-3 text-[11px] font-semibold text-white/90">
         <span>9:41</span>
@@ -428,7 +403,7 @@ function IosHomeScreenMockup({ iconUrl, shortName, imageStyle, containerStyle }:
       </div>
 
       {/* iOS App Grid */}
-      <div className="mt-7 grid grid-cols-4 gap-y-6 gap-x-3 sm:gap-x-6 max-w-sm mx-auto text-center">
+      <div className="mt-7 grid grid-cols-4 gap-y-6 gap-x-3 @sm:gap-x-6 max-w-sm mx-auto text-center">
         {/* App 1: Messages */}
         <MockupAppItem
           name="Messages"
@@ -455,7 +430,7 @@ function IosHomeScreenMockup({ iconUrl, shortName, imageStyle, containerStyle }:
         <div className="flex flex-col items-center">
           <div className="group relative">
             <div
-              className="h-14 w-14 sm:h-16 sm:w-16 rounded-[22%] bg-white p-2 shadow-[0_6px_20px_rgba(0,0,0,0.35)] ring-1 ring-white/20 transition transform group-hover:scale-105 flex items-center justify-center overflow-hidden"
+              className="aspect-square w-full max-w-16 rounded-[22%] bg-white p-2 shadow-[0_6px_20px_rgba(0,0,0,0.35)] ring-1 ring-white/20 transition transform group-hover:scale-105 flex items-center justify-center overflow-hidden"
               style={
                 containerStyle
                   ? { ...containerStyle, borderRadius: "22%" }
@@ -549,7 +524,7 @@ function MockupAppItem({
     <div className="flex flex-col items-center">
       <div className="relative">
         <div
-          className={`h-14 w-14 sm:h-16 sm:w-16 rounded-[22%] bg-gradient-to-tr ${gradient} shadow-[0_6px_20px_rgba(0,0,0,0.25)] flex items-center justify-center text-2xl ring-1 ring-white/10`}
+          className={`aspect-square w-full max-w-16 rounded-[22%] bg-gradient-to-tr ${gradient} shadow-[0_6px_20px_rgba(0,0,0,0.25)] flex items-center justify-center text-2xl ring-1 ring-white/10`}
         >
           <span>{icon}</span>
         </div>
@@ -594,7 +569,7 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle
   const borderFavicon = isDark ? "border-slate-700 bg-[#303134]" : "border-slate-200 bg-[#f1f3f4]"
 
   return (
-    <div className={`w-full p-5 sm:p-7 font-sans select-none transition-colors duration-200 ${bgSerp}`}>
+    <div className={`w-full p-5 @sm:p-7 font-sans select-none transition-colors duration-200 ${bgSerp}`}>
       {/* Mock Search Bar */}
       <div
         className={`flex items-center gap-3 rounded-full border px-4 py-2 text-xs mb-6 max-w-xl ${
@@ -613,7 +588,7 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle
         {/* Header line with Favicon, Site Name, and Breadcrumbs */}
         <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border p-1 overflow-hidden ${borderFavicon}`}
+            className={`flex h-7 w-7 @sm:h-8 @sm:w-8 shrink-0 items-center justify-center rounded-full border p-1 overflow-hidden ${borderFavicon}`}
             style={containerStyle ? { ...containerStyle, borderRadius: "9999px" } : undefined}
           >
             {iconUrl ? (
@@ -621,7 +596,7 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle
               <img
                 src={iconUrl}
                 alt="SERP Favicon"
-                className="h-4 w-4 sm:h-5 sm:w-5 object-contain image-render-auto"
+                className="h-4 w-4 @sm:h-5 @sm:w-5 object-contain image-render-auto"
                 style={imageStyle}
               />
             ) : (
@@ -648,14 +623,14 @@ function GoogleSerpMockup({ iconUrl, siteName, domain, theme, device, imageStyle
         {/* Clickable Search Result Title */}
         <h3
           className={`mt-2 font-medium leading-snug cursor-pointer hover:underline ${textTitle} ${
-            isMobile ? "text-base" : "text-lg sm:text-xl"
+            isMobile ? "text-base" : "text-lg @sm:text-xl"
           }`}
         >
           {siteName} - Official Website & Free Online Tools
         </h3>
 
         {/* Snippet Description */}
-        <p className={`mt-1.5 text-xs sm:text-sm leading-relaxed ${textSnippet}`}>
+        <p className={`mt-1.5 text-xs @sm:text-sm leading-relaxed ${textSnippet}`}>
           Explore the official website of {siteName}. Fast, secure, privacy-first web utilities, online generators, and modern developer tools designed for high performance and clean aesthetics.
         </p>
 
@@ -749,7 +724,7 @@ function BookmarksBarMockup({ iconUrl, siteName, theme, imageStyle, containerSty
         </div>
 
         {/* Analytics Bookmark */}
-        <div className={`hidden sm:flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition ${bgItem} ${textItem}`}>
+        <div className={`hidden @sm:flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition ${bgItem} ${textItem}`}>
           <span className="text-[11px]">📊</span>
           <span className="truncate">Analytics</span>
         </div>

@@ -1,8 +1,14 @@
 "use client"
 
-import { ChangeEvent, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { FileList, FilePicker } from "@/components/tools/files"
+import { TextEditor } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
+import { requestBlobDownload } from "@/lib/browser-actions"
 import JSZip from "jszip"
 import { RealWorldMockups } from "./mockup-previews"
 import {
@@ -88,6 +94,9 @@ type CodeTab = "html" | "nextjs" | "manifest"
 
 export function ImageToFaviconTool() {
   const [sourceImage, setSourceImage] = useState<SourceImage | null>(null)
+  const [fileError, setFileError] = useState("")
+  const sourceRequest = useRef(0)
+  const generation = useRef(0)
   const [generatedIcons, setGeneratedIcons] = useState<GeneratedIcon[]>([])
   const [faviconUrl, setFaviconUrl] = useState("")
   const [faviconBytes, setFaviconBytes] = useState(0)
@@ -115,7 +124,7 @@ export function ImageToFaviconTool() {
   const [siteName, setSiteName] = useState("My Website")
   const [shortName, setShortName] = useState("Website")
   const [codeTab, setCodeTab] = useState<CodeTab>("html")
-  const [copiedTab, setCopiedTab] = useState<string | null>(null)
+  const [integrationMessage, setIntegrationMessage] = useState("")
   const [message, setMessage] = useState("Choose an image or logo, then preview framing and generate favicon files.")
 
   const framingPreviewStyle = useMemo((): React.CSSProperties => {
@@ -215,32 +224,48 @@ export const metadata: Metadata = {
 };`
   }, [siteName])
 
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFile = event.target.files?.[0]
+  useEffect(() => () => {
+    sourceRequest.current += 1
+    generation.current += 1
+  }, [])
+
+  useEffect(() => () => {
+    if (sourceImage) URL.revokeObjectURL(sourceImage.url)
+  }, [sourceImage])
+
+  useEffect(() => () => {
+    generatedIcons.forEach((icon) => URL.revokeObjectURL(icon.url))
+    if (faviconUrl) URL.revokeObjectURL(faviconUrl)
+  }, [generatedIcons, faviconUrl])
+
+  function handleFile(selectedFile: File) {
+    const request = ++sourceRequest.current
+    setFileError("")
 
     if (!selectedFile || !selectedFile.type.startsWith("image/")) {
+      setFileError("Choose an image file first.")
       setMessage("Choose an image file first.")
       return
-    }
-
-    clearOutput()
-    if (sourceImage) {
-      URL.revokeObjectURL(sourceImage.url)
-    }
-
-    const fileNameBase = selectedFile.name.replace(/\.[^.]+$/, "")
-    const cleanSiteName = fileNameBase
-      .split(/[-_]+/)
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ")
-    if (cleanSiteName && (siteName === "My Website" || !siteName)) {
-      setSiteName(cleanSiteName)
-      setShortName(cleanSiteName.split(" ")[0] || "Website")
     }
 
     const objectUrl = URL.createObjectURL(selectedFile)
     const img = new Image()
     img.onload = () => {
+      if (sourceRequest.current !== request) {
+        URL.revokeObjectURL(objectUrl)
+        return
+      }
+      clearOutput()
+      const fileNameBase = selectedFile.name.replace(/\.[^.]+$/, "")
+      const cleanSiteName = fileNameBase
+        .split(/[-_]+/)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
+      if (cleanSiteName && (siteName === "My Website" || !siteName)) {
+        setSiteName(cleanSiteName)
+        setShortName(cleanSiteName.split(" ")[0] || "Website")
+      }
+
       const w = img.naturalWidth
       const h = img.naturalHeight
       const aspect = w / h
@@ -266,23 +291,17 @@ export const metadata: Metadata = {
       }
     }
     img.onerror = () => {
-      setSourceImage({
-        file: selectedFile,
-        url: objectUrl,
-        width: 0,
-        height: 0,
-        aspectRatio: 1,
-      })
-      setMessage(`${selectedFile.name} selected.`)
+      URL.revokeObjectURL(objectUrl)
+      if (sourceRequest.current !== request) return
+      setFileError("This image could not be opened.")
+      setMessage("This image could not be opened.")
     }
     img.src = objectUrl
-    event.target.value = ""
   }
 
   function clearAll() {
-    if (sourceImage) {
-      URL.revokeObjectURL(sourceImage.url)
-    }
+    sourceRequest.current += 1
+    setFileError("")
 
     clearOutput()
     setSourceImage(null)
@@ -307,11 +326,9 @@ export const metadata: Metadata = {
   }
 
   function clearOutput() {
-    generatedIcons.forEach((icon) => URL.revokeObjectURL(icon.url))
-    if (faviconUrl) {
-      URL.revokeObjectURL(faviconUrl)
-    }
-
+    generation.current += 1
+    if (isGenerating) setMessage("Settings changed. Generate favicons again.")
+    setIsGenerating(false)
     setGeneratedIcons([])
     setFaviconBlob(null)
     setFaviconUrl("")
@@ -324,16 +341,22 @@ export const metadata: Metadata = {
       return
     }
 
+    if (isGenerating) return
+    clearOutput()
+    const request = generation.current
     setIsGenerating(true)
     setMessage("Generating standard favicon files and PWA manifest...")
-    clearOutput()
 
+    let bitmap: ImageBitmap | null = null
+    const urls: string[] = []
     try {
-      const bitmap = await createImageBitmap(sourceImage.file)
-      const nextIcons: GeneratedIcon[] = await Promise.all(
+      const image = await createImageBitmap(sourceImage.file)
+      bitmap = image
+      if (request !== generation.current) return
+      const rendered = await Promise.all(
         ICON_CONFIGS.map(async (config) => {
           const blob = await renderPng(
-            bitmap,
+            image,
             config.size,
             padding,
             maskShape,
@@ -354,23 +377,14 @@ export const metadata: Metadata = {
             sharpenLevel,
           )
 
-          return {
-            size: config.size,
-            fileName: config.fileName,
-            title: config.title,
-            description: config.description,
-            badge: config.badge,
-            url: URL.createObjectURL(blob),
-            bytes: blob.size,
-            blob,
-          }
+          return { ...config, bytes: blob.size, blob }
         }),
       )
 
       const icoPngs = await Promise.all(
         icoSizes.map((size) =>
           renderPng(
-            bitmap,
+            image,
             size,
             padding,
             maskShape,
@@ -394,17 +408,28 @@ export const metadata: Metadata = {
       )
       const icoBlob = await createIco(icoPngs)
 
-      bitmap.close()
+      if (request !== generation.current) return
+      const nextIcons = rendered.map((icon) => {
+        const url = URL.createObjectURL(icon.blob)
+        urls.push(url)
+        return { ...icon, url }
+      })
+      const icoUrl = URL.createObjectURL(icoBlob)
+      urls.push(icoUrl)
       setGeneratedIcons(nextIcons)
       setFaviconBlob(icoBlob)
-      setFaviconUrl(URL.createObjectURL(icoBlob))
+      setFaviconUrl(icoUrl)
       setFaviconBytes(icoBlob.size)
       setMessage("Favicon suite and webmanifest are ready for 1-click export.")
     } catch (error) {
-      console.error("Favicon generation failed", error)
-      setMessage("Something went wrong while generating favicons. Try a different image.")
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      if (request === generation.current) {
+        console.error("Favicon generation failed", error)
+        setMessage("Something went wrong while generating favicons. Try a different image.")
+      }
     } finally {
-      setIsGenerating(false)
+      bitmap?.close()
+      if (request === generation.current) setIsGenerating(false)
     }
   }
 
@@ -498,45 +523,35 @@ export const metadata: Metadata = {
   }
 
   function downloadManifestFile() {
-    const themeCol = effectiveThemeColor
-    const content = generateManifestJson(siteName, shortName, themeCol)
-    const blob = new Blob([content], { type: "application/manifest+json" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "site.webmanifest"
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 20000)
-    setMessage('Downloaded "site.webmanifest"')
-  }
-
-  function handleCopySnippet(text: string, tabId: string) {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text)
-      setCopiedTab(tabId)
-      setTimeout(() => setCopiedTab(null), 2500)
+    const blob = new Blob([manifestJsonString], { type: "application/manifest+json" })
+    try {
+      requestBlobDownload(blob, "site.webmanifest")
+      setMessage('Downloaded "site.webmanifest"')
+    } catch {
+      setMessage("Could not start the manifest download. Try again.")
     }
   }
 
-  return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Local tool" title="Image to Favicon Generator">
-          Convert any logo or image into standard <code className="rounded bg-black/5 px-1 py-0.5 font-mono text-xs">favicon.ico</code>, Apple Touch icons, Android PWA assets, and ready-to-paste integration code right in your browser.
-        </ToolIntro>
+  const integrationOptions = [
+    { id: "html", label: "HTML Tags", file: "index.html (in <head>)", value: htmlSnippet },
+    { id: "nextjs", label: "Next.js App Router", file: "app/layout.tsx", value: nextJsSnippet },
+    { id: "manifest", label: "site.webmanifest", file: "public/site.webmanifest", value: manifestJsonString },
+  ] as const
+  const integration = integrationOptions.find(({ id }) => id === codeTab) ?? integrationOptions[0]
 
+  return (
+    <ToolWorkspace settings={(
+      <ToolSettings title="Image settings">
         <FilePicker
-          className="mt-6"
           label="Choose image"
           description="Select or drag & drop PNG, JPG, WebP, SVG, or other images"
           accept="image/*"
-          onChange={handleFile}
-          selectedFileName={sourceImage?.file.name}
-          selectedFileSize={sourceImage?.file.size}
-          onClear={clearAll}
+          error={fileError}
+          onFiles={([file]) => handleFile(file)}
         />
+        {sourceImage ? (
+          <FileList label="Source file" items={[{ id: sourceImage.url, file: sourceImage.file }]} onRemove={clearAll} disabled={isGenerating} />
+        ) : null}
 
         <div className="mt-6 space-y-3">
           <label htmlFor="padding" className="block text-sm font-medium">
@@ -553,14 +568,14 @@ export const metadata: Metadata = {
               setPadding(Number(event.target.value))
               clearOutput()
             }}
-            className="w-full accent-[var(--accent-rust)]"
+            className="w-full accent-mds-primary"
           />
         </div>
 
         {/* Smart Cropping & Non-Square Adaptation */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+        <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               Cropping & Framing
             </span>
             {sourceImage && sourceImage.aspectRatio !== 1 ? (
@@ -568,52 +583,52 @@ export const metadata: Metadata = {
                 {sourceImage.aspectRatio > 1.05 ? "Wide Logo" : "Tall Graphic"} ({sourceImage.width}×{sourceImage.height})
               </span>
             ) : (
-              <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-700)]">
+              <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-mds-muted-foreground">
                 Square Output
               </span>
             )}
           </div>
 
           {/* Mode Selector */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--ink-900)]/10 bg-white p-1 shadow-2xs">
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-mds-border bg-white p-1 shadow-2xs">
             <button
-              type="button"
+              type="button" aria-pressed={cropMode === "contain"}
               onClick={() => {
                 setCropMode("contain")
                 clearOutput()
               }}
               className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
                 cropMode === "contain"
-                  ? "bg-[var(--ink-900)] text-white shadow-xs"
-                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                  ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                  : "text-mds-muted-foreground hover:text-mds-foreground"
               }`}
             >
               Fit Entire
             </button>
             <button
-              type="button"
+              type="button" aria-pressed={cropMode === "cover"}
               onClick={() => {
                 setCropMode("cover")
                 clearOutput()
               }}
               className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
                 cropMode === "cover"
-                  ? "bg-[var(--ink-900)] text-white shadow-xs"
-                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                  ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                  : "text-mds-muted-foreground hover:text-mds-foreground"
               }`}
             >
               Square Crop
             </button>
             <button
-              type="button"
+              type="button" aria-pressed={cropMode === "focus"}
               onClick={() => {
                 setCropMode("focus")
                 clearOutput()
               }}
               className={`rounded-lg py-1.5 text-center text-xs font-semibold transition ${
                 cropMode === "focus"
-                  ? "bg-[var(--ink-900)] text-white shadow-xs"
-                  : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                  ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                  : "text-mds-muted-foreground hover:text-mds-foreground"
               }`}
             >
               Extract Symbol
@@ -621,7 +636,7 @@ export const metadata: Metadata = {
           </div>
 
           {/* Mode Explanation */}
-          <p className="text-[11px] text-[var(--ink-700)]/80 leading-relaxed">
+          <p className="text-[11px] text-mds-muted-foreground leading-relaxed">
             {cropMode === "contain" && "Preserves entire source image with proportional letterboxing. Ideal for square logos."}
             {cropMode === "cover" && "Fills square bounds by cropping excess edges around center. Great for avatars and icons."}
             {cropMode === "focus" && "Zoom and pan to extract just the logomark or icon symbol from a wide website banner."}
@@ -632,7 +647,7 @@ export const metadata: Metadata = {
             <div className="pt-2 border-t border-[var(--ink-900)]/6 space-y-3">
               {/* Quick Symbol Presets */}
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-[10px] font-semibold text-[var(--ink-700)]">Quick Focus:</span>
+                <span className="text-[10px] font-semibold text-mds-muted-foreground">Quick Focus:</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -641,7 +656,7 @@ export const metadata: Metadata = {
                     setZoom(1.1)
                     clearOutput()
                   }}
-                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
                 >
                   👈 Left Symbol
                 </button>
@@ -653,7 +668,7 @@ export const metadata: Metadata = {
                     setZoom(1.0)
                     clearOutput()
                   }}
-                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
                 >
                   🎯 Center
                 </button>
@@ -665,7 +680,7 @@ export const metadata: Metadata = {
                     setZoom(1.1)
                     clearOutput()
                   }}
-                  className="rounded-md border border-[var(--ink-900)]/10 bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--ink-800)] hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
                 >
                   👉 Right
                 </button>
@@ -674,10 +689,10 @@ export const metadata: Metadata = {
               {/* Zoom Slider */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <label htmlFor="crop-zoom" className="font-medium text-[var(--ink-700)]">
+                  <label htmlFor="crop-zoom" className="font-medium text-mds-muted-foreground">
                     Zoom Level
                   </label>
-                  <span className="font-mono text-[11px] text-[var(--ink-800)]">{zoom.toFixed(1)}x</span>
+                  <span className="font-mono text-[11px] text-mds-foreground">{zoom.toFixed(1)}x</span>
                 </div>
                 <input
                   id="crop-zoom"
@@ -690,17 +705,17 @@ export const metadata: Metadata = {
                     setZoom(Number(e.target.value))
                     clearOutput()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
               </div>
 
               {/* Horizontal Pan Slider */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <label htmlFor="crop-pan-x" className="font-medium text-[var(--ink-700)]">
+                  <label htmlFor="crop-pan-x" className="font-medium text-mds-muted-foreground">
                     Horizontal Pan
                   </label>
-                  <span className="font-mono text-[11px] text-[var(--ink-800)]">
+                  <span className="font-mono text-[11px] text-mds-foreground">
                     {panX <= 25 ? "Left" : panX >= 75 ? "Right" : "Center"} ({panX}%)
                   </span>
                 </div>
@@ -715,17 +730,17 @@ export const metadata: Metadata = {
                     setPanX(Number(e.target.value))
                     clearOutput()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
               </div>
 
               {/* Vertical Pan Slider */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <label htmlFor="crop-pan-y" className="font-medium text-[var(--ink-700)]">
+                  <label htmlFor="crop-pan-y" className="font-medium text-mds-muted-foreground">
                     Vertical Pan
                   </label>
-                  <span className="font-mono text-[11px] text-[var(--ink-800)]">
+                  <span className="font-mono text-[11px] text-mds-foreground">
                     {panY <= 25 ? "Top" : panY >= 75 ? "Bottom" : "Center"} ({panY}%)
                   </span>
                 </div>
@@ -740,7 +755,7 @@ export const metadata: Metadata = {
                     setPanY(Number(e.target.value))
                     clearOutput()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
               </div>
             </div>
@@ -748,19 +763,19 @@ export const metadata: Metadata = {
         </div>
 
         {/* Shape Masking & Background Styling */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+        <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               Shape Mask & Background
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               {maskShape.toUpperCase()} • {bgMode.toUpperCase()}
             </span>
           </div>
 
           {/* Shape Selector */}
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-700)] mb-1.5">
+            <label className="block text-xs font-medium text-mds-muted-foreground mb-1.5">
               Icon Shape Mask
             </label>
             <div className="grid grid-cols-4 gap-1.5">
@@ -772,15 +787,15 @@ export const metadata: Metadata = {
               ].map((s) => (
                 <button
                   key={s.id}
-                  type="button"
+                  type="button" aria-pressed={maskShape === s.id}
                   onClick={() => {
                     setMaskShape(s.id as MaskShape)
                     clearOutput()
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     maskShape === s.id
-                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
                   }`}
                 >
                   <span
@@ -800,13 +815,14 @@ export const metadata: Metadata = {
             </div>
 
             {maskShape === "rounded" && (
-              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-1.5">
+              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[var(--ink-700)]">Corner Radius</span>
-                  <span className="font-mono font-semibold text-[var(--accent-rust)]">{borderRadius}%</span>
+                  <span className="font-medium text-mds-muted-foreground">Corner Radius</span>
+                  <span className="font-mono font-semibold text-mds-primary">{borderRadius}%</span>
                 </div>
                 <input
                   type="range"
+                  aria-label="Corner Radius"
                   min="5"
                   max="50"
                   step="1"
@@ -815,7 +831,7 @@ export const metadata: Metadata = {
                     setBorderRadius(Number(e.target.value))
                     clearOutput()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
               </div>
             )}
@@ -823,7 +839,7 @@ export const metadata: Metadata = {
 
           {/* Background Mode Selector */}
           <div>
-            <label className="block text-xs font-medium text-[var(--ink-700)] mb-1.5">
+            <label className="block text-xs font-medium text-mds-muted-foreground mb-1.5">
               Background Fill Mode
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -834,51 +850,53 @@ export const metadata: Metadata = {
               ].map((m) => (
                 <button
                   key={m.id}
-                  type="button"
+                  type="button" aria-pressed={bgMode === m.id}
                   onClick={() => {
                     setBgMode(m.id as BgMode)
                     clearOutput()
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     bgMode === m.id
-                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
                   }`}
                 >
                   <span className="text-xs font-semibold">{m.label}</span>
-                  <span className="text-[10px] text-[var(--ink-700)]/70">{m.sub}</span>
+                  <span className="text-[10px] text-mds-muted-foreground">{m.sub}</span>
                 </button>
               ))}
             </div>
 
             {bgMode === "solid" && (
-              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-3">
+              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-3">
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
+                    aria-label="Choose solid background color"
                     value={solidColor}
                     onChange={(e) => {
                       setSolidColor(e.target.value)
                       clearOutput()
                     }}
-                    className="h-9 w-12 cursor-pointer rounded-lg border border-[var(--ink-900)]/10 p-0.5"
+                    className="h-9 w-12 cursor-pointer rounded-lg border border-mds-border p-0.5"
                   />
                   <div className="flex-1">
                     <input
                       type="text"
+                      aria-label="Solid background color value"
                       value={solidColor}
                       onChange={(e) => {
                         setSolidColor(e.target.value)
                         clearOutput()
                       }}
-                      className="w-full rounded-lg border border-[var(--ink-900)]/12 px-2.5 py-1 font-mono text-xs text-[var(--ink-900)] outline-none focus:border-[var(--accent-rust)]"
+                      className="w-full rounded-lg border border-[var(--ink-900)]/12 px-2.5 py-1 font-mono text-xs text-mds-foreground outline-none focus:border-[var(--accent-rust)]"
                       placeholder="#ffffff"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/80 mb-1.5">
+                  <span className="block text-[11px] font-medium text-mds-muted-foreground mb-1.5">
                     Quick Brand Swatches:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -886,6 +904,7 @@ export const metadata: Metadata = {
                       <button
                         key={p.value}
                         type="button"
+                        aria-pressed={solidColor.toLowerCase() === p.value.toLowerCase()}
                         onClick={() => {
                           setSolidColor(p.value)
                           clearOutput()
@@ -905,24 +924,26 @@ export const metadata: Metadata = {
             )}
 
             {bgMode === "gradient" && (
-              <div className="mt-3 rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-3">
+                <div className="grid gap-3 @sm:grid-cols-2">
                   <div>
-                    <label className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
+                    <label className="block text-[11px] font-medium text-mds-muted-foreground mb-1">
                       Color 1 (Start)
                     </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
+                        aria-label="Choose gradient start color"
                         value={gradientColor1}
                         onChange={(e) => {
                           setGradientColor1(e.target.value)
                           clearOutput()
                         }}
-                        className="h-8 w-10 cursor-pointer rounded-md border border-[var(--ink-900)]/10 p-0.5"
+                        className="h-8 w-10 cursor-pointer rounded-md border border-mds-border p-0.5"
                       />
                       <input
                         type="text"
+                        aria-label="Gradient start color value"
                         value={gradientColor1}
                         onChange={(e) => {
                           setGradientColor1(e.target.value)
@@ -934,21 +955,23 @@ export const metadata: Metadata = {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-medium text-[var(--ink-700)] mb-1">
+                    <label className="block text-[11px] font-medium text-mds-muted-foreground mb-1">
                       Color 2 (End)
                     </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
+                        aria-label="Choose gradient end color"
                         value={gradientColor2}
                         onChange={(e) => {
                           setGradientColor2(e.target.value)
                           clearOutput()
                         }}
-                        className="h-8 w-10 cursor-pointer rounded-md border border-[var(--ink-900)]/10 p-0.5"
+                        className="h-8 w-10 cursor-pointer rounded-md border border-mds-border p-0.5"
                       />
                       <input
                         type="text"
+                        aria-label="Gradient end color value"
                         value={gradientColor2}
                         onChange={(e) => {
                           setGradientColor2(e.target.value)
@@ -962,11 +985,12 @@ export const metadata: Metadata = {
 
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-medium text-[var(--ink-700)]">Gradient Angle</span>
-                    <span className="font-mono font-semibold text-[var(--accent-rust)]">{gradientAngle}°</span>
+                    <span className="font-medium text-mds-muted-foreground">Gradient Angle</span>
+                    <span className="font-mono font-semibold text-mds-primary">{gradientAngle}°</span>
                   </div>
                   <input
                     type="range"
+                    aria-label="Gradient Angle"
                     min="0"
                     max="360"
                     step="5"
@@ -975,18 +999,18 @@ export const metadata: Metadata = {
                       setGradientAngle(Number(e.target.value))
                       clearOutput()
                     }}
-                    className="w-full accent-[var(--accent-rust)]"
+                    className="w-full accent-mds-primary"
                   />
-                  <div className="mt-1 flex justify-between gap-1 text-[10px] font-mono text-[var(--ink-700)]/70">
-                    <button type="button" onClick={() => { setGradientAngle(45); clearOutput() }} className="hover:text-[var(--accent-rust)]">45°</button>
-                    <button type="button" onClick={() => { setGradientAngle(90); clearOutput() }} className="hover:text-[var(--accent-rust)]">90°</button>
-                    <button type="button" onClick={() => { setGradientAngle(135); clearOutput() }} className="hover:text-[var(--accent-rust)]">135°</button>
-                    <button type="button" onClick={() => { setGradientAngle(180); clearOutput() }} className="hover:text-[var(--accent-rust)]">180°</button>
+                  <div className="mt-1 flex justify-between gap-1 text-[10px] font-mono text-mds-muted-foreground">
+                    <button type="button" onClick={() => { setGradientAngle(45); clearOutput() }} className="hover:text-mds-primary">45°</button>
+                    <button type="button" onClick={() => { setGradientAngle(90); clearOutput() }} className="hover:text-mds-primary">90°</button>
+                    <button type="button" onClick={() => { setGradientAngle(135); clearOutput() }} className="hover:text-mds-primary">135°</button>
+                    <button type="button" onClick={() => { setGradientAngle(180); clearOutput() }} className="hover:text-mds-primary">180°</button>
                   </div>
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/80 mb-1.5">
+                  <span className="block text-[11px] font-medium text-mds-muted-foreground mb-1.5">
                     Curated Gradient Presets:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1000,7 +1024,7 @@ export const metadata: Metadata = {
                           setGradientAngle(gp.angle)
                           clearOutput()
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ink-900)]/10 bg-white px-2 py-1 text-[11px] font-medium transition hover:border-[var(--ink-900)]/30 hover:shadow-2xs"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-mds-border bg-white px-2 py-1 text-[11px] font-medium transition hover:border-[var(--ink-900)]/30 hover:shadow-2xs"
                       >
                         <span
                           className="h-3 w-3 rounded-full border border-black/10 shrink-0"
@@ -1018,9 +1042,9 @@ export const metadata: Metadata = {
           </div>
 
           {/* Contrast Border & Shadow */}
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2.5">
+          <div className="border-t border-mds-border pt-3 space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-[var(--ink-800)] cursor-pointer">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-mds-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={contrastBorder}
@@ -1028,21 +1052,21 @@ export const metadata: Metadata = {
                     setContrastBorder(e.target.checked)
                     clearOutput()
                   }}
-                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                  className="h-3.5 w-3.5 accent-mds-primary rounded"
                 />
                 <span>Smart Contrast Border (1px)</span>
               </label>
-              <span className="text-[10px] text-[var(--ink-700)]/70">Ensures tab visibility</span>
+              <span className="text-[10px] text-mds-muted-foreground">Ensures tab visibility</span>
             </div>
 
             {contrastBorder && (
               <div className="ml-6 flex items-center gap-2">
-                <span className="text-[11px] text-[var(--ink-700)]">Border Color:</span>
+                <span className="text-[11px] text-mds-muted-foreground">Border Color:</span>
                 <div className="flex items-center gap-1.5">
                   {BORDER_COLOR_PRESETS.map((bp) => (
                     <button
                       key={bp.label}
-                      type="button"
+                      type="button" aria-pressed={borderColor === bp.value}
                       onClick={() => {
                         setBorderColor(bp.value)
                         clearOutput()
@@ -1056,6 +1080,7 @@ export const metadata: Metadata = {
                   ))}
                   <input
                     type="color"
+                    aria-label="Choose contrast border color"
                     value={borderColor.startsWith("#") ? borderColor : "#cbd5e1"}
                     onChange={(e) => {
                       setBorderColor(e.target.value)
@@ -1069,7 +1094,7 @@ export const metadata: Metadata = {
             )}
 
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-[var(--ink-800)] cursor-pointer">
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-mds-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={dropShadow}
@@ -1077,32 +1102,32 @@ export const metadata: Metadata = {
                     setDropShadow(e.target.checked)
                     clearOutput()
                   }}
-                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                  className="h-3.5 w-3.5 accent-mds-primary rounded"
                 />
                 <span>Subtle Depth Shadow</span>
               </label>
-              <span className="text-[10px] text-[var(--ink-700)]/70">iOS & PWA presence</span>
+              <span className="text-[10px] text-mds-muted-foreground">iOS & PWA presence</span>
             </div>
           </div>
         </div>
 
         {/* Downscaling & 16px Legibility */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+        <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               Downscaling & Legibility
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               {scalingAlgorithm === "multipass" ? "MIP-STEPPED" : scalingAlgorithm.toUpperCase()}
             </span>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-medium text-[var(--ink-700)]">
+              <label className="block text-xs font-medium text-mds-muted-foreground">
                 Resampling Algorithm
               </label>
-              <span className="text-[10px] font-semibold text-[var(--accent-rust)]">
+              <span className="text-[10px] font-semibold text-mds-primary">
                 {scalingAlgorithm === "multipass" ? "Anti-Aliased Sharp" : scalingAlgorithm === "bicubic" ? "Smooth" : "Crisp 8-Bit"}
               </span>
             </div>
@@ -1115,22 +1140,23 @@ export const metadata: Metadata = {
                 <button
                   key={algo.id}
                   type="button"
+                  aria-pressed={scalingAlgorithm === algo.id}
                   onClick={() => {
                     setScalingAlgorithm(algo.id as ScalingAlgorithm)
                     clearOutput()
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     scalingAlgorithm === algo.id
-                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
                   }`}
                 >
                   <span className="text-xs font-semibold">{algo.label}</span>
-                  <span className="text-[10px] text-[var(--ink-700)]/70">{algo.sub}</span>
+                  <span className="text-[10px] text-mds-muted-foreground">{algo.sub}</span>
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-[var(--ink-700)]/70">
+            <p className="mt-1.5 text-[11px] text-mds-muted-foreground">
               {scalingAlgorithm === "multipass"
                 ? "Progressively halves image resolution step-by-step. Eliminates moiré and prevents logo blur at 16×16."
                 : scalingAlgorithm === "bicubic"
@@ -1139,12 +1165,12 @@ export const metadata: Metadata = {
             </p>
           </div>
 
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+          <div className="border-t border-mds-border pt-3 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-[var(--ink-700)]">
+              <label className="block text-xs font-medium text-mds-muted-foreground">
                 Micro-Sharpening (16px & 32px)
               </label>
-              <span className="text-[10px] text-[var(--ink-700)]/70">Adaptive 3×3 unsharp</span>
+              <span className="text-[10px] text-mds-muted-foreground">Adaptive 3×3 unsharp</span>
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {[
@@ -1155,15 +1181,15 @@ export const metadata: Metadata = {
               ].map((lvl) => (
                 <button
                   key={lvl.id}
-                  type="button"
+                  type="button" aria-pressed={sharpenLevel === lvl.id}
                   onClick={() => {
                     setSharpenLevel(lvl.id as SharpenLevel)
                     clearOutput()
                   }}
                   className={`rounded-xl border py-1.5 text-center text-xs font-semibold transition ${
                     sharpenLevel === lvl.id
-                      ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
                   }`}
                 >
                   {lvl.label}
@@ -1171,25 +1197,25 @@ export const metadata: Metadata = {
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-[var(--ink-700)]/70">
+            <p className="text-[11px] text-mds-muted-foreground">
               Enhances edge contrast specifically for tab-sized icons so letters and fine marks remain readable.
             </p>
           </div>
         </div>
 
         {/* PWA Manifest Settings */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+        <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               PWA Manifest Settings
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
+            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               site.webmanifest
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="pwa-name" className="block text-xs font-medium text-[var(--ink-700)]">
+              <label htmlFor="pwa-name" className="block text-xs font-medium text-mds-muted-foreground">
                 Site / App Name
               </label>
               <input
@@ -1202,7 +1228,7 @@ export const metadata: Metadata = {
               />
             </div>
             <div>
-              <label htmlFor="pwa-short-name" className="block text-xs font-medium text-[var(--ink-700)]">
+              <label htmlFor="pwa-short-name" className="block text-xs font-medium text-mds-muted-foreground">
                 Short Name (App Icon)
               </label>
               <input
@@ -1215,48 +1241,24 @@ export const metadata: Metadata = {
               />
             </div>
           </div>
-          <p className="text-[11px] text-[var(--ink-700)]/70">
+          <p className="text-[11px] text-mds-muted-foreground">
             Automatically included in the generated <code className="rounded bg-black/5 px-1 py-0.2 font-mono text-[10px]">site.webmanifest</code> and Next.js metadata.
           </p>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={generateFavicons}
-            disabled={!sourceImage || isGenerating}
-            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45 shadow-sm"
-          >
+        <ToolActions gap={2}>
+          <Button onClick={generateFavicons} disabled={!sourceImage} loading={isGenerating}>
             {isGenerating ? "Generating..." : "Generate Favicons"}
-          </button>
-          <button
-            type="button"
-            onClick={clearAll}
-            disabled={!sourceImage || isGenerating}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Clear
-          </button>
-        </div>
-
-        <div role="status" aria-live="polite">
-          <InfoBox className="mt-6">
-            {message}
-          </InfoBox>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader
-            eyebrow="Preview"
-            title="Source Image"
-            badge={
-              sourceImage
-                ? `${sourceImage.width}×${sourceImage.height} • ${formatBytes(sourceImage.file.size)}`
-                : "No file"
-            }
-          />
+          </Button>
+          <ResetButton type="button" label="Clear" onClick={clearAll} disabled={!sourceImage && !fileError} />
+        </ToolActions>
+        <p role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
+          {message}
+        </p>
+      </ToolSettings>
+    )}>
+      <Stack gap={6} className="@container">
+        <ToolResult title="Source Image" actions={<Badge>{sourceImage ? `${sourceImage.width}×${sourceImage.height} • ${formatBytes(sourceImage.file.size)}` : "No file"}</Badge>}>
 
           {sourceImage ? (
             <div className="mt-6 space-y-4">
@@ -1274,9 +1276,9 @@ export const metadata: Metadata = {
                 </div>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr]">
+              <div className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
                 <div
-                  className="grid aspect-square place-items-center rounded-[1.4rem] border border-[var(--ink-900)]/8 p-5 overflow-hidden"
+                  className="grid aspect-square place-items-center rounded-[1.4rem] border border-mds-border p-5 overflow-hidden"
                   style={{
                     backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
                     backgroundSize: "16px 16px",
@@ -1298,13 +1300,13 @@ export const metadata: Metadata = {
                     />
                   </div>
                 </div>
-                <div className="rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5 flex flex-col justify-between">
+                <div className="rounded-[1.4rem] border border-mds-border bg-mds-background p-5 flex flex-col justify-between">
                   <div>
-                    <p className="truncate text-sm font-semibold">{sourceImage.file.name}</p>
-                    <p className="mt-1 text-xs text-[var(--ink-700)]">
+                    <p className="wrap-anywhere text-sm font-semibold">{sourceImage.file.name}</p>
+                    <p className="mt-1 text-xs text-mds-muted-foreground">
                       {sourceImage.width} × {sourceImage.height} px • {formatBytes(sourceImage.file.size)}
                     </p>
-                    <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-900)]/6 px-2 py-0.5 text-[11px] font-mono text-[var(--ink-800)]">
+                    <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-md bg-[var(--ink-900)]/6 px-2 py-0.5 text-[11px] font-mono text-mds-foreground">
                       <span>Aspect: {sourceImage.aspectRatio.toFixed(2)}:1</span>
                       <span>•</span>
                       <span>{cropMode === "contain" ? "Fit" : cropMode === "cover" ? "Cover" : "Symbol"}</span>
@@ -1312,8 +1314,8 @@ export const metadata: Metadata = {
                   </div>
 
                   <div className="mt-4 border-t border-[var(--ink-900)]/6 pt-4">
-                    <span className="block text-xs font-semibold text-[var(--ink-800)]">Framing Scale Check:</span>
-                    <div className="mt-2.5 flex items-center gap-3">
+                    <span className="block text-xs font-semibold text-mds-foreground">Framing Scale Check:</span>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3">
                       <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
                       <IconPreview imageUrl={sourceImage.url} sizeClass="h-12 w-12" label="48px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
                       <IconPreview imageUrl={sourceImage.url} sizeClass="h-16 w-16" label="64px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
@@ -1323,11 +1325,11 @@ export const metadata: Metadata = {
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
               Your source image preview will appear here.
             </div>
           )}
-        </ToolPanel>
+        </ToolResult>
 
         <PixelInspectorCard
           sourceImageUrl={sourceImage?.url}
@@ -1378,16 +1380,7 @@ export const metadata: Metadata = {
           containerStyle={containerPreviewStyle}
         />
 
-        <ToolPanel>
-          <PanelHeader
-            eyebrow="Output"
-            title="Favicon Files"
-            badge={
-              faviconUrl
-                ? `${generatedIcons.length + 2} files / ${formatBytes(totalOutputSize)}`
-                : "Awaiting generation"
-            }
-          />
+        <ToolResult title="Favicon Files" actions={<Badge>{faviconUrl ? (generatedIcons.length + 2) + " files / " + formatBytes(totalOutputSize) : "Awaiting generation"}</Badge>}>
 
           {faviconUrl ? (
             <div className="mt-5 space-y-4">
@@ -1399,24 +1392,25 @@ export const metadata: Metadata = {
                       <ZipIcon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[var(--ink-900)]">
+                      <h3 className="text-sm font-bold text-mds-foreground">
                         Complete Favicon Package (ZIP)
                       </h3>
-                      <p className="text-xs text-[var(--ink-700)]/80">
+                      <p className="text-xs text-mds-muted-foreground">
                         Includes all 7 icons, site.webmanifest, HTML tags & README guide.
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center rounded-xl border border-[var(--ink-900)]/15 bg-[var(--page-cream)]/50 px-2.5 py-1.5 focus-within:border-[var(--accent-rust)]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center rounded-xl border border-[var(--ink-900)]/15 bg-mds-background px-2.5 py-1.5 focus-within:border-[var(--accent-rust)]">
                       <input
                         type="text"
                         value={zipFileName}
                         onChange={(e) => setZipFileName(e.target.value)}
+                        aria-label="ZIP filename"
                         placeholder="favicon-package"
-                        className="w-28 sm:w-32 bg-transparent text-xs font-semibold text-[var(--ink-900)] outline-none"
+                        className="w-28 sm:w-32 bg-transparent text-xs font-semibold text-mds-foreground outline-none"
                       />
-                      <span className="font-mono text-xs text-[var(--ink-700)]/60">.zip</span>
+                      <span className="font-mono text-xs text-mds-muted-foreground">.zip</span>
                     </div>
                     <button
                       type="button"
@@ -1431,25 +1425,25 @@ export const metadata: Metadata = {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-[var(--ink-900)]/6 pt-2.5 text-xs">
-                  <span className="text-[var(--ink-700)]/70">Quick single downloads:</span>
+                  <span className="text-mds-muted-foreground">Quick single downloads:</span>
                   <button
                     type="button"
                     onClick={() => downloadUrl(faviconUrl, "favicon.ico")}
-                    className="rounded-lg border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/70 px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-800)] hover:bg-white"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white"
                   >
                     favicon.ico
                   </button>
                   <button
                     type="button"
                     onClick={downloadManifestFile}
-                    className="rounded-lg border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/70 px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-800)] hover:bg-white"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white"
                   >
                     site.webmanifest
                   </button>
                   <button
                     type="button"
                     onClick={downloadAllIndividual}
-                    className="rounded-lg border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/70 px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-800)] hover:bg-white ml-auto"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white ml-auto"
                     title="Triggers individual downloads for each file"
                   >
                     Individual Files
@@ -1460,13 +1454,13 @@ export const metadata: Metadata = {
           ) : null}
 
           {generatedIcons.length === 0 ? (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
               Generated favicon and PNG icon files will appear here with instant download and packaging.
             </div>
           ) : (
             <div className="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
               {/* favicon.ico card */}
-              <article className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-3.5 shadow-xs flex flex-col justify-between">
+              <article className="rounded-2xl border border-mds-border bg-mds-background p-3.5 shadow-xs flex flex-col justify-between">
                 <div>
                   <div
                     className="grid aspect-square place-items-center rounded-xl border border-[var(--ink-900)]/6 p-2"
@@ -1486,19 +1480,19 @@ export const metadata: Metadata = {
                   </div>
                   <div className="mt-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[var(--ink-900)]">favicon.ico</span>
-                      <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-[var(--ink-800)]">
+                      <span className="font-mono text-xs font-bold text-mds-foreground">favicon.ico</span>
+                      <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
                         Multi-Size ICO
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[var(--ink-700)]/80">16×16, 32×32, 48×48 in one container</p>
-                    <p className="mt-1 font-mono text-[10px] text-[var(--ink-700)]/70">{formatBytes(faviconBytes)}</p>
+                    <p className="mt-0.5 text-[11px] text-mds-muted-foreground">16×16, 32×32, 48×48 in one container</p>
+                    <p className="mt-1 font-mono text-[10px] text-mds-muted-foreground">{formatBytes(faviconBytes)}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => downloadUrl(faviconUrl, "favicon.ico")}
-                  className="mt-3 w-full rounded-xl bg-white border border-[var(--ink-900)]/10 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                  className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
                 >
                   Download .ico
                 </button>
@@ -1508,7 +1502,7 @@ export const metadata: Metadata = {
               {generatedIcons.map((icon) => (
                 <article
                   key={icon.size}
-                  className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-3.5 shadow-xs flex flex-col justify-between"
+                  className="rounded-2xl border border-mds-border bg-mds-background p-3.5 shadow-xs flex flex-col justify-between"
                 >
                   <div>
                     <div
@@ -1529,19 +1523,19 @@ export const metadata: Metadata = {
                     </div>
                     <div className="mt-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-[var(--ink-900)]">{icon.fileName}</span>
-                        <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-[var(--ink-800)]">
+                        <span className="font-mono text-xs font-bold text-mds-foreground">{icon.fileName}</span>
+                        <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
                           {icon.badge}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[var(--ink-700)]/80">{icon.description}</p>
-                      <p className="mt-1 font-mono text-[10px] text-[var(--ink-700)]/70">{formatBytes(icon.bytes)}</p>
+                      <p className="mt-0.5 text-[11px] text-mds-muted-foreground">{icon.description}</p>
+                      <p className="mt-1 font-mono text-[10px] text-mds-muted-foreground">{formatBytes(icon.bytes)}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => downloadUrl(icon.url, icon.fileName)}
-                    className="mt-3 w-full rounded-xl bg-white border border-[var(--ink-900)]/10 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                    className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
                   >
                     Download PNG
                   </button>
@@ -1549,159 +1543,67 @@ export const metadata: Metadata = {
               ))}
 
               {/* site.webmanifest card */}
-              <article className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-3.5 shadow-xs flex flex-col justify-between">
+              <article className="rounded-2xl border border-mds-border bg-mds-background p-3.5 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="grid aspect-square place-items-center rounded-xl border border-[var(--ink-900)]/6 bg-white p-2">
                     <div className="flex flex-col items-center justify-center text-center">
-                      <CodeIcon className="h-8 w-8 text-[var(--accent-rust)]" />
-                      <span className="mt-1 font-mono text-[10px] font-bold text-[var(--ink-700)]">JSON</span>
+                      <CodeIcon className="h-8 w-8 text-mds-primary" />
+                      <span className="mt-1 font-mono text-[10px] font-bold text-mds-muted-foreground">JSON</span>
                     </div>
                   </div>
                   <div className="mt-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[var(--ink-900)]">site.webmanifest</span>
+                      <span className="font-mono text-xs font-bold text-mds-foreground">site.webmanifest</span>
                       <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.2 text-[9px] font-bold">
                         PWA Manifest
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[var(--ink-700)]/80">PWA icons configuration file</p>
-                    <p className="mt-1 font-mono text-[10px] text-[var(--ink-700)]/70">{formatBytes(manifestBytes)}</p>
+                    <p className="mt-0.5 text-[11px] text-mds-muted-foreground">PWA icons configuration file</p>
+                    <p className="mt-1 font-mono text-[10px] text-mds-muted-foreground">{formatBytes(manifestBytes)}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={downloadManifestFile}
-                  className="mt-3 w-full rounded-xl bg-white border border-[var(--ink-900)]/10 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                  className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
                 >
                   Download .webmanifest
                 </button>
               </article>
             </div>
           )}
-        </ToolPanel>
+        </ToolResult>
 
         {/* Developer Integration Code & Markup Suite */}
         {generatedIcons.length > 0 ? (
-          <ToolPanel>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
-                  Developer Suite
-                </span>
-                <h2 className="text-base sm:text-lg font-bold text-[var(--ink-900)]">
-                  Ready-to-Paste Integration Code
-                </h2>
-                <p className="text-xs text-[var(--ink-700)]/80 mt-0.5">
-                  Copy and paste into your HTML <code className="font-mono text-[11px]">&lt;head&gt;</code> or Next.js layout.
-                </p>
-              </div>
-
-              {/* Code Tab Switcher */}
-              <div className="flex rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/60 p-0.5 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setCodeTab("html")}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    codeTab === "html"
-                      ? "bg-white text-[var(--ink-900)] shadow-xs"
-                      : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                  }`}
-                >
-                  HTML (&lt;head&gt;)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCodeTab("nextjs")}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    codeTab === "nextjs"
-                      ? "bg-white text-[var(--ink-900)] shadow-xs"
-                      : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                  }`}
-                >
-                  Next.js App Router
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCodeTab("manifest")}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    codeTab === "manifest"
-                      ? "bg-white text-[var(--ink-900)] shadow-xs"
-                      : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                  }`}
-                >
-                  site.webmanifest
-                </button>
-              </div>
-            </div>
-
-            {/* Code Box */}
-            <div className="mt-4 relative rounded-2xl bg-[#0f172a] text-slate-100 p-4 border border-slate-800 shadow-md">
-              <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/80 inline-block" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500/80 inline-block" />
-                  <span className="ml-2 font-mono text-[11px] text-slate-400">
-                    {codeTab === "html"
-                      ? "index.html (in <head>)"
-                      : codeTab === "nextjs"
-                      ? "app/layout.tsx"
-                      : "public/site.webmanifest"}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {codeTab === "manifest" ? (
-                    <button
-                      type="button"
-                      onClick={downloadManifestFile}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-700"
-                    >
-                      <DownloadIcon className="h-3 w-3" />
-                      Save File
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopySnippet(
-                        codeTab === "html"
-                          ? htmlSnippet
-                          : codeTab === "nextjs"
-                          ? nextJsSnippet
-                          : manifestJsonString,
-                        codeTab,
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-rust)] px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:opacity-90 active:scale-95"
-                  >
-                    {copiedTab === codeTab ? (
-                      <>
-                        <CheckIcon className="h-3.5 w-3.5" />
-                        Copied!
-                      </>
-                    ) : (
-                      <>
-                        <CopyIcon className="h-3.5 w-3.5" />
-                        Copy Code
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <pre className="font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed select-all">
-                {codeTab === "html" ? htmlSnippet : codeTab === "nextjs" ? nextJsSnippet : manifestJsonString}
-              </pre>
-            </div>
-
-            <div className="mt-3.5 rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3.5 py-2.5 text-xs text-[var(--ink-700)]">
-              💡 <strong>Deployment Tip:</strong> Place the downloaded files (<code className="rounded bg-black/5 px-1 py-0.2 font-mono text-[11px]">favicon.ico</code>, PNGs, and <code className="rounded bg-black/5 px-1 py-0.2 font-mono text-[11px]">site.webmanifest</code>) directly into the root public directory (<code className="rounded bg-black/5 px-1 py-0.2 font-mono text-[11px]">public/</code> in Next.js, Vite, or WordPress root).
-            </div>
-          </ToolPanel>
+          <ToolResult title="Ready-to-Paste Integration Code" description="Copy and paste into your HTML head or Next.js layout.">
+            <Stack gap={3}>
+              <ToolActions gap={2} role="group" aria-label="Integration format">
+                {integrationOptions.map(({ id, label }) => (
+                  <Button key={id} size="small" variant={codeTab === id ? "primary" : "secondary"}
+                    aria-pressed={codeTab === id} onClick={() => {
+                      setCodeTab(id)
+                      setIntegrationMessage("")
+                    }}>
+                    {label}
+                  </Button>
+                ))}
+              </ToolActions>
+              <TextEditor id="favicon-integration-output" label={integration.file} value={integration.value} rows={8} mono />
+              <ToolActions gap={2}>
+                <CopyButton label="Copy Code" value={integration.value} announce={false}
+                  onResult={(copied) => setIntegrationMessage(copied ? "Code copied." : "Copy failed. Select the code and copy it manually.")} />
+                {codeTab === "manifest" ? <Button variant="secondary" onClick={downloadManifestFile}>Save File</Button> : null}
+              </ToolActions>
+              <p role="status" className="text-mds-body-sm text-mds-muted-foreground">{integrationMessage}</p>
+              <p className="text-mds-body-sm text-mds-muted-foreground">
+                Place the downloaded favicon, PNGs, and manifest in your public directory.
+              </p>
+            </Stack>
+          </ToolResult>
         ) : null}
-      </div>
-    </>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
@@ -1721,7 +1623,7 @@ function IconPreview({
   return (
     <div className="flex flex-col items-center gap-1">
       <span
-        className={`grid place-items-center rounded-lg border border-[var(--ink-900)]/10 p-1 shadow-2xs overflow-hidden ${sizeClass}`}
+        className={`grid place-items-center rounded-lg border border-mds-border p-1 shadow-2xs overflow-hidden ${sizeClass}`}
         style={{
           backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
           backgroundSize: "8px 8px",
@@ -1735,7 +1637,7 @@ function IconPreview({
           <img src={imageUrl} alt="" className="h-full w-full object-contain" style={imageStyle} />
         </div>
       </span>
-      <span className="font-mono text-[10px] text-[var(--ink-700)]/70">{label}</span>
+      <span className="font-mono text-[10px] text-mds-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -2046,23 +1948,6 @@ function DownloadIcon({ className = "h-4 w-4" }: { className?: string }) {
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" x2="12" y1="15" y2="3" />
-    </svg>
-  )
-}
-
-function CopyIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-    </svg>
-  )
-}
-
-function CheckIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <polyline points="20 6 9 17 4 12" />
     </svg>
   )
 }

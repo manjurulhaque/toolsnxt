@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ToolPanel } from "@/components/tool-page"
+import { ToolActions, ToolResult } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
 import type { BgMode, CropMode, MaskShape } from "./image-to-favicon-tool"
 
 export type ScalingAlgorithm = "multipass" | "bicubic" | "nearest"
@@ -520,30 +521,21 @@ export function PixelInspectorCard({
   }, [paintMagnifiedView, inspectSize])
 
   function handleMouseMove(e: React.MouseEvent<HTMLCanvasElement>) {
-    const canvas = canvasRef.current
-    const offscreen = offscreenCanvasRef.current
-    if (!canvas || !offscreen) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    inspectPixel(
+      Math.floor(((e.clientX - rect.left) / rect.width) * inspectSize),
+      Math.floor(((e.clientY - rect.top) / rect.height) * inspectSize),
+    )
+  }
 
-    const rect = canvas.getBoundingClientRect()
-    const scaleX = canvas.width / rect.width
-    const scaleY = canvas.height / rect.height
-
-    const clientX = (e.clientX - rect.left) * scaleX
-    const clientY = (e.clientY - rect.top) * scaleY
-
-    const pixelSize = canvas.width / inspectSize
-    const px = Math.floor(clientX / pixelSize)
-    const py = Math.floor(clientY / pixelSize)
-
-    if (px >= 0 && px < inspectSize && py >= 0 && py < inspectSize) {
-      const offCtx = offscreen.getContext("2d")
-      if (offCtx) {
-        const p = offCtx.getImageData(px, py, 1, 1).data
-        const hex = `#${((1 << 24) + (p[0] << 16) + (p[1] << 8) + p[2]).toString(16).slice(1).toUpperCase()}`
-        const alpha = Math.round((p[3] / 255) * 100)
-        setHoverPixel({ x: px, y: py, hex, alpha })
-      }
-    }
+  function inspectPixel(x: number, y: number) {
+    if (x < 0 || x >= inspectSize || y < 0 || y >= inspectSize) return
+    const context = offscreenCanvasRef.current?.getContext("2d")
+    if (!context) return
+    const p = context.getImageData(x, y, 1, 1).data
+    const hex = `#${((1 << 24) + (p[0] << 16) + (p[1] << 8) + p[2]).toString(16).slice(1).toUpperCase()}`
+    const alpha = Math.round((p[3] / 255) * 100)
+    setHoverPixel({ x, y, hex, alpha })
   }
 
   function handleMouseLeave() {
@@ -551,53 +543,33 @@ export function PixelInspectorCard({
   }
 
   return (
-    <ToolPanel>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
-            Quality Diagnostics
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-[var(--ink-900)]">
-            16×16 Pixel Inspector & Legibility
-          </h2>
-          <p className="text-xs text-[var(--ink-700)]/80 mt-0.5">
-            Magnify standard tab pixels at 1600% zoom with live diagnostics and edge-contrast health checks.
-          </p>
-        </div>
-
-        {/* Zoom Mode Selector */}
-        <div className="flex items-center rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/60 p-1 shadow-2xs gap-1">
-          <button
-            type="button"
+    <ToolResult title="16×16 Pixel Inspector & Legibility" description="Magnify standard tab pixels at 1600% zoom with live diagnostics and edge-contrast health checks.">
+      <ToolActions gap={2} role="group" aria-label="Pixel magnification">
+          <Button
+            size="small"
             onClick={() => setInspectSize(16)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              inspectSize === 16
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={inspectSize === 16}
+            variant={inspectSize === 16 ? "primary" : "secondary"}
           >
             16×16 (1600% Zoom)
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="small"
             onClick={() => setInspectSize(32)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              inspectSize === 32
-                ? "bg-white text-[var(--ink-900)] shadow-xs"
-                : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-            }`}
+            aria-pressed={inspectSize === 32}
+            variant={inspectSize === 32 ? "primary" : "secondary"}
           >
             32×32 (800% Zoom)
-          </button>
-        </div>
-      </div>
+          </Button>
+      </ToolActions>
+
 
       {sourceImageUrl ? (
-        <div className="mt-4 grid gap-6 lg:grid-cols-[280px_1fr]">
+        <div className="mt-4 grid gap-6 @2xl:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
           {/* Magnified Canvas Column */}
           <div className="flex flex-col items-center">
             <div
-              className="relative aspect-square w-[256px] rounded-2xl border-2 border-[var(--ink-900)]/15 shadow-sm overflow-hidden select-none cursor-crosshair"
+              className="relative aspect-square w-full max-w-[256px] rounded-2xl border-2 border-mds-border shadow-sm overflow-hidden select-none cursor-crosshair focus-within:ring-2 focus-within:ring-mds-primary"
               style={{
                 backgroundImage:
                   previewBg === "checker"
@@ -610,6 +582,32 @@ export function PixelInspectorCard({
                 ref={canvasRef}
                 width={256}
                 height={256}
+                tabIndex={0}
+                aria-label="Magnified favicon pixels. Use arrow keys to inspect."
+                aria-describedby="favicon-pixel-readout"
+                onFocus={() => inspectPixel(0, 0)}
+                onBlur={handleMouseLeave}
+                onKeyDown={(event) => {
+                  const x = hoverPixel?.x ?? 0
+                  const y = hoverPixel?.y ?? 0
+                  switch (event.key) {
+                    case "ArrowLeft":
+                      inspectPixel(x - 1, y)
+                      break
+                    case "ArrowRight":
+                      inspectPixel(x + 1, y)
+                      break
+                    case "ArrowUp":
+                      inspectPixel(x, y - 1)
+                      break
+                    case "ArrowDown":
+                      inspectPixel(x, y + 1)
+                      break
+                    default:
+                      return
+                  }
+                  event.preventDefault()
+                }}
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
                 className="h-full w-full"
@@ -621,10 +619,10 @@ export function PixelInspectorCard({
                 <div
                   className="pointer-events-none absolute border border-[var(--accent-rust)] shadow-sm"
                   style={{
-                    left: `${(hoverPixel.x / inspectSize) * 256}px`,
-                    top: `${(hoverPixel.y / inspectSize) * 256}px`,
-                    width: `${256 / inspectSize}px`,
-                    height: `${256 / inspectSize}px`,
+                    left: `${(hoverPixel.x / inspectSize) * 100}%`,
+                    top: `${(hoverPixel.y / inspectSize) * 100}%`,
+                    width: `${100 / inspectSize}%`,
+                    height: `${100 / inspectSize}%`,
                     backgroundColor: "rgba(194, 65, 12, 0.2)",
                   }}
                 />
@@ -632,7 +630,7 @@ export function PixelInspectorCard({
             </div>
 
             {/* Canvas Controls */}
-            <div className="mt-3 flex w-full max-w-[256px] items-center justify-between text-[11px] text-[var(--ink-700)]">
+            <div className="mt-3 flex w-full max-w-[256px] flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-700)]">
               <label className="flex items-center gap-1.5 cursor-pointer font-medium">
                 <input
                   type="checkbox"
@@ -677,7 +675,7 @@ export function PixelInspectorCard({
             </div>
 
             {/* Pixel Color Readout */}
-            <div className="mt-2.5 w-full max-w-[256px] rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-1.5 font-mono text-[11px] flex items-center justify-between">
+            <div id="favicon-pixel-readout" className="mt-2.5 w-full max-w-[256px] rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-1.5 font-mono text-[11px] flex items-center justify-between">
               {hoverPixel ? (
                 <>
                   <div className="flex items-center gap-1.5">
@@ -690,11 +688,11 @@ export function PixelInspectorCard({
                     </span>
                   </div>
                   <span className="font-semibold text-[var(--ink-900)]">{hoverPixel.hex}</span>
-                  <span className="text-[10px] text-[var(--ink-700)]/70">{hoverPixel.alpha}% α</span>
+                  <span className="text-[10px] text-mds-muted-foreground">{hoverPixel.alpha}% α</span>
                 </>
               ) : (
-                <span className="text-center w-full text-[var(--ink-700)]/60 text-[10px]">
-                  Hover over pixel to inspect color
+                <span className="text-center w-full text-mds-muted-foreground text-[10px]">
+                  Hover over a pixel or use the arrow keys
                 </span>
               )}
             </div>
@@ -726,7 +724,7 @@ export function PixelInspectorCard({
                         report.status === "excellent"
                           ? "bg-emerald-600 text-white"
                           : report.status === "good"
-                          ? "bg-sky-600 text-white"
+                          ? "bg-sky-700 text-white"
                           : "bg-amber-600 text-white"
                       }`}
                     >
@@ -747,53 +745,53 @@ export function PixelInspectorCard({
                 {/* Key Metrics Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 text-center">
-                    <span className="block text-[10px] font-semibold uppercase text-[var(--ink-700)]/70">
+                    <span className="block text-[10px] font-semibold uppercase text-mds-muted-foreground">
                       Pixel Fill
                     </span>
                     <span className="mt-0.5 text-base font-extrabold text-[var(--ink-900)]">
                       {report.visiblePixels} / {report.totalPixels}
                     </span>
-                    <span className="text-[10px] text-emerald-600 font-medium">
+                    <span className="text-[10px] text-emerald-800 font-medium">
                       {report.fillPercent}% of grid
                     </span>
                   </div>
 
                   <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 text-center">
-                    <span className="block text-[10px] font-semibold uppercase text-[var(--ink-700)]/70">
+                    <span className="block text-[10px] font-semibold uppercase text-mds-muted-foreground">
                       Light Contrast
                     </span>
                     <span className="mt-0.5 text-base font-extrabold text-[var(--ink-900)]">
                       {report.contrastOnLight}:1
                     </span>
-                    <span className={`text-[10px] font-medium ${report.contrastOnLight >= 3 ? "text-emerald-600" : "text-amber-600"}`}>
+                    <span className={`text-[10px] font-medium ${report.contrastOnLight >= 3 ? "text-emerald-800" : "text-amber-800"}`}>
                       {report.contrastOnLight >= 3 ? "High Contrast" : "Low Contrast"}
                     </span>
                   </div>
 
                   <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 text-center">
-                    <span className="block text-[10px] font-semibold uppercase text-[var(--ink-700)]/70">
+                    <span className="block text-[10px] font-semibold uppercase text-mds-muted-foreground">
                       Dark Contrast
                     </span>
                     <span className="mt-0.5 text-base font-extrabold text-[var(--ink-900)]">
                       {report.contrastOnDark}:1
                     </span>
-                    <span className={`text-[10px] font-medium ${report.contrastOnDark >= 3 ? "text-emerald-600" : "text-amber-600"}`}>
+                    <span className={`text-[10px] font-medium ${report.contrastOnDark >= 3 ? "text-emerald-800" : "text-amber-800"}`}>
                       {report.contrastOnDark >= 3 ? "High Contrast" : "Low Contrast"}
                     </span>
                   </div>
 
                   <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 text-center">
-                    <span className="block text-[10px] font-semibold uppercase text-[var(--ink-700)]/70">
+                    <span className="block text-[10px] font-semibold uppercase text-mds-muted-foreground">
                       Downscaler
                     </span>
-                    <span className="mt-0.5 text-xs font-bold text-[var(--accent-rust)] uppercase">
+                    <span className="mt-0.5 text-xs font-bold text-mds-foreground uppercase">
                       {scalingAlgorithm === "multipass"
                         ? "Stepped"
                         : scalingAlgorithm === "bicubic"
                         ? "Bicubic"
                         : "Nearest"}
                     </span>
-                    <span className="text-[10px] text-[var(--ink-700)]/70">
+                    <span className="text-[10px] text-mds-muted-foreground">
                       Sharpen: {sharpenLevel}
                     </span>
                   </div>
@@ -856,6 +854,6 @@ export function PixelInspectorCard({
           Upload an image to inspect sub-pixel downscaling and legibility at 16×16.
         </div>
       )}
-    </ToolPanel>
+    </ToolResult>
   )
 }

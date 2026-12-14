@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · JSON to TypeScript |
+| Last completed batch | Phase 13 · Image to Favicon |
 | Current gate | Developer tool migrations complete. Review this batch before starting the remaining image tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, and JSON to TypeScript. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-three tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-073](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, and Image to Favicon. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-074](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -714,6 +714,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Generation and clipboard parity | The same regression covered nested and mixed values, root name sanitization, declaration mode, readonly fields, exact copied TypeScript, invalid JSON, clear, and sample reset. |
 | Chromium accessibility, responsiveness, and offline | All 11 focused JSON to TypeScript, JSON Formatter, and offline tests passed. Verified source error descriptions, read-only focus mode, focus restoration, clipboard retry, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool generated TypeScript offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, Image to Favicon
+
+[Image to Favicon](TOOL_PATTERNS.md#image-to-favicon-migration) uses the shared tool page, file picker, settings, and results. Source framing and pixel diagnostics remain available before generation.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 14 main-landmark link destinations, and all 65 sitemap URLs. |
+| Export parity | Verified all six PNG sizes, three ICO entries and their embedded PNG data, manifest values, and ZIP setup files. |
+| Chromium accessibility, responsiveness, and offline | All five focused browser tests passed. Verified file error descriptions, keyboard pixel inspection, clipboard retry, cancellation, reflow at 320px, 768px, and 1280px, and offline generation. Axe passed at 320px with extra-large text in the generated iOS preview state. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [JSON to TypeScript migration](TOOL_PATTERNS.md#json-to-typescript-migration). Continue with the remaining image tools in the [migration plan](MIGRATION_PLAN.md), starting with Image to Favicon. Capture file handling, preview controls, and generated files before changing its layout.
+Review the [Image to Favicon migration](TOOL_PATTERNS.md#image-to-favicon-migration). Continue with Image to ASCII Art under the [migration plan](MIGRATION_PLAN.md).

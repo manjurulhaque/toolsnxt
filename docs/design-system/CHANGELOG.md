@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 13, image tools
+
+- Migrated Image to Favicon to the shared tool page, file picker, settings, and results. Preserved cropping, live previews, all six PNG sizes, multi-resolution ICO, and ZIP packaging.
+- Linked image load errors to the picker, discarded stale renders, added arrow-key pixel inspection, and reported failed integration code copies.
+
 ### Phase 13, developer tools
 
 - Migrated JSON to TypeScript to the shared tool page and code editors. Preserved inference, declaration settings, and exact copied TypeScript.
