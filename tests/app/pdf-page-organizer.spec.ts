@@ -70,7 +70,15 @@ test("PDF organizer preserves page operations and the downloaded PDF", async ({ 
 test("PDF organizer preserves edits after download errors and returns focus after removal", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("webtools_text_size", "xlarge"))
   await page.goto("/pdf-page-organizer")
-  const workspace = page.locator("#pdf-organizer-workspace")
+  const main = page.getByRole("main")
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("PDF Page Organizer")
+  const workspace = main.getByRole("region", { name: "PDF Page Organizer workspace" })
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  await expect(related.getByRole("link")).toHaveCount(3)
+  await expect(related.getByRole("link", { name: /Combine multiple PDFs/ })).toHaveAttribute("href", "/pdf-merge")
+  await expect(main.getByRole("heading", { name: "How to Organize PDF Pages" })).toBeVisible()
+  await expect(main.getByRole("heading", { name: "Frequently Asked Questions" })).toBeVisible()
   const picker = workspace.getByLabel("Choose PDF", { exact: true })
   const order = workspace.getByRole("list", { name: "PDF page order", exact: true })
   const download = workspace.getByRole("button", { name: "Download PDF", exact: true })
@@ -82,7 +90,7 @@ test("PDF organizer preserves edits after download errors and returns focus afte
 
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
   }
 
   await picker.setInputFiles({ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid") })
@@ -114,7 +122,7 @@ test("PDF organizer preserves edits after download errors and returns focus afte
 
   await page.setViewportSize({ width: 320, height: 900 })
   const checks = await new AxeBuilder({ page })
-    .include("#pdf-organizer-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
@@ -122,4 +130,30 @@ test("PDF organizer preserves edits after download errors and returns focus afte
   await workspace.getByRole("button", { name: "Remove keyboard.pdf", exact: true }).press("Enter")
   await expect(picker).toBeFocused()
   await expect(order).toHaveCount(0)
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached organizer renders a preview and exports an edited PDF offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/pdf-page-organizer")))).toBe(true)
+    await context.setOffline(true)
+    const response = await page.goto("/pdf-page-organizer")
+    expect(response?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "PDF Page Organizer workspace" })
+    await workspace.getByLabel("Choose PDF").setInputFiles({
+      name: "offline.pdf", mimeType: "application/pdf", buffer: await pdfFixture(1),
+    })
+    await expect(workspace.getByRole("img", { name: /^Preview of original page/ })).toBeVisible()
+    await workspace.getByRole("button", { name: "Rotate original page 1 clockwise" }).press("Enter")
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      workspace.getByRole("button", { name: "Download PDF", exact: true }).press("Enter"),
+    ])
+    expect(download.suggestedFilename()).toBe("offline-organized.pdf")
+    const pdf = await PDFDocument.load(await readFile(await download.path()))
+    expect(pdf.getPage(0).getRotation().angle).toBe(90)
+  })
 })
