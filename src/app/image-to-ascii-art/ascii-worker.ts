@@ -880,7 +880,10 @@ export function executeAsciiDirect(payload: WorkerJobPayload): { result: AsciiRe
 export class AsciiWorkerBridge {
   private worker: Worker | null = null
   private currentJobId = 0
-  private pendingCallbacks = new Map<number, (res: { result: AsciiResult; durationMs: number }) => void>()
+  private pendingJobs = new Map<number, {
+    resolve: (result: { result: AsciiResult; durationMs: number; isWorker: boolean }) => void
+    reject: (error: Error) => void
+  }>()
   private isAvailable = false
 
   constructor() {
@@ -893,15 +896,15 @@ export class AsciiWorkerBridge {
       this.isAvailable = true
       this.worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
         const { id, result, durationMs } = e.data
-        const callback = this.pendingCallbacks.get(id)
-        if (callback) {
-          this.pendingCallbacks.delete(id)
-          callback({ result, durationMs })
+        const job = this.pendingJobs.get(id)
+        if (job) {
+          this.pendingJobs.delete(id)
+          job.resolve({ result, durationMs, isWorker: true })
         }
       }
       this.worker.onerror = (err) => {
         console.warn("Ascii Worker encountered an error, falling back to main-thread processing", err)
-        this.isAvailable = false
+        this.terminate(new Error("ASCII worker failed"))
       }
     }
   }
@@ -913,18 +916,14 @@ export class AsciiWorkerBridge {
   public process(payload: WorkerJobPayload): Promise<{ result: AsciiResult; durationMs: number; isWorker: boolean }> {
     const jobId = ++this.currentJobId
 
-    // Clear previous pending callbacks so only the latest slider position renders
-    this.pendingCallbacks.clear()
-
     const activeWorker = this.worker
     if (this.isWorkerActive && activeWorker) {
-      return new Promise((resolve) => {
-        this.pendingCallbacks.set(jobId, ({ result, durationMs }) => {
-          resolve({ result, durationMs, isWorker: true })
-        })
+      return new Promise((resolve, reject) => {
+        this.pendingJobs.set(jobId, { resolve, reject })
         try {
           activeWorker.postMessage({ id: jobId, payload }, [payload.pixels.buffer])
         } catch {
+          this.pendingJobs.delete(jobId)
           // If transferable buffer transfer fails, execute synchronously
           const fallback = executeAsciiDirect(payload)
           resolve({ ...fallback, isWorker: false })
@@ -939,13 +938,14 @@ export class AsciiWorkerBridge {
     })
   }
 
-  public terminate() {
+  public terminate(error = new Error("ASCII worker stopped")) {
     if (this.worker) {
       this.worker.terminate()
       this.worker = null
       this.isAvailable = false
     }
-    this.pendingCallbacks.clear()
+    for (const job of this.pendingJobs.values()) job.reject(error)
+    this.pendingJobs.clear()
   }
 }
 

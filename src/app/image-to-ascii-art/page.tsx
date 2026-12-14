@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ImageIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { Badge } from "@/components/ui/surface"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { ImageToAsciiArtTool } from "./image-to-ascii-art-tool"
@@ -299,116 +302,21 @@ export default function ImageToAsciiArtPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-          <ImageToAsciiArtTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Image to ASCII Art & Exporter"
+        category="Image tool"
+        description="Turn an image into color or monochrome ASCII and Braille art, preview it in a terminal, and export the result."
+        icon={<ImageIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<ImageToAsciiArtTool />}
+        workspaceId="ascii-art-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is Image to ASCII Art?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Image to ASCII Art converts a raster image into text art by representing sampled
-                pixels with characters. It is useful for terminal artwork, README files,
-                documentation, creative coding, retro design, classroom demonstrations, social
-                posts, and experiments by developers, designers, artists, students, and hobbyists.
-              </p>
-              <p>
-                Raster images are made of pixels. ASCII art is made of characters arranged in rows.
-                This tool estimates brightness from image pixels, then chooses characters from the
-                selected tone map so darker and lighter areas form a text-based approximation.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="image-to-ascii-art" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How ASCII Art Conversion Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Choose image", "Upload any browser-readable image file through the file picker."],
-                ["Scale to width", "The output grid is configured from 24 to 240 columns with live aspect stretch correction."],
-                ["Sample RGB & Alpha", "Pixels are sampled on a high-speed canvas to extract 24-bit color and perceptual luminance."],
-                ["Map character tone", "Brightness is mapped to characters via Standard, Detailed, Block Shades, Binary, or custom ramps."],
-                ["Render interactive terminal", "Displays the art in a live terminal simulator with selectable CRT themes and font sizing."],
-                ["Export multi-formats", "One-click download as Plain Text, Color HTML, Rendered PNG, Scalable SVG, or ANSI shell code."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Supported Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Web Worker Multithreading Engine", "Heavy pixel convolution, 3×3 Sobel edge filtering, and Floyd-Steinberg dithering execute off-main-thread via zero-copy Transferable ArrayBuffers, ensuring 120 FPS slider response."],
-                ["1-Click Preset Sample Gallery", "6 curated, high-contrast vector showcase artworks (Cyberpunk Samurai, Night Falcon, 1982 BBS Mascot, Metropolis Blueprint, 1984 Mac Chiaroscuro, and Cosmic Nebula) with 1-click pre-tuned parameters."],
-                ["Interactive Cell Inspector HUD", "Real-time hover tracking displaying character glyph, Unicode code point (U+XXXX), 24-bit RGB swatch, Hex code, and column/row grid coordinates."],
-                ["CRT monitor simulation", "Toggleable authentic CRT raster scanlines overlay and warm phosphor bloom glow simulating vintage 1980s monitors."],
-                ["Monospace font suite & auto-calibrate", "Modern Code (Fira/JetBrains), Consolas, Retro CRT (VT323), and Courier New with automatic canvas glyph aspect ratio measurement."],
-                ["Razor-sharp zoom & fullscreen studio", "Native font-scaled re-rasterization up to 250% with zero blurry interpolation, plus immersive fullscreen modal view (Esc to exit)."],
-                ["⚡ Live auto-update mode", "Debounced 160ms instant re-rendering as sliders (columns, contrast, dithering, edge thresholds) are adjusted."],
-                ["8× Braille Matrix Engine", "2×4 subpixel dot packing into Unicode Braille glyphs (U+2800..U+28FF) for 8× sharper spatial detail."],
-                ["9 Extended character sets", "Standard, Detailed 70, Braille 8×, Block Shades, CP437 MS-DOS Halftone, Cyber Katakana, Math & Science, Minimalist, and Binary."],
-                ["Custom ramp & 1-click invert", "Type any custom density string, invert character ordering, or insert preset symbol sets with 1 click."],
-                ["Error diffusion dithering", "Floyd-Steinberg (4-point), Atkinson (Macintosh 6-point), and Bayer 4×4 halftone matrices eliminate banding."],
-                ["Sobel edge detection & contours", "Extract outlines with directional text glyphs (/, \\, |, -, +) or overlay contours onto dithered shading."],
-                ["Luminance & tuning suite", "Fine-tune contrast (0.4x–2.6x), brightness offset (-60 to +60), gamma (0.5–2.2), and Laplacian unsharp sharpening."],
-                ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
-                ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
-                ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
-                ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x or auto-calibrate to keep shapes and faces proportional."],
-                ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Implemented algorithm", "ASCII output is generated from the uploaded image using the page's canvas and brightness mapping code."],
-                ["Brightness formula", "The implementation weights red, green, and blue channels, accounts for alpha, then applies contrast."],
-                ["Tone selection", "Character choice depends on brightness, invert mode, contrast, and the selected tone map."],
-                ["Width and detail", "Larger output widths generally keep more visual detail but create wider text."],
-                ["Text shape", "Output height is based on image aspect ratio and a fixed text-character adjustment."],
-                ["Different tools", "Other ASCII generators may produce different results because mapping, scaling, and trimming rules vary."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Profile picture", "Convert a high-contrast avatar into text art."],
-                ["Terminal artwork", "Generate monochrome art for console output or demos."],
-                ["Retro graphics", "Create text-based visuals with a nostalgic computing style."],
-                ["Documentation banner", "Make an ASCII banner or image-inspired block for a README."],
-                ["Digital art project", "Experiment with tone maps, contrast, and width in creative coding."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to ASCII Art" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
@@ -419,85 +327,8 @@ export default function ImageToAsciiArtPage() {
               <li>Review the output, then copy the art or download the TXT file.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Concepts" title="Understanding ASCII Art" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                ASCII characters are text symbols originally defined for a 7-bit character set.
-                Modern text systems often use Unicode, which includes ASCII-compatible characters
-                plus many more symbols. This page outputs text art rather than a new image file.
-              </p>
-              <p>
-                Dense characters visually cover more area, so they can represent darker regions.
-                Simpler characters and spaces represent lighter regions. Resizing changes how many
-                samples are taken, so narrow output is more compact while wider output preserves
-                more image structure.
-              </p>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Terminal projects", "Add generated text art to console applications and demos."],
-                ["README files", "Create decorative text visuals for documentation."],
-                ["Education", "Demonstrate pixel sampling, grayscale, luminance, and character mapping."],
-                ["Creative design", "Explore retro computing, generative art, and typography experiments."],
-                ["Social content", "Share small text-based art snippets where monospaced formatting is supported."],
-                ["Programming practice", "Study how canvas pixel data can be transformed into text output."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Convert images into copyable text art in the browser.</li>
-                  <li>Adjust width, tone map, contrast, and brightness inversion.</li>
-                  <li>Copy or download ASCII output for projects and documentation.</li>
-                  <li>Learn image-processing concepts through a visual text output.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>ASCII art approximates smooth gradients using discrete text glyphs.</li>
-                  <li>Output fidelity depends on input resolution, lighting, and selected column width.</li>
-                  <li>Extremely narrow output widths (&lt;40 cols) will simplify complex subjects into silhouettes.</li>
-                  <li>Displaying ANSI files requires a terminal emulator that supports TrueColor escape codes.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Use clear, well-lit, high-contrast images.</li>
-                  <li>Crop unnecessary backgrounds before uploading.</li>
-                  <li>Choose a wider output for more detail.</li>
-                  <li>Try different tone maps and contrast settings before copying the final text.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Uploading very low-resolution or blurry images.</li>
-                  <li>Expecting photographic accuracy from character art.</li>
-                  <li>Choosing an output width that is too small for the subject.</li>
-                  <li>Viewing the output in a proportional font instead of a monospaced font.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
@@ -514,106 +345,265 @@ export default function ImageToAsciiArtPage() {
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is Image to ASCII Art?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              Image to ASCII Art converts a raster image into text art by representing sampled
+              pixels with characters. It is useful for terminal artwork, README files,
+              documentation, creative coding, retro design, classroom demonstrations, social
+              posts, and experiments by developers, designers, artists, students, and hobbyists.
+            </p>
+            <p>
+              Raster images are made of pixels. ASCII art is made of characters arranged in rows.
+              This tool estimates brightness from image pixels, then chooses characters from the
+              selected tone map so darker and lighter areas form a text-based approximation.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["Image Resizer", "/image-resizer"],
-                ["Image Converter", "/image-converter"],
-                ["Image to PDF Converter", "/image-to-pdf"],
-                ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-                ["QR Code Generator", "/qr-code-generator"],
-                ["Color Converter", "/color-converter"],
-                ["Gradient Generator", "/gradient-generator"],
-                ["Markdown Previewer", "/markdown-previewer"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How ASCII Art Conversion Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Choose image", "Upload any browser-readable image file through the file picker."],
+              ["Scale to width", "The output grid is configured from 24 to 240 columns with live aspect stretch correction."],
+              ["Sample RGB & Alpha", "Pixels are sampled on a high-speed canvas to extract 24-bit color and perceptual luminance."],
+              ["Map character tone", "Brightness is mapped to characters via Standard, Detailed, Block Shades, Binary, or custom ramps."],
+              ["Render interactive terminal", "Displays the art in a live terminal simulator with selectable CRT themes and font sizing."],
+              ["Export multi-formats", "One-click download as Plain Text, Color HTML, Rendered PNG, Scalable SVG, or ANSI shell code."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="ASCII Art Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["ASCII", "American Standard Code for Information Interchange, a 7-bit character encoding."],
-                ["Unicode", "A modern character encoding standard that supports text from many writing systems."],
-                ["Character Set", "A collection of characters used to represent text."],
-                ["Pixel", "A single picture element in a raster image."],
-                ["Grayscale", "An image or value based on lightness rather than color hue."],
-                ["Brightness", "A lightness value calculated from sampled image pixels."],
-                ["Luminance", "A weighted measure of perceived brightness from color channels."],
-                ["Raster Image", "An image made from a grid of pixels."],
-                ["Resolution", "The pixel dimensions or detail level of an image."],
-                ["ASCII Art", "Artwork represented by arranged text characters."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Supported Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Web Worker Multithreading Engine", "Heavy pixel convolution, 3×3 Sobel edge filtering, and Floyd-Steinberg dithering execute off-main-thread via zero-copy Transferable ArrayBuffers, ensuring 120 FPS slider response."],
+              ["1-Click Preset Sample Gallery", "6 curated, high-contrast vector showcase artworks (Cyberpunk Samurai, Night Falcon, 1982 BBS Mascot, Metropolis Blueprint, 1984 Mac Chiaroscuro, and Cosmic Nebula) with 1-click pre-tuned parameters."],
+              ["Interactive Cell Inspector HUD", "Real-time hover tracking displaying character glyph, Unicode code point (U+XXXX), 24-bit RGB swatch, Hex code, and column/row grid coordinates."],
+              ["CRT monitor simulation", "Toggleable authentic CRT raster scanlines overlay and warm phosphor bloom glow simulating vintage 1980s monitors."],
+              ["Monospace font suite & auto-calibrate", "Modern Code (Fira/JetBrains), Consolas, Retro CRT (VT323), and Courier New with automatic canvas glyph aspect ratio measurement."],
+              ["Razor-sharp zoom & fullscreen studio", "Native font-scaled re-rasterization up to 250% with zero blurry interpolation, plus immersive fullscreen modal view (Esc to exit)."],
+              ["⚡ Live auto-update mode", "Debounced 160ms instant re-rendering as sliders (columns, contrast, dithering, edge thresholds) are adjusted."],
+              ["8× Braille Matrix Engine", "2×4 subpixel dot packing into Unicode Braille glyphs (U+2800..U+28FF) for 8× sharper spatial detail."],
+              ["9 Extended character sets", "Standard, Detailed 70, Braille 8×, Block Shades, CP437 MS-DOS Halftone, Cyber Katakana, Math & Science, Minimalist, and Binary."],
+              ["Custom ramp & 1-click invert", "Type any custom density string, invert character ordering, or insert preset symbol sets with 1 click."],
+              ["Error diffusion dithering", "Floyd-Steinberg (4-point), Atkinson (Macintosh 6-point), and Bayer 4×4 halftone matrices eliminate banding."],
+              ["Sobel edge detection & contours", "Extract outlines with directional text glyphs (/, \\, |, -, +) or overlay contours onto dithered shading."],
+              ["Luminance & tuning suite", "Fine-tune contrast (0.4x–2.6x), brightness offset (-60 to +60), gamma (0.5–2.2), and Laplacian unsharp sharpening."],
+              ["TrueColor RGB & Monochrome", "Render full 24-bit colored character spans or classic monochrome terminal text."],
+              ["Retro CRT color themes", "Phosphor Green CRT (1982 matrix), Amber CRT vintage, Cyberpunk dual-tone, and Dark Slate."],
+              ["1-Click multi-format exports", "Download plain .txt, standalone .html, rendered .png, scalable .svg, and terminal .ansi."],
+              ["Aspect stretch correction", "Fine-tune vertical font proportions from 0.38x to 0.65x or auto-calibrate to keep shapes and faces proportional."],
+              ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iana.org/assignments/character-sets/character-sets.xhtml"
-                  rel="noreferrer"
-                >
-                  IANA Character Sets Registry. US-ASCII aliases and ANSI X3.4 sources.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Glossary/ASCII"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. ASCII glossary.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.unicode.org/standard/standard.html"
-                  rel="noreferrer"
-                >
-                  Unicode Consortium. The Unicode Standard.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. CanvasRenderingContext2D getImageData.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.w3.org/TR/2015/REC-2dcontext-20151119/"
-                  rel="noreferrer"
-                >
-                  W3C. HTML Canvas 2D Context.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Implemented algorithm", "ASCII output is generated from the uploaded image using the page's canvas and brightness mapping code."],
+              ["Brightness formula", "The implementation weights red, green, and blue channels, accounts for alpha, then applies contrast."],
+              ["Tone selection", "Character choice depends on brightness, invert mode, contrast, and the selected tone map."],
+              ["Width and detail", "Larger output widths generally keep more visual detail but create wider text."],
+              ["Text shape", "Output height is based on image aspect ratio and a fixed text-character adjustment."],
+              ["Different tools", "Other ASCII generators may produce different results because mapping, scaling, and trimming rules vary."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Profile picture", "Convert a high-contrast avatar into text art."],
+              ["Terminal artwork", "Generate monochrome art for console output or demos."],
+              ["Retro graphics", "Create text-based visuals with a nostalgic computing style."],
+              ["Documentation banner", "Make an ASCII banner or image-inspired block for a README."],
+              ["Digital art project", "Experiment with tone maps, contrast, and width in creative coding."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Concepts" title="Understanding ASCII Art" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              ASCII characters are text symbols originally defined for a 7-bit character set.
+              Modern text systems often use Unicode, which includes ASCII-compatible characters
+              plus many more symbols. This page outputs text art rather than a new image file.
+            </p>
+            <p>
+              Dense characters visually cover more area, so they can represent darker regions.
+              Simpler characters and spaces represent lighter regions. Resizing changes how many
+              samples are taken, so narrow output is more compact while wider output preserves
+              more image structure.
+            </p>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Terminal projects", "Add generated text art to console applications and demos."],
+              ["README files", "Create decorative text visuals for documentation."],
+              ["Education", "Demonstrate pixel sampling, grayscale, luminance, and character mapping."],
+              ["Creative design", "Explore retro computing, generative art, and typography experiments."],
+              ["Social content", "Share small text-based art snippets where monospaced formatting is supported."],
+              ["Programming practice", "Study how canvas pixel data can be transformed into text output."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Convert images into copyable text art in the browser.</li>
+                <li>Adjust width, tone map, contrast, and brightness inversion.</li>
+                <li>Copy or download ASCII output for projects and documentation.</li>
+                <li>Learn image-processing concepts through a visual text output.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>ASCII art approximates smooth gradients using discrete text glyphs.</li>
+                <li>Output fidelity depends on input resolution, lighting, and selected column width.</li>
+                <li>Extremely narrow output widths (&lt;40 cols) will simplify complex subjects into silhouettes.</li>
+                <li>Displaying ANSI files requires a terminal emulator that supports TrueColor escape codes.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Use clear, well-lit, high-contrast images.</li>
+                <li>Crop unnecessary backgrounds before uploading.</li>
+                <li>Choose a wider output for more detail.</li>
+                <li>Try different tone maps and contrast settings before copying the final text.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Uploading very low-resolution or blurry images.</li>
+                <li>Expecting photographic accuracy from character art.</li>
+                <li>Choosing an output width that is too small for the subject.</li>
+                <li>Viewing the output in a proportional font instead of a monospaced font.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="ASCII Art Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            {[
+              ["ASCII", "American Standard Code for Information Interchange, a 7-bit character encoding."],
+              ["Unicode", "A modern character encoding standard that supports text from many writing systems."],
+              ["Character Set", "A collection of characters used to represent text."],
+              ["Pixel", "A single picture element in a raster image."],
+              ["Grayscale", "An image or value based on lightness rather than color hue."],
+              ["Brightness", "A lightness value calculated from sampled image pixels."],
+              ["Luminance", "A weighted measure of perceived brightness from color channels."],
+              ["Raster Image", "An image made from a grid of pixels."],
+              ["Resolution", "The pixel dimensions or detail level of an image."],
+              ["ASCII Art", "Artwork represented by arranged text characters."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.iana.org/assignments/character-sets/character-sets.xhtml"
+                rel="noreferrer"
+              >
+                IANA Character Sets Registry. US-ASCII aliases and ANSI X3.4 sources.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Glossary/ASCII"
+                rel="noreferrer"
+              >
+                MDN Web Docs. ASCII glossary.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.unicode.org/standard/standard.html"
+                rel="noreferrer"
+              >
+                Unicode Consortium. The Unicode Standard.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData"
+                rel="noreferrer"
+              >
+                MDN Web Docs. CanvasRenderingContext2D getImageData.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.w3.org/TR/2015/REC-2dcontext-20151119/"
+                rel="noreferrer"
+              >
+                W3C. HTML Canvas 2D Context.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Image to ASCII Art tool converts images into text art using the implemented
             browser-based conversion algorithm. Results depend on image quality, selected width,
@@ -622,8 +612,7 @@ export default function ImageToAsciiArtPage() {
             intended for educational, creative, and development purposes.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

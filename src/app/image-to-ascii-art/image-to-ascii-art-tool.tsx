@@ -1,8 +1,14 @@
 "use client"
 
-import { ChangeEvent, useEffect, useRef, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { useEffect, useId, useRef, useState } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ResetButton } from "@/components/tools/actions"
+import { FileList, FilePicker } from "@/components/tools/files"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Dialog } from "@/components/ui/dialog"
+import { Textarea } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
 import { copyToClipboard, downloadBlob, downloadTextFile } from "@/lib/browser-actions"
 import {
   AsciiResult,
@@ -30,15 +36,16 @@ import { AsciiWorkerBridge, WorkerJobPayload, executeAsciiDirect } from "./ascii
 type ImageItem = {
   name: string
   url: string
-  width?: number
-  height?: number
-  size?: number
+  width: number
+  height: number
+  size: number
 }
 
 type ViewTab = "terminal" | "raw" | "export"
 
 export function ImageToAsciiArtTool() {
   const [image, setImage] = useState<ImageItem | null>(null)
+  const [fileError, setFileError] = useState("")
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null)
   const [workerBenchmark, setWorkerBenchmark] = useState<{ durationMs: number; isWorker: boolean } | null>(null)
   const [asciiResult, setAsciiResult] = useState<AsciiResult | null>(null)
@@ -67,35 +74,56 @@ export function ImageToAsciiArtTool() {
   const [viewTab, setViewTab] = useState<ViewTab>("terminal")
   const [isConverting, setIsConverting] = useState(false)
   const [isExportingPng, setIsExportingPng] = useState(false)
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [exportMessage, setExportMessage] = useState("")
   const [message, setMessage] = useState("Choose an image or select a sample preset to generate ASCII art.")
 
   const workerBridgeRef = useRef<AsciiWorkerBridge | null>(null)
+  const sourceRequest = useRef(0)
+  const conversionRequest = useRef(0)
+  const filePickerRef = useRef<HTMLInputElement>(null)
+  const terminalTitleId = useId()
 
   // Initialize Web Worker instance on mount & terminate on unmount
   useEffect(() => {
     workerBridgeRef.current = new AsciiWorkerBridge()
     return () => {
+      sourceRequest.current += 1
+      conversionRequest.current += 1
       workerBridgeRef.current?.terminate()
     }
   }, [])
 
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+  const imageUrl = image?.url
+  useEffect(() => () => {
+    if (imageUrl?.startsWith("blob:")) URL.revokeObjectURL(imageUrl)
+  }, [imageUrl])
 
-    if (!file || !file.type.startsWith("image/")) {
-      setMessage("Choose a valid image file.")
+  function resetResult() {
+    conversionRequest.current += 1
+    setIsConverting(false)
+    setAsciiResult(null)
+    setWorkerBenchmark(null)
+    setIsFullscreen(false)
+    setExportMessage("")
+  }
+
+  async function handleFile(file: File) {
+    const request = ++sourceRequest.current
+    setFileError("")
+    if (!file.type.startsWith("image/")) {
+      setFileError("Choose a valid image file.")
       return
     }
 
-    if (image?.url.startsWith("blob:")) {
-      URL.revokeObjectURL(image.url)
-    }
-    setSelectedPresetId(null)
-
     const objectUrl = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
+    try {
+      const img = await loadImage(objectUrl)
+      if (request !== sourceRequest.current) {
+        URL.revokeObjectURL(objectUrl)
+        return
+      }
+      resetResult()
+      setSelectedPresetId(null)
       setImage({
         name: file.name,
         url: objectUrl,
@@ -103,17 +131,17 @@ export function ImageToAsciiArtTool() {
         height: img.naturalHeight,
         size: file.size,
       })
-      setAsciiResult(null)
       setMessage(`${file.name} (${img.naturalWidth}×${img.naturalHeight}) ready. Click "Generate ASCII" or tune parameters.`)
+    } catch {
+      URL.revokeObjectURL(objectUrl)
+      if (request === sourceRequest.current) setFileError("This image could not be opened.")
     }
-    img.src = objectUrl
-    event.target.value = ""
   }
 
   function loadSamplePreset(preset: SamplePreset) {
-    if (image?.url.startsWith("blob:")) {
-      URL.revokeObjectURL(image.url)
-    }
+    sourceRequest.current += 1
+    setFileError("")
+    resetResult()
     setSelectedPresetId(preset.id)
     setImage({
       name: `${preset.title}.svg`,
@@ -182,15 +210,6 @@ export function ImageToAsciiArtTool() {
     setMessage("Tuning parameters reset to default studio values.")
   }
 
-  // Keyboard shortcut listener: Escape exits fullscreen mode
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setIsFullscreen(false)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
-
   // Live Auto-Update effect: debounces rendering by 160ms on slider change
   useEffect(() => {
     if (!autoUpdate || !image) return
@@ -223,7 +242,9 @@ export function ImageToAsciiArtTool() {
       return
     }
 
+    const request = ++conversionRequest.current
     setIsConverting(true)
+    setExportMessage("")
     setMessage("Processing through multithreaded engine...")
 
     try {
@@ -233,6 +254,7 @@ export function ImageToAsciiArtTool() {
 
       const clampedWidth = clampNumber(width, 24, 240, 100)
       const img = await loadImage(image.url)
+      if (request !== conversionRequest.current) return
       const naturalAspect = img.naturalHeight / img.naturalWidth
       const fontAspect = aspectCorrection
 
@@ -287,6 +309,7 @@ export function ImageToAsciiArtTool() {
         response = { ...executeAsciiDirect(payload), isWorker: false }
       }
 
+      if (request !== conversionRequest.current) return
       setAsciiResult(response.result)
       setWorkerBenchmark({ durationMs: response.durationMs, isWorker: response.isWorker })
       const ditherLabel = DITHER_OPTIONS[dither].label
@@ -295,17 +318,17 @@ export function ImageToAsciiArtTool() {
       const engineLabel = response.isWorker ? "Web Worker" : "Main Thread"
       setMessage(`Generated ${response.result.width}×${response.result.height} ASCII art (${response.result.charCount.toLocaleString()} chars) in ${response.durationMs}ms via ${engineLabel} • ${toneLabel} • ${ditherLabel}${edgeLabel}.`)
     } catch (error) {
+      if (request !== conversionRequest.current) return
       console.error("Image to ASCII conversion failed", error)
       setMessage("Could not convert that image. Try a different file.")
     } finally {
-      setIsConverting(false)
+      if (request === conversionRequest.current) setIsConverting(false)
     }
   }
 
-  function handleCopy(text: string, key: string, label: string) {
-    copyToClipboard(text, `Copied ${label} to clipboard!`)
-    setCopiedKey(key)
-    setTimeout(() => setCopiedKey(null), 2500)
+  async function handleCopy(text: string, label: string) {
+    const copied = await copyToClipboard(text, undefined, { announce: false })
+    setExportMessage(copied ? `${label} copied.` : `Could not copy ${label}. Try again or download the file.`)
   }
 
   function downloadPlainText() {
@@ -343,7 +366,7 @@ export function ImageToAsciiArtTool() {
       downloadBlob(blob, `${sanitizeFileName(image?.name || "ascii")}-ascii.png`)
     } catch (err) {
       console.error("Failed to render PNG", err)
-      setMessage("Failed to export PNG image.")
+      setExportMessage("Failed to export PNG image. Try again.")
     } finally {
       setIsExportingPng(false)
     }
@@ -358,701 +381,689 @@ export function ImageToAsciiArtTool() {
   }
 
   function clearImage() {
-    if (image?.url.startsWith("blob:")) {
-      URL.revokeObjectURL(image.url)
-    }
+    sourceRequest.current += 1
+    setFileError("")
+    resetResult()
     setImage(null)
     setSelectedPresetId(null)
-    setAsciiResult(null)
-    setWorkerBenchmark(null)
     setMessage("Image cleared.")
+    filePickerRef.current?.focus()
   }
 
+  const terminalPreview = asciiResult ? (
+    <TerminalCanvasViewer
+      result={asciiResult}
+      colorMode={colorMode}
+      theme={terminalTheme}
+      fontSize={fontSize}
+      fontFamily={fontFamily}
+      crtScanlines={crtScanlines}
+      crtGlow={crtGlow}
+      zoom={zoom}
+      onSetZoom={setZoom}
+      onToggleScanlines={() => setCrtScanlines((prev) => !prev)}
+      onToggleGlow={() => setCrtGlow((prev) => !prev)}
+      onSetFontFamily={setFontFamily}
+      dither={dither}
+      edgeMode={edgeMode}
+      workerBenchmark={workerBenchmark}
+    />
+  ) : null
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Creative Tool" title="Image to ASCII Art & Exporter">
-          Convert any photo, logo, or artwork into TrueColor RGB or classic monochrome ASCII text art with real-time terminal simulation, multi-threaded Web Worker processing, and 1-click exports for HTML, ANSI, PNG, and SVG.
-        </ToolIntro>
-
-        {workerBenchmark && (
-          <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-800 animate-in fade-in">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-bold">
-              ⚡ {workerBenchmark.isWorker ? "Web Worker Engine" : "Main Thread"}
-            </span>
-            <span className="text-emerald-700/80">•</span>
-            <span className="font-mono font-semibold">{workerBenchmark.durationMs}ms</span>
-            <span className="text-[11px] text-emerald-700/70 hidden sm:inline">(Zero main-thread jank)</span>
-          </div>
-        )}
-
-        <FilePicker
-          className="mt-6"
-          label="Choose image"
-          description="Select or drag & drop PNG, JPG, WebP, SVG, or GIF"
-          accept="image/*"
-          onChange={handleFile}
-          selectedFileName={image?.name}
-          selectedFileSize={image?.size}
-          onClear={clearImage}
-        />
-
-        {/* Preset Sample Gallery */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
+    <ToolWorkspace settings={(
+      <ToolSettings title="Image settings">
+        <div className="@container space-y-mds-3">
+          <FilePicker
+            inputRef={filePickerRef}
+            label="Choose image"
+            description="Select or drop a PNG, JPG, WebP, SVG, or GIF."
+            accept="image/*"
+            error={fileError}
+            onFiles={([file]) => handleFile(file)}
+          />
+          {image ? (
+            <FileList label="Source file" items={[{ id: image.url, file: { name: image.name, size: image.size } }]} />
+          ) : null}
+          {/* Preset Sample Gallery */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-                🎨 Preset Sample Gallery
-              </span>
-              <p className="text-[11px] text-[var(--ink-700)]/70 mt-0.5">
-                Load high-detail showcase artwork with 1-click optimized parameters
-              </p>
-            </div>
-            {selectedPresetId && (
-              <span className="rounded-full bg-emerald-50 border border-emerald-500/20 px-2 py-0.5 text-[9px] font-mono font-semibold text-emerald-700">
-                Preset Active
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {SAMPLE_PRESETS.map((preset) => {
-              const isSelected = selectedPresetId === preset.id
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => loadSamplePreset(preset)}
-                  className={`group relative flex flex-col items-start overflow-hidden rounded-xl border p-2 text-left transition ${
-                    isSelected
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
-                  }`}
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/5 border border-[var(--ink-900)]/5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={preset.dataUrl}
-                      alt={preset.title}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                    <span
-                      className={`absolute bottom-1 left-1 rounded px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider border shadow-2xs ${preset.badgeColor}`}
-                    >
-                      {preset.badge}
-                    </span>
-                  </div>
-
-                  <span className="mt-1.5 text-xs font-bold text-[var(--ink-900)] group-hover:text-[var(--accent-rust)] transition-colors truncate w-full">
-                    {preset.title}
-                  </span>
-                  <span className="text-[9px] text-[var(--ink-700)]/70 line-clamp-1 leading-tight mt-0.5">
-                    {preset.subtitle}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Resolution & Grid Sizing */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Output Width & Columns
-            </span>
-            <span className="font-mono text-xs font-bold text-[var(--accent-rust)]">
-              {width} cols
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min="24"
-              max="240"
-              step="4"
-              value={width}
-              onChange={(e) => setWidth(e.target.value)}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-            <input
-              type="number"
-              min="24"
-              max="240"
-              value={width}
-              onChange={(e) => setWidth(e.target.value)}
-              className="w-20 rounded-xl border border-[var(--ink-900)]/12 bg-white px-2.5 py-1 text-center font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
-            <span className="text-[var(--ink-700)]/70">Presets:</span>
-            {[
-              { label: "40 (Mobile)", val: "40" },
-              { label: "80 (Terminal)", val: "80" },
-              { label: "120 (Standard)", val: "120" },
-              { label: "160 (High-Res)", val: "160" },
-              { label: "200 (Poster)", val: "200" },
-            ].map((p) => (
-              <button
-                key={p.val}
-                type="button"
-                onClick={() => setWidth(p.val)}
-                className={`rounded-md px-2 py-0.5 font-medium transition ${
-                  width === p.val
-                    ? "bg-[var(--accent-rust)] text-white shadow-2xs"
-                    : "border border-[var(--ink-900)]/10 bg-white text-[var(--ink-800)] hover:border-[var(--ink-900)]/30"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Character Aspect Correction */}
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-700)]">Font Aspect Stretch:</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleAutoMeasureAspect}
-                  className="rounded-md border border-[var(--ink-900)]/12 bg-white px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)] hover:bg-[var(--page-cream)] transition shadow-2xs"
-                  title="Calibrate aspect ratio by measuring the active monospace font"
-                >
-                  📐 Auto-Calibrate
-                </button>
-                <span className="font-mono font-semibold text-[var(--accent-rust)]">{aspectCorrection.toFixed(2)}x</span>
-              </div>
+              <h3 className="text-mds-label">Sample presets</h3>
+              <p className="text-mds-caption text-mds-muted-foreground">Choose a sample to load its image and recommended settings.</p>
             </div>
 
-            <input
-              type="range"
-              min="0.35"
-              max="0.65"
-              step="0.01"
-              value={aspectCorrection}
-              onChange={(e) => setAspectCorrection(Number(e.target.value))}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span className="text-[var(--ink-700)]/70">Aspect Presets:</span>
-              {[
-                { label: "0.38 (Condensed)", val: 0.38 },
-                { label: "0.48 (Standard)", val: 0.48 },
-                { label: "0.55 (Wide Console)", val: 0.55 },
-                { label: "0.62 (Broad IBM)", val: 0.62 },
-              ].map((ap) => (
-                <button
-                  key={ap.val}
-                  type="button"
-                  onClick={() => setAspectCorrection(ap.val)}
-                  className={`rounded px-1.5 py-0.5 font-medium transition ${
-                    Math.abs(aspectCorrection - ap.val) < 0.015
-                      ? "bg-[var(--accent-rust)] text-white"
-                      : "border border-[var(--ink-900)]/10 bg-white/80 hover:bg-white text-[var(--ink-800)]"
-                  }`}
-                >
-                  {ap.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Live Auto-Update toggle */}
-            <div className="pt-1.5 border-t border-[var(--ink-900)]/8">
-              <label className="flex items-center gap-2 text-xs font-medium text-[var(--ink-800)] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={autoUpdate}
-                  onChange={(e) => setAutoUpdate(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
-                />
-                <span className="flex items-center gap-1.5">
-                  <span className="text-amber-500 font-bold">⚡</span>
-                  <span>Live Auto-Update (Instant re-render on slider change)</span>
-                </span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Color Mode Selector */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Color Styling Mode
-            </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
-              {colorMode.toUpperCase()}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {[
-              { id: "color", label: "TrueColor RGB", sub: "24-bit original", icon: "🌈" },
-              { id: "monochrome", label: "Monochrome", sub: "Classic ASCII", icon: "⚪" },
-              { id: "retro-matrix", label: "Phosphor Green", sub: "1982 CRT", icon: "🟢" },
-              { id: "retro-amber", label: "Amber CRT", sub: "Warm vintage", icon: "🟠" },
-              { id: "cyberpunk", label: "Cyberpunk", sub: "Cyan & Magenta", icon: "⚡" },
-            ].map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setColorMode(m.id as ColorMode)}
-                className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
-                  colorMode === m.id
-                    ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                    : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs">{m.icon}</span>
-                  <span className="text-xs font-bold text-[var(--ink-900)]">{m.label}</span>
-                </div>
-                <span className="mt-0.5 text-[10px] text-[var(--ink-700)]/70">{m.sub}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Character Tone Ramp */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Character Density & Matrix Ramp
-            </span>
-            <span className="font-mono text-[10px] text-[var(--ink-700)]/70">
-              {customToneChars ? `${customToneChars.length} custom chars` : `${TONE_MAPS[tone]?.chars.length} glyphs`}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {(Object.keys(TONE_MAPS) as Tone[]).map((t) => {
-              const item = TONE_MAPS[t]
-              const isSelected = tone === t && !customToneChars
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    setTone(t)
-                    setCustomToneChars("")
-                  }}
-                  className={`rounded-xl border p-2 text-left transition ${
-                    isSelected
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[var(--ink-900)]">{item.label}</span>
-                    {item.badge && (
-                      <span className="text-[9px] font-semibold text-[var(--accent-rust)] bg-[var(--accent-rust)]/10 px-1 py-0.5 rounded">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-mono text-[10px] text-[var(--ink-700)]/70 truncate mt-0.5">{item.chars}</div>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Braille Special Threshold Slider */}
-          {tone === "braille" && !customToneChars && (
-            <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 space-y-2 mt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-teal-900">Braille Dot Sensitivity:</span>
-                <span className="font-mono font-bold text-teal-700">{brailleThreshold}</span>
-              </div>
-              <input
-                type="range"
-                min="30"
-                max="220"
-                step="2"
-                value={brailleThreshold}
-                onChange={(e) => setBrailleThreshold(Number(e.target.value))}
-                className="w-full accent-teal-600"
-              />
-              <p className="text-[10px] text-teal-900/80 leading-normal">
-                Unicode Braille packs 8 subpixel dots (2×4 matrix <code>⠀</code>–<code>⣿</code>) per character cell for 8× higher resolution. Lower thresholds create delicate stippling; higher values add dense dot coverage.
-              </p>
-            </div>
-          )}
-
-          {/* Custom Character Ramp */}
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="custom-tone" className="text-[11px] font-medium text-[var(--ink-700)]">
-                Or Custom Character Ramp (dark to light):
-              </label>
-              {customToneChars && (
-                <button
-                  type="button"
-                  onClick={() => setCustomToneChars((prev) => prev.split("").reverse().join(""))}
-                  className="text-[10px] font-semibold text-[var(--accent-rust)] hover:underline inline-flex items-center gap-1"
-                >
-                  <span>⇄ Invert Ramp</span>
-                </button>
-              )}
-            </div>
-            <input
-              id="custom-tone"
-              type="text"
-              value={customToneChars}
-              onChange={(e) => setCustomToneChars(e.target.value)}
-              placeholder="e.g.  .:-=+*#%@"
-              className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
-            />
-            <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[10px]">
-              <span className="text-[var(--ink-700)]/70">Insert preset:</span>
-              {[
-                { name: "Punctuation", chars: " .,:;!?" },
-                { name: "Letters", chars: " .oO0@" },
-                { name: "Shades", chars: " ░▒▓█" },
-                { name: "Cross", chars: " ·+xX#" },
-              ].map((p) => (
-                <button
-                  key={p.name}
-                  type="button"
-                  onClick={() => setCustomToneChars(p.chars)}
-                  className="rounded-md border border-[var(--ink-900)]/10 bg-white/80 px-1.5 py-0.5 font-mono text-[var(--ink-800)] hover:bg-white"
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Dithering Engine Selector */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Dithering & Diffusion Engine
-            </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-rust)]">
-              {DITHER_OPTIONS[dither].label}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(DITHER_OPTIONS) as DitherAlgorithm[]).map((alg) => {
-              const opt = DITHER_OPTIONS[alg]
-              const isSelected = dither === alg
-              return (
-                <button
-                  key={alg}
-                  type="button"
-                  onClick={() => setDither(alg)}
-                  className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
-                    isSelected
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
-                    {alg === "floyd-steinberg" && (
-                      <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                        Best
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-0.5 text-[10px] font-medium text-[var(--ink-700)]">{opt.sub}</span>
-                  <span className="mt-1 text-[9px] text-[var(--ink-700)]/70 line-clamp-2 leading-tight">
-                    {opt.desc}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Sobel Edge Detection & Contour Engine */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Sobel Contour & Edge Detection
-            </span>
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
-              {EDGE_MODES[edgeMode].label}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(EDGE_MODES) as EdgeMode[]).map((em) => {
-              const opt = EDGE_MODES[em]
-              const isSelected = edgeMode === em
-              return (
-                <button
-                  key={em}
-                  type="button"
-                  onClick={() => setEdgeMode(em)}
-                  className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
-                    isSelected
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
-                  }`}
-                >
-                  <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
-                  <span className="mt-0.5 text-[9px] text-[var(--ink-700)]/70 leading-tight">{opt.sub}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {edgeMode !== "none" && (
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2 mt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-indigo-950">Edge Threshold Sensitivity:</span>
-                <span className="font-mono font-bold text-indigo-700">{edgeThreshold}</span>
-              </div>
-              <input
-                type="range"
-                min="10"
-                max="90"
-                step="2"
-                value={edgeThreshold}
-                onChange={(e) => setEdgeThreshold(Number(e.target.value))}
-                className="w-full accent-indigo-600"
-              />
-              <p className="text-[10px] text-indigo-800/80 leading-normal">
-                Contours are mapped to directional text glyphs (<code>/</code>, <code>\</code>, <code>|</code>, <code>-</code>, <code>+</code>) following pixel gradients. Lower thresholds capture subtler details; higher values isolate bold silhouettes.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Luminance, Contrast, Gamma & Sharpening Suite */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Luminance & Tuning Suite
-            </span>
-            <button
-              type="button"
-              onClick={resetTuning}
-              className="text-[11px] font-semibold text-[var(--accent-rust)] hover:underline"
-            >
-              Reset Tuning
-            </button>
-          </div>
-
-          {/* Contrast */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-700)]">Contrast:</span>
-              <span className="font-mono font-bold text-[var(--accent-rust)]">
-                {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0.4"
-              max="2.6"
-              step="0.1"
-              value={clampFloat(contrast, 0.4, 2.6, 1)}
-              onChange={(event) => setContrast(event.target.value)}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-          </div>
-
-          {/* Brightness */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-700)]">Brightness Offset:</span>
-              <span className="font-mono font-bold text-[var(--accent-rust)]">
-                {brightness > 0 ? `+${brightness}` : brightness}
-              </span>
-            </div>
-            <input
-              type="range"
-              min="-60"
-              max="60"
-              step="2"
-              value={brightness}
-              onChange={(event) => setBrightness(Number(event.target.value))}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-          </div>
-
-          {/* Gamma */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-700)]">Gamma Correction:</span>
-              <span className="font-mono font-bold text-[var(--accent-rust)]">
-                {gamma.toFixed(2)}
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0.5"
-              max="2.2"
-              step="0.05"
-              value={gamma}
-              onChange={(event) => setGamma(Number(event.target.value))}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-          </div>
-
-          {/* Sharpening */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-700)]">Laplacian Sharpening:</span>
-              <span className="font-mono font-bold text-[var(--accent-rust)]">
-                {sharpen}%
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              value={sharpen}
-              onChange={(event) => setSharpen(Number(event.target.value))}
-              className="w-full accent-[var(--accent-rust)]"
-            />
-          </div>
-
-          {/* Invert */}
-          <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer border-t border-[var(--ink-900)]/8">
-            <input
-              type="checkbox"
-              checked={invert}
-              onChange={(event) => setInvert(event.target.checked)}
-              className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
-            />
-            <span>Invert Luminance (Negative text rendering)</span>
-          </label>
-        </div>
-
-        {/* Terminal Canvas Background & Typeface */}
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-          <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-            Terminal Theme & Environment
-          </span>
-
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(TERMINAL_THEMES) as TerminalTheme[]).map((th) => {
-              const item = TERMINAL_THEMES[th]
-              const isSelected = terminalTheme === th
-              return (
-                <button
-                  key={th}
-                  type="button"
-                  onClick={() => setTerminalTheme(th)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    isSelected
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)] text-[var(--ink-900)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:bg-white"
-                  }`}
-                >
-                  <span
-                    className="h-3.5 w-3.5 rounded-full border border-black/20"
-                    style={{ backgroundColor: item.bg }}
-                  />
-                  <span>{item.label}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Monospace Typeface */}
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-1.5">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
-              Monospace Typeface
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(Object.keys(MONOSPACE_FONTS) as MonospaceFont[]).map((mf) => {
-                const item = MONOSPACE_FONTS[mf]
-                const isSelected = fontFamily === mf
+            <div className="grid grid-cols-2 @md:grid-cols-3 gap-2">
+              {SAMPLE_PRESETS.map((preset) => {
+                const isSelected = selectedPresetId === preset.id
                 return (
                   <button
-                    key={mf}
+                    key={preset.id}
+                    aria-pressed={isSelected}
                     type="button"
-                    onClick={() => setFontFamily(mf)}
-                    className={`rounded-xl border p-2 text-left transition ${
+                    onClick={() => loadSamplePreset(preset)}
+                    className={`group relative flex flex-col items-start overflow-hidden rounded-xl border p-2 text-left transition ${
                       isSelected
                         ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                        : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
                     }`}
                   >
-                    <span className="text-xs font-bold text-[var(--ink-900)]">{item.label}</span>
-                    <span className="block mt-0.5 text-[9px] text-[var(--ink-700)]/70 truncate">{item.desc}</span>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/5 border border-[var(--ink-900)]/5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={preset.dataUrl}
+                        alt={preset.title}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                      <span
+                        className={`absolute bottom-1 left-1 rounded px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider border shadow-2xs ${preset.badgeColor}`}
+                      >
+                        {preset.badge}
+                      </span>
+                    </div>
+
+                    <span className="mt-1.5 text-xs font-bold text-[var(--ink-900)] group-hover:text-mds-primary transition-colors truncate w-full">
+                      {preset.title}
+                    </span>
+                    <span className="text-[9px] text-mds-muted-foreground line-clamp-1 leading-tight mt-0.5">
+                      {preset.subtitle}
+                    </span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* CRT Effects */}
-          <div className="border-t border-[var(--ink-900)]/8 pt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--ink-800)]">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={crtScanlines}
-                onChange={(e) => setCrtScanlines(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
-              />
-              <span>⚡ CRT Scanlines</span>
-            </label>
+          {/* Resolution & Grid Sizing */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Output Width & Columns
+              </span>
+              <span className="font-mono text-xs font-bold text-mds-primary">
+                {width} cols
+              </span>
+            </div>
 
-            <label className="flex items-center gap-2 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                aria-label="Output width"
+                min="24"
+                max="240"
+                step="4"
+                value={width}
+                onChange={(e) => setWidth(e.target.value)}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+              <input
+                type="number"
+                aria-label="Output columns"
+                min="24"
+                max="240"
+                value={width}
+                onChange={(e) => setWidth(e.target.value)}
+                className="w-20 rounded-xl border border-[var(--ink-900)]/12 bg-white px-2.5 py-1 text-center font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+              <span className="text-mds-muted-foreground">Presets:</span>
+              {[
+                { label: "40 (Mobile)", val: "40" },
+                { label: "80 (Terminal)", val: "80" },
+                { label: "120 (Standard)", val: "120" },
+                { label: "160 (High-Res)", val: "160" },
+                { label: "200 (Poster)", val: "200" },
+              ].map((p) => (
+                <button
+                  key={p.val}
+                  aria-pressed={width === p.val}
+                  type="button"
+                  onClick={() => setWidth(p.val)}
+                  className={`rounded-md px-2 py-0.5 font-medium transition ${
+                    width === p.val
+                      ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
+                      : "border border-[var(--ink-900)]/10 bg-white text-[var(--ink-800)] hover:border-[var(--ink-900)]/30"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Character Aspect Correction */}
+            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--ink-700)]">Font Aspect Stretch:</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleAutoMeasureAspect}
+                    className="rounded-md border border-[var(--ink-900)]/12 bg-white px-2 py-0.5 text-[10px] font-semibold text-mds-primary hover:bg-[var(--page-cream)] transition shadow-2xs"
+                    title="Calibrate aspect ratio by measuring the active monospace font"
+                  >
+                    📐 Auto-Calibrate
+                  </button>
+                  <span className="font-mono font-semibold text-mds-primary">{aspectCorrection.toFixed(2)}x</span>
+                </div>
+              </div>
+
+              <input
+                type="range"
+                aria-label="Font aspect stretch"
+                min="0.35"
+                max="0.65"
+                step="0.01"
+                value={aspectCorrection}
+                onChange={(e) => setAspectCorrection(Number(e.target.value))}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span className="text-mds-muted-foreground">Aspect Presets:</span>
+                {[
+                  { label: "0.38 (Condensed)", val: 0.38 },
+                  { label: "0.48 (Standard)", val: 0.48 },
+                  { label: "0.55 (Wide Console)", val: 0.55 },
+                  { label: "0.62 (Broad IBM)", val: 0.62 },
+                ].map((ap) => (
+                  <button
+                    key={ap.val}
+                    aria-pressed={Math.abs(aspectCorrection - ap.val) < 0.015}
+                    type="button"
+                    onClick={() => setAspectCorrection(ap.val)}
+                    className={`rounded px-1.5 py-0.5 font-medium transition ${
+                      Math.abs(aspectCorrection - ap.val) < 0.015
+                        ? "bg-mds-primary text-mds-primary-foreground"
+                        : "border border-[var(--ink-900)]/10 bg-white/80 hover:bg-white text-[var(--ink-800)]"
+                    }`}
+                  >
+                    {ap.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Live Auto-Update toggle */}
+              <div className="pt-1.5 border-t border-[var(--ink-900)]/8">
+                <label className="flex items-center gap-2 text-xs font-medium text-[var(--ink-800)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={autoUpdate}
+                    onChange={(e) => setAutoUpdate(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                  />
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-amber-500 font-bold">⚡</span>
+                    <span>Live Auto-Update (Instant re-render on slider change)</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Color Mode Selector */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Color Styling Mode
+              </span>
+              <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+                {colorMode.toUpperCase()}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
+              {[
+                { id: "color", label: "TrueColor RGB", sub: "24-bit original", icon: "🌈" },
+                { id: "monochrome", label: "Monochrome", sub: "Classic ASCII", icon: "⚪" },
+                { id: "retro-matrix", label: "Phosphor Green", sub: "1982 CRT", icon: "🟢" },
+                { id: "retro-amber", label: "Amber CRT", sub: "Warm vintage", icon: "🟠" },
+                { id: "cyberpunk", label: "Cyberpunk", sub: "Cyan & Magenta", icon: "⚡" },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  aria-pressed={colorMode === m.id}
+                  type="button"
+                  onClick={() => setColorMode(m.id as ColorMode)}
+                  className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                    colorMode === m.id
+                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs">{m.icon}</span>
+                    <span className="text-xs font-bold text-[var(--ink-900)]">{m.label}</span>
+                  </div>
+                  <span className="mt-0.5 text-[10px] text-mds-muted-foreground">{m.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Character Tone Ramp */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Character Density & Matrix Ramp
+              </span>
+              <span className="font-mono text-[10px] text-mds-muted-foreground">
+                {customToneChars ? `${customToneChars.length} custom chars` : `${TONE_MAPS[tone]?.chars.length} glyphs`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 @md:grid-cols-3 gap-1.5">
+              {(Object.keys(TONE_MAPS) as Tone[]).map((t) => {
+                const item = TONE_MAPS[t]
+                const isSelected = tone === t && !customToneChars
+                return (
+                  <button
+                    key={t}
+                    aria-pressed={tone === t}
+                    type="button"
+                    onClick={() => {
+                      setTone(t)
+                      setCustomToneChars("")
+                    }}
+                    className={`rounded-xl border p-2 text-left transition ${
+                      isSelected
+                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                        : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[var(--ink-900)]">{item.label}</span>
+                      {item.badge && (
+                        <span className="text-[9px] font-semibold text-mds-primary bg-[var(--accent-rust)]/10 px-1 py-0.5 rounded">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-mono text-[10px] text-mds-muted-foreground truncate mt-0.5">{item.chars}</div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Braille Special Threshold Slider */}
+            {tone === "braille" && !customToneChars && (
+              <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 space-y-2 mt-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-teal-900">Braille Dot Sensitivity:</span>
+                  <span className="font-mono font-bold text-teal-700">{brailleThreshold}</span>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Braille threshold"
+                  min="30"
+                  max="220"
+                  step="2"
+                  value={brailleThreshold}
+                  onChange={(e) => setBrailleThreshold(Number(e.target.value))}
+                  className="w-full accent-teal-600"
+                />
+                <p className="text-[10px] text-teal-900/80 leading-normal">
+                  Unicode Braille packs 8 subpixel dots (2×4 matrix <code>⠀</code>–<code>⣿</code>) per character cell for 8× higher resolution. Lower thresholds create delicate stippling; higher values add dense dot coverage.
+                </p>
+              </div>
+            )}
+
+            {/* Custom Character Ramp */}
+            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="custom-tone" className="text-[11px] font-medium text-[var(--ink-700)]">
+                  Or Custom Character Ramp (dark to light):
+                </label>
+                {customToneChars && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomToneChars((prev) => prev.split("").reverse().join(""))}
+                    className="text-[10px] font-semibold text-mds-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>⇄ Invert Ramp</span>
+                  </button>
+                )}
+              </div>
+              <input
+                id="custom-tone"
+                type="text"
+                value={customToneChars}
+                onChange={(e) => setCustomToneChars(e.target.value)}
+                placeholder="e.g.  .:-=+*#%@"
+                className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
+              />
+              <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[10px]">
+                <span className="text-mds-muted-foreground">Insert preset:</span>
+                {[
+                  { name: "Punctuation", chars: " .,:;!?" },
+                  { name: "Letters", chars: " .oO0@" },
+                  { name: "Shades", chars: " ░▒▓█" },
+                  { name: "Cross", chars: " ·+xX#" },
+                ].map((p) => (
+                  <button
+                    key={p.name}
+                    aria-pressed={customToneChars === p.chars}
+                    type="button"
+                    onClick={() => setCustomToneChars(p.chars)}
+                    className="rounded-md border border-[var(--ink-900)]/10 bg-white/80 px-1.5 py-0.5 font-mono text-[var(--ink-800)] hover:bg-white"
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Dithering Engine Selector */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Dithering & Diffusion Engine
+              </span>
+              <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+                {DITHER_OPTIONS[dither].label}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(DITHER_OPTIONS) as DitherAlgorithm[]).map((alg) => {
+                const opt = DITHER_OPTIONS[alg]
+                const isSelected = dither === alg
+                return (
+                  <button
+                    key={alg}
+                    aria-pressed={dither === alg}
+                    type="button"
+                    onClick={() => setDither(alg)}
+                    className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                      isSelected
+                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                        : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                      {alg === "floyd-steinberg" && (
+                        <span className="text-[9px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded">
+                          Best
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-0.5 text-[10px] font-medium text-[var(--ink-700)]">{opt.sub}</span>
+                    <span className="mt-1 text-[9px] text-mds-muted-foreground line-clamp-2 leading-tight">
+                      {opt.desc}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Sobel Edge Detection & Contour Engine */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Sobel Contour & Edge Detection
+              </span>
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                {EDGE_MODES[edgeMode].label}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 @md:grid-cols-3 gap-2">
+              {(Object.keys(EDGE_MODES) as EdgeMode[]).map((em) => {
+                const opt = EDGE_MODES[em]
+                const isSelected = edgeMode === em
+                return (
+                  <button
+                    key={em}
+                    aria-pressed={edgeMode === em}
+                    type="button"
+                    onClick={() => setEdgeMode(em)}
+                    className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
+                      isSelected
+                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                        : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                    }`}
+                  >
+                    <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                    <span className="mt-0.5 text-[9px] text-mds-muted-foreground leading-tight">{opt.sub}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {edgeMode !== "none" && (
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2 mt-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-indigo-950">Edge Threshold Sensitivity:</span>
+                  <span className="font-mono font-bold text-indigo-700">{edgeThreshold}</span>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Edge threshold"
+                  min="10"
+                  max="90"
+                  step="2"
+                  value={edgeThreshold}
+                  onChange={(e) => setEdgeThreshold(Number(e.target.value))}
+                  className="w-full accent-indigo-600"
+                />
+                <p className="text-[10px] text-indigo-800/80 leading-normal">
+                  Contours are mapped to directional text glyphs (<code>/</code>, <code>\</code>, <code>|</code>, <code>-</code>, <code>+</code>) following pixel gradients. Lower thresholds capture subtler details; higher values isolate bold silhouettes.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Luminance, Contrast, Gamma & Sharpening Suite */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Luminance & Tuning Suite
+              </span>
+              <button
+                type="button"
+                onClick={resetTuning}
+                className="text-[11px] font-semibold text-mds-primary hover:underline"
+              >
+                Reset Tuning
+              </button>
+            </div>
+
+            {/* Contrast */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--ink-700)]">Contrast:</span>
+                <span className="font-mono font-bold text-mds-primary">
+                  {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
+                </span>
+              </div>
+              <input
+                type="range"
+                aria-label="Contrast"
+                min="0.4"
+                max="2.6"
+                step="0.1"
+                value={clampFloat(contrast, 0.4, 2.6, 1)}
+                onChange={(event) => setContrast(event.target.value)}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+            </div>
+
+            {/* Brightness */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--ink-700)]">Brightness Offset:</span>
+                <span className="font-mono font-bold text-mds-primary">
+                  {brightness > 0 ? `+${brightness}` : brightness}
+                </span>
+              </div>
+              <input
+                type="range"
+                aria-label="Brightness"
+                min="-60"
+                max="60"
+                step="2"
+                value={brightness}
+                onChange={(event) => setBrightness(Number(event.target.value))}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+            </div>
+
+            {/* Gamma */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--ink-700)]">Gamma Correction:</span>
+                <span className="font-mono font-bold text-mds-primary">
+                  {gamma.toFixed(2)}
+                </span>
+              </div>
+              <input
+                type="range"
+                aria-label="Gamma"
+                min="0.5"
+                max="2.2"
+                step="0.05"
+                value={gamma}
+                onChange={(event) => setGamma(Number(event.target.value))}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+            </div>
+
+            {/* Sharpening */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--ink-700)]">Laplacian Sharpening:</span>
+                <span className="font-mono font-bold text-mds-primary">
+                  {sharpen}%
+                </span>
+              </div>
+              <input
+                type="range"
+                aria-label="Laplacian sharpening"
+                min="0"
+                max="100"
+                step="5"
+                value={sharpen}
+                onChange={(event) => setSharpen(Number(event.target.value))}
+                className="w-full accent-[var(--accent-rust)]"
+              />
+            </div>
+
+            {/* Invert */}
+            <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer border-t border-[var(--ink-900)]/8">
               <input
                 type="checkbox"
-                checked={crtGlow}
-                onChange={(e) => setCrtGlow(e.target.checked)}
+                checked={invert}
+                onChange={(event) => setInvert(event.target.checked)}
                 className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
               />
-              <span>✨ Phosphor Bloom</span>
+              <span>Invert Luminance (Negative text rendering)</span>
             </label>
           </div>
+
+          {/* Terminal Canvas Background & Typeface */}
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              Terminal Theme & Environment
+            </span>
+
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(TERMINAL_THEMES) as TerminalTheme[]).map((th) => {
+                const item = TERMINAL_THEMES[th]
+                const isSelected = terminalTheme === th
+                return (
+                  <button
+                    key={th}
+                    aria-pressed={terminalTheme === th}
+                    type="button"
+                    onClick={() => setTerminalTheme(th)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)] text-[var(--ink-900)]"
+                        : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:bg-white"
+                    }`}
+                  >
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-black/20"
+                      style={{ backgroundColor: item.bg }}
+                    />
+                    <span>{item.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Monospace Typeface */}
+            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-1.5">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+                Monospace Typeface
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(Object.keys(MONOSPACE_FONTS) as MonospaceFont[]).map((mf) => {
+                  const item = MONOSPACE_FONTS[mf]
+                  const isSelected = fontFamily === mf
+                  return (
+                    <button
+                      key={mf}
+                      aria-pressed={fontFamily === mf}
+                      type="button"
+                      onClick={() => setFontFamily(mf)}
+                      className={`rounded-xl border p-2 text-left transition ${
+                        isSelected
+                          ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
+                          : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                      }`}
+                    >
+                      <span className="text-xs font-bold text-[var(--ink-900)]">{item.label}</span>
+                      <span className="block mt-0.5 text-[9px] text-mds-muted-foreground truncate">{item.desc}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* CRT Effects */}
+            <div className="border-t border-[var(--ink-900)]/8 pt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--ink-800)]">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={crtScanlines}
+                  onChange={(e) => setCrtScanlines(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                />
+                <span>⚡ CRT Scanlines</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={crtGlow}
+                  onChange={(e) => setCrtGlow(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                />
+                <span>✨ Phosphor Bloom</span>
+              </label>
+            </div>
+          </div>
+
+          <ToolActions>
+            <Button onClick={convertImage} disabled={!image} loading={isConverting}>
+              {isConverting ? "Generating ASCII..." : "Generate ASCII"}
+            </Button>
+            <ResetButton type="button" onClick={clearImage} disabled={!image && !fileError} label="Clear" />
+          </ToolActions>
+          <p role="status" className="wrap-anywhere text-mds-body-sm text-mds-muted-foreground">{message}</p>
         </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={convertImage}
-            disabled={!image || isConverting}
-            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45 shadow-sm"
-          >
-            {isConverting ? "Generating ASCII..." : "Generate ASCII"}
-          </button>
-          <button
-            type="button"
-            onClick={clearImage}
-            disabled={!image || isConverting}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Clear
-          </button>
-        </div>
-
-        <div role="status" aria-live="polite">
-          <InfoBox className="mt-6">
-            {message}
-          </InfoBox>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        {/* Source Image Panel */}
-        <ToolPanel>
-          <PanelHeader
-            eyebrow="Preview"
-            title="Source Image"
-            badge={
-              image
-                ? `${image.width}×${image.height} px • ${formatBytes(image.size || 0)}`
-                : "No file"
-            }
-          />
-
-          <div className="mt-5 flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+      </ToolSettings>
+    )}>
+      <Stack gap={4} className="@container">
+        <ToolResult
+          title="Source Image"
+          actions={<Badge>{image ? image.width + "?" + image.height + " px ? " + formatBytes(image.size) : "No file"}</Badge>}
+        >
+          <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={image.url} alt={image.name} className="max-h-[380px] w-full object-contain" />
@@ -1062,58 +1073,17 @@ export function ImageToAsciiArtTool() {
               </p>
             )}
           </div>
-        </ToolPanel>
+        </ToolResult>
 
-        {/* ASCII Art Interactive Terminal & Output */}
-        <ToolPanel>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
-                Output Studio
-              </span>
-              <h2 className="text-base sm:text-lg font-bold text-[var(--ink-900)]">
-                ASCII Terminal & Export
-              </h2>
-            </div>
-
-            {/* View Tab Switcher */}
-            <div className="flex items-center rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/60 p-1 shadow-2xs gap-1">
-              <button
-                type="button"
-                onClick={() => setViewTab("terminal")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewTab === "terminal"
-                    ? "bg-white text-[var(--ink-900)] shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                🖥️ Terminal View
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewTab("raw")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewTab === "raw"
-                    ? "bg-white text-[var(--ink-900)] shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                📝 Raw Text
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewTab("export")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewTab === "export"
-                    ? "bg-white text-[var(--ink-900)] shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                📦 Export Suite
-              </button>
-            </div>
-          </div>
-
+        <ToolResult title="ASCII Terminal & Export" busy={isConverting}>
+          <ToolActions role="group" aria-label="Output view" gap={2}>
+            {([["terminal", "Terminal View"], ["raw", "Raw Text"], ["export", "Export Suite"]] as const).map(([view, label]) => (
+              <Button key={view} size="small" variant={viewTab === view ? "primary" : "secondary"}
+                aria-pressed={viewTab === view} onClick={() => setViewTab(view)}>
+                {label}
+              </Button>
+            ))}
+          </ToolActions>
           {asciiResult ? (
             <div className="mt-4 space-y-4">
               {/* Terminal View Sub-tab */}
@@ -1121,7 +1091,7 @@ export function ImageToAsciiArtTool() {
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-[11px] text-[var(--ink-700)]/80">
+                      <span className="font-mono text-[11px] text-mds-muted-foreground">
                         {asciiResult.width}×{asciiResult.height} • {asciiResult.charCount.toLocaleString()} chars
                       </span>
                     </div>
@@ -1130,6 +1100,7 @@ export function ImageToAsciiArtTool() {
                       <span className="text-[11px] font-medium text-[var(--ink-700)]">Font Size:</span>
                       <input
                         type="range"
+                        aria-label="Font size"
                         min="6"
                         max="18"
                         step="1"
@@ -1137,29 +1108,24 @@ export function ImageToAsciiArtTool() {
                         onChange={(e) => setFontSize(Number(e.target.value))}
                         className="w-24 accent-[var(--accent-rust)]"
                       />
-                      <span className="font-mono text-[11px] font-semibold text-[var(--accent-rust)]">{fontSize}px</span>
+                      <span className="font-mono text-[11px] font-semibold text-mds-primary">{fontSize}px</span>
                     </div>
                   </div>
 
-                  <TerminalCanvasViewer
-                    result={asciiResult}
-                    colorMode={colorMode}
-                    theme={terminalTheme}
-                    fontSize={fontSize}
-                    fontFamily={fontFamily}
-                    crtScanlines={crtScanlines}
-                    crtGlow={crtGlow}
-                    zoom={zoom}
-                    onSetZoom={setZoom}
-                    onToggleScanlines={() => setCrtScanlines((prev) => !prev)}
-                    onToggleGlow={() => setCrtGlow((prev) => !prev)}
-                    onSetFontFamily={setFontFamily}
-                    isFullscreen={isFullscreen}
-                    onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
-                    dither={dither}
-                    edgeMode={edgeMode}
-                    workerBenchmark={workerBenchmark}
-                  />
+                  <Button variant="secondary" size="small" aria-haspopup="dialog" onClick={() => setIsFullscreen(true)}>
+                    Fullscreen
+                  </Button>
+                  {isFullscreen ? (
+                    <Dialog labelledBy={terminalTitleId} onClose={() => setIsFullscreen(false)} className="max-w-[90rem]">
+                      <Stack gap={3}>
+                        <ToolActions className="justify-between">
+                          <h2 id={terminalTitleId} className="text-mds-h3">Fullscreen terminal</h2>
+                          <Button variant="secondary" onClick={() => setIsFullscreen(false)}>Exit fullscreen</Button>
+                        </ToolActions>
+                        {terminalPreview}
+                      </Stack>
+                    </Dialog>
+                  ) : terminalPreview}
                 </div>
               )}
 
@@ -1170,179 +1136,52 @@ export function ImageToAsciiArtTool() {
                     <span>Monochrome Plain Monospace Text</span>
                     <span className="font-mono">{asciiResult.lineCount} lines</span>
                   </div>
-                  <textarea
+                  <Textarea
+                    wrap="off"
                     value={asciiResult.text}
                     readOnly
                     rows={18}
-                    className="w-full resize-y whitespace-pre overflow-auto rounded-2xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-4 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-[10px] outline-none"
+                    className="whitespace-pre font-mds-mono"
                     aria-label="Raw ASCII text"
                   />
                 </div>
               )}
 
-              {/* 1-Click Multi-Format Export Suite */}
-              <div className="space-y-3 border-t border-[var(--ink-900)]/8 pt-4">
-                <span className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-800)]">
-                  1-Click Multi-Format Export Suite
-                </span>
-
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {/* Plain Text Download */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Plain Text</span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-700">.txt</span>
+              <div className="space-y-mds-3 border-t border-mds-border pt-mds-3">
+                <h3 className="text-mds-label">Export formats</h3>
+                <div role="status" className="text-mds-body-sm text-mds-muted-foreground">{exportMessage}</div>
+                <div className="grid gap-mds-2 @lg:grid-cols-2">
+                  {[
+                    { label: "Plain Text", format: "TXT", download: downloadPlainText, copyLabel: "Copy text", copy: () => asciiResult.text },
+                    { label: "Color Webpage", format: "HTML", download: downloadHtmlDoc, copyLabel: "Copy HTML snippet", copy: () => toHtmlSnippet(asciiResult.lines, colorMode) },
+                    { label: "Rendered Image", format: "PNG", download: downloadPngImage },
+                    { label: "Vector Graphic", format: "SVG", download: downloadSvgFile },
+                    { label: "Terminal ANSI", format: "ANSI", download: downloadAnsiFile, copyLabel: "Copy ANSI", copy: () => toAnsiString(asciiResult.lines) },
+                    { label: "Markdown Snippet", format: "MD", copyLabel: "Copy Markdown", copy: () => "```\n" + asciiResult.text + "\n```" },
+                  ].map(({ label, format, download, copyLabel, copy }) => (
+                    <div key={format} className="space-y-mds-2 rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+                      <div className="flex flex-wrap items-center justify-between gap-mds-2">
+                        <h4 className="text-mds-label">{label}</h4>
+                        <Badge>.{format.toLowerCase()}</Badge>
                       </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        Unformatted monospace text file for editors or terminal cat.
-                      </p>
+                      <ToolActions gap={2}>
+                        {download ? (
+                          <Button size="small" variant="secondary" loading={format === "PNG" && isExportingPng}
+                            onClick={async () => {
+                              setExportMessage("")
+                              try { await download() } catch { setExportMessage("Could not start the download. Try again.") }
+                            }}>
+                            {format === "PNG" && isExportingPng ? "Rendering..." : "Download " + format}
+                          </Button>
+                        ) : null}
+                        {copy ? (
+                          <Button size="small" variant="secondary" onClick={() => handleCopy(copy(), label)}>
+                            {copyLabel}
+                          </Button>
+                        ) : null}
+                      </ToolActions>
                     </div>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={downloadPlainText}
-                        className="flex-1 rounded-lg bg-[var(--ink-900)] py-1.5 text-center text-xs font-semibold text-white transition hover:bg-[var(--ink-800)]"
-                      >
-                        Download TXT
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(asciiResult.text, "txt", "Plain Text")}
-                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
-                        title="Copy text"
-                      >
-                        {copiedKey === "txt" ? "✓" : "Copy"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Standalone Color HTML */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Color Webpage</span>
-                        <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-mono text-blue-700 font-semibold">.html</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        Self-contained HTML file with embedded styling & colored spans.
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={downloadHtmlDoc}
-                        className="flex-1 rounded-lg bg-blue-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-blue-700"
-                      >
-                        Download HTML
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(toHtmlSnippet(asciiResult.lines, colorMode), "html", "Color HTML")}
-                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
-                        title="Copy HTML snippet"
-                      >
-                        {copiedKey === "html" ? "✓" : "Copy"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Rendered Image PNG */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Rendered Image</span>
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-mono text-emerald-700 font-semibold">.png</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        High-resolution canvas rasterization for Discord, X, and Reddit.
-                      </p>
-                    </div>
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={downloadPngImage}
-                        disabled={isExportingPng}
-                        className="w-full rounded-lg bg-emerald-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        {isExportingPng ? "Rendering..." : "Download PNG"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Scalable Vector SVG */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Vector Graphic</span>
-                        <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[10px] font-mono text-purple-700 font-semibold">.svg</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        Scalable text vectors with embedded font metrics for Figma/Illustrator.
-                      </p>
-                    </div>
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={downloadSvgFile}
-                        className="w-full rounded-lg bg-purple-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-purple-700"
-                      >
-                        Download SVG
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Terminal ANSI */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Terminal ANSI</span>
-                        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-mono text-amber-800 font-semibold">.ansi</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        24-bit TrueColor escape sequences for bash, zsh, and shell MOTD.
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={downloadAnsiFile}
-                        className="flex-1 rounded-lg bg-amber-600 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-amber-700"
-                      >
-                        Download ANSI
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(toAnsiString(asciiResult.lines), "ansi", "ANSI Code")}
-                        className="rounded-lg border border-[var(--ink-900)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
-                        title="Copy ANSI"
-                      >
-                        {copiedKey === "ansi" ? "✓" : "Copy"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Markdown Code Block */}
-                  <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-3 flex flex-col justify-between shadow-2xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--ink-900)]">Markdown Snippet</span>
-                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-mono text-gray-700 font-semibold">.md</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[var(--ink-700)]/70">
-                        Fenced monospace code block formatted for GitHub READMEs.
-                      </p>
-                    </div>
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={() => handleCopy("```\n" + asciiResult.text + "\n```", "md", "Markdown Block")}
-                        className="w-full rounded-lg bg-slate-800 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-slate-700"
-                      >
-                        {copiedKey === "md" ? "✓ Copied to Clipboard!" : "Copy Markdown"}
-                      </button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1351,9 +1190,9 @@ export function ImageToAsciiArtTool() {
               {image ? 'Click "Generate ASCII" to process the image.' : "Upload an image to preview and export ASCII art."}
             </div>
           )}
-        </ToolPanel>
-      </div>
-    </>
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
@@ -1370,8 +1209,6 @@ type TerminalCanvasViewerProps = {
   onToggleScanlines: () => void
   onToggleGlow: () => void
   onSetFontFamily: (font: MonospaceFont) => void
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
   dither: DitherAlgorithm
   edgeMode: EdgeMode
   workerBenchmark?: { durationMs: number; isWorker: boolean } | null
@@ -1390,8 +1227,6 @@ function TerminalCanvasViewer({
   onToggleScanlines,
   onToggleGlow,
   onSetFontFamily,
-  isFullscreen,
-  onToggleFullscreen,
   dither,
   edgeMode,
   workerBenchmark,
@@ -1519,63 +1354,17 @@ function TerminalCanvasViewer({
   const zoomPercent = Math.round(zoom * 100)
 
   return (
-    <div
-      className={
-        isFullscreen
-          ? "fixed inset-0 z-50 flex flex-col bg-slate-950/95 p-3 sm:p-5 backdrop-blur-md text-white animate-in fade-in duration-200"
-          : "overflow-hidden rounded-2xl border shadow-md transition-colors"
-      }
-      style={
-        isFullscreen
-          ? undefined
-          : {
-              backgroundColor: themeConfig.bg,
-              borderColor: themeConfig.border,
-            }
-      }
-    >
-      {/* macOS Terminal Bar */}
-      <div
-        className="flex flex-wrap items-center justify-between border-b px-3.5 py-2 text-xs gap-2"
-        style={{
-          borderColor: isFullscreen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.1)",
-          backgroundColor: isFullscreen ? "rgba(15,23,42,0.8)" : "transparent",
-        }}
-      >
-        <div className="flex items-center gap-2">
-          {/* Traffic light dots */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={isFullscreen ? onToggleFullscreen : undefined}
-              className="h-2.5 w-2.5 rounded-full bg-red-500/80 hover:bg-red-400 inline-block transition"
-              title={isFullscreen ? "Exit Fullscreen (Esc)" : "Terminal status: Active"}
-            />
-            <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
-            <button
-              type="button"
-              onClick={onToggleFullscreen}
-              className="h-2.5 w-2.5 rounded-full bg-green-500/80 hover:bg-green-400 inline-block transition"
-              title={isFullscreen ? "Exit Fullscreen" : "Toggle Fullscreen Studio"}
-            />
-          </div>
-
-          <span className="ml-1 font-mono text-[11px] text-slate-300 font-medium">
-            terminal ~ {result.width}×{result.height} cols
+    <div className="min-w-0 overflow-hidden rounded-mds-lg border shadow-sm" style={{ backgroundColor: themeConfig.bg, borderColor: themeConfig.border }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-slate-950 px-3.5 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] font-medium text-slate-300">
+            terminal ~ {result.width}?{result.height} cols
           </span>
-
-          {workerBenchmark && (
-            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-300">
-              ⚡ {workerBenchmark.isWorker ? "Worker" : "Main"}: {workerBenchmark.durationMs}ms
-            </span>
-          )}
-
-          <span className="hidden md:inline font-mono text-[10px] text-slate-400">
-            ({colorMode} • {DITHER_OPTIONS[dither].label}
-            {edgeMode !== "none" ? ` • ${EDGE_MODES[edgeMode].label}` : ""})
+          <span className="font-mono text-[10px] text-slate-300">
+            ({colorMode} ? {DITHER_OPTIONS[dither].label}
+            {edgeMode !== "none" ? " ? " + EDGE_MODES[edgeMode].label : ""})
           </span>
         </div>
-
         {/* Toolbar Controls */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* Monospace Font selector (compact) */}
@@ -1583,6 +1372,7 @@ function TerminalCanvasViewer({
             {(Object.keys(MONOSPACE_FONTS) as MonospaceFont[]).map((mf) => (
               <button
                 key={mf}
+                aria-pressed={fontFamily === mf}
                 type="button"
                 onClick={() => onSetFontFamily(mf)}
                 className={`rounded px-1.5 py-0.5 font-medium transition ${
@@ -1629,6 +1419,7 @@ function TerminalCanvasViewer({
           <button
             type="button"
             onClick={onToggleScanlines}
+            aria-pressed={crtScanlines}
             className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition ${
               crtScanlines
                 ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
@@ -1643,6 +1434,7 @@ function TerminalCanvasViewer({
           <button
             type="button"
             onClick={onToggleGlow}
+            aria-pressed={crtGlow}
             className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition ${
               crtGlow
                 ? "border-amber-500/50 bg-amber-500/20 text-amber-300"
@@ -1653,34 +1445,20 @@ function TerminalCanvasViewer({
             ✨ Glow
           </button>
 
-          {/* Fullscreen Modal Toggle */}
-          <button
-            type="button"
-            onClick={onToggleFullscreen}
-            className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition ${
-              isFullscreen
-                ? "border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30"
-                : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-            }`}
-            title={isFullscreen ? "Exit Fullscreen (Escape)" : "Open Immersive Fullscreen Preview"}
-          >
-            {isFullscreen ? "✕ Exit" : "⤢ Fullscreen"}
-          </button>
         </div>
       </div>
 
       {/* Terminal Viewport */}
-      <div
-        className={`relative overflow-auto p-2 scrollbar-thin ${
-          isFullscreen ? "flex-1 min-h-0 flex items-center justify-center bg-black/60" : "max-h-[520px]"
-        }`}
-      >
+      <div role="region" aria-label="Scrollable terminal preview" tabIndex={0}
+        className="relative max-h-[55dvh] overflow-auto p-2 scrollbar-thin">
         <div
           className="relative inline-block select-none"
           style={{ width: totalWidth, height: totalHeight }}
         >
           <canvas
             ref={canvasRef}
+            role="img"
+            aria-label="ASCII art preview. Select Raw Text for the character output."
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="block cursor-crosshair"
@@ -1717,13 +1495,7 @@ function TerminalCanvasViewer({
       </div>
 
       {/* Real-time Cell Inspector HUD Bar */}
-      <div
-        className="border-t px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5"
-        style={{
-          borderColor: isFullscreen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.1)",
-          backgroundColor: isFullscreen ? "rgba(15,23,42,0.9)" : "rgba(0,0,0,0.35)",
-        }}
-      >
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 bg-slate-950 px-3.5 py-2 text-xs">
         {hoveredCell ? (
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             {/* Glyph display */}
@@ -1787,7 +1559,6 @@ function TerminalCanvasViewer({
           <span>{MONOSPACE_FONTS[fontFamily].label}</span>
           <span className="text-slate-600">•</span>
           <span>Zoom: {zoomPercent}%</span>
-          {isFullscreen && <span className="text-slate-500 hidden sm:inline">(Press Esc to exit)</span>}
         </div>
       </div>
     </div>

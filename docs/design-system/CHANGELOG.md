@@ -4,6 +4,8 @@
 
 ### Phase 13, image tools
 
+- Migrated Image to ASCII Art to the shared tool page, image picker, settings, and results. Preserved live conversion, sample presets, terminal controls, and five download formats.
+- Added keyboard access to the fullscreen terminal and scrollable preview. Linked unreadable-image errors to the picker, discarded obsolete conversion results, and reported clipboard failures.
 - Migrated Image to Favicon to the shared tool page, file picker, settings, and results. Preserved cropping, live previews, all six PNG sizes, multi-resolution ICO, and ZIP packaging.
 - Linked image load errors to the picker, discarded stale renders, added arrow-key pixel inspection, and reported failed integration code copies.
 

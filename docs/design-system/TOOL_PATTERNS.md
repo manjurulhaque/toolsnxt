@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Image to ASCII Art migration
+
+Image to ASCII Art uses the shared single-image picker and a gallery of built-in presets. Live Auto-Update keeps its debounce, and switching it off leaves Generate ASCII available for manual conversion. A failed upload keeps the last readable image. Clearing or replacing the source clears the old output and prevents pending conversions from restoring it.
+
+The canvas terminal retains its themes, zoom, font, and effects. The shared fullscreen dialog restores focus to its opener, and the preview viewport scrolls via keyboard. Raw text preserves line breaks and leading spaces. The export panel keeps TXT, HTML, ANSI, PNG, and SVG downloads and copy actions for text, HTML, ANSI, and Markdown.
+
+The [production browser tests](../../tests/app/image-to-ascii-art.spec.ts) cover conversion and exports, unreadable files, live updates, worker cancellation, keyboard use, clipboard retry, reflow, and offline conversion.
+
 ## Image to Favicon migration
 
 Image to Favicon uses the shared single-image picker, settings, and result panels. Loading an unreadable file leaves the last valid image available. Clearing the source or editing render settings discards any pending render.
