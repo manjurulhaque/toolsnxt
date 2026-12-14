@@ -4,6 +4,7 @@
 
 ### Phase 13, image tools
 
+- Migrated Image Converter to the shared page template, with registry-backed related tools and shared settings and result panels. The comparison now uses the shared dialog, which restores keyboard focus on dismissal.
 - Migrated Image to ASCII Art to the shared tool page, image picker, settings, and results. Preserved live conversion, sample presets, terminal controls, and five download formats.
 - Added keyboard access to the fullscreen terminal and scrollable preview. Linked unreadable-image errors to the picker, discarded obsolete conversion results, and reported clipboard failures.
 - Migrated Image to Favicon to the shared tool page, file picker, settings, and results. Preserved cropping, live previews, all six PNG sizes, multi-resolution ICO, and ZIP packaging.

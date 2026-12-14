@@ -79,6 +79,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-073 | Reuse the shared code editor for JSON to TypeScript. | The converter keeps live inference and its existing declaration options. The source panel omits statistics because the original converter provides the type count in the result. |
 | MDS-074 | Use the shared single-file workflow for Image to Favicon. | A single picker feeds live framing and diagnostic panels before generation. Results use the shared panels and actions while the existing canvas and ZIP routines produce the downloads. |
 | MDS-075 | Keep a local canvas terminal inside the shared Image to ASCII Art workspace. | The terminal retains its rendering and settings, uses the shared dialog for fullscreen, and exposes raw text as a read-only field. Completed worker jobs update the result only if their conversion request is still current. |
+| MDS-076 | Give the Image Converter page template ownership of its title and related navigation. | The workspace retains the batch workflow and moves comparison into the shared dialog. The original related destinations, order, and labels are preserved through the registry and page labels. |
 
 ## Decisions pending their phase
 

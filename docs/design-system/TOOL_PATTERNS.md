@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Image Converter migration
+
+Image Converter uses the shared page template with separate settings, selected images, and converted images. The same batch controls support quality, max width, WebP compression mode, transparency, and matte color. Result cards retain individual downloads, and the ZIP archive adds numeric suffixes to duplicate names.
+
+The shared comparison dialog keeps the split slider, side-by-side and peek views, batch navigation, and direct download. Escape closes it and returns focus to Compare. The related tools come from the registry in the existing order.
+
+The [production browser tests](../../tests/app/image-converter.spec.ts) verify PNG transparency, JPEG matte color, output dimensions, ZIP names, comparison, reflow, and offline download.
+
 ## Image to ASCII Art migration
 
 Image to ASCII Art uses the shared single-image picker and a gallery of built-in presets. Live Auto-Update keeps its debounce, and switching it off leaves Generate ASCII available for manual conversion. A failed upload keeps the last readable image. Clearing or replacing the source clears the old output and prevents pending conversions from restoring it.

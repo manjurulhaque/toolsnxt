@@ -1,9 +1,13 @@
 "use client"
 
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import JSZip from "jszip"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { InfoBox } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Badge } from "@/components/ui/surface"
+import { Dialog } from "@/components/ui/dialog"
+import { FilePicker } from "@/components/tools/files"
 import { DownloadIcon } from "@/components/icons"
 import { Slider, Switch } from "@/components/ui/selection-controls"
 import { encodeImage } from "@/lib/image-encoding"
@@ -147,10 +151,8 @@ export function ImageConverterTool() {
       ? Math.round((Math.abs(netSavingsBytes) / totalOriginalConvertedSize) * 100)
       : 0
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
-      file.type.startsWith("image/"),
-    )
+  function handleFiles(files: File[]) {
+    const selectedFiles = files.filter((file) => file.type.startsWith("image/"))
 
     if (selectedFiles.length === 0) {
       setMessage("Choose at least one image file.")
@@ -166,7 +168,6 @@ export function ImageConverterTool() {
     setImages((currentImages) => [...currentImages, ...nextImages])
     clearConvertedImages()
     setMessage(`${selectedFiles.length} image${selectedFiles.length === 1 ? "" : "s"} added.`)
-    event.target.value = ""
   }
 
   function removeImage(id: string) {
@@ -376,19 +377,14 @@ export function ImageConverterTool() {
 
   return (
     <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Local tool" title="Image Converter">
-            Convert images to PNG, JPG, or WebP in your browser. Files stay on this device, with
-            optional quality and width controls.
-          </ToolIntro>
-
+      <ToolWorkspace settings={(
+        <ToolSettings title="Conversion settings">
           <FilePicker
-            className="mt-6"
             label="Choose images"
             description="Select or drag & drop JPG, PNG, WebP, GIF, or BMP files"
             accept="image/*"
             multiple
-            onChange={handleFiles}
+            onFiles={handleFiles}
           />
 
           <div className="mt-6">
@@ -424,12 +420,12 @@ export function ImageConverterTool() {
 
           {outputFormat === "image/webp" ? (
             <div className="mt-4 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-3.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="block text-xs font-semibold text-[var(--ink-900)]">
                     WebP Compression Mode
                   </span>
-                  <span className="text-[11px] text-[var(--ink-700)]/80">
+                  <span className="text-[11px] text-mds-muted-foreground">
                     {webpLossless
                       ? "Lossless: 100% pixel fidelity, ~26% smaller than PNG"
                       : "Lossy: Adjustable quality slider for smaller size"}
@@ -438,6 +434,7 @@ export function ImageConverterTool() {
                 <div className="flex shrink-0 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-sm">
                   <button
                     type="button"
+                    aria-pressed={!webpLossless}
                     onClick={() => {
                       setWebpLossless(false)
                       clearConvertedImages()
@@ -452,6 +449,7 @@ export function ImageConverterTool() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={webpLossless}
                     onClick={() => {
                       setWebpLossless(true)
                       clearConvertedImages()
@@ -473,7 +471,7 @@ export function ImageConverterTool() {
           <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 shadow-2xs">
             {outputFormat === "image/jpeg" ? (
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--ink-900)]">
                     JPEG Background Fill Color
                   </span>
@@ -481,7 +479,7 @@ export function ImageConverterTool() {
                     No Alpha in JPEG
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--ink-700)]/80">
+                <p className="text-[11px] text-mds-muted-foreground">
                   JPEG does not support transparency. Transparent areas are automatically rendered against this solid background color.
                 </p>
                 <BackgroundColorSelector
@@ -501,7 +499,7 @@ export function ImageConverterTool() {
                     <span className="block text-xs font-semibold text-[var(--ink-900)]">
                       Transparency & Matte
                     </span>
-                    <span id="preserve-alpha-help" className="text-[11px] text-[var(--ink-700)]/80">
+                    <span id="preserve-alpha-help" className="text-[11px] text-mds-muted-foreground">
                       {preserveTransparency
                         ? "Keep transparent background (alpha channel enabled)"
                         : "Flatten transparent areas onto solid background"}
@@ -556,9 +554,9 @@ export function ImageConverterTool() {
               onChange={(event) => setQuality(Number(event.target.value))}
             />
             {outputFormat === "image/png" ? (
-              <p id="quality-help" className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is naturally lossless.</p>
+              <p id="quality-help" className="text-xs text-mds-muted-foreground">PNG output ignores quality because it is naturally lossless.</p>
             ) : outputFormat === "image/webp" && webpLossless ? (
-              <p id="quality-help" className="text-xs text-[var(--ink-700)]/72">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
+              <p id="quality-help" className="text-xs text-mds-muted-foreground">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
             ) : outputFormat === "image/avif" ? (
               <p id="quality-help" className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
             ) : null}
@@ -621,7 +619,7 @@ export function ImageConverterTool() {
                 </span>
                 <span className="font-mono text-[var(--accent-rust)]">{progress.percent}%</span>
               </div>
-              <p className="mt-1.5 truncate text-xs text-[var(--ink-700)]/75">
+              <p className="mt-1.5 truncate text-xs text-mds-muted-foreground">
                 {progress.activeName}
               </p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--ink-900)]/8">
@@ -636,18 +634,16 @@ export function ImageConverterTool() {
           <div role="status" aria-live="polite">
             <InfoBox className="mt-6">{message}</InfoBox>
           </div>
-        </ToolPanel>
-
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Input" title="Selected Images" badge={`${images.length} files / ${formatBytes(selectedSize)}`} />
-
+        </ToolSettings>
+      )}>
+        <Stack gap={4} className="@container">
+          <ToolResult title="Selected Images" actions={<Badge>{images.length + " files / " + formatBytes(selectedSize)}</Badge>}>
             {images.length === 0 ? (
               <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
                 Your selected images will appear here before conversion.
               </div>
             ) : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4 @lg:grid-cols-2">
                 {images.map((image) => (
                   <ImageCard
                     key={image.id}
@@ -661,13 +657,11 @@ export function ImageConverterTool() {
                 ))}
               </div>
             )}
-          </ToolPanel>
+          </ToolResult>
 
-          <ToolPanel>
-            <PanelHeader
-              eyebrow="Output"
-              title="Converted Images"
-              badge={`${convertedImages.length} files / ${formatBytes(convertedSize)}${
+          <ToolResult
+            title="Converted Images"
+            actions={<Badge>{`${convertedImages.length} files / ${formatBytes(convertedSize)}${
                 convertedImages.length > 0
                   ? netSavingsBytes > 0
                     ? ` (-${netSavingsPercent}%)`
@@ -675,19 +669,18 @@ export function ImageConverterTool() {
                     ? ` (+${netSavingsPercent}%)`
                     : ""
                   : ""
-              }`}
-            />
-
+              }`}</Badge>}
+          >
             {convertedImages.length > 0 ? (
-              <div className="mt-5 grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
+              <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl @sm:grid-cols-3 border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
                 <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Original Total</span>
+                  <span className="block text-[11px] font-medium text-mds-muted-foreground">Original Total</span>
                   <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
                     {formatBytes(totalOriginalConvertedSize)}
                   </span>
                 </div>
                 <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Converted Total</span>
+                  <span className="block text-[11px] font-medium text-mds-muted-foreground">Converted Total</span>
                   <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
                     {formatBytes(convertedSize)}
                   </span>
@@ -726,8 +719,8 @@ export function ImageConverterTool() {
 
             {convertedImages.length > 1 ? (
               <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                  <div className="flex-1">
+                <div className="flex flex-col gap-3 @lg:flex-row @lg:items-end">
+                  <div className="min-w-0 flex-1">
                     <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-700)]">
                       Batch ZIP Archive Filename
                     </label>
@@ -766,7 +759,7 @@ export function ImageConverterTool() {
                     </button>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[var(--ink-700)]/70">
+                <p className="mt-2 text-xs text-mds-muted-foreground">
                   Downloading as ZIP bundles all {convertedImages.length} files at once and prevents browser multi-download popup warnings.
                 </p>
               </div>
@@ -777,7 +770,7 @@ export function ImageConverterTool() {
                 Converted files will appear here with file size savings, instant download, and ZIP packaging.
               </div>
             ) : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4 @lg:grid-cols-2">
                 {convertedImages.map((image) => (
                   <ImageCard
                     key={image.id}
@@ -792,8 +785,9 @@ export function ImageConverterTool() {
                 ))}
               </div>
             )}
-          </ToolPanel>
-        </div>
+          </ToolResult>
+        </Stack>
+      </ToolWorkspace>
 
       {compareModalImage ? (
         <ComparisonModal
@@ -852,14 +846,14 @@ function ImageCard({
       statsBadge = (
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
           <span>↓ {percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(-{formatBytes(Math.abs(diff))})</span>
+          <span className="text-[10px] font-normal">(-{formatBytes(Math.abs(diff))})</span>
         </span>
       )
     } else if (diff > 0) {
       statsBadge = (
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
           <span>↑ +{percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(+{formatBytes(diff)})</span>
+          <span className="text-[10px] font-normal">(+{formatBytes(diff)})</span>
         </span>
       )
     } else {
@@ -900,14 +894,14 @@ function ImageCard({
           </p>
           {originalSize !== undefined && convertedSize !== undefined ? (
             <div className="mt-1.5 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-700)]/85">
-                <span className="line-through opacity-65">{formatBytes(originalSize)}</span>
+              <div className="flex items-center justify-between text-xs font-mono text-mds-muted-foreground">
+                <span className="line-through">{formatBytes(originalSize)}</span>
                 <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(convertedSize)}</span>
               </div>
               <div>{statsBadge}</div>
             </div>
           ) : (
-            <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+            <p className="mt-1 text-xs text-mds-muted-foreground">{subtitle}</p>
           )}
         </div>
         {onCompare ? (
@@ -915,6 +909,7 @@ function ImageCard({
             <button
               type="button"
               onClick={onCompare}
+              aria-haspopup="dialog"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-900)] shadow-2xs transition hover:bg-[var(--page-cream)]"
             >
               <CompareIcon className="h-3.5 w-3.5" />
@@ -999,6 +994,7 @@ function BackgroundColorSelector({
               key={preset.hex}
               type="button"
               onClick={() => onChange(preset.hex)}
+              aria-pressed={isSelected}
               title={`${preset.name} (${preset.hex})`}
               className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 isSelected
@@ -1100,12 +1096,10 @@ function ComparisonModal({
   const sliderContainerRef = useRef<HTMLDivElement>(null)
   const isDraggingRef = useRef(false)
 
-  // Keyboard navigation & escape listener
+  // Navigate the batch with Alt and an arrow key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose()
-      } else if (e.key === "ArrowLeft" && hasPrev && e.altKey) {
+      if (e.key === "ArrowLeft" && hasPrev && e.altKey) {
         onPrev()
       } else if (e.key === "ArrowRight" && hasNext && e.altKey) {
         onNext()
@@ -1113,7 +1107,7 @@ function ComparisonModal({
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [hasPrev, hasNext, onPrev, onNext, onClose])
+  }, [hasPrev, hasNext, onPrev, onNext])
 
   const updateSliderFromClientX = useCallback((clientX: number) => {
     if (!sliderContainerRef.current) return
@@ -1150,21 +1144,14 @@ function ComparisonModal({
       : 0
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/75 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="compare-modal-title"
-      onClick={onClose}
+    <Dialog labelledBy="compare-modal-title" onClose={onClose} closeOnBackdrop theme="light"
+      className="max-w-5xl! overflow-hidden! backdrop:bg-black/75!" contentClassName="p-0!"
     >
-      <div
-        className="flex flex-col w-full max-w-5xl h-[92vh] max-h-[900px] overflow-hidden rounded-[1.6rem] border border-[var(--ink-900)]/12 bg-[var(--page-cream)] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="flex h-[min(900px,calc(100dvh-2rem))] min-w-0 flex-col">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/90 px-4 py-3 sm:px-6 backdrop-blur-md">
           <div className="min-w-0 flex items-center gap-3">
-            <h2 id="compare-modal-title" className="truncate text-sm sm:text-base font-semibold text-[var(--ink-900)]">
+            <h2 id="compare-modal-title" className="wrap-anywhere text-sm sm:text-base font-semibold text-[var(--ink-900)]">
               {image.originalName} → {image.fileName}
             </h2>
             {total > 1 ? (
@@ -1174,12 +1161,13 @@ function ComparisonModal({
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {/* View Mode Tabs */}
-            <div className="flex rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-2xs">
+            <div role="group" aria-label="Comparison view" className="flex flex-wrap rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setViewMode("slider")}
+                aria-pressed={viewMode === "slider"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "slider"
                     ? "bg-[var(--ink-900)] text-white shadow-xs"
@@ -1191,6 +1179,7 @@ function ComparisonModal({
               <button
                 type="button"
                 onClick={() => setViewMode("sideBySide")}
+                aria-pressed={viewMode === "sideBySide"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "sideBySide"
                     ? "bg-[var(--ink-900)] text-white shadow-xs"
@@ -1202,6 +1191,7 @@ function ComparisonModal({
               <button
                 type="button"
                 onClick={() => setViewMode("peek")}
+                aria-pressed={viewMode === "peek"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "peek"
                     ? "bg-[var(--ink-900)] text-white shadow-xs"
@@ -1284,7 +1274,7 @@ function ComparisonModal({
         </div>
 
         {/* Main Canvas / Viewer Area */}
-        <div className="relative flex-1 overflow-auto bg-slate-900/5 p-3 sm:p-5 flex items-center justify-center">
+        <div className="relative min-h-0 flex-1 overflow-auto bg-slate-900/5 p-3 sm:p-5 flex items-center justify-center">
           {viewMode === "slider" ? (
             <div className="relative flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
               <div
@@ -1350,7 +1340,7 @@ function ComparisonModal({
                   value={sliderPos}
                   onChange={(e) => setSliderPos(Number(e.target.value))}
                   aria-label="Split slider percentage"
-                  className="w-full accent-[var(--accent-rust)] cursor-pointer"
+                  className="w-full min-w-0 accent-[var(--accent-rust)] cursor-pointer"
                 />
                 <span className="text-[11px] font-semibold text-[var(--ink-700)]">After</span>
                 <span className="font-mono text-xs text-[var(--ink-900)] font-semibold w-9 text-right">
@@ -1457,7 +1447,7 @@ function ComparisonModal({
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   )
 }
 
