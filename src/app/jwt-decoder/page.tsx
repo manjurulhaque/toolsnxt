@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { JwtDecoderTool } from "./jwt-decoder-tool"
 
 const pagePath = "/jwt-decoder"
@@ -108,12 +111,32 @@ export const metadata: Metadata = {
 
 export default function JwtDecoderPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12"><JwtDecoderTool /></section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="JWT Decoder"
+        category="Developer tool"
+        description="Decode a compact JSON Web Token header and payload in your browser. Inspect common claims, expiry information, and the encoded signature segment for development and troubleshooting, while keeping in mind that decoding is not signature verification."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<JwtDecoderTool />}
+        workspaceId="jwt-decoder-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="jwt-decoder" />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the JWT Decoder" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Paste a compact token with three dot-separated parts.</li><li>Review the status message if the header or payload cannot be parsed.</li><li>Inspect the claim summary and the decoded JSON panels.</li><li>Copy header or payload JSON when needed for development or debugging.</li><li>Use an appropriate verification process before making security decisions based on a token.</li></ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel><PanelHeader eyebrow="Questions" title="FAQ" /><div className="mt-6 grid grid-cols-1 gap-4">{faqs.map((faq) => <details key={faq.question} className="wrap-anywhere rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p></details>)}</div></ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a JWT Decoder?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -125,7 +148,7 @@ export default function JwtDecoderPage() {
         <ToolPanel>
           <PanelHeader eyebrow="Format" title="JWT Parts" />
           <div className="mt-6 grid gap-5 md:grid-cols-3 text-sm leading-7 text-[var(--ink-700)]">
-            <div><h3 className="font-semibold text-[var(--ink-900)]">Header</h3><p className="mt-2">A JSON object that can identify a declared type and cryptographic algorithm. This tool displays <code>alg</code> and <code>typ</code> when available.</p></div>
+            <div><h3 className="font-semibold text-[var(--ink-900)]">Header</h3><p className="mt-2">A JSON object that can identify a declared type and cryptographic algorithm. This tool displays <code className="wrap-anywhere">alg</code> and <code className="wrap-anywhere">typ</code> when available.</p></div>
             <div><h3 className="font-semibold text-[var(--ink-900)]">Payload</h3><p className="mt-2">A JSON claims set. This tool displays issuer, subject, audience, and common time claims when present.</p></div>
             <div><h3 className="font-semibold text-[var(--ink-900)]">Signature</h3><p className="mt-2">The third compact JWS segment. This page reports whether it exists but does not decode or verify it.</p></div>
           </div>
@@ -163,11 +186,6 @@ export default function JwtDecoderPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the JWT Decoder" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Paste a compact token with three dot-separated parts.</li><li>Review the status message if the header or payload cannot be parsed.</li><li>Inspect the claim summary and the decoded JSON panels.</li><li>Copy header or payload JSON when needed for development or debugging.</li><li>Use an appropriate verification process before making security decisions based on a token.</li></ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Examples" title="Common Uses" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">{[
             ["API debugging", "Inspect a token header and payload while troubleshooting a development integration."],
@@ -188,20 +206,16 @@ export default function JwtDecoderPage() {
           <ToolPanel><PanelHeader eyebrow="Avoid" title="Common Mistakes" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Treating readable payload text as evidence that a token is genuine.</li><li>Assuming an existing signature segment means the signature is valid.</li><li>Using a decoder to make authorization decisions.</li><li>Confusing an encrypted five-part JWE with a three-part signed JWS.</li><li>Assuming an expiry display validates the issuer, audience, or application policy.</li></ul></ToolPanel>
         </div>
 
-        <ToolPanel><PanelHeader eyebrow="Questions" title="FAQ" /><div className="mt-6 grid gap-4">{faqs.map((faq) => <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><summary className="cursor-pointer font-semibold">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p></details>)}</div></ToolPanel>
-
-        <ToolPanel><PanelHeader eyebrow="More Tools" title="Related Tools" /><nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">{[["Base64 Encoder / Decoder", "/base64-encoder-decoder"], ["JSON Formatter", "/json-formatter"], ["Hash Generator", "/hash-generator"], ["URL Encoder / Decoder", "/url-encoder-decoder"], ["Regex Tester", "/regex-tester"], ["UUID Generator", "/uuid-generator"]].map(([label, href]) => <Link key={href} href={href} className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40">{label}</Link>)}</nav></ToolPanel>
-
         <ToolPanel><PanelHeader eyebrow="Terms" title="Glossary" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["JWT", "A compact, URL-safe claims representation format."], ["JWS", "A JSON Web Signature structure that provides integrity protection or a digital signature."], ["JWE", "A JSON Web Encryption structure that protects content through encryption."], ["JOSE Header", "The header JSON object describing operations applied to a JWT."], ["Claim", "A name/value assertion in a JWT payload."], ["Base64URL", "A URL-safe Base64 encoding used by compact JWT parts."], ["Signature", "The JWS compact segment used in integrity verification."], ["Issuer", "The principal identified by the iss claim."], ["Audience", "The intended recipients identified by the aud claim."], ["NumericDate", "Seconds from 1970-01-01T00:00:00Z UTC, ignoring leap seconds."], ["Token Validation", "The application-specific process of verifying a JWT and required claims."], ["Token Decoding", "Reading encoded token parts without establishing their authenticity."]].map(([term, definition]) => <div key={term}><h3 className="font-semibold">{term}</h3><p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p></div>)}</div></ToolPanel>
 
         <ToolPanel><PanelHeader eyebrow="Sources" title="References" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li><a href="https://www.rfc-editor.org/rfc/rfc7519.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">RFC 7519: JSON Web Token</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7515.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">RFC 7515: JSON Web Signature</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8725.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">RFC 8725: JSON Web Token Best Current Practices</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/atob" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Window.atob()</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: TextDecoder</a></li></ul></ToolPanel>
 
-                <EducationalDisclaimerCard type="security">
+        <EducationalDisclaimerCard type="security" headingLevel={2}>
           <p>
             This tool decodes JWT header and payload text using its implemented Base64URL and JSON parsing logic. It does not verify signatures, keys, algorithms, issuers, audiences, or application claims, and it does not decrypt JWE tokens. Do not use decoded output alone to make authentication, authorization, or trust decisions.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

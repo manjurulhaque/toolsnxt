@@ -229,6 +229,19 @@ Base64 Encoder / Decoder uses the shared code editors and file picker. It still 
 
 The [production browser tests](../../tests/app/base64-encoder-decoder.spec.ts) cover these workflows, large-text reflow, read-only focus mode, clipboard retry, and offline conversion.
 
+## JWT Decoder migration
+
+JWT Decoder uses shared workspace panels and code editors for the token and the decoded header and payload. The claim summary displays signature presence, selected claim values, and local dates. Timing labels refresh periodically and when the window receives focus. Header and payload copy actions transfer their formatted JSON independently.
+
+| Case | Decoder behavior |
+| --- | --- |
+| Compact input | Trims the source, reads three segments, and displays decoded JSON objects and signature presence. |
+| Timing | Preserves expired, not active, not expired, and no expiry labels. An out-of-range date displays a placeholder. |
+| Invalid sections | Wrong part counts, malformed Base64URL or JSON, and non-object sections produce source feedback and clear the JSON outputs. |
+| Clipboard | A denied clipboard write leaves the decoded JSON available and can be retried. |
+
+The [production browser tests](../../tests/app/jwt-decoder.spec.ts) use synthetic fixtures and cover timing, invalid input, long claims, focus mode, large-text reflow, and offline decoding.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

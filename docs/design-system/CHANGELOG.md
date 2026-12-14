@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated JWT Decoder to the shared tool page, workspace, and editors. Preserved decoded claims, signature presence, timing labels, and exact copied JSON.
+- Linked decode errors to the token field, added read-only focus mode and clipboard retry, and handled non-object sections and out-of-range timestamps.
 - Migrated Base64 Encoder / Decoder to the shared tool page, code editors, and file picker. Preserved UTF-8 conversion, data URLs, file uploads, and exact decoded-byte downloads.
 - Added focus mode, linked validation to the relevant input, and reported failed copies and downloads.
 - Migrated URL Encoder / Decoder to the shared tool page and code editors. Preserved all five transforms and the query preview.

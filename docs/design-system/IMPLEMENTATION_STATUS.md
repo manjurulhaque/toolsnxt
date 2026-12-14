@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Base64 Encoder / Decoder |
-| Current gate | Base64 Encoder / Decoder migration complete. Review this batch before continuing with developer tools. |
+| Last completed batch | Phase 13 · JWT Decoder |
+| Current gate | JWT Decoder migration complete. Review this batch before continuing with developer tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, and Base64 Encoder / Decoder. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-one tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-071](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, and JWT Decoder. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-two tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-072](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -692,6 +692,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Conversion and export parity | The same regression covered exact Unicode and whitespace handling, data URLs, Swap, invalid input, file encoding, clipboard text, and decoded download bytes. |
 | Chromium accessibility, responsiveness, and offline | All 12 focused Base64 Encoder / Decoder, URL Encoder / Decoder, and offline tests passed. Verified file and input descriptions, read-only focus mode, clipboard retry, and protection against stale file reads. Reflow passed at 320px, 768px, and 1280px, and axe passed at 320px with extra-large text. The cached tool encoded a file and decoded its data URL offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, JWT Decoder
+
+[JWT Decoder](TOOL_PATTERNS.md#jwt-decoder-migration) uses the shared tool page, workspace, and editors for the source and decoded sections. Timing uses the browser clock and locale after hydration.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 13 main-landmark link destinations, and all 65 sitemap URLs. |
+| Decoding and clipboard parity | The same regression covered decoded JSON and claims, timing labels, invalid input, clear, sample loading, and exact copied JSON. The workspace also handles non-object JSON and out-of-range dates. |
+| Chromium accessibility, responsiveness, and offline | All 12 focused JWT Decoder, Base64 Encoder / Decoder, and offline tests passed. Verified token error descriptions, read-only focus mode, clipboard retry, local dates and clock refresh, long claims, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool decoded synthetic claims offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Base64 Encoder / Decoder migration](TOOL_PATTERNS.md#base64-encoder--decoder-migration). Continue with JWT Decoder in the [migration plan](MIGRATION_PLAN.md). Capture decoded fields, display and validation behavior, and clipboard output before changing its layout.
+Review the [JWT Decoder migration](TOOL_PATTERNS.md#jwt-decoder-migration). Continue with JSON to TypeScript in the [migration plan](MIGRATION_PLAN.md). Capture type generation, output options, invalid input, and exact exports before changing its layout.
