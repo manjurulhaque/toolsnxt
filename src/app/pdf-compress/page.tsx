@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { FileTextIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { Badge } from "@/components/ui/surface"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { PdfCompressTool } from "./pdf-compress-tool"
@@ -228,142 +231,21 @@ export default function PdfCompressPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-          <PdfCompressTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="PDF Compress"
+        category="PDF tool"
+        description="Optimize a PDF in your browser and compare the size of the downloaded copy with the original."
+        icon={<FileTextIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<PdfCompressTool />}
+        workspaceId="pdf-compress-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a PDF Compressor?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A PDF Compressor reduces the size of a PDF file so it is easier to email, upload,
-                store, archive, and share. It is useful for business reports, contracts, invoices,
-                education materials, government submissions, cloud storage, and personal document
-                organization.
-              </p>
-              <p>
-                Compression is different from editing. This tool creates an optimized copy of a
-                supported PDF; it does not change page text, rearrange pages, remove pages, or
-                provide direct image-quality controls. PDF size reduction can be lossless or lossy
-                depending on the method used, but this page documents only the implemented rewrite
-                and metadata behavior.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="pdf-compress" labels={{ "image-to-pdf": "Image to PDF Converter" }} />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How PDF Compression Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Upload PDF", "Choose one PDF file from your device."],
-                ["Read document", "pdf-lib loads the PDF and reports the page count."],
-                ["Choose mode", "Balanced keeps common document info; Smallest clears common metadata fields."],
-                ["Rewrite structure", "The PDF is saved with compact object streams where supported."],
-                ["Download copy", "The optimized file downloads with -compressed added to the name."],
-                ["Show savings", "The result compares original size, compressed size, and percentage saved."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                This page supports standard PDFs that pdf-lib can load and save. Supported files
-                may include single-page or multi-page documents with text, embedded fonts, images,
-                vector graphics, metadata, and scanned page content as represented in the PDF. It
-                does not provide visual preview, batch compression, password entry, OCR, page
-                editing, or image resampling controls.
-              </p>
-              <InfoBox>
-                Corrupted, unsupported, or encrypted PDFs may fail to load even though the loader
-                attempts to ignore encryption where possible.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Options" title="Compression Options" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Balanced", "Keeps common document information and saves the file with compact object streams."],
-                ["Smallest", "Also clears common document metadata fields before saving the optimized copy."],
-                ["Single PDF", "Compress one PDF file at a time."],
-                ["Download", "Save the generated optimized PDF directly from the browser."],
-                ["Clear", "Remove the selected PDF and reset the displayed result."],
-                ["No preview", "This page reports file details and savings but does not render page previews."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Compression Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["File contents", "The implementation loads the source PDF and saves an optimized copy."],
-                ["Document structure", "Saving with object streams can reduce structural overhead in supported PDFs."],
-                ["Metadata behavior", "Balanced updates producer and modification date; Smallest clears common info fields."],
-                ["Variable savings", "File size reduction depends on the original PDF's objects, images, fonts, and existing optimization."],
-                ["Original file", "The uploaded PDF is not modified."],
-                ["Output settings", "The downloaded file reflects the selected Balanced or Smallest mode."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Scanned contract", "Compress a scanned contract before emailing it, then verify readability."],
-                ["Upload limit", "Reduce a report to help meet a portal or assignment size limit."],
-                ["Invoices", "Optimize invoice PDFs before cloud storage or sharing."],
-                ["Lecture notes", "Compress course notes so students can download them more easily."],
-                ["Presentation PDF", "Shrink a presentation export before sending it to a team."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Implemented Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["PDF compression", "Create a smaller optimized copy when the file structure allows savings."],
-                ["Two modes", "Choose Balanced or Smallest."],
-                ["Page count display", "Show the number of pages after loading a readable PDF."],
-                ["Size summary", "Display original size, compressed size, and saved percentage after compression."],
-                ["Browser-based operation", "Processing runs locally in the browser with pdf-lib."],
-                ["Direct download", "Download the optimized PDF without creating a separate preview step."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF Compressor" />
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
@@ -374,87 +256,8 @@ export default function PdfCompressPage() {
               <li>Compare the size summary and open the downloaded PDF to verify the result.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Understanding the Output" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Compressed PDF", "The output is a new PDF downloaded to your device."],
-                ["Original size", "The size of the selected source PDF."],
-                ["Compressed size", "The size of the newly saved optimized PDF."],
-                ["Saved", "The percentage reduction based on original and compressed file sizes."],
-                ["File name", "The output name adds -compressed before the .pdf extension."],
-                ["No preview", "The page does not render the compressed document before download."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Email attachments", "Reduce PDF size before sending documents."],
-                ["Business reports", "Optimize reports, proposals, contracts, and invoices."],
-                ["Education", "Share lecture notes, handouts, assignments, and research PDFs."],
-                ["Government portals", "Prepare PDFs for systems with upload limits."],
-                ["Cloud storage", "Reduce storage use for archives and shared folders."],
-                ["Personal records", "Keep smaller copies of scanned paperwork."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Compress PDFs in the browser without installing desktop software.</li>
-                  <li>Create smaller files for upload, download, sharing, and storage.</li>
-                  <li>Compare original and compressed sizes after processing.</li>
-                  <li>Keep the original file unchanged while saving an optimized copy.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Only PDFs that pdf-lib can load and save are supported.</li>
-                  <li>Batch compression, visual preview, password entry, and image quality sliders are not implemented.</li>
-                  <li>Already optimized PDFs may show little or no size reduction.</li>
-                  <li>Large PDFs may require more processing time and browser memory.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Choose Balanced first when you want to keep common document information.</li>
-                  <li>Use Smallest when metadata removal is acceptable for your workflow.</li>
-                  <li>Keep the original PDF as a backup.</li>
-                  <li>Open the downloaded PDF and confirm readability before sharing or filing it.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Expecting large savings from a PDF that is already optimized.</li>
-                  <li>Using Smallest without considering metadata changes.</li>
-                  <li>Expecting document editing instead of compression.</li>
-                  <li>Not reviewing the compressed output before sharing it.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
@@ -471,114 +274,302 @@ export default function PdfCompressPage() {
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a PDF Compressor?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              A PDF Compressor reduces the size of a PDF file so it is easier to email, upload,
+              store, archive, and share. It is useful for business reports, contracts, invoices,
+              education materials, government submissions, cloud storage, and personal document
+              organization.
+            </p>
+            <p>
+              Compression is different from editing. This tool creates an optimized copy of a
+              supported PDF; it does not change page text, rearrange pages, remove pages, or
+              provide direct image-quality controls. PDF size reduction can be lossless or lossy
+              depending on the method used, but this page documents only the implemented rewrite
+              and metadata behavior.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["PDF Merge", "/pdf-merge"],
-                ["PDF Split", "/pdf-split"],
-                ["PDF to Images", "/pdf-to-images"],
-                ["Image to PDF Converter", "/image-to-pdf"],
-                ["Image Converter", "/image-converter"],
-                ["Image Resizer", "/image-resizer"],
-                ["QR Code Generator", "/qr-code-generator"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How PDF Compression Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Upload PDF", "Choose one PDF file from your device."],
+              ["Read document", "pdf-lib loads the PDF and reports the page count."],
+              ["Choose mode", "Balanced keeps common document info; Smallest clears common metadata fields."],
+              ["Rewrite structure", "The PDF is saved with compact object streams where supported."],
+              ["Download copy", "The optimized file downloads with -compressed added to the name."],
+              ["Show savings", "The result compares original size, compressed size, and percentage saved."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="PDF Compression Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["PDF", "Portable Document Format, a fixed-layout document format for exchange and viewing."],
-                ["Compression", "Reducing file size through document optimization or data encoding methods."],
-                ["Lossless Compression", "Compression that preserves the original data exactly when decoded."],
-                ["Lossy Compression", "Compression that can reduce file size by discarding some detail, often used for images."],
-                ["File Size", "The amount of storage used by a file, usually shown in KB or MB."],
-                ["Metadata", "Document information such as title, author, creator, producer, keywords, and dates."],
-                ["Embedded Fonts", "Font data included in a PDF so text can display as intended."],
-                ["Vector Graphics", "Shapes described mathematically rather than as fixed pixels."],
-                ["Object Stream", "A PDF structure that can pack multiple indirect objects into a compressed stream."],
-                ["Document Structure", "The internal organization of PDF objects, pages, resources, streams, and references."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p>
+              This page supports standard PDFs that pdf-lib can load and save. Supported files
+              may include single-page or multi-page documents with text, embedded fonts, images,
+              vector graphics, metadata, and scanned page content as represented in the PDF. It
+              does not provide visual preview, batch compression, password entry, OCR, page
+              editing, or image resampling controls.
+            </p>
+            <InfoBox>
+              Corrupted, unsupported, or encrypted PDFs may fail to load even though the loader
+              attempts to ignore encryption where possible.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iso.org/standard/51502.html"
-                  rel="noreferrer"
-                >
-                  ISO 32000-1:2008. Document management - Portable document format - Part 1: PDF 1.7.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
-                  rel="noreferrer"
-                >
-                  Adobe Acrobat. What is a PDF?
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/prepare/reduce"
-                  rel="noreferrer"
-                >
-                  Adobe Acrobat Learn. Compress and optimize a PDF.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://pdfa.org/brotli-compression-coming-to-pdf/"
-                  rel="noreferrer"
-                >
-                  PDF Association. PDF compression filters and object streams.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://pdf-lib.js.org/docs/api/classes/pdfdocument"
-                  rel="noreferrer"
-                >
-                  pdf-lib. PDFDocument API.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://pdf-lib.js.org/docs/api/interfaces/saveoptions"
-                  rel="noreferrer"
-                >
-                  pdf-lib. SaveOptions API.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Options" title="Compression Options" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Balanced", "Keeps common document information and saves the file with compact object streams."],
+              ["Smallest", "Also clears common document metadata fields before saving the optimized copy."],
+              ["Single PDF", "Compress one PDF file at a time."],
+              ["Download", "Save the generated optimized PDF directly from the browser."],
+              ["Clear", "Remove the selected PDF and reset the displayed result."],
+              ["No preview", "This page reports file details and savings but does not render page previews."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Compression Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["File contents", "The implementation loads the source PDF and saves an optimized copy."],
+              ["Document structure", "Saving with object streams can reduce structural overhead in supported PDFs."],
+              ["Metadata behavior", "Balanced updates producer and modification date; Smallest clears common info fields."],
+              ["Variable savings", "File size reduction depends on the original PDF's objects, images, fonts, and existing optimization."],
+              ["Original file", "The uploaded PDF is not modified."],
+              ["Output settings", "The downloaded file reflects the selected Balanced or Smallest mode."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Scanned contract", "Compress a scanned contract before emailing it, then verify readability."],
+              ["Upload limit", "Reduce a report to help meet a portal or assignment size limit."],
+              ["Invoices", "Optimize invoice PDFs before cloud storage or sharing."],
+              ["Lecture notes", "Compress course notes so students can download them more easily."],
+              ["Presentation PDF", "Shrink a presentation export before sending it to a team."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Implemented Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["PDF compression", "Create a smaller optimized copy when the file structure allows savings."],
+              ["Two modes", "Choose Balanced or Smallest."],
+              ["Page count display", "Show the number of pages after loading a readable PDF."],
+              ["Size summary", "Display original size, compressed size, and saved percentage after compression."],
+              ["Browser-based operation", "Processing runs locally in the browser with pdf-lib."],
+              ["Direct download", "Download the optimized PDF without creating a separate preview step."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Output" title="Understanding the Output" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Compressed PDF", "The output is a new PDF downloaded to your device."],
+              ["Original size", "The size of the selected source PDF."],
+              ["Compressed size", "The size of the newly saved optimized PDF."],
+              ["Saved", "The percentage reduction based on original and compressed file sizes."],
+              ["File name", "The output name adds -compressed before the .pdf extension."],
+              ["No preview", "The page does not render the compressed document before download."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Email attachments", "Reduce PDF size before sending documents."],
+              ["Business reports", "Optimize reports, proposals, contracts, and invoices."],
+              ["Education", "Share lecture notes, handouts, assignments, and research PDFs."],
+              ["Government portals", "Prepare PDFs for systems with upload limits."],
+              ["Cloud storage", "Reduce storage use for archives and shared folders."],
+              ["Personal records", "Keep smaller copies of scanned paperwork."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Compress PDFs in the browser without installing desktop software.</li>
+                <li>Create smaller files for upload, download, sharing, and storage.</li>
+                <li>Compare original and compressed sizes after processing.</li>
+                <li>Keep the original file unchanged while saving an optimized copy.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Only PDFs that pdf-lib can load and save are supported.</li>
+                <li>Batch compression, visual preview, password entry, and image quality sliders are not implemented.</li>
+                <li>Already optimized PDFs may show little or no size reduction.</li>
+                <li>Large PDFs may require more processing time and browser memory.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Choose Balanced first when you want to keep common document information.</li>
+                <li>Use Smallest when metadata removal is acceptable for your workflow.</li>
+                <li>Keep the original PDF as a backup.</li>
+                <li>Open the downloaded PDF and confirm readability before sharing or filing it.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+                <li>Expecting large savings from a PDF that is already optimized.</li>
+                <li>Using Smallest without considering metadata changes.</li>
+                <li>Expecting document editing instead of compression.</li>
+                <li>Not reviewing the compressed output before sharing it.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="PDF Compression Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            {[
+              ["PDF", "Portable Document Format, a fixed-layout document format for exchange and viewing."],
+              ["Compression", "Reducing file size through document optimization or data encoding methods."],
+              ["Lossless Compression", "Compression that preserves the original data exactly when decoded."],
+              ["Lossy Compression", "Compression that can reduce file size by discarding some detail, often used for images."],
+              ["File Size", "The amount of storage used by a file, usually shown in KB or MB."],
+              ["Metadata", "Document information such as title, author, creator, producer, keywords, and dates."],
+              ["Embedded Fonts", "Font data included in a PDF so text can display as intended."],
+              ["Vector Graphics", "Shapes described mathematically rather than as fixed pixels."],
+              ["Object Stream", "A PDF structure that can pack multiple indirect objects into a compressed stream."],
+              ["Document Structure", "The internal organization of PDF objects, pages, resources, streams, and references."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.iso.org/standard/51502.html"
+                rel="noreferrer"
+              >
+                ISO 32000-1:2008. Document management - Portable document format - Part 1: PDF 1.7.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
+                rel="noreferrer"
+              >
+                Adobe Acrobat. What is a PDF?
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/prepare/reduce"
+                rel="noreferrer"
+              >
+                Adobe Acrobat Learn. Compress and optimize a PDF.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://pdfa.org/brotli-compression-coming-to-pdf/"
+                rel="noreferrer"
+              >
+                PDF Association. PDF compression filters and object streams.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://pdf-lib.js.org/docs/api/classes/pdfdocument"
+                rel="noreferrer"
+              >
+                pdf-lib. PDFDocument API.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                href="https://pdf-lib.js.org/docs/api/interfaces/saveoptions"
+                rel="noreferrer"
+              >
+                pdf-lib. SaveOptions API.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This PDF Compressor reduces PDF file size using the implemented browser-based
             compression methods. Results are intended for educational, informational, and general
@@ -588,8 +579,7 @@ export default function PdfCompressPage() {
             generated PDFs in production workflows.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

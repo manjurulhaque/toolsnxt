@@ -84,6 +84,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-078 | Keep PDF Merge as a single workspace with a visible document order. | The existing file-by-file merge uses the list order. In-place move and remove controls preserve keyboard access, and the shared picker links file-type validation to the input. |
 | MDS-079 | Give PDF Split one source panel and one output panel. | Output mode and page-range fields remain together. The normalized range drives the preview and export, and both fields describe a reversed range without changing the page clamp. |
 | MDS-080 | Put the existing PDF Page Organizer workspace inside the shared tool page template. | The template owns the title, breadcrumbs, and supporting content. The FileProcessingWorkspace continues to own the source file and the page editor. |
+| MDS-081 | Use the shared workspace and size summary for PDF Compress. | The summary reflects the downloaded copy. Both modes still produce an optimized PDF even when there is no size saving. |
 
 ## Decisions pending their phase
 

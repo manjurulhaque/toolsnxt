@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## PDF Compress migration
+
+PDF Compress uses the shared single-file picker, source panel, and output summary. The picker describes unreadable files, and clearing the source returns focus to it.
+
+Balanced keeps common document information while updating the producer and modification date. Smallest clears common metadata fields. Both modes save an optimized copy with compact object streams. The summary reports the actual output size and shows zero savings when that copy is as large as or larger than the source.
+
+The [production browser tests](../../tests/app/pdf-compress.spec.ts) verify page dimensions, metadata in both modes, no-savings downloads, validation, reflow, and offline export.
+
 ## PDF Split migration
 
 PDF Split uses a shared single-file picker and exposes page range and every-page modes together. A readable replacement resets the range to the full document and keeps the selected mode. The picker describes unreadable or empty files, and clearing the source returns keyboard focus to the picker.
