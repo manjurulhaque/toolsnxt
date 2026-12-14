@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Color Contrast Checker |
+| Last completed batch | Phase 13 · SVG Optimizer |
 | Current gate | Developer tool migrations complete. Review this batch before starting the remaining image tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, and Color Contrast Checker. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Forty-three tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-084](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, and SVG Optimizer. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Forty-four tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
+| Architecture decisions | See [MDS-001 through MDS-085](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -836,6 +836,17 @@ PDF Page Organizer uses the shared tool page template. Its [file-processing work
 | Calculation parity | Both builds passed the rounded 4.50:1 edge case, all four outcomes, swap, reset, and exact CSS clipboard contents. |
 | Chromium accessibility, responsiveness, and offline | All three focused tests passed. Verified field error descriptions, clipboard recovery, keyboard focus on results, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text and a passing preview pair. The cached tool calculated contrast offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, SVG Optimizer
+
+[SVG Optimizer](TOOL_PATTERNS.md#svg-optimizer-migration) uses the shared file picker and editors. It keeps the SVGO controls, image preview, and exact SVG and data URI output.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 11 main-landmark link destinations, and all 65 sitemap URLs. |
+| Optimization parity | Both builds passed the fixture for ID preservation and prefixing, dimension removal, the image preview, exact clipboard strings, and the downloaded SVG. |
+| Chromium accessibility, responsiveness, and offline | All three focused tests passed. Verified linked parse errors, clipboard retry, focus mode, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool optimized and rendered SVG offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Color Contrast Checker migration](TOOL_PATTERNS.md#color-contrast-checker-migration). Continue with SVG Optimizer under the [migration plan](MIGRATION_PLAN.md).
+Review the [SVG Optimizer migration](TOOL_PATTERNS.md#svg-optimizer-migration). Continue with Scientific Calculator under the [migration plan](MIGRATION_PLAN.md).

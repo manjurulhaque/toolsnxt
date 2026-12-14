@@ -2,10 +2,16 @@
 
 import { optimize } from "svgo/browser"
 import type { Config } from "svgo/browser"
-import { useMemo, useState } from "react"
-import { FilePicker, TextAreaField } from "@/components/form-controls"
-import { ActionButton, CheckboxOption, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile, getTextStats } from "@/lib/browser-actions"
+import { useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/actions"
+import { FilePicker } from "@/components/tools/files"
+import { TextEditor } from "@/components/tools/text-processing"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
+import { getTextStats } from "@/lib/browser-actions"
 
 type OptimizeResult = {
   output: string
@@ -22,6 +28,8 @@ const sampleSvg = `<svg width="240" height="160" viewBox="0 0 240 160" xmlns="ht
   <path d="M75.000 80.000 C75.000 65.000 89.000 65.000 89.000 80.000 C89.000 95.000 75.000 95.000 75.000 80.000 Z" fill="#ffffff"/>
 </svg>`
 
+const subscribeToBrowser = () => () => {}
+
 export function SvgOptimizerTool() {
   const [inputSvg, setInputSvg] = useState(sampleSvg)
   const [result, setResult] = useState<OptimizeResult>({ output: "", error: null })
@@ -30,12 +38,20 @@ export function SvgOptimizerTool() {
   const [preserveIds, setPreserveIds] = useState(false)
   const [removeDimensions, setRemoveDimensions] = useState(false)
   const [prefixIds, setPrefixIds] = useState(false)
+  const [fileError, setFileError] = useState("")
+  const fileRequest = useRef(0)
+  const browserReady = useSyncExternalStore(subscribeToBrowser, () => true, () => false)
 
-  const inputStats = useMemo(() => getSvgStats(inputSvg), [inputSvg])
-  const outputStats = useMemo(() => getSvgStats(result.output), [result.output])
+  const inputStats = useMemo(() => getSvgStats(inputSvg, browserReady), [inputSvg, browserReady])
+  const outputStats = useMemo(() => getSvgStats(result.output, browserReady), [result.output, browserReady])
   const previewSvg = result.output || inputSvg
-  const previewUrl = useMemo(() => svgToDataUrl(previewSvg), [previewSvg])
+  const previewIsSvg = result.output ? outputStats.isSvg : inputStats.isSvg
+  const previewUrl = useMemo(() => previewIsSvg ? svgToDataUrl(previewSvg) : "", [previewSvg, previewIsSvg])
   const dataUri = useMemo(() => svgToDataUrl(result.output), [result.output])
+  const downloadFile = useMemo(() => result.output.trim() ? {
+    blob: new Blob([result.output], { type: "image/svg+xml;charset=utf-8" }),
+    name: "optimized.svg",
+  } : null, [result.output])
   const savings = useMemo(() => {
     if (!result.output || inputStats.bytes === 0) {
       return 0
@@ -44,23 +60,27 @@ export function SvgOptimizerTool() {
     return Math.max(0, ((inputStats.bytes - outputStats.bytes) / inputStats.bytes) * 100)
   }, [inputStats.bytes, outputStats.bytes, result.output])
 
-  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+  function updateSource(value: string, status: string) {
+    fileRequest.current += 1
+    setInputSvg(value)
+    setResult({ output: "", error: null })
+    setFileError("")
+    setMessage(status)
+  }
 
-    if (!file) {
-      setMessage("Choose an SVG file.")
+  async function handleFile(file: File) {
+    const request = ++fileRequest.current
+    setFileError("")
+    if (file.type !== "image/svg+xml" && !file.name.toLowerCase().endsWith(".svg")) {
+      setFileError("Choose an SVG file.")
       return
     }
 
     try {
       const text = await file.text()
-      setInputSvg(text)
-      setResult({ output: "", error: null })
-      setMessage(`${file.name} loaded.`)
+      if (request === fileRequest.current) updateSource(text, `${file.name} loaded.`)
     } catch {
-      setMessage("That SVG file could not be read.")
-    } finally {
-      event.target.value = ""
+      if (request === fileRequest.current) setFileError("That SVG file could not be read.")
     }
   }
 
@@ -112,204 +132,97 @@ export function SvgOptimizerTool() {
     }
   }
 
-  async function copyOutput() {
-    if (!result.output.trim()) {
-      setMessage("Optimize valid SVG before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Optimized SVG copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
-  async function copyDataUri() {
-    if (!dataUri) {
-      setMessage("Optimize valid SVG before copying a data URI.")
-      return
-    }
-
-    try {
-      await copyToClipboard(dataUri)
-      setMessage("Data URI copied.")
-    } catch {
-      setMessage("Copy failed. Select the data URI and copy it manually.")
-    }
-  }
-
-  function downloadOutput() {
-    if (!result.output.trim()) {
-      setMessage("Optimize valid SVG before downloading.")
-      return
-    }
-
-    downloadTextFile(result.output, "optimized.svg", "image/svg+xml;charset=utf-8")
-    setMessage("Downloaded optimized.svg.")
-  }
-
-  function clearAll() {
-    setInputSvg("")
-    setResult({ output: "", error: null })
-    setMessage("Workspace cleared.")
-  }
-
-  function loadSample() {
-    setInputSvg(sampleSvg)
-    setResult({ output: "", error: null })
-    setMessage("Sample SVG loaded.")
-  }
-
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Design tool" title="SVG Optimizer / Viewer">
-          Optimize SVG markup, preview it, copy clean code, or export a compact SVG file in your
-          browser.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="svg-input"
-            label="SVG input"
-            value={inputSvg}
-            onChange={(value) => {
-              setInputSvg(value)
-              setResult({ output: "", error: null })
-              setMessage("SVG input updated.")
-            }}
-            rows={16}
-            placeholder="<svg>...</svg>"
-          />
-        </div>
-
-        <div className="mt-4">
-          <FilePicker
-            label="Choose SVG"
-            description="Load an .svg file from your device"
-            accept="image/svg+xml,.svg"
-            onChange={handleFile}
-          />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Characters" value={inputStats.characters} />
-          <SummaryTile label="Elements" value={inputStats.elements} />
-          <SummaryTile label="Bytes" value={inputStats.bytes} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">
-            Clear
-          </ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader
-            eyebrow="Optimization"
-            title="Output"
-            badge={result.error ? "Check input" : `${savings.toFixed(1)}% saved`}
-          />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <CheckboxOption label="Multipass optimization" checked={multipass} onChange={setMultipass} />
-            <CheckboxOption label="Preserve IDs" checked={preserveIds} onChange={setPreserveIds} />
-            <CheckboxOption label="Remove width and height" checked={removeDimensions} onChange={setRemoveDimensions} />
-            <CheckboxOption label="Prefix IDs" checked={prefixIds} onChange={setPrefixIds} />
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
-            <InfoBox className={result.error ? "border-red-100 bg-red-50 text-red-700" : ""}>
+    <ToolWorkspace settings={(
+      <ToolSettings title="Source SVG">
+        <TextEditor id="svg-input" label="SVG input" value={inputSvg} mono rows={16}
+          onChange={(value) => updateSource(value, "SVG input updated.")}
+          placeholder="<svg>...</svg>" invalid={Boolean(result.error)}
+          describedBy={result.error ? "svg-input-error" : undefined}
+          run={{ onSubmit: optimizeSvg }} />
+        <FilePicker label="Choose SVG" description="Load an .svg file from your device." accept="image/svg+xml,.svg"
+          error={fileError} onFiles={([file]) => handleFile(file)} />
+        <ToolDetails details={svgDetails(inputStats)} />
+        <ToolActions gap={2}>
+          <ResetButton type="button" label="Clear" onClick={() => updateSource("", "Workspace cleared.")} />
+          <Button variant="secondary" onClick={() => updateSource(sampleSvg, "Sample SVG loaded.")}>Load Sample</Button>
+        </ToolActions>
+      </ToolSettings>
+    )}>
+      <Stack gap={4}>
+        <ToolResult title="Output" actions={<Badge>{result.error ? "Check input" : savings.toFixed(1) + "% saved"}</Badge>}>
+          <Stack gap={3} className="@container">
+            <fieldset className="min-w-0">
+              <legend className="text-mds-label">Optimization options</legend>
+              <div className="grid gap-x-mds-3 @md:grid-cols-2">
+                <Checkbox label="Multipass optimization" checked={multipass} onChange={(event) => setMultipass(event.target.checked)} />
+                <Checkbox label="Preserve IDs" checked={preserveIds} onChange={(event) => setPreserveIds(event.target.checked)} />
+                <Checkbox label="Remove width and height" checked={removeDimensions} onChange={(event) => setRemoveDimensions(event.target.checked)} />
+                <Checkbox label="Prefix IDs" checked={prefixIds} onChange={(event) => setPrefixIds(event.target.checked)} />
+              </div>
+            </fieldset>
+            <ToolActions gap={2}>
+              <Button onClick={optimizeSvg}>Optimize</Button>
+            </ToolActions>
+            <p role="status" id="svg-input-error"
+              className={result.error ? "wrap-anywhere whitespace-pre-wrap text-mds-body-sm text-mds-destructive-text" : "wrap-anywhere text-mds-body-sm text-mds-muted-foreground"}>
               {result.error ?? message}
-            </InfoBox>
-            <ActionButton onClick={optimizeSvg}>Optimize</ActionButton>
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="svg-output"
-              label="Optimized SVG"
-              value={result.output}
-              readOnly
-              rows={10}
-              placeholder="Optimized SVG will appear here..."
-            />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={outputStats.characters} />
-            <SummaryTile label="Elements" value={outputStats.elements} />
-            <SummaryTile label="Bytes" value={outputStats.bytes} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <ActionButton onClick={copyOutput}>Copy SVG</ActionButton>
-            <ActionButton onClick={copyDataUri} variant="secondary">
-              Copy Data URI
-            </ActionButton>
-            <ActionButton onClick={downloadOutput} variant="secondary">
-              Download
-            </ActionButton>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Preview" title="Rendered SVG" badge={previewUrl ? "Ready" : "No SVG"} />
-
-          <div className="mt-6 grid min-h-64 place-items-center rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-6">
-            {previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={previewUrl}
-                alt="SVG preview"
-                className="max-h-80 w-full max-w-full object-contain"
-              />
-            ) : (
-              <p className="text-sm text-[var(--ink-700)]">SVG preview will appear here.</p>
-            )}
-          </div>
-
-          <div className="mt-5">
-            <TextAreaField
-              id="svg-data-uri"
-              label="Data URI"
-              value={dataUri}
-              readOnly
-              rows={4}
-              placeholder="Data URI will appear after optimization..."
-            />
-          </div>
-        </ToolPanel>
-      </div>
-    </>
+            </p>
+            <TextEditor id="svg-output" label="Optimized SVG" value={result.output} mono rows={10}
+              placeholder="Optimized SVG will appear here." />
+            <ToolDetails details={svgDetails(outputStats)} />
+            <ToolActions gap={2}>
+              <CopyButton label="Copy SVG" value={result.output} announce={false}
+                onResult={(copied) => setMessage(copied ? "Optimized SVG copied." : "Copy failed. Select the result and copy it manually.")} />
+              <CopyButton label="Copy Data URI" value={dataUri} announce={false}
+                onResult={(copied) => setMessage(copied ? "Data URI copied." : "Copy failed. Select the data URI and copy it manually.")} />
+              <DownloadButton label="Download" file={downloadFile} announce={false}
+                onResult={(started) => setMessage(started ? "Downloaded optimized.svg." : "Could not start the download. Try again.")} />
+            </ToolActions>
+          </Stack>
+        </ToolResult>
+        <ToolResult title="Rendered SVG" actions={<Badge>{previewUrl ? "Ready" : "No SVG"}</Badge>}>
+          <Stack gap={3}>
+            <div className="grid min-h-48 place-items-center rounded-mds-lg border border-mds-border bg-mds-background p-mds-4">
+              {previewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- The data URL is rendered in an image context.
+                <img src={previewUrl} alt="SVG preview" className="max-h-80 w-full max-w-full object-contain" />
+              ) : (
+                <p className="text-mds-body-sm text-mds-muted-foreground">SVG preview will appear here.</p>
+              )}
+            </div>
+            <TextEditor id="svg-data-uri" label="Data URI" value={dataUri} mono rows={4}
+              placeholder="Data URI will appear after optimization." />
+          </Stack>
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
-function getSvgStats(value: string) {
+function svgDetails(stats: ReturnType<typeof getSvgStats>) {
+  return [
+    { label: "Characters", value: String(stats.characters) },
+    { label: "Elements", value: String(stats.elements) },
+    { label: "Bytes", value: String(stats.bytes) },
+  ]
+}
+
+function getSvgStats(value: string, browserReady: boolean) {
   const textStats = getTextStats(value)
 
-  if (!value.trim() || typeof window === "undefined") {
-    return { ...textStats, elements: 0, attributes: 0 }
+  if (!value.trim() || !browserReady) {
+    return { ...textStats, elements: 0, isSvg: false }
   }
 
   const document = new DOMParser().parseFromString(value, "image/svg+xml")
   const parserError = document.querySelector("parsererror")
 
   if (parserError) {
-    return { ...textStats, elements: 0, attributes: 0 }
+    return { ...textStats, elements: 0, isSvg: false }
   }
 
-  const elements = Array.from(document.querySelectorAll("*"))
-  const attributes = elements.reduce((sum, element) => sum + element.attributes.length, 0)
-
-  return { ...textStats, elements: elements.length, attributes }
+  return { ...textStats, elements: document.querySelectorAll("*").length, isSvg: document.documentElement.localName === "svg" }
 }
 
 function svgToDataUrl(value: string) {

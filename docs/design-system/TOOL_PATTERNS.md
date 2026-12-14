@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## SVG Optimizer migration
+
+SVG Optimizer uses shared editors for the source, optimized markup, and data URI. Plain source edits clear the output, and a late file read cannot replace a newer edit. Use Optimize or the editor shortcut to run the selected SVGO settings.
+
+The preview renders a well-formed SVG in an image element. The download and copy actions use the exact optimized values, and the read-only editors preserve those values when an export fails.
+
+The [production browser tests](../../tests/app/svg-optimizer.spec.ts) verify optimization options, exact output, error recovery, clipboard retry, focus mode, reflow, and offline rendering.
+
 ## Color Contrast Checker migration
 
 Color Contrast Checker uses the shared settings and results. Each HEX field links to its validation feedback. Swap and reset retain their existing behavior, and a denied clipboard write exposes the CSS for manual copying.

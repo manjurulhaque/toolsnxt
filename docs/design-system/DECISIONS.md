@@ -88,6 +88,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-082 | Keep PDF to Images previews in a full-width results panel beneath the shared workspace. | Page range, scale, format, and quality stay together. A completed render publishes the gallery, and a failed render releases partial previews. |
 | MDS-083 | Keep Color Converter channel fields and copyable values in separate panels. | Converted values remain selectable if a clipboard write fails. The live swatch uses whichever of black or white gives higher text contrast. |
 | MDS-084 | Keep Color Contrast Checker's sample preview and threshold table in the results panel. | The preview uses the selected colors, while the table uses design-system contrast and reports pass or fail as text. The displayed ratio remains rounded independently of the threshold comparisons. |
+| MDS-085 | Use shared editors and actions for SVG Optimizer. | The tool retains its SVGO options and image preview. Parse feedback describes the source editor, and the optimized SVG and data URI stay selectable when copying fails. |
 
 ## Decisions pending their phase
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PaletteIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { SvgOptimizerTool } from "./svg-optimizer-tool"
@@ -224,17 +226,67 @@ export const metadata: Metadata = {
 
 export default function SvgOptimizerPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <SvgOptimizerTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="SVG Optimizer / Viewer"
+        category="Design tool"
+        description="Optimize SVG markup, preview it, and copy or download the result in your browser."
+        icon={<PaletteIcon />}
+        workspace={<SvgOptimizerTool />}
+        workspaceId="svg-optimizer-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Design & Developer Tools" />
+            <RelatedTools toolId="svg-optimizer" labels={{ "html-css-js-minifier": "HTML, CSS & JS Minifier" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Optimize and Use SVGs" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Import vector markup:</strong> Paste your SVG markup into the text editor or upload an SVG file.
+              </li>
+              <li>
+                <strong>Configure options:</strong> Enable <em>Multipass</em> for maximal file size reduction, and ensure
+                <em>Preserve viewBox</em> is enabled.
+              </li>
+              <li>
+                <strong>Review the preview:</strong> Verify that the rendered SVG image looks crisp and undistorted.
+              </li>
+              <li>
+                <strong>Inspect savings:</strong> Check the reduction badge (e.g. &quot;-62.4%&quot;) and byte counts.
+              </li>
+              <li>
+                <strong>Export:</strong> Click <em>Copy Output</em> for HTML embedding, <em>Copy Data URI</em> for CSS,
+                or <em>Download</em> to save the file.
+              </li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is SVG Optimization and Why Does It Matter?" />
@@ -258,13 +310,13 @@ export default function SvgOptimizerPage() {
         {/* What Gets Removed Table */}
         <ToolPanel>
           <PanelHeader eyebrow="Anatomy" title="What Gets Cleaned During SVG Optimization" />
-          <div className="mt-6 overflow-x-auto">
+          <div role="region" aria-label="SVG cleanup comparison table" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
-                  <th className="py-3 pr-4 font-semibold">Element / Attribute</th>
-                  <th className="py-3 pr-4 font-semibold">Source</th>
-                  <th className="py-3 font-semibold">Why It Gets Removed / Cleaned</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Element / Attribute</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Source</th>
+                  <th scope="col" className="py-3 font-semibold">Why It Gets Removed / Cleaned</th>
                 </tr>
               </thead>
               <tbody className="text-[var(--ink-700)]">
@@ -364,30 +416,6 @@ export default function SvgOptimizerPage() {
           </div>
         </ToolPanel>
 
-        {/* Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Optimize and Use SVGs" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Import vector markup:</strong> Paste your SVG markup into the text editor or upload an SVG file.
-            </li>
-            <li>
-              <strong>Configure options:</strong> Enable <em>Multipass</em> for maximal file size reduction, and ensure
-              <em>Preserve viewBox</em> is enabled.
-            </li>
-            <li>
-              <strong>Review the preview:</strong> Verify that the rendered SVG image looks crisp and undistorted.
-            </li>
-            <li>
-              <strong>Inspect savings:</strong> Check the reduction badge (e.g. &quot;-62.4%&quot;) and byte counts.
-            </li>
-            <li>
-              <strong>Export:</strong> Click <em>Copy Output</em> for HTML embedding, <em>Copy Data URI</em> for CSS,
-              or <em>Download</em> to save the file.
-            </li>
-          </ol>
-        </ToolPanel>
-
         {/* Use Cases */}
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common Developer & Designer Scenarios" />
@@ -468,50 +496,6 @@ export default function SvgOptimizerPage() {
           </ToolPanel>
         </div>
 
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Design & Developer Tools" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["Image Converter", "/image-converter"],
-              ["Image Resizer", "/image-resizer"],
-              ["HTML, CSS & JS Minifier", "/html-css-js-minifier"],
-              ["QR Code Generator", "/qr-code-generator"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["Color Converter", "/color-converter"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
         {/* Glossary */}
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="SVG & Vector Terminology Glossary" />
@@ -575,14 +559,14 @@ export default function SvgOptimizerPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="technical">
+        <EducationalDisclaimerCard type="technical" headingLevel={2}>
           <p>
             This SVG Optimizer uses client-side SVGO transformations to reduce file size.
             Always check the rendered visual preview before deploying optimized assets to production, especially
             when working with intricate typography curves or complex vector illustrations.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }
