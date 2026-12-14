@@ -99,7 +99,7 @@ export function TextProcessingWorkspace({
   result,
 }: {
   header?: ReactNode
-  source: { field: TextEditorProps; stats: readonly TextStat[]; actions: ReactNode }
+  source: { field: TextEditorProps; stats?: readonly TextStat[]; actions: ReactNode }
   result: {
     field: Omit<TextEditorProps, "onChange" | "run">
     title?: string
@@ -119,7 +119,7 @@ export function TextProcessingWorkspace({
       settings={(
         <ToolSettings title="Source">
           <TextEditor {...source.field} />
-          <TextStats stats={source.stats} />
+          {source.stats?.length ? <TextStats stats={source.stats} /> : null}
           {source.actions}
         </ToolSettings>
       )}

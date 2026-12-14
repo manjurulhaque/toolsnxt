@@ -4,6 +4,8 @@
 
 ### Phase 13, developer tools
 
+- Migrated JSON to TypeScript to the shared tool page and code editors. Preserved inference, declaration settings, and exact copied TypeScript.
+- Linked parser errors to the source, added read-only focus mode and clipboard retry, and made the comparison table keyboard-scrollable.
 - Migrated JWT Decoder to the shared tool page, workspace, and editors. Preserved decoded claims, signature presence, timing labels, and exact copied JSON.
 - Linked decode errors to the token field, added read-only focus mode and clipboard retry, and handled non-object sections and out-of-range timestamps.
 - Migrated Base64 Encoder / Decoder to the shared tool page, code editors, and file picker. Preserved UTF-8 conversion, data URLs, file uploads, and exact decoded-byte downloads.

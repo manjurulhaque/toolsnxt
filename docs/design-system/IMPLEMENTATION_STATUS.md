@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · JWT Decoder |
-| Current gate | JWT Decoder migration complete. Review this batch before continuing with developer tools. |
+| Last completed batch | Phase 13 · JSON to TypeScript |
+| Current gate | Developer tool migrations complete. Review this batch before starting the remaining image tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, and JWT Decoder. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-two tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
-| Architecture decisions | See [MDS-001 through MDS-072](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, and JSON to TypeScript. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-three tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. Earlier workspace pilots cover Image Converter and Batch Image Compressor. |
+| Architecture decisions | See [MDS-001 through MDS-073](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -703,6 +703,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Decoding and clipboard parity | The same regression covered decoded JSON and claims, timing labels, invalid input, clear, sample loading, and exact copied JSON. The workspace also handles non-object JSON and out-of-range dates. |
 | Chromium accessibility, responsiveness, and offline | All 12 focused JWT Decoder, Base64 Encoder / Decoder, and offline tests passed. Verified token error descriptions, read-only focus mode, clipboard retry, local dates and clock refresh, long claims, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool decoded synthetic claims offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, JSON to TypeScript
+
+[JSON to TypeScript](TOOL_PATTERNS.md#json-to-typescript-migration) uses the shared tool page and code editors. It retains live inference and links parser errors to the JSON input.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 14 main-landmark link destinations, and all 65 sitemap URLs. |
+| Generation and clipboard parity | The same regression covered nested and mixed values, root name sanitization, declaration mode, readonly fields, exact copied TypeScript, invalid JSON, clear, and sample reset. |
+| Chromium accessibility, responsiveness, and offline | All 11 focused JSON to TypeScript, JSON Formatter, and offline tests passed. Verified source error descriptions, read-only focus mode, focus restoration, clipboard retry, keyboard table scrolling, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool generated TypeScript offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [JWT Decoder migration](TOOL_PATTERNS.md#jwt-decoder-migration). Continue with JSON to TypeScript in the [migration plan](MIGRATION_PLAN.md). Capture type generation, output options, invalid input, and exact exports before changing its layout.
+Review the [JSON to TypeScript migration](TOOL_PATTERNS.md#json-to-typescript-migration). Continue with the remaining image tools in the [migration plan](MIGRATION_PLAN.md), starting with Image to Favicon. Capture file handling, preview controls, and generated files before changing its layout.

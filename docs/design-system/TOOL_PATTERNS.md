@@ -242,6 +242,12 @@ JWT Decoder uses shared workspace panels and code editors for the token and the 
 
 The [production browser tests](../../tests/app/jwt-decoder.spec.ts) use synthetic fixtures and cover timing, invalid input, long claims, focus mode, large-text reflow, and offline decoding.
 
+## JSON to TypeScript migration
+
+JSON to TypeScript uses the shared code editor workspace for live inference. The native declaration selector, root name field, and readonly checkbox retain their behavior. Clear keeps these settings, and Load Sample restores their defaults. Generated TypeScript is read-only and can be opened in focus mode.
+
+The [production browser tests](../../tests/app/json-to-typescript.spec.ts) check exact output for nested and mixed values, root name sanitization, readonly fields, invalid JSON, clipboard retry, keyboard table scrolling, and offline generation.
+
 ## Converter pilot
 
 Unit Converter recalculates locally as its single value and two unit selectors change. The initial pair is 1 meter to feet. Choosing a family selects its first two units and retains the entered value. Swap reverses the pair and retains the value. Reload restores the initial state.

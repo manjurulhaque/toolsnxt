@@ -76,6 +76,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-070 | Keep the query preview tied to the source text in every transform mode. | The preview preserves the order and multiplicity of query parameters and uses a named scroll region. |
 | MDS-071 | Reuse the shared file picker while retaining the Base64 file-read guard. | The newest file selection or source edit takes precedence, and uploaded bytes are encoded once. |
 | MDS-072 | Display JWT claim dates after the browser initializes. | Date formatting uses the browser locale and time zone, and timing labels refresh from the browser clock. |
+| MDS-073 | Reuse the shared code editor for JSON to TypeScript. | The converter keeps live inference and its existing declaration options. The source panel omits statistics because the original converter provides the type count in the result. |
 
 ## Decisions pending their phase
 
