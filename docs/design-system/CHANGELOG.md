@@ -4,6 +4,7 @@
 
 ### Phase 13, PDF tools
 
+- Migrated PDF Split to the shared page and workspace. Range errors now point to both page fields, and empty or unreadable documents show an error at the file picker.
 - Migrated PDF Merge to the shared page template and multi-file picker. The merge order list announces moves and shows when a page count is unavailable.
 
 ### Phase 13, image tools

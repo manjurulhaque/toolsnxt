@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## PDF Split migration
+
+PDF Split uses a shared single-file picker and exposes page range and every-page modes together. A readable replacement resets the range to the full document and keeps the selected mode. The picker describes unreadable or empty files, and clearing the source returns keyboard focus to the picker.
+
+Range inputs preserve the existing clamp to the available pages. A reversed range links feedback to both fields and returns focus to Start page when users try to download it. A valid range produces one PDF. Every-page mode requests one numbered PDF per page in source order.
+
+The [production browser tests](../../tests/app/pdf-split.spec.ts) verify clamping, extracted page order and dimensions, individual download names, validation, reflow, and offline extraction.
+
 ## PDF Merge migration
 
 PDF Merge uses the shared page, multi-file picker, settings, and ordered result list. New selections append to the list. The move controls announce the updated position, and removing the last file returns focus to the picker. Unavailable page counts remain visible so users can identify a possible source of a failed merge.

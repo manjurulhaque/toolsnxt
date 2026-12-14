@@ -1,9 +1,15 @@
 "use client"
 
 import { PDFDocument } from "pdf-lib"
-import { ChangeEvent, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { useRef, useState } from "react"
+import { DownloadIcon } from "@/components/icons"
+import { ResetButton } from "@/components/tools/actions"
+import { FileList, FilePicker } from "@/components/tools/files"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
+import { requestBlobDownload } from "@/lib/browser-actions"
 
 type LoadedPdf = {
   file: File
@@ -17,34 +23,43 @@ export function PdfSplitTool() {
   const [mode, setMode] = useState<SplitMode>("range")
   const [startPage, setStartPage] = useState(1)
   const [endPage, setEndPage] = useState(1)
-  const [isWorking, setIsWorking] = useState(false)
+  const [job, setJob] = useState<"reading" | "splitting" | null>(null)
+  const [fileError, setFileError] = useState("")
   const [message, setMessage] = useState("Select a PDF file to split or extract pages locally.")
+  const operation = useRef(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const rangeStart = useRef<HTMLInputElement>(null)
 
-  const selectedPageCount = useMemo(() => {
-    if (!pdfFile) {
-      return 0
-    }
+  const isWorking = job !== null
+  const pageCount = pdfFile?.pageCount ?? 0
+  const start = clampPage(startPage, pageCount)
+  const end = clampPage(endPage, pageCount)
+  const selectedPageCount = pdfFile ? Math.max(0, end - start + 1) : 0
+  const rangeError = pdfFile && start > end ? "Start page must be before or equal to end page." : ""
 
-    const start = clampPage(startPage, pdfFile.pageCount)
-    const end = clampPage(endPage, pdfFile.pageCount)
-    return Math.max(0, end - start + 1)
-  }, [endPage, pdfFile, startPage])
-
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-
-    if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+  async function handleFile(file: File) {
+    if (operation.current) return
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setFileError("Choose a PDF file.")
       setMessage("Choose a PDF file.")
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setFileError("")
+    setJob("reading")
     setMessage("Reading PDF details...")
 
     try {
       const bytes = await file.arrayBuffer()
       const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true })
       const pageCount = pdf.getPageCount()
+      if (pageCount === 0) {
+        setPdfFile(null)
+        setFileError("This PDF contains no pages.")
+        setMessage("This PDF contains no pages.")
+        return
+      }
 
       setPdfFile({ file, pageCount })
       setStartPage(1)
@@ -53,35 +68,37 @@ export function PdfSplitTool() {
     } catch (error) {
       console.error("PDF load failed", error)
       setPdfFile(null)
+      setFileError("That PDF could not be read. Password-protected PDFs may not be supported.")
       setMessage("That PDF could not be read. Password-protected PDFs may not be supported.")
     } finally {
-      setIsWorking(false)
-      event.target.value = ""
+      operation.current = false
+      setJob(null)
     }
   }
 
   function clearFile() {
     setPdfFile(null)
+    setFileError("")
     setStartPage(1)
     setEndPage(1)
     setMessage("Selection cleared.")
+    picker.current?.focus()
   }
 
   async function downloadRange() {
+    if (operation.current) return
     if (!pdfFile) {
       setMessage("Choose a PDF before splitting.")
       return
     }
 
-    const start = clampPage(startPage, pdfFile.pageCount)
-    const end = clampPage(endPage, pdfFile.pageCount)
-
-    if (start > end) {
-      setMessage("Start page must be before or equal to end page.")
+    if (rangeError) {
+      rangeStart.current?.focus()
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setJob("splitting")
     setMessage("Extracting selected pages...")
 
     try {
@@ -99,17 +116,20 @@ export function PdfSplitTool() {
       console.error("PDF range split failed", error)
       setMessage("Something went wrong while extracting those pages.")
     } finally {
-      setIsWorking(false)
+      operation.current = false
+      setJob(null)
     }
   }
 
   async function downloadEveryPage() {
+    if (operation.current) return
     if (!pdfFile) {
       setMessage("Choose a PDF before splitting.")
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setJob("splitting")
     setMessage("Splitting PDF into individual pages...")
 
     try {
@@ -132,135 +152,85 @@ export function PdfSplitTool() {
       console.error("PDF page split failed", error)
       setMessage("Something went wrong while splitting the PDF into pages.")
     } finally {
-      setIsWorking(false)
+      operation.current = false
+      setJob(null)
     }
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Local PDF tool" title="PDF Split">
-            Extract a page range or split one PDF into separate page files. Everything runs in your
-            browser, so your PDF stays on your device.
-          </ToolIntro>
-
-          <FilePicker
-            className="mt-6"
-            label="Choose PDF"
-            description="Select or drag & drop one document to split"
-            accept="application/pdf,.pdf"
-            onChange={handleFile}
-            selectedFileName={pdfFile?.file.name}
-            selectedFileSize={pdfFile?.file.size}
-            onClear={clearFile}
-          />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={mode === "range" ? downloadRange : downloadEveryPage}
-              disabled={!pdfFile || isWorking}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isWorking ? "Working..." : mode === "range" ? "Download Range" : "Download Pages"}
-            </button>
-            <button
-              type="button"
-              onClick={clearFile}
-              disabled={!pdfFile || isWorking}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Clear
-            </button>
-          </div>
-
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">{message}</InfoBox>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Split settings" title="Output" badge={pdfFile ? `${pdfFile.pageCount} pages / ${formatBytes(pdfFile.file.size)}` : "No file"} />
-
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setMode("range")}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  mode === "range"
-                    ? "bg-[var(--ink-900)] text-white"
-                    : "bg-white text-[var(--ink-800)] hover:bg-white/70"
-                }`}
-              >
-                Page range
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("pages")}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  mode === "pages"
-                    ? "bg-[var(--ink-900)] text-white"
-                    : "bg-white text-[var(--ink-800)] hover:bg-white/70"
-                }`}
-              >
-                Every page
-              </button>
-            </div>
-          </div>
-
-          {pdfFile ? (
-            <div className="mt-6 space-y-5">
-              <div className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <p className="truncate text-sm font-semibold">{pdfFile.file.name}</p>
-                <p className="mt-1 text-xs text-[var(--ink-700)]/75">
-                  {pdfFile.pageCount} page{pdfFile.pageCount === 1 ? "" : "s"} /{" "}
-                  {formatBytes(pdfFile.file.size)}
-                </p>
-              </div>
-
-              {mode === "range" ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-sm font-medium">Start page</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max={pdfFile.pageCount}
-                      value={startPage}
-                      onChange={(event) => setStartPage(Number(event.target.value))}
-                      className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-sm font-medium">End page</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max={pdfFile.pageCount}
-                      value={endPage}
-                      onChange={(event) => setEndPage(Number(event.target.value))}
-                      className="mt-2 w-full rounded-[1rem] border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none focus:border-[var(--accent-rust)]"
-                    />
-                  </label>
-                  <InfoBox className="sm:col-span-2">
-                    Output will contain {selectedPageCount} page{selectedPageCount === 1 ? "" : "s"}.
-                  </InfoBox>
-                </div>
-              ) : (
-                <div className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm leading-6 text-[var(--ink-700)]">
-                  This will create one PDF per page. Your browser may ask for permission to download
-                  multiple files.
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+    <ToolWorkspace settings={(
+      <ToolSettings title="Source PDF">
+        <FilePicker
+          inputRef={picker}
+          label="Choose PDF"
+          description="Select or drop one PDF document."
+          accept="application/pdf,.pdf"
+          disabled={isWorking}
+          error={fileError}
+          onFiles={([file]) => handleFile(file)}
+        />
+        {pdfFile ? (
+          <FileList label="Selected PDF" items={[{ id: pdfFile.file.name, file: pdfFile.file }]}
+            onRemove={clearFile} disabled={isWorking} />
+        ) : null}
+        <ToolActions gap={2}>
+          <Button disabled={!pdfFile || isWorking} loading={job === "splitting"} icon={<DownloadIcon />}
+            onClick={mode === "range" ? downloadRange : downloadEveryPage}>
+            {job === "splitting" ? "Splitting PDF..." : mode === "range" ? "Download Range" : "Download Pages"}
+          </Button>
+          <ResetButton type="button" label="Clear" onClick={clearFile} disabled={isWorking || (!pdfFile && !fileError)} />
+        </ToolActions>
+        <p role="status" className={message === fileError ? "sr-only" : "wrap-anywhere text-mds-body-sm text-mds-muted-foreground"}>
+          {message}
+        </p>
+      </ToolSettings>
+    )}>
+      <ToolResult title="Output" busy={isWorking}
+        actions={<Badge>{pdfFile ? pageCount + (pageCount === 1 ? " page" : " pages") : "No file"}</Badge>}>
+        <div className="space-y-mds-4 @container">
+          <ToolActions role="group" aria-label="Split mode" gap={2}>
+            <Button size="small" variant={mode === "range" ? "primary" : "secondary"}
+              aria-pressed={mode === "range"} disabled={isWorking} onClick={() => setMode("range")}>
+              Page range
+            </Button>
+            <Button size="small" variant={mode === "pages" ? "primary" : "secondary"}
+              aria-pressed={mode === "pages"} disabled={isWorking} onClick={() => setMode("pages")}>
+              Every page
+            </Button>
+          </ToolActions>
+          {!pdfFile ? (
+            <p className="rounded-mds-md border border-dashed border-mds-input bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
               Choose a PDF to see split options.
-            </div>
+            </p>
+          ) : mode === "range" ? (
+            <>
+              <div className="grid gap-mds-3 @sm:grid-cols-2">
+                <FormField id="pdf-split-start" label="Start page" describedBy="pdf-split-range-feedback"
+                  renderControl={(attributes) => (
+                    <Input {...attributes} ref={rangeStart} type="number" min={1} max={pageCount} value={startPage}
+                      aria-invalid={rangeError ? true : undefined} disabled={isWorking}
+                      onChange={(event) => setStartPage(Number(event.target.value))} />
+                  )} />
+                <FormField id="pdf-split-end" label="End page" describedBy="pdf-split-range-feedback"
+                  renderControl={(attributes) => (
+                    <Input {...attributes} type="number" min={1} max={pageCount} value={endPage}
+                      aria-invalid={rangeError ? true : undefined} disabled={isWorking}
+                      onChange={(event) => setEndPage(Number(event.target.value))} />
+                  )} />
+              </div>
+              <p id="pdf-split-range-feedback" aria-live="polite"
+                className={rangeError ? "text-mds-body-sm text-mds-destructive-text" : "text-mds-body-sm text-mds-muted-foreground"}>
+                {rangeError || "Output will contain " + selectedPageCount + (selectedPageCount === 1 ? " page." : " pages.")}
+              </p>
+            </>
+          ) : (
+            <p className="text-mds-body-sm text-mds-muted-foreground">
+              This creates one PDF per page. Your browser may ask for permission to download multiple files.
+            </p>
           )}
-        </ToolPanel>
-    </>
+        </div>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 
@@ -268,12 +238,7 @@ async function downloadPdf(pdf: PDFDocument, fileName: string) {
   const bytes = await pdf.save()
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
   const blob = new Blob([buffer], { type: "application/pdf" })
-  const downloadUrl = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = downloadUrl
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(downloadUrl)
+  requestBlobDownload(blob, fileName)
 }
 
 function clampPage(page: number, pageCount: number) {
@@ -282,17 +247,6 @@ function clampPage(page: number, pageCount: number) {
   }
 
   return Math.min(Math.max(Math.trunc(page), 1), pageCount)
-}
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) {
-    return "0 B"
-  }
-
-  const units = ["B", "KB", "MB", "GB"]
-  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
-  const value = bytes / 1024 ** unitIndex
-  return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
 }
 
 function stripExtension(fileName: string) {

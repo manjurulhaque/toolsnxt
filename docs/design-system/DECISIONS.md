@@ -82,6 +82,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-076 | Give the Image Converter page template ownership of its title and related navigation. | The workspace retains the batch workflow and moves comparison into the shared dialog. The original related destinations, order, and labels are preserved through the registry and page labels. |
 | MDS-077 | Use the shared file picker, settings, and result panels for Batch Image Compressor. | Compression and ZIP preparation retain independent progress states. Results keep per-file errors and original-file notes, and the page retains its related link descriptions. |
 | MDS-078 | Keep PDF Merge as a single workspace with a visible document order. | The existing file-by-file merge uses the list order. In-place move and remove controls preserve keyboard access, and the shared picker links file-type validation to the input. |
+| MDS-079 | Give PDF Split one source panel and one output panel. | Output mode and page-range fields remain together. The normalized range drives the preview and export, and both fields describe a reversed range without changing the page clamp. |
 
 ## Decisions pending their phase
 
