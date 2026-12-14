@@ -81,6 +81,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-075 | Keep a local canvas terminal inside the shared Image to ASCII Art workspace. | The terminal retains its rendering and settings, uses the shared dialog for fullscreen, and exposes raw text as a read-only field. Completed worker jobs update the result only if their conversion request is still current. |
 | MDS-076 | Give the Image Converter page template ownership of its title and related navigation. | The workspace retains the batch workflow and moves comparison into the shared dialog. The original related destinations, order, and labels are preserved through the registry and page labels. |
 | MDS-077 | Use the shared file picker, settings, and result panels for Batch Image Compressor. | Compression and ZIP preparation retain independent progress states. Results keep per-file errors and original-file notes, and the page retains its related link descriptions. |
+| MDS-078 | Keep PDF Merge as a single workspace with a visible document order. | The existing file-by-file merge uses the list order. In-place move and remove controls preserve keyboard access, and the shared picker links file-type validation to the input. |
 
 ## Decisions pending their phase
 

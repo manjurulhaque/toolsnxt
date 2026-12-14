@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, PDF tools
+
+- Migrated PDF Merge to the shared page template and multi-file picker. The merge order list announces moves and shows when a page count is unavailable.
+
 ### Phase 13, image tools
 
 - Migrated Batch Image Compressor to the shared page template, with registry-backed related links, a multi-file picker, batch progress, and results. Original-file fallback, per-file errors, and ZIP exports are preserved.

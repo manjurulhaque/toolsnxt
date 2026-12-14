@@ -3,14 +3,14 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Batch Image Compressor |
+| Last completed batch | Phase 13 · PDF Merge |
 | Current gate | Developer tool migrations complete. Review this batch before starting the remaining image tools. |
 | Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
 | Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
-| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, and Batch Image Compressor. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-seven tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-077](DECISIONS.md). New route decisions remain phase gated. |
+| Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, and PDF Merge. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. Thirty-eight tool pages use registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
+| Architecture decisions | See [MDS-001 through MDS-078](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -759,6 +759,17 @@ The [Age Calculator migration](TOOL_PATTERNS.md#age-calculator-migration) adopts
 | Compression and export parity | Verified that the mixed batch compresses still PNGs to WebP, preserves dimensions and alpha, keeps an animated PNG byte for byte, and excludes an unreadable file. The ZIP suffixes duplicates. |
 | Chromium accessibility, responsiveness, and offline | All three focused tests passed. Verified progress and disabled controls, equal-size fallback, focus return to the picker after removing the last image, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool exported a ZIP offline. Cross-browser and manual screen-reader checks remain pending. |
 
+### Phase 13, PDF Merge
+
+[PDF Merge](TOOL_PATTERNS.md#pdf-merge-migration) uses the shared page, file picker, settings, and ordered results. It keeps the file-by-file merge and the existing download filename.
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript, lint, and unit tests | Passed. Next.js generated all 266 static outputs and all 25 unit tests passed. |
+| Route and indexing parity | Matched 12 metadata and structured data entries, 15 main-landmark link destinations, and all 65 sitemap URLs. |
+| Merge parity | The baseline and migrated builds both passed the fixture for appending, reordering, and removing PDFs. The merged output kept the expected order and dimensions across all three pages. |
+| Chromium accessibility, responsiveness, and offline | All three focused tests passed. Verified file-type validation, recovery after removing a damaged PDF, keyboard focus, and reflow at 320px, 768px, and 1280px. Axe passed at 320px with extra-large text, and the cached tool merged and downloaded PDFs offline. Cross-browser and manual screen-reader checks remain pending. |
+
 ## Resume here
 
-Review the [Batch Image Compressor migration](TOOL_PATTERNS.md#batch-image-compressor-migration). Continue with PDF Merge under the [migration plan](MIGRATION_PLAN.md).
+Review the [PDF Merge migration](TOOL_PATTERNS.md#pdf-merge-migration). Continue with PDF Split under the [migration plan](MIGRATION_PLAN.md).

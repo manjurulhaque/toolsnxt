@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## PDF Merge migration
+
+PDF Merge uses the shared page, multi-file picker, settings, and ordered result list. New selections append to the list. The move controls announce the updated position, and removing the last file returns focus to the picker. Unavailable page counts remain visible so users can identify a possible source of a failed merge.
+
+The merged PDF keeps the visible file order and the page order within each source. The same `merged.pdf` download remains available after a failed merge once the problematic file is removed.
+
+The [production browser tests](../../tests/app/pdf-merge.spec.ts) cover append, reorder, removal, exported page order and dimensions, validation and retry, reflow, and offline merging.
+
 ## Batch Image Compressor migration
 
 Batch Image Compressor uses the shared multi-file picker, settings, and results. Compression processes files sequentially. Failed files keep inline feedback while the ready files remain available to download. Adjusting quality clears prior results so the next batch starts from the source files.
