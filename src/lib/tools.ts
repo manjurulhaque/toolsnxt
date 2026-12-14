@@ -502,6 +502,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "image-to-favicon": ["image-resizer", "image-converter", "svg-optimizer", "color-converter", "base64-encoder-decoder", "qr-code-generator", "gradient-generator"],
   "image-to-ascii-art": ["image-resizer", "image-converter", "image-to-pdf", "base64-encoder-decoder", "qr-code-generator", "color-converter", "gradient-generator", "markdown-previewer"],
   "image-converter": ["image-resizer", "batch-image-compressor", "image-to-pdf", "pdf-to-images", "image-to-favicon", "image-to-ascii-art", "pdf-compress", "base64-encoder-decoder", "qr-code-generator", "color-converter"],
+  "batch-image-compressor": ["image-resizer", "image-converter", "image-to-pdf"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],

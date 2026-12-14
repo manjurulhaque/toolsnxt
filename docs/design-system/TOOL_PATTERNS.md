@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Batch Image Compressor migration
+
+Batch Image Compressor uses the shared multi-file picker, settings, and results. Compression processes files sequentially. Failed files keep inline feedback while the ready files remain available to download. Adjusting quality clears prior results so the next batch starts from the source files.
+
+Still images keep their dimensions and alpha where supported. A result keeps its original bytes when re-encoding yields no savings or the source is animated. ZIP export includes the ready files and adds suffixes to duplicate names.
+
+The [production browser tests](../../tests/app/batch-image-compressor.spec.ts) cover a mixed batch, original-byte retention, progress, dimension and alpha checks, keyboard focus, reflow, and offline ZIP export.
+
 ## Image Converter migration
 
 Image Converter uses the shared page template with separate settings, selected images, and converted images. The same batch controls support quality, max width, WebP compression mode, transparency, and matte color. Result cards retain individual downloads, and the ZIP archive adds numeric suffixes to duplicate names.

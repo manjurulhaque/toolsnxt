@@ -4,6 +4,7 @@
 
 ### Phase 13, image tools
 
+- Migrated Batch Image Compressor to the shared page template, with registry-backed related links, a multi-file picker, batch progress, and results. Original-file fallback, per-file errors, and ZIP exports are preserved.
 - Migrated Image Converter to the shared page template, with registry-backed related tools and shared settings and result panels. The comparison now uses the shared dialog, which restores keyboard focus on dismissal.
 - Migrated Image to ASCII Art to the shared tool page, image picker, settings, and results. Preserved live conversion, sample presets, terminal controls, and five download formats.
 - Added keyboard access to the fullscreen terminal and scrollable preview. Linked unreadable-image errors to the picker, discarded obsolete conversion results, and reported clipboard failures.
