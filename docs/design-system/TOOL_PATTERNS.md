@@ -548,6 +548,14 @@ Regex Tester searches the supplied text as the pattern, flags, or text change. M
 
 The [production browser tests](../../tests/app/regex-tester.spec.ts) check before-and-after behavior, reflow, keyboard scrolling, validation, and clipboard retry. The migration also fixes a freeze after zero-length matches in Unicode mode by advancing past the full code point. Result indices still use UTF-16 positions.
 
+## Color Converter migration
+
+Color Converter uses the shared settings and results for the color picker, HEX input, RGB and HSL channels, and presets. The conversion still accepts three- and six-digit HEX and emits RGBA and HSLA with alpha fixed at 1. The HEX field describes invalid input and the output list appears once the value is valid.
+
+The preview chooses whichever of black or white has higher contrast on the swatch. Each output remains selectable, and its shared copy button reports the clipboard result in the output panel.
+
+The [production browser tests](../../tests/app/color-converter.spec.ts) verify channel edits, exact output strings, clipboard retry, validation, reflow, and offline conversion.
+
 ## PDF to Images migration
 
 PDF to Images uses the shared single-file picker, render settings, and full-width previews. The range retains the existing clamp to available pages, and both fields describe a reversed range. Format, scale, and JPEG quality apply when users render again.

@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PaletteIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { ColorConverterTool } from "./color-converter-tool"
@@ -231,19 +233,52 @@ export const metadata: Metadata = {
 
 export default function ColorConverterPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <ColorConverterTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Color Converter"
+        category="Design tool"
+        description="Convert HEX into RGB, RGBA, HSL, HSLA, and a CSS variable. Adjust the channels, preview the color, and copy the value you need."
+        icon={<PaletteIcon />}
+        workspace={<ColorConverterTool />}
+        workspaceId="color-converter-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="color-converter" labels={{ "svg-optimizer": "SVG Optimizer" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the Color Converter" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Enter a 3-digit or 6-digit HEX color, pick a color, select a swatch, or randomize.</li>
+              <li>Edit RGB or HSL number fields if you want to adjust the color channels.</li>
+              <li>Review the live color preview and the converted output values.</li>
+              <li>Choose a generated output row to copy that value to your clipboard.</li>
+              <li>Paste the copied color into CSS, documentation, design notes, or another workflow.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Color Converter?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -333,17 +368,6 @@ export default function ColorConverterPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the Color Converter" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter a 3-digit or 6-digit HEX color, pick a color, select a swatch, or randomize.</li>
-            <li>Edit RGB or HSL number fields if you want to adjust the color channels.</li>
-            <li>Review the live color preview and the converted output values.</li>
-            <li>Choose a generated output row to copy that value to your clipboard.</li>
-            <li>Paste the copied color into CSS, documentation, design notes, or another workflow.</li>
-          </ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Color Formats" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
             <p>
@@ -368,8 +392,8 @@ export default function ColorConverterPage() {
               perceptual Lab, LCH, OKLab, or OKLCH workflows.
             </p>
             <p>
-              The preview label uses a relative-luminance calculation to choose light or dark text
-              over the swatch. That label is a usability aid, not a full WCAG contrast audit.
+              The swatch uses whichever of black or white gives the preview text higher contrast.
+              Use a dedicated contrast checker to evaluate other text and background pairs.
             </p>
           </div>
         </ToolPanel>
@@ -421,42 +445,6 @@ export default function ColorConverterPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Gradient Generator", "/gradient-generator"],
-              ["Color Contrast Checker", "/color-contrast-checker"],
-              ["Image Converter", "/image-converter"],
-              ["Image Resizer", "/image-resizer"],
-              ["SVG Optimizer", "/svg-optimizer"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["QR Code Generator", "/qr-code-generator"],
-              ["Case Converter", "/case-converter"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
@@ -518,7 +506,7 @@ export default function ColorConverterPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Color Converter converts values according to its implemented
             formulas, parsing rules, rounding, and supported formats. Results are intended for general
@@ -528,7 +516,7 @@ export default function ColorConverterPage() {
             color-measurement system.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

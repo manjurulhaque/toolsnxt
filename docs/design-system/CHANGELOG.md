@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, design tools
+
+- Migrated Color Converter to the shared workspace, with labeled channel groups, a readable swatch preview, and clipboard feedback beside the output values.
+
 ### Phase 13, PDF tools
 
 - Migrated PDF to Images to the shared page, render settings, and image gallery. Linked range errors to both fields and released partial previews after failed renders.
