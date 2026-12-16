@@ -90,7 +90,16 @@ test("code editor identifies parse errors, restores modal focus, and retries fai
     })
   })
   await page.goto("/json-formatter")
-  const workspace = page.locator("#json-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "JSON Formatter workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("JSON Formatter")
+  await expect(workspace).toHaveAttribute("id", "json-workspace")
+  await expect(main.getByRole("heading", { name: "How to Use the JSON Formatter" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Related tools" }).getByRole("link")).toHaveText([
+    "JSON to TypeScript Converter", "CSV to JSON Converter", "YAML JSON Converter", "JWT Decoder",
+    "Base64 Encoder / Decoder", "Regex Tester", "HTML, CSS & JavaScript Minifier",
+  ])
   const source = workspace.getByRole("region", { name: "Source", exact: true })
   const result = workspace.getByRole("region", { name: "Formatted Output", exact: true })
   const input = source.getByRole("textbox", { name: "JSON input", exact: true })
@@ -98,7 +107,7 @@ test("code editor identifies parse errors, restores modal focus, and retries fai
   const status = result.getByRole("status")
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const sourceBox = await source.boundingBox()
     const resultBox = await result.boundingBox()
     if (width < 1024) {
@@ -134,9 +143,32 @@ test("code editor identifies parse errors, restores modal focus, and retries fai
   await expect(page.locator("body")).toHaveAttribute("data-copied-text", '{\n  "valid": true\n}')
 
   await page.setViewportSize({ width: 320, height: 900 })
+  const guideTable = main.getByRole("region", { name: "JSON formatting mode comparison" })
+  await expect(guideTable.getByRole("rowheader")).toHaveText(["2 spaces", "4 spaces", "Tabs", "Minify"])
+  await guideTable.press("ArrowRight")
+  await expect(guideTable).toBeFocused()
+  await expect.poll(() => guideTable.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+
   const checks = await new AxeBuilder({ page })
-    .include("#json-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached JSON Formatter sorts and minifies edited input offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/json-formatter")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/json-formatter"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "JSON Formatter workspace" })
+    await workspace.getByRole("textbox", { name: "JSON input", exact: true }).fill('{"z":1,"a":{"b":2,"a":3}}')
+    await workspace.getByRole("checkbox", { name: "Sort object keys" }).check()
+    await workspace.getByRole("button", { name: "Minify", exact: true }).press("Enter")
+    await expect(workspace.getByRole("textbox", { name: "Result", exact: true })).toHaveValue('{"a":{"a":3,"b":2},"z":1}')
+  })
 })

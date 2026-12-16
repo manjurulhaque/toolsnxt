@@ -99,6 +99,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-093 | Put the Case Converter workspace inside the shared tool page template. | The template owns the header and guide. The workspace retains its editors, case styles, counts, and clipboard actions. |
 | MDS-094 | Put the Text Diff Checker workspace inside the shared tool page template. | The template owns the header, guide, and related links. The workspace owns the comparison counts, editors, matching options, and copied diff. |
 | MDS-095 | Put the Regex Tester workspace inside the shared tool page template. | The template adds breadcrumbs and owns the guide and related links. The lookup workspace retains flag selection, match details, error feedback, and copying. |
+| MDS-096 | Put the JSON Formatter workspace inside the shared tool page template. | The template owns the header, guide, and related links. The code editor retains formatting, sorting, validation feedback, and clipboard actions. |
 
 ## Decisions pending their phase
 

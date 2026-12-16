@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { JsonFormatterTool } from "./json-formatter-tool"
 
 const pagePath = "/json-formatter"
@@ -211,17 +214,56 @@ export const metadata: Metadata = {
 
 export default function JsonFormatterPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <section id="json-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
-        <JsonFormatterTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="JSON Formatter"
+        category="Developer tool"
+        description="Validate, pretty-print, minify, and optionally sort pasted JSON in your browser before using it in code, documentation, API debugging, tests, or configuration files. Formatting changes whitespace and layout, while valid JSON values remain represented by the same data."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<JsonFormatterTool />}
+        workspaceId="json-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="json-formatter" labels={{
+              "json-to-typescript": "JSON to TypeScript Converter",
+              "csv-to-json": "CSV to JSON Converter",
+              "html-css-js-minifier": "HTML, CSS & JavaScript Minifier",
+            }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the JSON Formatter" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Paste JSON into the input area.</li>
+              <li>Choose 2 spaces, 4 spaces, tabs, or minified output.</li>
+              <li>Enable Sort object keys if recursive key sorting is useful for your workflow.</li>
+              <li>Review validation status, formatted output, and JSON statistics.</li>
+              <li>Copy the formatted JSON, clear the workspace, or reload the sample.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a JSON Formatter?" />
           <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
@@ -315,13 +357,13 @@ export default function JsonFormatterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Comparison" title="Pretty-Printed vs Minified JSON" />
-          <div className="mt-6 overflow-x-auto">
+          <div role="region" aria-label="JSON formatting mode comparison" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--ink-900)]/10">
-                  <th className="py-3 pr-4 font-semibold">Mode</th>
-                  <th className="py-3 pr-4 font-semibold">Output</th>
-                  <th className="py-3 pr-4 font-semibold">Use</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Mode</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Output</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Use</th>
                 </tr>
               </thead>
               <tbody className="text-[var(--ink-700)]">
@@ -332,7 +374,7 @@ export default function JsonFormatterPage() {
                   ["Minify", "No pretty-print indentation", "Compact transfer or storage text"],
                 ].map(([mode, output, use]) => (
                   <tr key={mode} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{mode}</td>
+                    <th scope="row" className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{mode}</th>
                     <td className="py-3 pr-4">{output}</td>
                     <td className="py-3 pr-4">{use}</td>
                   </tr>
@@ -358,17 +400,6 @@ export default function JsonFormatterPage() {
               </div>
             ))}
           </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the JSON Formatter" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Paste JSON into the input area.</li>
-            <li>Choose 2 spaces, 4 spaces, tabs, or minified output.</li>
-            <li>Enable Sort object keys if recursive key sorting is useful for your workflow.</li>
-            <li>Review validation status, formatted output, and JSON statistics.</li>
-            <li>Copy the formatted JSON, clear the workspace, or reload the sample.</li>
-          </ol>
         </ToolPanel>
 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -419,41 +450,6 @@ export default function JsonFormatterPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["JSON to TypeScript Converter", "/json-to-typescript"],
-              ["CSV to JSON Converter", "/csv-to-json"],
-              ["YAML JSON Converter", "/yaml-json-converter"],
-              ["JWT Decoder", "/jwt-decoder"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["Regex Tester", "/regex-tester"],
-              ["HTML, CSS & JavaScript Minifier", "/html-css-js-minifier"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
@@ -510,7 +506,7 @@ export default function JsonFormatterPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool formats JSON according to its implemented parsing,
             optional sorting, and serialization methods. Formatting primarily changes whitespace,
@@ -520,7 +516,7 @@ export default function JsonFormatterPage() {
             application-specific requirements before using formatted output in production.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

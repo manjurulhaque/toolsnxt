@@ -2,13 +2,11 @@
 
 import { useMemo, useState } from "react"
 import { Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { CopyButton, ResetButton } from "@/components/tools/actions"
 import { CodeEditorWorkspace } from "@/components/tools/code-editor"
-import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { ToolActions } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/selection-controls"
-import { Badge } from "@/components/ui/surface"
 import { getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME } from "@/lib/site"
 
@@ -65,16 +63,6 @@ export function JsonFormatterTool() {
 
   return (
     <CodeEditorWorkspace
-      header={
-        <Stack gap={2}>
-          <SiteBreadcrumbs section="Developer tool" title="JSON Formatter" />
-          <ToolHeader
-            title="JSON Formatter"
-            description="Validate, pretty-print, minify, and optionally sort pasted JSON in your browser before using it in code, documentation, API debugging, tests, or configuration files. Formatting changes whitespace and layout, while valid JSON values remain represented by the same data."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-        </Stack>
-      }
       source={{
         field: {
           id: "json-input",

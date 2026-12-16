@@ -4,6 +4,7 @@
 
 ### Phase 13, text tools
 
+- Moved JSON Formatter onto the shared page template, registered its related tools, and made the formatting comparison table keyboard-scrollable.
 - Moved Regex Tester onto the shared page template. Added breadcrumbs, registered the existing related tools, and made the flags reference table keyboard-scrollable.
 - Moved Text Diff Checker onto the shared page template and registered its existing related tools.
 - Moved Case Converter onto the shared page template and registered its existing related tools.
