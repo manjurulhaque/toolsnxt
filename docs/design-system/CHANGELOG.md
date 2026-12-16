@@ -4,6 +4,7 @@
 
 ### Phase 13, time tools
 
+- Migrated Pomodoro Timer to the shared page, session controls, and timer display. Mode buttons expose their selected state, and the display announces mode changes.
 - Migrated Interval Timer to the shared page, settings, and timer display. Work, rest, and round changes have a live status, and the preset comparison table supports keyboard scrolling.
 - Migrated Stopwatch to the shared page and timer display. Lap records now have table headers, labeled fastest and slowest splits, and keyboard scrolling.
 - Migrated Countdown Timer to the shared page, duration controls, and result panel. Timer state changes have a live status, and the countdown digits remain available without per-second announcements.

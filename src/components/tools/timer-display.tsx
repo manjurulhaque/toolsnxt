@@ -1,19 +1,23 @@
+const ringColors = {
+  primary: "var(--mds-color-primary)",
+  warning: "var(--mds-color-warning-text)",
+  neutral: "var(--mds-color-foreground)",
+}
+
 export function TimerDisplay({ label, value, status, detail, sweep, tone = "primary" }: {
   label: string
   value: string
   status: string
   detail?: string
   sweep: number
-  tone?: "primary" | "warning"
+  tone?: keyof typeof ringColors
 }) {
-  const ringColor = tone === "warning" ? "var(--mds-color-warning-text)" : "var(--mds-color-primary)"
-
   return (
     <div className="relative isolate mx-auto grid aspect-square w-full max-w-[22rem] place-items-center [container-type:inline-size]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-full forced-colors:border forced-colors:border-[CanvasText]"
-        style={{ background: `conic-gradient(${ringColor} ${sweep}deg, var(--mds-color-muted) 0deg)` }}
+        style={{ background: `conic-gradient(${ringColors[tone]} ${sweep}deg, var(--mds-color-muted) 0deg)` }}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-[5%] rounded-full bg-mds-surface" />
       <div className="relative w-4/5 min-w-0 space-y-mds-2 text-center">

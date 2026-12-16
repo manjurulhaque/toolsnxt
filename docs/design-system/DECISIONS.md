@@ -95,6 +95,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-089 | Use the shared page, workspace, fields, and result details for Countdown Timer. | The route owns duration parsing, countdown progression, and controls. Announce timer state changes in a status separate from the running digits. |
 | MDS-090 | Share the timer display between Stopwatch and Countdown Timer. | Each route owns its timing and controls. Stopwatch uses a table for lap numbers, split times, and accumulated times, with text labels for fastest and slowest splits. |
 | MDS-091 | Use shared settings and the shared timer display for Interval Timer. | The route owns the work and rest sequence and round counters. The display announces phase and round updates, and the rest ring uses the warning color token. |
+| MDS-092 | Use the shared tool page and timer display for Pomodoro Timer. | Mode buttons expose their selected state. The route owns the focus and break sequence, including the long break after every fourth completed focus session. |
 
 ## Decisions pending their phase
 
