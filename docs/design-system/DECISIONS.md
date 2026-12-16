@@ -93,6 +93,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-087 | Put the existing Unit Converter workspace inside the shared tool page template. | The template owns the title, breadcrumbs, related tools, instructions, and FAQ. The converter workspace owns the fields, swap action, and live results. |
 | MDS-088 | Use shared page, editor, and result components for Screen Reader Simulator. | The route owns its HTML analysis, transcript, and speech actions. Analysis starts after hydration so the prerendered markup matches the first client render. |
 | MDS-089 | Use the shared page, workspace, fields, and result details for Countdown Timer. | The route owns duration parsing, countdown progression, and controls. Announce timer state changes in a status separate from the running digits. |
+| MDS-090 | Share the timer display between Stopwatch and Countdown Timer. | Each route owns its timing and controls. Stopwatch uses a table for lap numbers, split times, and accumulated times, with text labels for fastest and slowest splits. |
 
 ## Decisions pending their phase
 

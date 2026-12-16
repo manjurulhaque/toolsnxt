@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { TimerDisplay } from "@/components/tools/timer-display"
 import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { FormField, Input } from "@/components/ui/field"
@@ -137,23 +138,12 @@ export function CountdownTimerTool() {
     )}>
       <ToolResult title="Countdown">
         <Stack>
-          <div className="relative isolate mx-auto grid aspect-square w-full max-w-[22rem] place-items-center [container-type:inline-size]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full forced-colors:border forced-colors:border-[CanvasText]"
-              style={{ background: `conic-gradient(var(--mds-color-primary) ${progress * 360}deg, var(--mds-color-muted) 0deg)` }}
-            />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-[5%] rounded-full bg-mds-surface" />
-            <div className="relative w-4/5 min-w-0 text-center space-y-mds-2">
-              <p role="status" className="text-mds-label text-mds-muted-foreground">
-                {isComplete ? "Finished" : isRunning ? "Running" : "Ready"}
-              </p>
-              <p className="wrap-anywhere text-[min(2.25rem,13cqw)] font-semibold tabular-nums" role="timer"
-                aria-label={`Time remaining ${formatTime(secondsLeft)}`}>
-                {formatTime(secondsLeft)}
-              </p>
-            </div>
-          </div>
+          <TimerDisplay
+            label="Time remaining"
+            value={formatTime(secondsLeft)}
+            status={isComplete ? "Finished" : isRunning ? "Running" : "Ready"}
+            sweep={progress * 360}
+          />
           <ToolActions>
             <Button onClick={toggleTimer} disabled={currentInputSeconds <= 0 && secondsLeft <= 0}>
               {isRunning ? "Pause" : secondsLeft <= 0 ? "Start Again" : "Start"}

@@ -4,6 +4,7 @@
 
 ### Phase 13, time tools
 
+- Migrated Stopwatch to the shared page and timer display. Lap records now have table headers, labeled fastest and slowest splits, and keyboard scrolling.
 - Migrated Countdown Timer to the shared page, duration controls, and result panel. Timer state changes have a live status, and the countdown digits remain available without per-second announcements.
 
 ### Phase 13, accessibility tools
