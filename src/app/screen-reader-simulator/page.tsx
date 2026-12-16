@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { AccessibilityIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { ScreenReaderSimulatorTool } from "./screen-reader-simulator-tool"
 
 const pagePath = "/screen-reader-simulator"
@@ -224,21 +226,71 @@ export const metadata: Metadata = {
 
 export default function ScreenReaderSimulatorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <ScreenReaderSimulatorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Screen Reader Simulator"
+        category="Accessibility tool"
+        description="Paste HTML to preview a simplified reading order with headings, landmarks, links, buttons, images, fields, and text content."
+        icon={<AccessibilityIcon />}
+        workspace={<ScreenReaderSimulatorTool />}
+        workspaceId="screen-reader-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Developer & Text Utilities" />
+            <RelatedTools toolId="screen-reader-simulator" labels={{ "word-character-counter": "Word & Character Counter" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Audit Components for Accessibility" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Paste target HTML:</strong> Copy the HTML markup of your component, form, or article into the input editor.
+              </li>
+              <li>
+                <strong>Inspect reading sequence:</strong> Check the parsed cards to ensure the order of announcements makes logical sense.
+              </li>
+              <li>
+                <strong>Audit buttons and links:</strong> Verify that every link and button displays a meaningful computed name.
+              </li>
+              <li>
+                <strong>Listen with speech synthesis:</strong> Click <em>Read Aloud</em> to hear how the text flows phonetically.
+              </li>
+              <li>
+                <strong>Fix issues in source code:</strong> Add missing <code>alt</code> tags, correct heading levels, or add
+                <code>aria-label</code> where necessary.
+              </li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Screen Reader Simulator?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
             <p>
               A <strong>Screen Reader Simulator</strong> models how assistive technologies—such as NVDA,
               JAWS, VoiceOver, and Orca—interpret and announce web content to visually impaired, blind,
@@ -259,13 +311,13 @@ export default function ScreenReaderSimulatorPage() {
         {/* Semantic HTML to Speech Mapping Table */}
         <ToolPanel>
           <PanelHeader eyebrow="Mapping" title="Semantic HTML to Speech Announcements" />
-          <div className="mt-6 overflow-x-auto">
+          <div role="region" aria-label="Semantic HTML to speech mapping table" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
-                  <th className="py-3 pr-4 font-semibold">HTML5 Element</th>
-                  <th className="py-3 pr-4 font-semibold">Implicit ARIA Role</th>
-                  <th className="py-3 font-semibold">Sample Synthesized Announcement</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">HTML5 Element</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Implicit ARIA Role</th>
+                  <th scope="col" className="py-3 font-semibold">Sample Synthesized Announcement</th>
                 </tr>
               </thead>
               <tbody className="text-[var(--ink-700)]">
@@ -373,29 +425,6 @@ export default function ScreenReaderSimulatorPage() {
           </div>
         </ToolPanel>
 
-        {/* Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Audit Components for Accessibility" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Paste target HTML:</strong> Copy the HTML markup of your component, form, or article into the input editor.
-            </li>
-            <li>
-              <strong>Inspect reading sequence:</strong> Check the parsed cards to ensure the order of announcements makes logical sense.
-            </li>
-            <li>
-              <strong>Audit buttons and links:</strong> Verify that every link and button displays a meaningful computed name.
-            </li>
-            <li>
-              <strong>Listen with speech synthesis:</strong> Click <em>Read Aloud</em> to hear how the text flows phonetically.
-            </li>
-            <li>
-              <strong>Fix issues in source code:</strong> Add missing <code>alt</code> tags, correct heading levels, or add
-              <code>aria-label</code> where necessary.
-            </li>
-          </ol>
-        </ToolPanel>
-
         {/* Use Cases */}
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common Accessibility Testing Scenarios" />
@@ -476,50 +505,6 @@ export default function ScreenReaderSimulatorPage() {
           </ToolPanel>
         </div>
 
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Developer & Text Utilities" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["Meta Tag Generator", "/meta-tag-generator"],
-              ["HTML to Markdown", "/html-to-markdown"],
-              ["SVG Optimizer", "/svg-optimizer"],
-              ["Text Diff Checker", "/text-diff-checker"],
-              ["Word & Character Counter", "/word-character-counter"],
-              ["Color Converter", "/color-converter"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
         {/* Glossary */}
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Web Accessibility Glossary" />
@@ -593,7 +578,7 @@ export default function ScreenReaderSimulatorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Screen Reader Simulator models linearized reading order and accessible
             names using client-side heuristics and the browser Web Speech API. It is an engineering development tool
@@ -601,7 +586,7 @@ export default function ScreenReaderSimulatorPage() {
             (such as NVDA, JAWS, or VoiceOver) or evaluation by users with disabilities.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

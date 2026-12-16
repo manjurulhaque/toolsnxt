@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, accessibility tools
+
+- Migrated Screen Reader Simulator to the shared page, editors, and result panels. Added keyboard access to the guide table and a live status for simulator actions.
+
 ### Phase 13, math tools
 
 - Moved Unit Converter onto the shared page template and registered its existing related tools.

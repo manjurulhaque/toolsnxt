@@ -1,7 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { PanelHeader, ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { useMemo, useState, useSyncExternalStore } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 import { copyToClipboard } from "@/lib/browser-actions"
 
 type ReadingItem = {
@@ -28,11 +32,14 @@ const sampleMarkup = `<main>
   <img src="chart.png" alt="Bar chart showing steady revenue growth" />
 </main>`
 
+const subscribeToBrowser = () => () => {}
+
 export function ScreenReaderSimulatorTool() {
   const [markup, setMarkup] = useState(sampleMarkup)
   const [message, setMessage] = useState("Paste HTML to inspect its likely reading order.")
 
-  const readingItems = useMemo(() => parseReadingOrder(markup), [markup])
+  const browserReady = useSyncExternalStore(subscribeToBrowser, () => true, () => false)
+  const readingItems = useMemo(() => browserReady ? parseReadingOrder(markup) : [], [browserReady, markup])
   const transcript = useMemo(
     () => readingItems.map((item, index) => `${index + 1}. ${item.announcement}`).join("\n"),
     [readingItems],
@@ -92,136 +99,80 @@ export function ScreenReaderSimulatorTool() {
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Accessibility tool" title="Screen Reader Simulator">
-            Paste HTML to preview a simplified reading order with headings, landmarks, links,
-            buttons, images, fields, and text content.
-          </ToolIntro>
-
-          <label htmlFor="markup" className="mt-6 block text-sm font-medium">
-            HTML markup
-          </label>
-          <textarea
-            id="markup"
-            value={markup}
-            onChange={(event) => {
-              setMarkup(event.target.value)
-              setMessage("Markup updated.")
-            }}
-            rows={17}
-            className="mt-2 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-xs leading-6 outline-none transition focus:border-[var(--accent-rust)]"
-            placeholder="<main><h1>Page title</h1><p>Intro text</p></main>"
-          />
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={clearMarkup}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              onClick={loadSample}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Load Sample
-            </button>
-          </div>
-
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm leading-6 text-[var(--ink-700)]">
-            This is a planning aid for reading order and labels. Always test important interfaces
-            with real assistive technology.
-          </div>
-        </ToolPanel>
-
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Simulation" title="Reading Order" badge={"{readingItems.length} stops"} />
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-4">
-              <SummaryTile label="Headings" value={stats.headings} />
-              <SummaryTile label="Links" value={stats.links} />
-              <SummaryTile label="Controls" value={stats.controls} />
-              <SummaryTile label="Images" value={stats.images} />
-            </div>
-
+    <ToolWorkspace settings={(
+      <ToolSettings title="Source">
+        <TextEditor
+          id="markup"
+          label="HTML markup"
+          value={markup}
+          onChange={(value) => {
+            setMarkup(value)
+            setMessage("Markup updated.")
+          }}
+          mono
+          rows={17}
+          placeholder="<main><h1>Page title</h1><p>Intro text</p></main>"
+        />
+        <ToolActions>
+          <Button variant="secondary" onClick={clearMarkup}>Clear</Button>
+          <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+        </ToolActions>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          This is a planning aid for reading order and labels. Always test important interfaces
+          with real assistive technology.
+        </p>
+      </ToolSettings>
+    )}>
+      <Stack gap={4}>
+        <ToolResult title="Reading Order" actions={<Badge tone="neutral">{readingItems.length} stops</Badge>}>
+          <Stack>
+            <TextStats stats={[
+              { label: "Headings", value: stats.headings },
+              { label: "Links", value: stats.links },
+              { label: "Controls", value: stats.controls },
+              { label: "Images", value: stats.images },
+            ]} />
             {readingItems.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+              <p className="rounded-mds-md border border-dashed border-mds-border p-mds-4 text-mds-body-sm text-mds-muted-foreground">
                 Simulated announcements will appear here.
-              </div>
+              </p>
             ) : (
-              <ol className="mt-6 space-y-3">
+              <ol role="list" className="space-y-mds-2">
                 {readingItems.map((item, index) => (
-                  <li
-                    key={item.id}
-                    className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
-                        {index + 1} / {item.type}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-7 text-[var(--ink-800)]">{item.announcement}</p>
+                  <li key={item.id} className="rounded-mds-md border border-mds-border p-mds-3">
+                    <p className="text-mds-caption text-mds-muted-foreground">{index + 1} / {item.type}</p>
+                    <p className="mt-mds-1 wrap-anywhere text-mds-body-sm">{item.announcement}</p>
                   </li>
                 ))}
               </ol>
             )}
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Transcript" title="Simulated Speech" />
-
-            <textarea
+          </Stack>
+        </ToolResult>
+        <ToolResult title="Simulated Speech">
+          <Stack>
+            <TextEditor
+              id="simulator-transcript"
+              label="Simulated screen reader transcript"
               value={transcript}
-              readOnly
               rows={8}
-              className="mt-6 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm leading-7 outline-none"
-              aria-label="Simulated screen reader transcript"
               placeholder="Transcript will appear here..."
             />
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
-              <InfoBox>
-                {message}
-          </InfoBox>
-              <button
-                type="button"
-                onClick={copyTranscript}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-              >
-                Copy
-              </button>
-              <button
-                type="button"
-                onClick={speakTranscript}
-                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-              >
-                Play
-              </button>
-              <button
-                type="button"
-                onClick={stopSpeech}
-                className="rounded-full border border-[var(--accent-rust)]/25 bg-white px-5 py-3 text-sm font-semibold text-[var(--accent-rust)] transition hover:border-[var(--accent-rust)]/45"
-              >
-                Stop
-              </button>
-            </div>
-          </ToolPanel>
-        </div>
-    </>
+            <ToolActions>
+              <Button variant="secondary" onClick={copyTranscript}>Copy</Button>
+              <Button onClick={speakTranscript}>Play</Button>
+              <Button variant="secondary" onClick={stopSpeech}>Stop</Button>
+            </ToolActions>
+            <p role="status" className="text-mds-body-sm text-mds-muted-foreground">{message}</p>
+          </Stack>
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
 function parseReadingOrder(markup: string): ReadingItem[] {
   if (!markup.trim()) {
     return []
-  }
-
-  if (typeof window === "undefined") {
-    return textFallback(markup)
   }
 
   const parser = new DOMParser()

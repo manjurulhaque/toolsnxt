@@ -91,6 +91,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-085 | Use shared editors and actions for SVG Optimizer. | The tool retains its SVGO options and image preview. Parse feedback describes the source editor, and the optimized SVG and data URI stay selectable when copying fails. |
 | MDS-086 | Use the shared expression editor while retaining the Scientific Calculator keypad. | The parser and formatting are unchanged. The editor supports a calculation shortcut, and the history panel shows the current memory value and reusable results. |
 | MDS-087 | Put the existing Unit Converter workspace inside the shared tool page template. | The template owns the title, breadcrumbs, related tools, instructions, and FAQ. The converter workspace owns the fields, swap action, and live results. |
+| MDS-088 | Use shared page, editor, and result components for Screen Reader Simulator. | The route owns its HTML analysis, transcript, and speech actions. Analysis starts after hydration so the prerendered markup matches the first client render. |
 
 ## Decisions pending their phase
 
