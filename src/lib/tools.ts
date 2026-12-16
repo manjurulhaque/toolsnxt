@@ -515,6 +515,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "screen-reader-simulator": ["meta-tag-generator", "html-to-markdown", "svg-optimizer", "text-diff-checker", "word-character-counter", "color-converter"],
   "countdown-timer": ["stopwatch", "pomodoro-timer", "interval-timer", "timezone-converter", "age-calculator", "unit-converter", "qr-code-generator"],
   "stopwatch": ["countdown-timer", "pomodoro-timer", "interval-timer", "timezone-converter", "age-calculator", "unit-converter"],
+  "interval-timer": ["stopwatch", "countdown-timer", "pomodoro-timer", "timezone-converter", "sleep-time-calculator", "qr-code-generator"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],
