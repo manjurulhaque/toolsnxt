@@ -59,7 +59,15 @@ test("unit converter preserves defaults, unit pairs, swaps, rounding, and empty 
 test("converter controls and live results work with large text and keyboard navigation", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("webtools_text_size", "xlarge"))
   await page.goto("/unit-converter")
-  const workspace = page.locator("#unit-workspace")
+  const main = page.getByRole("main")
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Unit Converter")
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  await expect(related.getByRole("link")).toHaveCount(6)
+  await expect(related.getByRole("link", { name: "Timezone Converter" })).toHaveAttribute("href", "/timezone-converter")
+  await expect(main.getByRole("heading", { name: "How to Use the Unit Converter" })).toBeVisible()
+  const workspace = main.getByRole("region", { name: "Unit Converter workspace" })
+  await expect(workspace).toHaveAttribute("id", "unit-workspace")
   const settings = workspace.getByRole("region", { name: "Conversion settings", exact: true })
   const result = workspace.getByRole("region", { name: "Length Conversion", exact: true })
   const value = settings.getByRole("spinbutton", { name: "Value", exact: true })
@@ -69,7 +77,7 @@ test("converter controls and live results work with large text and keyboard navi
 
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const settingsBox = await settings.boundingBox()
     const resultBox = await result.boundingBox()
     expect(settingsBox).not.toBeNull()
@@ -97,9 +105,27 @@ test("converter controls and live results work with large text and keyboard navi
   expect(await swap.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid")
   await page.emulateMedia({ forcedColors: "none" })
 
+  await page.setViewportSize({ width: 320, height: 900 })
   const checks = await new AxeBuilder({ page })
-    .include("#unit-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Unit Converter can switch families and convert offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/unit-converter")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/unit-converter"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Unit Converter workspace" })
+    await workspace.getByRole("button", { name: "Temperature", exact: true }).press("Enter")
+    await workspace.getByRole("spinbutton", { name: "Value", exact: true }).fill("100")
+    const result = workspace.getByRole("region", { name: "Temperature Conversion", exact: true })
+    await expect(result.getByRole("status")).toContainText("212")
+  })
 })

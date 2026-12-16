@@ -1,13 +1,10 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { ConverterUnitFields, ConverterWorkspace } from "@/components/tools/converter"
 import { ToolNumberField } from "@/components/tools/number-field"
-import { ToolActions, ToolHeader, ToolSettings } from "@/components/tools/workspace"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/surface"
 
 type CategoryKey = "length" | "mass" | "temperature" | "volume" | "area" | "speed"
 
@@ -154,16 +151,6 @@ export function UnitTool() {
 
   return (
     <ConverterWorkspace
-      header={
-        <Stack gap={2}>
-          <SiteBreadcrumbs section="Everyday tool" title="Unit Converter" />
-          <ToolHeader
-            title="Unit Converter"
-            description="Convert common measurements across length, weight, temperature, volume, area, and speed with quick side-by-side results for school, work, travel, science, and everyday tasks."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-        </Stack>
-      }
       settings={
         <ToolSettings title="Conversion settings">
           <ToolActions role="group" aria-label="Unit family" gap={2}>

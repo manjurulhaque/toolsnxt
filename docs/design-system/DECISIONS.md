@@ -90,6 +90,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-084 | Keep Color Contrast Checker's sample preview and threshold table in the results panel. | The preview uses the selected colors, while the table uses design-system contrast and reports pass or fail as text. The displayed ratio remains rounded independently of the threshold comparisons. |
 | MDS-085 | Use shared editors and actions for SVG Optimizer. | The tool retains its SVGO options and image preview. Parse feedback describes the source editor, and the optimized SVG and data URI stay selectable when copying fails. |
 | MDS-086 | Use the shared expression editor while retaining the Scientific Calculator keypad. | The parser and formatting are unchanged. The editor supports a calculation shortcut, and the history panel shows the current memory value and reusable results. |
+| MDS-087 | Put the existing Unit Converter workspace inside the shared tool page template. | The template owns the title, breadcrumbs, related tools, instructions, and FAQ. The converter workspace owns the fields, swap action, and live results. |
 
 ## Decisions pending their phase
 

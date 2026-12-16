@@ -4,6 +4,7 @@
 
 ### Phase 13, math tools
 
+- Moved Unit Converter onto the shared page template and registered its existing related tools.
 - Migrated Scientific Calculator to the shared page, expression editor, keypad, and history panels. Added keyboard calculation from the editor and fixed the displayed memory value.
 
 ### Phase 13, design tools
