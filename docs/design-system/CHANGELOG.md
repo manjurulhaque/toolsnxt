@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, time tools
+
+- Migrated Countdown Timer to the shared page, duration controls, and result panel. Timer state changes have a live status, and the countdown digits remain available without per-second announcements.
+
 ### Phase 13, accessibility tools
 
 - Migrated Screen Reader Simulator to the shared page, editors, and result panels. Added keyboard access to the guide table and a live status for simulator actions.

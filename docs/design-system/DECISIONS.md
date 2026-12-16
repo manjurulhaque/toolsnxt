@@ -92,6 +92,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-086 | Use the shared expression editor while retaining the Scientific Calculator keypad. | The parser and formatting are unchanged. The editor supports a calculation shortcut, and the history panel shows the current memory value and reusable results. |
 | MDS-087 | Put the existing Unit Converter workspace inside the shared tool page template. | The template owns the title, breadcrumbs, related tools, instructions, and FAQ. The converter workspace owns the fields, swap action, and live results. |
 | MDS-088 | Use shared page, editor, and result components for Screen Reader Simulator. | The route owns its HTML analysis, transcript, and speech actions. Analysis starts after hydration so the prerendered markup matches the first client render. |
+| MDS-089 | Use the shared page, workspace, fields, and result details for Countdown Timer. | The route owns duration parsing, countdown progression, and controls. Announce timer state changes in a status separate from the running digits. |
 
 ## Decisions pending their phase
 
