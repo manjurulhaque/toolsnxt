@@ -5,7 +5,6 @@ import { Grid } from "@/components/layout/layout-primitives"
 import { CopyButton } from "@/components/tools/actions"
 import { LookupWorkspace } from "@/components/tools/lookup"
 import { TextEditor, TextStats } from "@/components/tools/text-processing"
-import { ToolHeader } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { FormField, Input } from "@/components/ui/field"
 import { getTextStats as getBasicTextStats } from "@/lib/browser-actions"
@@ -63,12 +62,6 @@ export function RegexTesterTool() {
 
   return (
     <LookupWorkspace
-      header={(
-        <ToolHeader
-          title="Regex Tester"
-          description="Test JavaScript regular expressions against text, inspect highlighted matches and numbered capture groups, and copy matched values. Everything runs in your browser."
-        />
-      )}
       query={(
         <>
           <FormField

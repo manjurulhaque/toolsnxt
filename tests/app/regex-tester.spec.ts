@@ -87,7 +87,17 @@ test("lookup results reflow, scroll by keyboard, and connect errors to the query
     })
   })
   await page.goto("/regex-tester")
-  const workspace = page.locator("#regex-lookup-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "Regex Tester workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Regex Tester")
+  await expect(workspace).toHaveAttribute("id", "regex-lookup-workspace")
+  await expect(main.getByRole("navigation", { name: "Breadcrumbs" }).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/")
+  await expect(main.getByRole("heading", { name: "How to Use the Regex Tester" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Related tools" }).getByRole("link")).toHaveText([
+    "JSON Formatter", "HTML, CSS & JavaScript Minifier", "Case Converter",
+    "Word & Character Counter", "Text Diff Checker", "URL Encoder / Decoder",
+  ])
   const search = workspace.getByRole("region", { name: "Search", exact: true })
   const results = workspace.getByRole("region", { name: "Results", exact: true })
   const feedback = results.getByRole("status")
@@ -107,7 +117,7 @@ test("lookup results reflow, scroll by keyboard, and connect errors to the query
   await expect(details.getByRole("listitem")).toHaveCount(31)
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     expect(await details.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const searchBox = await search.boundingBox()
     const resultsBox = await results.boundingBox()
@@ -130,8 +140,15 @@ test("lookup results reflow, scroll by keyboard, and connect errors to the query
   await details.press("End")
   await expect(details).toBeFocused()
   await expect.poll(() => details.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+
+  const flagsTable = main.getByRole("region", { name: "JavaScript regex flags" })
+  await expect(flagsTable.getByRole("rowheader")).toHaveText(["g", "i", "m", "s", "u", "y"])
+  await flagsTable.press("ArrowRight")
+  await expect(flagsTable).toBeFocused()
+  await expect.poll(() => flagsTable.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+
   const checks = await new AxeBuilder({ page })
-    .include("#regex-lookup-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
@@ -145,4 +162,22 @@ test("Unicode zero-length matches advance past a surrogate pair", async ({ page 
   const details = page.getByRole("region", { name: "Match Details" })
   await expect(details.getByRole("listitem")).toHaveCount(3)
   await expect(details.getByText(/^index /)).toHaveText(["index 0", "index 2", "index 3"])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Regex Tester matches an edited pattern offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/regex-tester")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/regex-tester"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Regex Tester workspace" })
+    await workspace.getByRole("textbox", { name: "Pattern", exact: true }).fill("(cat|dog)")
+    await workspace.getByRole("textbox", { name: "Test text", exact: true }).fill("cat and dog")
+    const results = workspace.getByRole("region", { name: "Results", exact: true })
+    await expect(results.getByRole("status")).toHaveText("2 matches")
+    await expect(results.locator("mark")).toHaveText(["cat", "dog"])
+  })
 })

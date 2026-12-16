@@ -98,6 +98,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-092 | Use the shared tool page and timer display for Pomodoro Timer. | Mode buttons expose their selected state. The route owns the focus and break sequence, including the long break after every fourth completed focus session. |
 | MDS-093 | Put the Case Converter workspace inside the shared tool page template. | The template owns the header and guide. The workspace retains its editors, case styles, counts, and clipboard actions. |
 | MDS-094 | Put the Text Diff Checker workspace inside the shared tool page template. | The template owns the header, guide, and related links. The workspace owns the comparison counts, editors, matching options, and copied diff. |
+| MDS-095 | Put the Regex Tester workspace inside the shared tool page template. | The template adds breadcrumbs and owns the guide and related links. The lookup workspace retains flag selection, match details, error feedback, and copying. |
 
 ## Decisions pending their phase
 

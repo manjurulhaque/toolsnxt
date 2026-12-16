@@ -4,6 +4,7 @@
 
 ### Phase 13, text tools
 
+- Moved Regex Tester onto the shared page template. Added breadcrumbs, registered the existing related tools, and made the flags reference table keyboard-scrollable.
 - Moved Text Diff Checker onto the shared page template and registered its existing related tools.
 - Moved Case Converter onto the shared page template and registered its existing related tools.
 

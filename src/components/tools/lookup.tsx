@@ -11,7 +11,7 @@ type LookupResult =
   | { state: "error"; summary: string; message: string; errorId?: string }
 
 export function LookupWorkspace({ header, query, queryActions, result, resultAction, feedback }: {
-  header: ReactNode
+  header?: ReactNode
   query: ReactNode
   queryActions?: ReactNode
   result: LookupResult

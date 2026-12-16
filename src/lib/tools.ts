@@ -519,6 +519,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "pomodoro-timer": ["countdown-timer", "stopwatch", "interval-timer"],
   "case-converter": ["word-character-counter", "text-diff-checker", "lorem-ipsum-generator", "markdown-previewer", "html-to-markdown", "json-formatter", "base64-encoder-decoder", "url-encoder-decoder"],
   "text-diff-checker": ["word-character-counter", "case-converter", "json-formatter", "yaml-json-converter", "html-to-markdown", "regex-tester"],
+  "regex-tester": ["json-formatter", "html-css-js-minifier", "case-converter", "word-character-counter", "text-diff-checker", "url-encoder-decoder"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],
