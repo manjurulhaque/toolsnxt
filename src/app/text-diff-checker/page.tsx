@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CompareArrowsIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { TextDiffCheckerTool } from "./text-diff-checker-tool"
 
 const pagePath = "/text-diff-checker"
@@ -229,17 +232,72 @@ export const metadata: Metadata = {
 
 export default function TextDiffCheckerPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <section id="text-diff-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
-        <TextDiffCheckerTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Text Diff Checker"
+        category="Text tool"
+        description="Compare two text blocks locally, inspect added, removed, and changed lines, then copy a compact plain-text diff."
+        icon={<CompareArrowsIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<TextDiffCheckerTool />}
+        workspaceId="text-diff-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Text & Code Tools" />
+            <RelatedTools toolId="text-diff-checker" labels={{
+              "word-character-counter": "Word & Character Counter",
+              "yaml-json-converter": "YAML to JSON Converter",
+            }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Compare Texts Effectively" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>
+                <strong>Input baseline text:</strong> Paste the original, unedited version of your document into the left pane.
+              </li>
+              <li>
+                <strong>Input modified text:</strong> Paste the revised, updated version into the right pane.
+              </li>
+              <li>
+                <strong>Configure filters:</strong> Toggle <em>Ignore whitespace</em> or <em>Ignore case</em> depending on
+                whether indentation and capitalization are relevant to your audit.
+              </li>
+              <li>
+                <strong>Inspect the visual diff:</strong> Review the color-coded output: green indicates new lines,
+                red marks deleted lines, and amber indicates altered lines.
+              </li>
+              <li>
+                <strong>Copy diff patch:</strong> Click <em>Copy Diff</em> to copy the standard unified diff output to your clipboard.
+              </li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Text Diff Checker?" />
@@ -328,30 +386,6 @@ export default function TextDiffCheckerPage() {
           </div>
         </ToolPanel>
 
-        {/* Step-by-Step Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Compare Texts Effectively" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Input baseline text:</strong> Paste the original, unedited version of your document into the left pane.
-            </li>
-            <li>
-              <strong>Input modified text:</strong> Paste the revised, updated version into the right pane.
-            </li>
-            <li>
-              <strong>Configure filters:</strong> Toggle <em>Ignore whitespace</em> or <em>Ignore case</em> depending on
-              whether indentation and capitalization are relevant to your audit.
-            </li>
-            <li>
-              <strong>Inspect the visual diff:</strong> Review the color-coded output: green indicates new lines,
-              red marks deleted lines, and amber indicates altered lines.
-            </li>
-            <li>
-              <strong>Copy diff patch:</strong> Click <em>Copy Diff</em> to copy the standard unified diff output to your clipboard.
-            </li>
-          </ol>
-        </ToolPanel>
-
         {/* Use Cases */}
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common Real-World Use Cases" />
@@ -432,50 +466,6 @@ export default function TextDiffCheckerPage() {
           </ToolPanel>
         </div>
 
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Text & Code Tools" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["Word & Character Counter", "/word-character-counter"],
-              ["Case Converter", "/case-converter"],
-              ["JSON Formatter", "/json-formatter"],
-              ["YAML to JSON Converter", "/yaml-json-converter"],
-              ["HTML to Markdown", "/html-to-markdown"],
-              ["Regex Tester", "/regex-tester"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
-
         {/* Glossary */}
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Diff & Comparison Glossary" />
@@ -539,7 +529,7 @@ export default function TextDiffCheckerPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Text Diff Checker performs line-level comparisons entirely in your web browser.
             While it identifies line insertions, deletions, and modifications accurately, it does not analyze programming
@@ -547,7 +537,7 @@ export default function TextDiffCheckerPage() {
             amendments carefully before publishing or executing.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

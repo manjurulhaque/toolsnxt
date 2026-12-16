@@ -4,6 +4,7 @@
 
 ### Phase 13, text tools
 
+- Moved Text Diff Checker onto the shared page template and registered its existing related tools.
 - Moved Case Converter onto the shared page template and registered its existing related tools.
 
 ### Phase 13, time tools

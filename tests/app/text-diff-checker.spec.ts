@@ -70,7 +70,17 @@ test("comparison exposes table semantics, wraps long lines, and reports a failed
     })
   })
   await page.goto("/text-diff-checker")
-  const workspace = page.locator("#text-diff-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "Text Diff Checker workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Text Diff Checker")
+  await expect(workspace).toHaveAttribute("id", "text-diff-workspace")
+  await expect(main.getByRole("heading", { name: "How to Compare Texts Effectively" })).toBeVisible()
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  await expect(related.getByRole("link")).toHaveText([
+    "Word & Character Counter", "Case Converter", "JSON Formatter",
+    "YAML to JSON Converter", "HTML to Markdown", "Regex Tester",
+  ])
   const originalPanel = workspace.getByRole("region", { name: "Original", exact: true })
   const changedPanel = workspace.getByRole("region", { name: "Changed", exact: true })
   const output = workspace.getByRole("region", { name: "Diff Output", exact: true })
@@ -89,7 +99,7 @@ test("comparison exposes table semantics, wraps long lines, and reports a failed
   const rows = output.getByRole("region", { name: "Diff rows" })
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     expect(await rows.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const originalBox = await originalPanel.boundingBox()
     const changedBox = await changedPanel.boundingBox()
@@ -112,7 +122,7 @@ test("comparison exposes table semantics, wraps long lines, and reports a failed
   await expect(rows).toBeFocused()
   await expect.poll(() => rows.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
   const checks = await new AxeBuilder({ page })
-    .include("#text-diff-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
@@ -129,4 +139,22 @@ test("both comparison editors preserve changes made in focus mode", async ({ pag
     await expect(dialog).toHaveCount(0)
     await expect(page.getByRole("textbox", { name: label, exact: true })).toHaveValue(label + " from focus mode")
   }
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Text Diff Checker compares edits offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/text-diff-checker")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/text-diff-checker"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Text Diff Checker workspace" })
+    await workspace.getByRole("textbox", { name: "Original text", exact: true }).fill("Before\nsame")
+    await workspace.getByRole("textbox", { name: "Changed text", exact: true }).fill("After\nsame\nAdded offline")
+    const table = workspace.getByRole("table", { name: "Line-by-line comparison" })
+    await expect(table.getByRole("rowheader")).toHaveText([/^1\s*Changed$/, /^2\s*Unchanged$/, /^3\s*Added$/])
+    await expect(table.getByRole("cell", { name: "Added offline", exact: true })).toBeVisible()
+  })
 })

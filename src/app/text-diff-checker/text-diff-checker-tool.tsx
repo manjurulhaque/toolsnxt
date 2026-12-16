@@ -2,14 +2,12 @@
 
 import { useMemo, useState } from "react"
 import { Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { CopyButton, ResetButton } from "@/components/tools/actions"
 import { ComparisonTable, ComparisonWorkspace, type ComparisonRow } from "@/components/tools/comparison"
 import { TextEditor, TextStats } from "@/components/tools/text-processing"
-import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { ToolActions } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/selection-controls"
-import { Badge } from "@/components/ui/surface"
 import { SITE_NAME } from "@/lib/site"
 
 const sampleLeft = `${SITE_NAME}
@@ -58,19 +56,11 @@ export function TextDiffCheckerTool() {
   return (
     <ComparisonWorkspace
       header={
-        <Stack gap={3}>
-          <SiteBreadcrumbs section="Text tool" title="Text Diff Checker" />
-          <ToolHeader
-            title="Text Diff Checker"
-            description="Compare two text blocks locally, inspect added, removed, and changed lines, then copy a compact plain-text diff."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-          <TextStats stats={[
-            { label: "Added", value: summary.added },
-            { label: "Removed", value: summary.removed },
-            { label: "Changed", value: summary.changed },
-          ]} />
-        </Stack>
+        <TextStats stats={[
+          { label: "Added", value: summary.added },
+          { label: "Removed", value: summary.removed },
+          { label: "Changed", value: summary.changed },
+        ]} />
       }
       original={
         <TextEditor
