@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, text tools
+
+- Moved Case Converter onto the shared page template and registered its existing related tools.
+
 ### Phase 13, time tools
 
 - Migrated Pomodoro Timer to the shared page, session controls, and timer display. Mode buttons expose their selected state, and the display announces mode changes.

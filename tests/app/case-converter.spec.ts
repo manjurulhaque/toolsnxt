@@ -92,12 +92,22 @@ test("text workspace reflows, contains modal focus, and reports clipboard failur
     })
   })
   await page.goto("/case-converter")
-  const workspace = page.locator("#case-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "Case Converter workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Case Converter")
+  await expect(workspace).toHaveAttribute("id", "case-workspace")
+  await expect(main.getByRole("heading", { name: "How to Use Case Converter" })).toBeVisible()
+  const related = main.getByRole("navigation", { name: "Related tools" })
+  await expect(related.getByRole("link")).toHaveText([
+    "Word & Character Counter", "Text Diff Checker", "Lorem Ipsum Generator", "Markdown Previewer",
+    "HTML to Markdown", "JSON Formatter", "Base64 Encoder / Decoder", "URL Encoder / Decoder",
+  ])
   const source = workspace.getByRole("region", { name: "Source", exact: true })
   const result = workspace.getByRole("region", { name: "Output", exact: true })
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const sourceBox = await source.boundingBox()
     const resultBox = await result.boundingBox()
     expect(sourceBox).not.toBeNull()
@@ -132,9 +142,26 @@ test("text workspace reflows, contains modal focus, and reports clipboard failur
   await expect(result.getByRole("status")).toHaveText("Converted text copied.")
   await expect(page.locator("body")).toHaveAttribute("data-copied-text", "Make Every Word Land In The Right Shape")
 
+  await page.setViewportSize({ width: 320, height: 900 })
   const checks = await new AxeBuilder({ page })
-    .include("#case-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Case Converter transforms edited text offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/case-converter")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/case-converter"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Case Converter workspace" })
+    await workspace.getByRole("textbox", { name: "Input text", exact: true }).fill("offlineExample works")
+    await workspace.getByRole("button", { name: "kebab-case", exact: true }).press("Enter")
+    await expect(workspace.getByRole("textbox", { name: "Converted text", exact: true })).toHaveValue("offline-example-works")
+  })
 })

@@ -1,13 +1,10 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { CopyButton, ResetButton } from "@/components/tools/actions"
 import { TextProcessingWorkspace } from "@/components/tools/text-processing"
-import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { ToolActions } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/surface"
 import { getTextStats } from "@/lib/browser-actions"
 
 type CaseMode =
@@ -56,16 +53,6 @@ export function CaseConverterTool() {
 
   return (
     <TextProcessingWorkspace
-      header={
-        <Stack gap={2}>
-          <SiteBreadcrumbs section="Text tool" title="Case Converter" />
-          <ToolHeader
-            title="Case Converter"
-            description="Paste text once, then reshape it for headings, code identifiers, filenames, constants, and quick formatting cleanup. Writers, students, developers, editors, designers, marketers, researchers, business users, and content creators can compare supported capitalization styles, review character and word counts, and copy converted text for reuse."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-        </Stack>
-      }
       source={{
         field: {
           id: "case-input",
