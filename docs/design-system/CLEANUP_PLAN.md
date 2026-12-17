@@ -24,12 +24,25 @@ Removed `@types/jszip` and `ts-node` from the [package manifest](../../package.j
 
 The clean Next.js production build passed with cached Geist and Geist Mono font bytes supplied through a temporary font response fixture because the verification checkout could not reach Google Fonts. The app's font configuration was untouched. All 19 focused browser tests passed across Batch Image Compressor, Image Converter, Image Resizer, Image to Favicon, and Image to PDF, covering archive contents and the offline export cases in those specs.
 
+## Shared code removal batch
+
+Reference checks used TypeScript symbol resolution across tracked app code, scripts, stories, and tests. Text searches also checked event names, storage keys, and window properties. The five privacy and tool registry tests passed on baseline `4d6ec80`.
+
+| Removed | Verified scope |
+| --- | --- |
+| Seven [shared icons](../../src/components/icons.tsx) | `CompassIcon`, `LockIcon`, `MegaphoneIcon`, `ActivityIcon`, `HandStopIcon`, `LayersIcon`, and `CornerDownLeftIcon` resolve only to their own definitions. `CategoryIcon` uses `TargetIcon` internally. The Favicon mockup has an active local `LockIcon`. |
+| `clampNumber` in [numbers.ts](../../src/lib/numbers.ts) | The shared export appears only at its declaration. Five tools use their own `clampNumber` functions. BMI and Body Weight Calculator use `formatNumber`, and file tools use `formatBytes`. |
+| `getStoredTextSize` in [user-preferences.ts](../../src/lib/user-preferences.ts) | The standalone getter appears only at its declaration. The preference hook reads the stored size through its snapshot and exposes the active `setTextSize` function. The root layout reads the same storage key before hydration. |
+| Unused custom event dispatch in [analytics.ts](../../src/lib/analytics.ts) | `trackToolInteraction` had no callers, and its `tool_interaction` event name appeared only in its body. The removal also covered `trackEvent`, `isGAEnabled`, the `sendGAEvent` import and re-export, their now-unused `GA_MEASUREMENT_ID` import, and the unused `Window.gtag` type declaration. `SiteAnalytics` uses `analyticsAllowed`, Google Analytics, and Vercel Analytics independently. The privacy tests call `analyticsAllowed` and `hasPrivacyOptOut`. |
+
+The production build, TypeScript with unused-code checks, lint, and all 25 unit tests passed. The homepage, BMI Calculator, and Image to Favicon browser specs passed all 16 tests on a single-worker rerun. The initial two-worker run timed out once while waiting for the keyboard shortcuts dialog.
+
+Browser smoke checks verified that the Focus category icon renders and that text size persists across reloads after choosing Extra Large and after restoring Normal. The checks verified that both analytics providers start when allowed and that Global Privacy Control and Do Not Track each suppress provider requests. Analytics requests were intercepted locally during verification.
+
 ## Further cleanup candidates
 
 | Candidate | Evidence and validation needed |
 | --- | --- |
-| [Shared icons](../../src/components/icons.tsx) | `CompassIcon`, `LockIcon`, `MegaphoneIcon`, `ActivityIcon`, `HandStopIcon`, `LayersIcon`, and `CornerDownLeftIcon` have no callers of their shared definitions. The Favicon mockup has its own `LockIcon`. `TargetIcon` is used by `CategoryIcon`. Check category icon rendering in a later removal batch. |
-| Shared utility exports | The `clampNumber` export in [numbers.ts](../../src/lib/numbers.ts) and `getStoredTextSize` in [user-preferences.ts](../../src/lib/user-preferences.ts) have no resolved callers. Other `clampNumber` definitions belong to individual tools. In [analytics.ts](../../src/lib/analytics.ts), `trackToolInteraction` is unused and its event-dispatch helpers are confined to that module. Keep the privacy checks and active analytics integrations. |
 | [Public assets](../../public) | The starter `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, and `window.svg` have no tracked route or precache links. They are still directly addressable URLs. Check deployed request data before proposing removal. Preserve the active install icons. References to `/apple-touch-icon.png` in the favicon generator are part of its generated examples and do not establish use of the public asset by the app. |
 
 ## Active visual drift

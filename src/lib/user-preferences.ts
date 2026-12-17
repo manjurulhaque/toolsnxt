@@ -55,12 +55,6 @@ export function getStoredRecents(): string[] {
   }
 }
 
-export function getStoredTextSize(): TextSize {
-  const raw = safeGetItem(TEXT_SIZE_KEY)
-  if (raw === "large" || raw === "xlarge") return raw
-  return "normal"
-}
-
 export function setTextSize(size: TextSize): void {
   safeSetItem(TEXT_SIZE_KEY, size)
   if (isClient()) {
