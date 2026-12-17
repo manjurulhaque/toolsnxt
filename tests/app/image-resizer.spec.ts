@@ -162,7 +162,21 @@ test("image workspace reflows, reports cancellation, and returns focus from comp
   const dialog = workspace.getByRole("dialog")
   await expect(dialog).toBeVisible()
   await expect(dialog.locator(":focus")).toHaveCount(1)
-  await dialog.getByRole("button", { name: "Side by Side", exact: true }).press("Enter")
+  const split = dialog.getByRole("button", { name: "Split Slider", exact: true })
+  const sideBySide = dialog.getByRole("button", { name: "Side by Side", exact: true })
+  await expect(split).toHaveAttribute("aria-pressed", "true")
+  await expect.poll(async () => {
+    const [before, after, preview] = await Promise.all([
+      dialog.getByText("Before (8×4)", { exact: true }).boundingBox(),
+      dialog.getByText("After (4×2)", { exact: true }).boundingBox(),
+      dialog.getByRole("img", { name: "Resized: one-50pct-4x2.png" }).boundingBox(),
+    ])
+    return before && after && preview && before.x + before.width <= after.x &&
+      Math.max(before.y + before.height, after.y + after.height) <= preview.y
+  }).toBe(true)
+  await sideBySide.press("Enter")
+  await expect(sideBySide).toHaveAttribute("aria-pressed", "true")
+  await expect(split).toHaveAttribute("aria-pressed", "false")
   await expect(dialog.getByRole("img", { name: /^Original: one\.png$/ })).toBeVisible()
   await expect(dialog.getByRole("img", { name: /^Resized: one-50pct-4x2\.png$/ })).toBeVisible()
   await page.keyboard.press("Escape")

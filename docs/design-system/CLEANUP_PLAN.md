@@ -57,11 +57,23 @@ The six footers matched the baseline for heading, destinations, navigation order
 
 The production build, lint, TypeScript with unused-code checks, 25 unit tests, and all 14 About and legal-page browser tests passed, including cached Contact.
 
+## Image Resizer comparison styling batch
+
+The [Image Resizer comparison dialog](../../src/app/image-resizer/image-resizer-tool.tsx) uses the shared native `Dialog` inside the workspace's light theme scope. The baseline split labels overlapped at 320px with extra-large text. The separate result gallery provides the comparison entry points.
+
+The dialog now uses MDS surfaces, borders, type, spacing, buttons, and badges. The comparison buttons expose the selected mode with `aria-pressed`. The Before and After labels sit above the split image, where they can wrap outside the divider's path. The viewer scrolls to reach the stacked comparison panels on narrow screens. Touch cancellation releases the split drag or the momentary peek. The three views still use the native dialog, native range input, and transparency checkerboard.
+
+The baseline at `0bbb38a` passed all three Image Resizer browser tests, including pixel checks, focus return, cancellation, and offline PNG export. A separate browser check captured all three modes at 320px and 1280px under both site theme settings. It verified range keyboard and pointer input, momentary peek and toggle, image navigation, a dialog download, and focus return, and recorded the downloaded PNG hashes. It also captured route metadata, structured data, and emitted initial script sizes.
+
+All four dialog download hashes, route metadata, and structured data matched the baseline. The production route references 14 initial scripts totaling 933,843 bytes before compression, down 3,538 bytes. The production build, lint, TypeScript with unused-code checks, 25 unit tests, and all three Image Resizer browser tests passed. The narrow browser test now checks the split labels against the image bounds and verifies the pressed state when changing view. All 12 focused Axe contrast checks passed across the three modes, both widths, and both site theme settings.
+
+An emulated 320 × 568 touch viewport with extra-large text passed split dragging, scrolling to the resized comparison panel, holding and releasing Peek, and closing the dialog by touch. Peek gets additional minimum viewport space so the short-screen controls and preview can be reached together.
+
 ## Active visual drift
 
 Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` references occur in 72 tracked files under `src/app`. Shared `ToolPanel` and `InfoBox` still use literal colors, arbitrary corner radii, and legacy spacing or shadows. Use a representative guide and workspace to compare light and dark themes, narrow layouts, and tool-specific styles before adopting MDS tokens in these shared components. [Tool page components](../../src/components/tool-page.tsx)
 
-The Image Resizer comparison interface has active legacy color and sizing rules. Review the comparison controls in a focused visual batch. Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Image Resizer](../../src/app/image-resizer/image-resizer-tool.tsx) · [Global styles](../../src/app/globals.css)
+Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Global styles](../../src/app/globals.css)
 
 ## Verification
 
