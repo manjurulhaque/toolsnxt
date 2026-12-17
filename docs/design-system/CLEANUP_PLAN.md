@@ -11,14 +11,25 @@ Inventory baseline `91e2c95`. The [migration plan](MIGRATION_PLAN.md) requires a
 | [Legacy tool components](../../src/components/tool-page.tsx) | Removed `ToolPage`, `ToolIntro`, `HeroIntro`, `PanelHeaderActions`, `SummaryTile`, `ActionButton`, and `CheckboxOption` after finding no callers in tracked source, stories, or tests. Removing the old stateful actions also removed the need for a client boundary on the shared module. `PanelHeader` still renders `StatusPill` for its badge slot. |
 | [Unused global styles](../../src/app/globals.css) | Removed `animate-rise`, `animate-rise-delayed`, and their `rise-in` keyframes after finding no tracked markup consumers. Removed `--accent-sand` with its sole consumer, `ActionButton`. The new production CSS contains none of these definitions. |
 
+## Dependency removal batch
+
+Removed `@types/jszip` and `ts-node` from the [package manifest](../../package.json) and regenerated the [lockfile](../../package-lock.json). npm dropped 15 package records, including the two direct dependencies. Each retained package record matched the baseline `824322d`.
+
+| Candidate | Verified usage |
+| --- | --- |
+| `@types/jszip@3.4.0` | `npm explain` and the lockfile identify the root project as its only consumer. The stub declares `typings: null`. TypeScript resolved all ten `jszip` import sites across the five ZIP-producing tools and their browser tests to the declarations bundled with `jszip@3.10.2`. The ZIP runtime dependency stays in the manifest. |
+| `ts-node@10.9.2` | `npm explain` and the lockfile identify the root project as its only consumer, with no other dependency or peer requirement. Tracked scripts and configs contain no direct references to `ts-node` or its registration variables. Unit tests run through `tsx`, which Vite also declares as an optional peer. Both current Playwright configurations loaded successfully and discovered 14 component tests and 19 focused app tests for the ZIP-producing routes. |
+
+`npm ci --offline` succeeded in fresh verification checkouts. Both removed packages were absent, `jszip@3.10.2` and `tsx@4.23.15` resolved, and Playwright discovered the same tests from both checked-in configurations. Lint, TypeScript with unused-code checks, 25 unit tests, the Storybook build, and 14 component tests passed.
+
+The clean Next.js production build passed with cached Geist and Geist Mono font bytes supplied through a temporary font response fixture because the verification checkout could not reach Google Fonts. The app's font configuration was untouched. All 19 focused browser tests passed across Batch Image Compressor, Image Converter, Image Resizer, Image to Favicon, and Image to PDF, covering archive contents and the offline export cases in those specs.
+
 ## Further cleanup candidates
 
 | Candidate | Evidence and validation needed |
 | --- | --- |
 | [Shared icons](../../src/components/icons.tsx) | `CompassIcon`, `LockIcon`, `MegaphoneIcon`, `ActivityIcon`, `HandStopIcon`, `LayersIcon`, and `CornerDownLeftIcon` have no callers of their shared definitions. The Favicon mockup has its own `LockIcon`. `TargetIcon` is used by `CategoryIcon`. Check category icon rendering in a later removal batch. |
 | Shared utility exports | The `clampNumber` export in [numbers.ts](../../src/lib/numbers.ts) and `getStoredTextSize` in [user-preferences.ts](../../src/lib/user-preferences.ts) have no resolved callers. Other `clampNumber` definitions belong to individual tools. In [analytics.ts](../../src/lib/analytics.ts), `trackToolInteraction` is unused and its event-dispatch helpers are confined to that module. Keep the privacy checks and active analytics integrations. |
-| `@types/jszip` | The direct dependency is a stub with `typings: null`. Installed `jszip` ships `index.d.ts` and remains a runtime dependency. Verify type resolution after removing the stub and retest tool exports that produce ZIP archives. See the [package manifest](../../package.json). |
-| `ts-node` | `npm explain` lists it as a direct development dependency. No tracked configuration or script references it, and unit tests use `tsx`. Before accepting removal, verify a clean install, the production build, Storybook, Playwright configuration loading, and unit tests with the revised dependency tree. See the [package manifest](../../package.json). |
 | [Public assets](../../public) | The starter `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, and `window.svg` have no tracked route or precache links. They are still directly addressable URLs. Check deployed request data before proposing removal. Preserve the active install icons. References to `/apple-touch-icon.png` in the favicon generator are part of its generated examples and do not establish use of the public asset by the app. |
 
 ## Active visual drift
