@@ -105,6 +105,8 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-099 | Put the Image to PDF workspace inside the shared tool page template. | The template adds breadcrumbs and owns the guide and related links. The multi-step workspace retains image order, PDF settings, previews, and PDF and ZIP exports. |
 | MDS-100 | Use the shared legal page template for Contact & Support. | Preserve the contact channels, dates, and section fragments. Use the shared table of contents and legal footer for navigation. |
 | MDS-101 | Let users turn off global single-key shortcuts from the Keyboard shortcuts dialog. | Existing shortcuts stay enabled by default. The local preference applies to the slash and question-mark shortcuts and leaves the labeled buttons and modifier-key shortcuts available. |
+| MDS-102 | Load the Image to PDF export engines when an export or preview begins. | The initial route renders its settings and gallery without PDF and ZIP code. Production precaching covers the deferred chunks so the converter can still export offline. |
+| MDS-103 | Publish homepage search and sitemap metadata that reflects the implemented behavior. | Keep the Website graph and remove the unused search action. Emit `lastmod` for the four policy pages with maintained dates. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) |
 
 ## Decisions pending their phase
 

@@ -1,7 +1,5 @@
 "use client"
 
-import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib"
-import JSZip from "jszip"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Grid, Stack } from "@/components/layout/layout-primitives"
 import { FilePicker } from "@/components/tools/files"
@@ -357,6 +355,7 @@ export function ImageToPdfTool() {
     pageCount: number
     fileSizeBytes: number
   }> {
+    const { PDFDocument, StandardFonts, rgb, degrees } = await import("pdf-lib")
     const pdfDoc = await PDFDocument.create()
     const total = images.length
 
@@ -567,6 +566,10 @@ export function ImageToPdfTool() {
       size: number
     }>
   }> {
+    const [{ PDFDocument, StandardFonts, rgb, degrees }, { default: JSZip }] = await Promise.all([
+      import("pdf-lib"),
+      import("jszip"),
+    ])
     const zip = new JSZip()
     const total = images.length
     const files: Array<{ name: string; blob: Blob; size: number }> = []

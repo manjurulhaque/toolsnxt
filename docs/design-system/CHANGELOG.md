@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 16, performance and indexing
+
+- Deferred the Image to PDF export libraries until preview or download. Separate PDF exports load the ZIP library when needed.
+- Removed the unused homepage search action from structured data and kept sitemap modification dates for pages with maintained dates.
+
 ### Phase 15, accessibility and responsive audit
 
 - Added an opt-out for global single-key shortcuts and fixed the shortcuts dialog layout at narrow widths with enlarged text.

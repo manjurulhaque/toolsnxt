@@ -151,7 +151,7 @@ test("the multi-step workspace reflows, returns focus, and recovers from a faile
 test.describe("with the service worker active", () => {
   test.use({ serviceWorkers: "allow" })
 
-  test("the cached Image to PDF converter exports a PDF offline", async ({ page, context }) => {
+  test("the cached Image to PDF converter exports PDF and ZIP files offline", async ({ page, context }) => {
     await page.goto("/offline")
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
     await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/image-to-pdf")))).toBe(true)
@@ -168,5 +168,16 @@ test.describe("with the service worker active", () => {
     expect(download.suggestedFilename()).toBe("offline.pdf")
     const pdf = await PDFDocument.load(await readFile(await download.path()))
     expect(pdf.getPages().map((item) => item.getSize())).toEqual([{ width: 8, height: 4 }])
+
+    await workspace.getByRole("combobox", { name: "Conversion mode" }).selectOption("separate")
+    await workspace.getByRole("textbox", { name: "Output ZIP filename" }).fill("offline-batch")
+    const zipEvent = page.waitForEvent("download")
+    await workspace.getByRole("button", { name: "Download ZIP", exact: true }).press("Enter")
+    const zipDownload = await zipEvent
+    expect(zipDownload.suggestedFilename()).toBe("offline-batch.zip")
+    const zip = await JSZip.loadAsync(await readFile(await zipDownload.path()))
+    expect(Object.keys(zip.files)).toEqual(["offline.pdf"])
+    const archivedPdf = await PDFDocument.load(await zip.file("offline.pdf")!.async("uint8array"))
+    expect(archivedPdf.getPages().map((item) => item.getSize())).toEqual([{ width: 8, height: 4 }])
   })
 })

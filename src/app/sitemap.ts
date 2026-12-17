@@ -8,18 +8,14 @@ export const revalidate = 86400
 const legalLastModified = new Date("2026-10-01T00:00:00.000Z")
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const currentDate = new Date()
-
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${SITE_URL}/about`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
@@ -49,7 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/contact`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.4,
     },
@@ -57,7 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const toolPages: MetadataRoute.Sitemap = indexableTools.map((tool) => ({
     url: `${SITE_URL}${tool.href}`,
-    lastModified: currentDate,
     changeFrequency: "weekly",
     priority: 0.8,
   }))

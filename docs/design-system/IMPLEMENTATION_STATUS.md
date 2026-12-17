@@ -2,23 +2,22 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 14 ? Secondary pages |
-| Last completed batch | Phase 15 ? Automated accessibility and responsive checks |
-| Current gate | Phase 15 manual assistive-technology and physical-device checks remain open. |
-| Completed phases | Phase 0 audit through Phase 14 secondary pages |
-| Pending phases | Phase 15 manual checks and Phases 16?19 |
+| Last completed phase | Phase 16, production performance and indexing validation |
+| Last completed batch | Phase 16, Image to PDF loading and SEO corrections |
+| Current gate | Review Phase 16 results before Phase 17. Manual accessibility and deployed field measurements remain open. |
+| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, and Phase 16 production-build validation |
+| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phases 17-19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-101](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-103](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
 - Legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
 - The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result.
-- The homepage’s declared search-action URL is not wired to the inspected directory code. Verify browser behavior and SEO requirements before changing it.
-- Full app-wide accessibility, cross-browser visual coverage, physical-device PWA behavior, and performance baselines remain outstanding. Phase 5 established automated Storybook coverage and initial Windows Chromium visual baselines.
+- Manual screen-reader, physical-device PWA, and WebKit checks remain open. Real-user performance data for the deployed origin is unavailable.
 
 ## Validation record
 
@@ -1017,12 +1016,35 @@ Contact & Support uses the shared legal page template. Its table of contents is 
 | --- | --- |
 | Chromium route scan | Checked the 65 sitemap URLs and Offline at 320, 375, 390, 768, 1024, 1280, 1440, and 1920 CSS px with normal and extra-large app text. All 1,056 reflow checks passed. Axe reported no violations under the configured WCAG A and AA rules on the 66 initial main landmarks at 320px with extra-large text. Markdown Previewer contains input-derived headings in its separately labeled preview. |
 | Zoom, text size, and standalone | Home, Contact, Percentage Calculator, JSON Formatter, Image to PDF, Stopwatch, and Offline reflowed at 200% and 400% Chromium browser zoom. Six representative routes had no horizontal overflow with a doubled root font size at 1280px or with the standalone layout flag at 390px. The latter simulated the layout and scaling. |
-| Keyboard, touch, forms, and announcements | At 390px, emulated touch opened Search tools and selected a result in light and dark system themes. The search trigger was 44px tall. Reduced-motion transitions resolved to zero and forced-colors mode restored a visible focus outline after Escape. Chromium?s accessibility tree exposed JSON validation descriptions and invalid state, and Interval Timer exposed its phase and polite status. The app suite exercised keyboard and pointer reordering in Image to PDF and PDF Page Organizer. |
+| Keyboard, touch, forms, and announcements | At 390px, emulated touch opened Search tools and selected a result in light and dark system themes. The search trigger was 44px tall. Reduced-motion transitions resolved to zero and forced-colors mode restored a visible focus outline after Escape. The Chromium accessibility tree exposed JSON validation descriptions and invalid state, and Interval Timer exposed its phase and polite status. The app suite exercised keyboard and pointer reordering in Image to PDF and PDF Page Organizer. |
 | Corrected issues | At 320px with extra-large text the shortcuts dialog previously overflowed by 78px. The shortcut rows now wrap. A checkbox disables both global single-key shortcuts, survives a reload, and leaves the buttons and modifier-key search available. [W3C character-key shortcut guidance](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) |
 | Firefox | Home, Contact, Percentage Calculator, JSON Formatter, Image to PDF, Stopwatch, and Offline passed reflow checks at all eight widths with extra-large text, and Axe reported no violations in their main landmarks at 320px. Verified dialog focus return, shortcut preference persistence, and modifier-key search. |
 | Regression suites | Production build, TypeScript, lint, 25 unit tests, and 14 Storybook tests passed. The baseline app run reported 218 passes and two trace teardown errors while the component suite shared its output directory. Both affected tests passed in the 32-test production rerun with an isolated output directory. |
 | Manual validation pending | Check announcements and reading order with a screen reader in a live session, including dialogs, validation, progress, and timer changes. Repeat touch and installed-PWA checks on a physical device and verify native operating-system high contrast and WebKit behavior. The automated results do not establish conformance. |
 
+### Phase 16, performance and SEO validation
+
+Measured local production builds before and after the changes. The mobile runs used Chromium at 390px, 4x CPU slowdown, 150 ms network latency, and 1.6 Mbps downstream with fresh browser contexts, same-origin requests, and service workers blocked. Each table entry is the median of three runs. JavaScript sizes are encoded response bytes. Interaction timings are the median of each run's slowest observed Event Timing entry from opening and using global search. They describe that scripted interaction and have no field percentile meaning. [Web Vitals](https://web.dev/articles/vitals)
+
+| Mobile route | JS before to after | LCP before to after | Slowest observed search interaction before to after |
+| --- | ---: | ---: | ---: |
+| Home | 170,142 to 170,142 B | 1,220 to 1,196 ms | 408 to 432 ms |
+| Age Calculator | 174,176 to 174,176 B | 1,256 to 1,336 ms | 416 to 336 ms |
+| JSON Formatter | 175,756 to 175,756 B | 1,316 to 1,420 ms | 336 to 368 ms |
+| QR Code Generator | 179,618 to 179,618 B | 1,360 to 1,224 ms | 376 to 376 ms |
+| Image to PDF | 404,317 to 181,820 B | 1,516 to 1,344 ms | 472 to 424 ms |
+| PDF Page Organizer | 210,587 to 210,587 B | 1,280 to 1,216 ms | 376 to 320 ms |
+| Image to ASCII Art | 199,306 to 199,306 B | 2,480 to 2,524 ms | 448 to 424 ms |
+
+| Check | Result |
+| --- | --- |
+| Rendering and fonts | CLS was 0 on all sampled runs. The final desktop homepage median across five runs at 1280px was 172 ms LCP, 170,142 B encoded JavaScript, and 290,833 B prerendered HTML. The recorded pre-redesign Phase 11 values were 208 ms, 170,607 B, and 277,041 B respectively. The final build preloads two self-hosted Latin WOFF2 files and uses `font-display: swap`. Sampled font transfer was 52,396 B, or 58,288 B on Image to ASCII Art. Shared encoded CSS was 24,573 B. |
+| Heavy dependencies | Image to PDF removed 222,497 B (55%) of initial JavaScript by loading PDF code at preview or download and ZIP code for separate exports. PDF.js parsing already loads on demand in the organizer. Other route-local static engines and the measured global search latency remain profiling candidates. |
+| Offline install and cache | The final local Chromium profile reported zero installability errors. The worker stored 307 assets plus 66 pages, totaling 18,360,533 decoded bytes, compared with 18,384,247 B before. Home, Image to PDF, and PDF Page Organizer opened from the worker with the network disabled. The loader change reduces online route delivery while the first offline installation still downloads the full asset set. The final install check took 13.2 s while browser tests were running, so it is not a controlled install-time comparison. |
+| Indexing and structured data | Verified HTTP 200 for all 65 sitemap URLs and Offline. Canonicals, titles, descriptions, robots directives, URL order, and parsed JSON-LD matched the baseline across the 66 routes except for removal of the homepage's unused `SearchAction`. Google retired the sitelinks search box. Sitemap `lastmod` now remains on the four policies with maintained dates. Robots and the offline manifest matched the baseline. [Google Search Central on sitelinks search](https://developers.google.com/search/blog/2024/10/sitelinks-search-box) and [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) |
+| Field data and follow-up | The public PageSpeed Insights request returned HTTP 429. No authorized field dashboard or Chrome UX Report measurements were available, and the live site's crawl or indexing status was not verified. All sampled search timings were above 200 ms and the Image to ASCII Art mobile median LCP was 2.524 s in the local lab. Review those observations against real-user p75 data when available. Manual Phase 15 checks remain open. |
+| Regression suites | Production build, TypeScript, lint, and all 25 unit tests passed. All 21 focused Chromium tests passed. An additional check exported and opened both a standalone PDF and a ZIP of PDFs while offline. |
+
 ## Resume here
 
-Complete the [manual accessibility checks](ACCESSIBILITY.md) with assistive technology and a physical device when available. Phase 16 covers performance and SEO validation in the [migration plan](MIGRATION_PLAN.md).
+Continue with the unused-code and dependency inventory in Phase 17 of the [migration plan](MIGRATION_PLAN.md). Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
