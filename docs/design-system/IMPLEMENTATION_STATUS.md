@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 12 · Existing directory and category surfaces |
-| Last completed batch | Phase 13 · Unit Converter |
-| Current gate | Developer tool migrations complete. Review this batch before starting the remaining image tools. |
-| Completed phases | Phase 0 audit through Phase 12 existing discovery surfaces |
-| Pending phases | Phase 13 remaining tool batches and Phases 14–19 |
+| Last completed phase | Phase 14 ? Secondary pages |
+| Last completed batch | Phase 15 ? Automated accessibility and responsive checks |
+| Current gate | Phase 15 manual assistive-technology and physical-device checks remain open. |
+| Completed phases | Phase 0 audit through Phase 14 secondary pages |
+| Pending phases | Phase 15 manual checks and Phases 16?19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-087](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-101](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -1011,6 +1011,18 @@ Contact & Support uses the shared legal page template. Its table of contents is 
 | Content, route, and indexing parity | Matched the text of all eight sections, 10 metadata and structured data entries, 20 main-landmark link destinations, and all 65 sitemap URLs. Verified the direct email address and all four suggested subjects. |
 | Chromium accessibility, responsiveness, and offline | All 14 Contact, legal pages, and About tests passed. Verified reflow at 320px, 768px, and 1280px with extra-large text, keyboard skip and fragment focus, and FAQ expansion. Axe passed at 320px, and the cached Contact page opened the support FAQ offline. Manual screen-reader and other browser checks remain pending. |
 
+### Phase 15, accessibility and responsive audit
+
+| Check | Result |
+| --- | --- |
+| Chromium route scan | Checked the 65 sitemap URLs and Offline at 320, 375, 390, 768, 1024, 1280, 1440, and 1920 CSS px with normal and extra-large app text. All 1,056 reflow checks passed. Axe reported no violations under the configured WCAG A and AA rules on the 66 initial main landmarks at 320px with extra-large text. Markdown Previewer contains input-derived headings in its separately labeled preview. |
+| Zoom, text size, and standalone | Home, Contact, Percentage Calculator, JSON Formatter, Image to PDF, Stopwatch, and Offline reflowed at 200% and 400% Chromium browser zoom. Six representative routes had no horizontal overflow with a doubled root font size at 1280px or with the standalone layout flag at 390px. The latter simulated the layout and scaling. |
+| Keyboard, touch, forms, and announcements | At 390px, emulated touch opened Search tools and selected a result in light and dark system themes. The search trigger was 44px tall. Reduced-motion transitions resolved to zero and forced-colors mode restored a visible focus outline after Escape. Chromium?s accessibility tree exposed JSON validation descriptions and invalid state, and Interval Timer exposed its phase and polite status. The app suite exercised keyboard and pointer reordering in Image to PDF and PDF Page Organizer. |
+| Corrected issues | At 320px with extra-large text the shortcuts dialog previously overflowed by 78px. The shortcut rows now wrap. A checkbox disables both global single-key shortcuts, survives a reload, and leaves the buttons and modifier-key search available. [W3C character-key shortcut guidance](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) |
+| Firefox | Home, Contact, Percentage Calculator, JSON Formatter, Image to PDF, Stopwatch, and Offline passed reflow checks at all eight widths with extra-large text, and Axe reported no violations in their main landmarks at 320px. Verified dialog focus return, shortcut preference persistence, and modifier-key search. |
+| Regression suites | Production build, TypeScript, lint, 25 unit tests, and 14 Storybook tests passed. The baseline app run reported 218 passes and two trace teardown errors while the component suite shared its output directory. Both affected tests passed in the 32-test production rerun with an isolated output directory. |
+| Manual validation pending | Check announcements and reading order with a screen reader in a live session, including dialogs, validation, progress, and timer changes. Repeat touch and installed-PWA checks on a physical device and verify native operating-system high contrast and WebKit behavior. The automated results do not establish conformance. |
+
 ## Resume here
 
-Review the [Contact and legal page browser checks](../../tests/app/legal-pages.spec.ts). Continue with the accessibility and responsive audit under the [migration plan](MIGRATION_PLAN.md).
+Complete the [manual accessibility checks](ACCESSIBILITY.md) with assistive technology and a physical device when available. Phase 16 covers performance and SEO validation in the [migration plan](MIGRATION_PLAN.md).

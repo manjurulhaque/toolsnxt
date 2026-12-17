@@ -104,6 +104,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-098 | Put the Image Resizer workspace inside the shared tool page template. | The template owns the header, guide, and related links. The image editor retains resizing, comparison, cancellation, and individual and ZIP exports. |
 | MDS-099 | Put the Image to PDF workspace inside the shared tool page template. | The template adds breadcrumbs and owns the guide and related links. The multi-step workspace retains image order, PDF settings, previews, and PDF and ZIP exports. |
 | MDS-100 | Use the shared legal page template for Contact & Support. | Preserve the contact channels, dates, and section fragments. Use the shared table of contents and legal footer for navigation. |
+| MDS-101 | Let users turn off global single-key shortcuts from the Keyboard shortcuts dialog. | Existing shortcuts stay enabled by default. The local preference applies to the slash and question-mark shortcuts and leaves the labeled buttons and modifier-key shortcuts available. |
 
 ## Decisions pending their phase
 

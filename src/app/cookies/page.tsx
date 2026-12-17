@@ -198,6 +198,15 @@ const sections = [
                   </span>
                 </td>
               </tr>
+              <tr>
+                <td className="wrap-anywhere py-3 px-4 font-mono font-bold text-[var(--ink-900)]">
+                  webtools_character_shortcuts
+                </td>
+                <td className="py-3 px-4">localStorage</td>
+                <td className="py-3 px-4">Whether the single-key shortcuts for Search tools and Keyboard shortcuts are enabled.</td>
+                <td className="py-3 px-4">Persistent until cleared</td>
+                <td className="py-3 px-4">No (Local Only)</td>
+              </tr>
             </tbody>
           </table>
         </div>

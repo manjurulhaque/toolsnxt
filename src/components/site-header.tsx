@@ -12,13 +12,14 @@ import { ThemeControl } from "@/components/theme-control"
 import { showToast } from "@/components/toast"
 import { ToolSearchDialog } from "@/components/tool-search-dialog"
 import { Button, IconButton } from "@/components/ui/button"
-import { useToolPreferences } from "@/lib/user-preferences"
+import { useCharacterShortcuts, useToolPreferences } from "@/lib/user-preferences"
 import { getToolByHref } from "@/lib/tools"
 
 export function SiteHeader() {
   const pathname = usePathname()
   const [searchOpen, setSearchOpen] = useState(false)
   const { isFavorite, toggleFavorite, recordRecent } = useToolPreferences()
+  const { enabled: characterShortcuts } = useCharacterShortcuts()
   const isToolPage = Boolean(getToolByHref(pathname))
   const favorited = isToolPage && isFavorite(pathname)
 
@@ -37,7 +38,7 @@ export function SiteHeader() {
         return
       }
 
-      if (event.key === "/" && !searchOpen && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (characterShortcuts && event.key === "/" && !searchOpen && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const target = event.target
         if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']"))) return
         event.preventDefault()
@@ -47,7 +48,7 @@ export function SiteHeader() {
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [searchOpen])
+  }, [characterShortcuts, searchOpen])
 
   return (
     <div className="site-theme">
@@ -62,7 +63,8 @@ export function SiteHeader() {
               <GridIcon className="size-4 shrink-0" aria-hidden="true" />
               All tools
             </Link>
-            <Button variant="secondary" icon={<SearchIcon />} onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+            <Button variant="secondary" icon={<SearchIcon />} onClick={() => setSearchOpen(true)} aria-haspopup="dialog"
+              aria-keyshortcuts={characterShortcuts ? "Control+K Meta+K /" : "Control+K Meta+K"}>
               Search tools
             </Button>
             {isToolPage ? (
@@ -85,7 +87,8 @@ export function SiteHeader() {
               onClick={openShortcutsDialog}
               aria-label="Keyboard shortcuts"
               aria-haspopup="dialog"
-              title="Keyboard shortcuts (?)"
+              title={characterShortcuts ? "Keyboard shortcuts (?)" : "Keyboard shortcuts"}
+              aria-keyshortcuts={characterShortcuts ? "?" : undefined}
             />
           </nav>
         </Container>

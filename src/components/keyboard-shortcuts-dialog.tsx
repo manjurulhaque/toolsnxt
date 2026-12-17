@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { KeyboardIcon, ShieldCheckIcon, XIcon, ZapIcon } from "@/components/icons"
 import { IconButton } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { useCharacterShortcuts } from "@/lib/user-preferences"
 
 const SHORTCUTS_EVENT = "webtools_open_shortcuts"
 
@@ -14,25 +16,20 @@ export function openShortcutsDialog() {
 
 export function KeyboardShortcutsDialog() {
   const [isOpen, setIsOpen] = useState(false)
+  const { enabled, setEnabled } = useCharacterShortcuts()
 
   useEffect(() => {
     function handleOpen() {
       setIsOpen(true)
     }
 
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "?" && !isOpen && !e.defaultPrevented && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) {
-        const target = e.target as HTMLElement | null
-        const isInput =
-          target?.tagName === "INPUT" ||
-          target?.tagName === "TEXTAREA" ||
-          target?.tagName === "SELECT" ||
-          target?.isContentEditable
-        if (!isInput) {
-          e.preventDefault()
-          setIsOpen(true)
-        }
-      }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!enabled || event.key !== "?" || isOpen || event.defaultPrevented || event.repeat || event.isComposing
+        || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']"))) return
+      event.preventDefault()
+      setIsOpen(true)
     }
 
     window.addEventListener(SHORTCUTS_EVENT, handleOpen)
@@ -41,19 +38,19 @@ export function KeyboardShortcutsDialog() {
       window.removeEventListener(SHORTCUTS_EVENT, handleOpen)
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [isOpen])
+  }, [enabled, isOpen])
 
   if (!isOpen) return null
 
   return (
     <Dialog labelledBy="shortcuts-dialog-title" closeOnBackdrop onClose={() => setIsOpen(false)}>
-      <div className="flex items-center justify-between border-b border-mds-border pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-mds-accent text-mds-accent-foreground">
+      <div className="flex items-center justify-between gap-mds-2 border-b border-mds-border pb-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mds-accent text-mds-accent-foreground">
             <KeyboardIcon className="h-5 w-5" />
           </span>
           <div>
-            <h2 id="shortcuts-dialog-title" className="text-lg font-bold text-mds-foreground">
+            <h2 id="shortcuts-dialog-title" className="wrap-anywhere text-lg font-bold text-mds-foreground">
               Keyboard shortcuts
             </h2>
           </div>
@@ -62,11 +59,19 @@ export function KeyboardShortcutsDialog() {
           onClick={() => setIsOpen(false)}
           aria-label="Close shortcuts dialog"
           icon={<XIcon />}
+          className="shrink-0"
         />
       </div>
 
-      <div className="mt-6 space-y-4">
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
+      <Checkbox
+        className="mt-mds-4"
+        label="Enable single-key shortcuts (/ and ?)"
+        checked={enabled}
+        onChange={(event) => setEnabled(event.currentTarget.checked)}
+      />
+
+      <div className="mt-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-mds-2 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
             <ZapIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
             <span className="text-sm font-medium text-mds-foreground">Global Tool Search</span>
@@ -79,14 +84,18 @@ export function KeyboardShortcutsDialog() {
             <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
               K
             </kbd>
-            <span className="text-xs text-mds-muted-foreground">or</span>
-            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
-              /
-            </kbd>
+            {enabled ? (
+              <>
+                <span className="text-xs text-mds-muted-foreground">or</span>
+                <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+                  /
+                </kbd>
+              </>
+            ) : null}
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-mds-2 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
             <ZapIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
             <span className="text-sm font-medium text-mds-foreground">Execute / Minify Code</span>
@@ -102,17 +111,19 @@ export function KeyboardShortcutsDialog() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
-          <div className="flex items-center gap-3">
-            <KeyboardIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
-            <span className="text-sm font-medium text-mds-foreground">Shortcuts Guide</span>
+        {enabled ? (
+          <div className="flex flex-wrap items-center justify-between gap-mds-2 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
+            <div className="flex items-center gap-3">
+              <KeyboardIcon className="h-4 w-4 text-mds-accent-foreground shrink-0" />
+              <span className="text-sm font-medium text-mds-foreground">Shortcuts Guide</span>
+            </div>
+            <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
+              ?
+            </kbd>
           </div>
-          <kbd className="rounded border border-mds-border bg-mds-surface px-2 py-1 font-mono text-xs font-semibold shadow-xs">
-            ?
-          </kbd>
-        </div>
+        ) : null}
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-mds-2 rounded-xl border border-mds-border bg-mds-secondary p-3 sm:px-4">
           <div className="flex items-center gap-3">
             <XIcon className="h-4 w-4 text-mds-muted-foreground shrink-0" />
             <span className="text-sm font-medium text-mds-foreground">Close Dialog / Search</span>

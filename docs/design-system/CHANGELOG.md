@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 15, accessibility and responsive audit
+
+- Added an opt-out for global single-key shortcuts and fixed the shortcuts dialog layout at narrow widths with enlarged text.
+
 ### Phase 14, secondary pages
 
 - Moved Contact & Support onto the shared legal page template. The table of contents now works on narrow screens and moves keyboard focus to the selected section.

@@ -19,4 +19,6 @@ MDS targets WCAG 2.2 Level AA. Document results for representative states and ro
 - Phases 8 and 9 verify sorting alternatives and announcement behavior for file, text, calculator, and editor workflows. Preserve existing move actions.
 - Phase 15 combines an approved automated scanner with manual keyboard, screen-reader, zoom, touch, contrast, and reflow checks.
 
-Record route, state, viewport, theme, browser, assistive technology where applicable, result, and follow-up in phase evidence. Automated checks complement manual testing. Phase 0 performed source review and contrast spot checks. Browser and assistive-technology results are pending.
+Record route, state, viewport, theme, browser, assistive technology where applicable, result, and follow-up in phase evidence. Automated checks complement manual testing. See the Phase 15 validation record for browser coverage and remaining assistive-technology checks. [Implementation status](IMPLEMENTATION_STATUS.md#phase-15-accessibility-and-responsive-audit)
+
+The Keyboard shortcuts dialog lets users disable the single-key shortcuts for Search tools and the shortcuts guide. The preference is stored locally. The labeled buttons and modifier-key search shortcuts remain available. [W3C guidance on character-key shortcuts](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)

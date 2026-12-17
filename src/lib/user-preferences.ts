@@ -7,6 +7,7 @@ export type TextSize = "normal" | "large" | "xlarge"
 const FAVORITES_KEY = "webtools_favorites"
 const RECENTS_KEY = "webtools_recents"
 const TEXT_SIZE_KEY = "webtools_text_size"
+const CHARACTER_SHORTCUTS_KEY = "webtools_character_shortcuts"
 const EVENT_NAME = "webtools_pref_change"
 
 function isClient() {
@@ -177,5 +178,26 @@ export function useToolPreferences() {
     clearRecents: clearRecentTools,
     setTextSize,
   }
+}
+
+let characterShortcutsOverride: boolean | undefined
+
+function getCharacterShortcuts() {
+  return characterShortcutsOverride ?? (safeGetItem(CHARACTER_SHORTCUTS_KEY) !== "off")
+}
+
+function setCharacterShortcuts(enabled: boolean) {
+  try {
+    localStorage.setItem(CHARACTER_SHORTCUTS_KEY, enabled ? "on" : "off")
+    characterShortcutsOverride = undefined
+  } catch {
+    characterShortcutsOverride = enabled
+  }
+  window.dispatchEvent(new Event(EVENT_NAME))
+}
+
+export function useCharacterShortcuts() {
+  const enabled = useSyncExternalStore(subscribe, getCharacterShortcuts, () => true)
+  return { enabled, setEnabled: setCharacterShortcuts }
 }
 
