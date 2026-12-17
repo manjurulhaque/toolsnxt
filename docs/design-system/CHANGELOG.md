@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, generators
+
+- Moved QR Code Generator onto the shared page template and registered its existing related tools. The visible FAQ and its structured data share the same content.
+
 ### Phase 13, text tools
 
 - Moved JSON Formatter onto the shared page template, registered its related tools, and made the formatting comparison table keyboard-scrollable.

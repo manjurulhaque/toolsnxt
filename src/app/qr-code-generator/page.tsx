@@ -1,5 +1,11 @@
 import type { Metadata } from "next"
+import { GridIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
+import { QrCodeGeneratorTool } from "./qr-code-generator-tool"
 
 const pagePath = "/qr-code-generator"
 const pageUrl = `${SITE_URL}${pagePath}`
@@ -43,10 +49,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: pageTitle, description: pageDescription },
 }
 
-import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import Link from "next/link"
-import { QrCodeGeneratorTool } from "./qr-code-generator-tool"
-
 export default function QrCodeGeneratorPage() {
   return (
     <>
@@ -56,99 +58,57 @@ export default function QrCodeGeneratorPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section id="qr-workspace" data-mds-theme="light" className="mx-auto max-w-6xl bg-transparent px-5 py-8 sm:px-8 lg:py-12">
-          <QrCodeGeneratorTool />
-        </section>
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
-          <FormattedContentGuide />
-        </section>
-      </main>
+      <ToolPageTemplate
+        title="QR Code Generator"
+        category="Utility tool"
+        description="Create a free, scannable QR code for links, text, email, phone numbers, or Wi-Fi credentials. QR codes make it easy to share information in business, education, retail, marketing, events, and everyday use without manual typing. This online QR code generator creates a static SVG locally in your browser, so you can preview, copy, or download it before sharing."
+        icon={<GridIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<QrCodeGeneratorTool />}
+        workspaceId="qr-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="qr-code-generator" />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Method" title="How the QR Code Generator Works" />
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <li>Select a preset or enter the content to encode.</li>
+              <li>Optionally set foreground and background colors, quiet zone, and module size.</li>
+              <li>Review the generated QR code and its automatic version indicator.</li>
+              <li>Copy the SVG markup or download the SVG, then test it with a scanner.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
+            <div className="mt-6 grid gap-3">
+              {faqs.map(([question, answer]) => (
+                <details
+                  key={question}
+                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                >
+                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                    {question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
+        <QrCodeGuide />
+      </ToolPageTemplate>
     </>
   )
 }
 
-function FormattedContentGuide() {
-  const faqs = [
-    {
-      question: "What is a QR code?",
-      answer:
-        "A QR code is a two-dimensional barcode that a camera or scanner can decode into stored information, such as a web address or short text.",
-    },
-    {
-      question: "How does this QR code generator work?",
-      answer:
-        "Enter content or choose a preset. The page encodes the value locally in your browser, shows an SVG preview, and lets you copy or download that SVG.",
-    },
-    {
-      question: "Is this QR code generator free?",
-      answer: "Yes. This is a free online QR code generator that creates the SVG in your browser.",
-    },
-    {
-      question: "Which QR code types can I create here?",
-      answer:
-        "This tool provides presets for URLs, text, email links, phone links, and Wi-Fi credentials. You can also enter another compatible text payload.",
-    },
-    {
-      question: "Can I create a Wi-Fi QR code?",
-      answer:
-        "Yes. Use the Wi-Fi preset and replace the sample network name and password with your own correctly formatted Wi-Fi payload.",
-    },
-    {
-      question: "Can I create a QR code for a website?",
-      answer:
-        "Yes. Select the URL preset or enter a complete website address, then test the resulting code before publishing it.",
-    },
-    {
-      question: "Do QR codes expire?",
-      answer:
-        "A static QR code itself does not expire. However, a QR code pointing to a changed, unavailable, or incorrect destination will no longer be useful.",
-    },
-    {
-      question: "How much data can this tool store?",
-      answer:
-        "This implementation accepts up to 232 UTF-8 bytes and automatically chooses a supported QR version for the entered content.",
-    },
-    {
-      question: "What are QR code error-correction levels?",
-      answer:
-        "QR Code specifications include error-correction options that help a symbol tolerate some damage. This generator uses its built-in fixed configuration and does not offer an error-correction control.",
-    },
-    {
-      question: "Can I customize the QR code?",
-      answer:
-        "You can set the foreground and background colors, quiet zone, and module size. Keep strong contrast and test the final code after customizing it.",
-    },
-    {
-      question: "Which file format can I download?",
-      answer: "This page downloads an SVG, a scalable vector format that remains sharp for print and digital use.",
-    },
-    {
-      question: "Why will my QR code not scan?",
-      answer:
-        "Check the encoded content, contrast, quiet zone, final size, and print quality. Dense symbols, low contrast, cropped margins, and tiny prints can reduce reliability.",
-    },
-    {
-      question: "Can I use QR codes for business?",
-      answer:
-        "Yes, for example on product packaging, menus, event material, websites, and contact points. Verify the information and destination before distribution.",
-    },
-    {
-      question: "Are QR codes secure?",
-      answer:
-        "A QR code only carries data; it does not establish whether a destination is trustworthy. Use trusted destinations and scan codes from sources you trust.",
-    },
-    {
-      question: "Can I print a QR code?",
-      answer:
-        "Yes. Download the SVG, preserve the surrounding quiet zone, use adequate physical size and contrast, and scan-test the printed result.",
-    },
-    {
-      question: "Does this tool work on mobile?",
-      answer: "The generator runs in a modern browser and its controls are designed to be usable on mobile screens.",
-    },
-  ]
-
+function QrCodeGuide() {
   return (
     <>
       <ToolPanel>
@@ -166,16 +126,6 @@ function FormattedContentGuide() {
             through a separately managed service, which this page does not provide.
           </p>
         </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Method" title="How the QR Code Generator Works" />
-        <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-          <li>Select a preset or enter the content to encode.</li>
-          <li>Optionally set foreground and background colors, quiet zone, and module size.</li>
-          <li>Review the generated QR code and its automatic version indicator.</li>
-          <li>Copy the SVG markup or download the SVG, then test it with a scanner.</li>
-        </ol>
       </ToolPanel>
 
       <ToolPanel>
@@ -200,7 +150,7 @@ function FormattedContentGuide() {
         <PanelHeader eyebrow="Quality" title="QR Code Best Practices" />
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <h2 className="text-lg font-semibold">Tips for Better QR Codes</h2>
+            <h3 className="text-lg font-semibold">Tips for Better QR Codes</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Keep URLs and other payloads as short as practical.</li>
               <li>Use a dark foreground on a light background with strong contrast.</li>
@@ -211,7 +161,7 @@ function FormattedContentGuide() {
             </ul>
           </div>
           <div>
-            <h2 className="text-lg font-semibold">Common Mistakes</h2>
+            <h3 className="text-lg font-semibold">Common Mistakes</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Cropping or removing the quiet zone.</li>
               <li>Using low-contrast colors.</li>
@@ -264,7 +214,7 @@ function FormattedContentGuide() {
         <PanelHeader eyebrow="Applications" title="Common Uses, Benefits, and Limitations" />
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <h2 className="text-lg font-semibold">Common Uses</h2>
+            <h3 className="text-lg font-semibold">Common Uses</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>Websites, menus, and marketing material.</li>
               <li>Product packaging and event registration.</li>
@@ -273,7 +223,7 @@ function FormattedContentGuide() {
             </ul>
           </div>
           <div>
-            <h2 className="text-lg font-semibold">Benefits and Limits</h2>
+            <h3 className="text-lg font-semibold">Benefits and Limits</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
               <li>QR codes reduce typing and support contactless sharing.</li>
               <li>The code is only as useful as the information it stores.</li>
@@ -282,43 +232,6 @@ function FormattedContentGuide() {
             </ul>
           </div>
         </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
-        <div className="mt-6 grid gap-3">
-          {faqs.map((faq) => (
-            <details
-              key={faq.question}
-              className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-            >
-              <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
-                {faq.question}
-              </summary>
-              <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="More Tools" title="Related Tools" />
-        <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-          {[
-            ["Barcode Generator", "/barcode-generator"],
-            ["URL Encoder / Decoder", "/url-encoder-decoder"],
-            ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-            ["Image Converter", "/image-converter"],
-          ].map(([label, href]) => (
-            <Link
-              key={href}
-              className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-              href={href}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
       </ToolPanel>
 
       <ToolPanel>
@@ -378,14 +291,14 @@ function FormattedContentGuide() {
         </ul>
       </ToolPanel>
 
-              <EducationalDisclaimerCard type="educational">
-          <p>
-            This tool generates QR codes from user-provided data. You are responsible for verifying
-            encoded information before sharing or printing. The tool does not validate the safety,
-            accuracy, or availability of URLs or other embedded content. Test QR codes before public
-            distribution. This tool is intended for informational, educational, and general-purpose use.
-          </p>
-        </EducationalDisclaimerCard>
+      <EducationalDisclaimerCard type="educational" headingLevel={2}>
+        <p>
+          This tool generates QR codes from user-provided data. You are responsible for verifying
+          encoded information before sharing or printing. The tool does not validate the safety,
+          accuracy, or availability of URLs or other embedded content. Test QR codes before public
+          distribution. This tool is intended for informational, educational, and general-purpose use.
+        </p>
+      </EducationalDisclaimerCard>
     </>
   )
 }

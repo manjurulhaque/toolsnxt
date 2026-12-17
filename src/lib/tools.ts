@@ -521,6 +521,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "text-diff-checker": ["word-character-counter", "case-converter", "json-formatter", "yaml-json-converter", "html-to-markdown", "regex-tester"],
   "regex-tester": ["json-formatter", "html-css-js-minifier", "case-converter", "word-character-counter", "text-diff-checker", "url-encoder-decoder"],
   "json-formatter": ["json-to-typescript", "csv-to-json", "yaml-json-converter", "jwt-decoder", "base64-encoder-decoder", "regex-tester", "html-css-js-minifier"],
+  "qr-code-generator": ["barcode-generator", "url-encoder-decoder", "base64-encoder-decoder", "image-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],

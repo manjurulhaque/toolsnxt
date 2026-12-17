@@ -93,12 +93,19 @@ test("generator keeps large previews in view and lets users retry failed copy an
     })
   })
   await page.goto("/qr-code-generator")
-  const workspace = page.locator("#qr-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "QR Code Generator workspace" })
   const settings = workspace.getByRole("region", { name: "QR settings", exact: true })
   const result = workspace.getByRole("region", { name: "QR Preview", exact: true })
   const preview = result.getByRole("img", { name: "QR code" })
   const status = result.getByRole("status")
-  await expect(page.getByRole("main")).toHaveCount(1)
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("QR Code Generator")
+  await expect(workspace).toHaveAttribute("id", "qr-workspace")
+  await expect(main.getByRole("heading", { name: "How the QR Code Generator Works" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Related tools" }).getByRole("link")).toHaveText([
+    "Barcode Generator", "URL Encoder / Decoder", "Base64 Encoder / Decoder", "Image Converter",
+  ])
   await settings.getByRole("textbox", { name: "Content" }).fill("x".repeat(232))
   await settings.getByRole("spinbutton", { name: "Quiet zone" }).fill("10")
   await settings.getByRole("spinbutton", { name: "Module size" }).fill("24")
@@ -107,7 +114,7 @@ test("generator keeps large previews in view and lets users retry failed copy an
   await expect(preview).toHaveCSS("shape-rendering", /^crispedges$/i)
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const previewBox = await preview.boundingBox()
     const resultBox = await result.boundingBox()
     expect(previewBox!.width).toBeLessThan(resultBox!.width)
@@ -143,8 +150,31 @@ test("generator keeps large previews in view and lets users retry failed copy an
 
   await page.setViewportSize({ width: 320, height: 900 })
   const checks = await new AxeBuilder({ page })
-    .include("#qr-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached QR generator creates and exports an updated SVG offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/qr-code-generator")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/qr-code-generator"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "QR Code Generator workspace" })
+    const source = workspace.getByRole("textbox", { name: "QR code SVG markup" })
+    const initial = await source.inputValue()
+    await workspace.getByRole("textbox", { name: "Content", exact: true }).fill("Offline QR example")
+    await expect(source).not.toHaveValue(initial)
+    await expect(workspace.getByRole("img", { name: "QR code", exact: true })).toBeVisible()
+    const downloadEvent = page.waitForEvent("download")
+    await workspace.getByRole("button", { name: "Download SVG", exact: true }).press("Enter")
+    const download = await downloadEvent
+    expect(download.suggestedFilename()).toBe("qr-code.svg")
+    expect(await readFile(await download.path(), "utf8")).toBe(await source.inputValue())
+  })
 })

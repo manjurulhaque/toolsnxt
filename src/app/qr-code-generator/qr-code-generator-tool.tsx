@@ -3,14 +3,12 @@
 import { useMemo, useState } from "react"
 import { encode as encodeQr } from "uqr"
 import { Grid, Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { CopyButton, DownloadButton } from "@/components/tools/actions"
 import { GeneratorWorkspace } from "@/components/tools/generator"
 import { ToolNumberField } from "@/components/tools/number-field"
-import { ToolActions, ToolHeader, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { FormField, FormLabel, Input, Textarea } from "@/components/ui/field"
-import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 
 type QrPreset = "url" | "text" | "email" | "phone" | "wifi"
@@ -63,16 +61,6 @@ export function QrCodeGeneratorTool() {
 
   return (
     <GeneratorWorkspace
-      header={
-        <Stack gap={2}>
-          <SiteBreadcrumbs section="Utility tool" title="QR Code Generator" />
-          <ToolHeader
-            title="QR Code Generator"
-            description="Create a free, scannable QR code for links, text, email, phone numbers, or Wi-Fi credentials. QR codes make it easy to share information in business, education, retail, marketing, events, and everyday use without manual typing. This online QR code generator creates a static SVG locally in your browser, so you can preview, copy, or download it before sharing."
-            actions={<Badge tone="success">100% In-Browser</Badge>}
-          />
-        </Stack>
-      }
       settings={
         <ToolSettings title="QR settings">
           <ToolActions role="group" aria-label="Content presets" gap={2}>
