@@ -1,11 +1,14 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
+const contactFragments = ["direct-contact", "inquiry-categories", "bug-reports", "feature-requests", "dmca-copyright", "security-disclosure", "accessibility-feedback", "support-faq"]
+
 const pages = [
   { path: "privacy", title: "Privacy Policy", fragments: ["core-principle", "data-handled", "local-storage", "analytics-telemetry", "advertising-policy", "infrastructure-security", "data-retention-sharing", "gdpr-ccpa-rights", "children-privacy", "security-measures", "updates-contact"] },
   { path: "terms", title: "Terms of Use", fragments: ["acceptance", "service-nature", "acceptable-use", "ownership", "platform-ip", "precision-limits", "warranty-disclaimer", "liability-limits", "indemnification", "open-source", "modifications", "governing-law"] },
   { path: "cookies", title: "Cookie & Web Storage Policy", fragments: ["overview", "cookies-vs-storage", "inventory", "advertising-policy", "analytics", "management-guide", "privacy-signals", "updates-contact"] },
   { path: "disclaimer", title: "Disclaimer & Professional Limits", fragments: ["general-scope", "medical-health", "financial-loan", "security-crypto", "developer-minifiers", "units-timezones", "no-professional-rel", "verification-duty"] },
+  { path: "contact", title: "Contact & Support", fragments: contactFragments },
 ] as const
 
 for (const { path, title, fragments } of pages) {
@@ -83,3 +86,40 @@ for (const { path, title, fragments } of pages) {
     expect(results.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
   })
 }
+
+test("Contact preserves direct email and the four suggested subjects", async ({ page }) => {
+  await page.goto("/contact")
+  const article = page.getByRole("article", { name: "Contact & Support" })
+  const direct = article.locator('#direct-contact a[href^="mailto:"]')
+  const address = (await direct.textContent())?.trim()
+  expect(address).toMatch(/^[^\s@]+@[^\s@]+$/)
+  await expect(direct).toHaveAttribute("href", "mailto:" + address)
+  await expect(article.locator("#direct-contact").getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy")
+  const inquiryLinks = article.locator("#inquiry-categories").getByRole("link")
+  const hrefs = await inquiryLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+  expect(hrefs).toEqual([
+    "mailto:" + address + "?subject=[Bug%20Report]%20Tool%20Issue",
+    "mailto:" + address + "?subject=[Feature%20Request]%20New%20Tool%20Suggestion",
+    "mailto:" + address + "?subject=[Legal%20Notice]%20DMCA%20or%20Copyright",
+    "mailto:" + address + "?subject=[Accessibility]%20A11y%20Feedback",
+  ])
+  await article.getByText("How do I suggest a new calculator or converter?", { exact: true }).press("Enter")
+  await expect(article.locator("#support-faq").getByRole("link", { name: address })).toHaveAttribute("href", "mailto:" + address)
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Contact page exposes support information offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/contact")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/contact"))?.fromServiceWorker()).toBe(true)
+    const contents = page.getByRole("navigation", { name: "On This Page", exact: true })
+    await contents.getByRole("link", { name: "Support & Service FAQ", exact: true }).press("Enter")
+    await expect(page).toHaveURL(/\/contact#support-faq$/)
+    await expect(page.locator("#support-faq")).toBeFocused()
+    await expect(page.locator('#direct-contact a[href^="mailto:"]')).toBeVisible()
+  })
+})

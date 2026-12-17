@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 14, secondary pages
+
+- Moved Contact & Support onto the shared legal page template. The table of contents now works on narrow screens and moves keyboard focus to the selected section.
+
 ### Phase 13, image tools
 
 - Moved Image to PDF onto the shared page template, added breadcrumbs, and registered its existing related tools.
