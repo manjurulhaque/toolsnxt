@@ -90,7 +90,17 @@ test("Image to PDF preserves separate preview navigation and ZIP contents", asyn
 test("the multi-step workspace reflows, returns focus, and recovers from a failed conversion", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("webtools_text_size", "xlarge"))
   await page.goto("/image-to-pdf")
-  const workspace = page.locator("#image-pdf-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "Image to PDF Converter workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Image to PDF Converter")
+  await expect(workspace).toHaveAttribute("id", "image-pdf-workspace")
+  await expect(main.getByRole("navigation", { name: "Breadcrumbs" }).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/")
+  await expect(main.getByRole("heading", { name: "How to Use the Image to PDF Converter" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Related tools" }).getByRole("link")).toHaveText([
+    "PDF Merge", "PDF Split", "PDF Compress", "PDF to Images", "Image Resizer",
+    "Image Converter", "Base64 Encoder / Decoder", "QR Code Generator",
+  ])
   await expect(workspace.getByRole("heading", { level: 2 })).toHaveText([
     "1. Choose and order images", "2. Configure the PDF", "3. Preview and download",
   ])
@@ -115,12 +125,12 @@ test("the multi-step workspace reflows, returns focus, and recovers from a faile
   await expect(gallery.getByRole("listitem")).toHaveCount(2)
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
   }
 
   await page.setViewportSize({ width: 320, height: 900 })
   const checks = await new AxeBuilder({ page })
-    .include("#image-pdf-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
@@ -136,4 +146,27 @@ test("the multi-step workspace reflows, returns focus, and recovers from a faile
   await page.keyboard.press("Escape")
   await expect(preview).toHaveCount(0)
   await expect(previewButton).toBeFocused()
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Image to PDF converter exports a PDF offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/image-to-pdf")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/image-to-pdf"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Image to PDF Converter workspace" })
+    await workspace.getByLabel("Choose images", { exact: true }).setInputFiles(await imageFixture(page, "offline.png", 8, 4))
+    await workspace.getByRole("combobox", { name: "Page size", exact: true }).selectOption("fit")
+    await workspace.getByRole("combobox", { name: "Margin", exact: true }).selectOption("none")
+    await workspace.getByRole("textbox", { name: "Output PDF filename", exact: true }).fill("offline")
+    const downloadEvent = page.waitForEvent("download")
+    await workspace.getByRole("button", { name: "Download PDF", exact: true }).press("Enter")
+    const download = await downloadEvent
+    expect(download.suggestedFilename()).toBe("offline.pdf")
+    const pdf = await PDFDocument.load(await readFile(await download.path()))
+    expect(pdf.getPages().map((item) => item.getSize())).toEqual([{ width: 8, height: 4 }])
+  })
 })

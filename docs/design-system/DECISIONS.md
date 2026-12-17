@@ -102,6 +102,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-096 | Put the JSON Formatter workspace inside the shared tool page template. | The template owns the header, guide, and related links. The code editor retains formatting, sorting, validation feedback, and clipboard actions. |
 | MDS-097 | Put the QR Code Generator workspace inside the shared tool page template. | The template owns the header, instructions, FAQ, and related links. The generator retains its content settings, preview, SVG source, and export actions. |
 | MDS-098 | Put the Image Resizer workspace inside the shared tool page template. | The template owns the header, guide, and related links. The image editor retains resizing, comparison, cancellation, and individual and ZIP exports. |
+| MDS-099 | Put the Image to PDF workspace inside the shared tool page template. | The template adds breadcrumbs and owns the guide and related links. The multi-step workspace retains image order, PDF settings, previews, and PDF and ZIP exports. |
 
 ## Decisions pending their phase
 

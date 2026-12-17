@@ -4,6 +4,7 @@
 
 ### Phase 13, image tools
 
+- Moved Image to PDF onto the shared page template, added breadcrumbs, and registered its existing related tools.
 - Moved Image Resizer onto the shared page template and registered its existing related tools. Long reference names wrap on narrow screens.
 
 ### Phase 13, generators

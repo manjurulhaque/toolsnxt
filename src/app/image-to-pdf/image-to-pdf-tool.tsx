@@ -7,7 +7,7 @@ import { Grid, Stack } from "@/components/layout/layout-primitives"
 import { FilePicker } from "@/components/tools/files"
 import { MultiStepWorkspace } from "@/components/tools/multi-step"
 import { EmptyState } from "@/components/tools/states"
-import { ToolActions, ToolHeader } from "@/components/tools/workspace"
+import { ToolActions } from "@/components/tools/workspace"
 import { Button, IconButton } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { FormField, FormLabel, Input, Select } from "@/components/ui/field"
@@ -860,12 +860,6 @@ export function ImageToPdfTool() {
   return (
     <>
       <MultiStepWorkspace
-        header={(
-          <ToolHeader
-            title="Image to PDF Converter"
-            description="Combine images into one PDF or export a separate PDF for each image. Your files stay in your browser."
-          />
-        )}
         steps={[
           {
             id: "images",

@@ -9,7 +9,7 @@ type WorkflowStep = {
 }
 
 export function MultiStepWorkspace({ header, steps }: {
-  header: ReactNode
+  header?: ReactNode
   steps: readonly WorkflowStep[]
 }) {
   return (
