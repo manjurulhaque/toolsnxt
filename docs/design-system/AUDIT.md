@@ -41,7 +41,7 @@ Eight other pages bring the total to 66. They are `/`, `/about`, `/contact`, `/p
 | Dependencies | Direct versions match the lockfile. Inspected peer ranges match the installed stack. Node 24.21.0 meets Next.js and PDF.js requirements. Local dependency listing reported extraneous `@emnapi/runtime` and `@img/sharp-wasm32`. Use `npm.cmd` on this machine because PowerShell blocks `npm.ps1`. |
 | Testing | Four Node test files cover selected conversions, QR output, privacy behavior, and two health calculators. No checked-in Storybook, browser E2E, visual regression, axe, or CI workflow was found. |
 
-[Shared tool UI](../../src/components/tool-page.tsx), [form controls](../../src/components/form-controls.tsx), [global styles](../../src/app/globals.css), [search dialog](../../src/components/tool-search-dialog.tsx), [service-worker route](../../src/app/sw.js/route.ts), [package manifest](../../package.json).
+[Shared tool UI](../../src/components/tool-page.tsx), [legacy form controls inventory](CLEANUP_PLAN.md#first-removal-batch), [global styles](../../src/app/globals.css), [search dialog](../../src/components/tool-search-dialog.tsx), [service-worker route](../../src/app/sw.js/route.ts), [package manifest](../../package.json).
 
 ## Baseline
 

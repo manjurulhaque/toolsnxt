@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 16, production performance and indexing validation |
-| Last completed batch | Phase 16, Image to PDF loading and SEO corrections |
-| Current gate | Review Phase 16 results before Phase 17. Manual accessibility and deployed field measurements remain open. |
+| Last completed batch | Phase 17, obsolete components and global styles removed |
+| Current gate | Review the remaining Phase 17 candidates in the [cleanup plan](CLEANUP_PLAN.md) before approving another batch. Manual accessibility and deployed field measurements remain open. |
 | Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, and Phase 16 production-build validation |
 | Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phases 17-19 |
 | Target release | MDS 1.0.0, unreleased |
@@ -16,7 +16,6 @@
 
 - Legacy visual values span global CSS, shared components, and route-local styles. Some rust text and subtle control boundaries require contrast review.
 - Legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
-- The shared tool module includes static UI and stateful actions. Legacy ActionButton may still display early copy success. Meta Tag Generator now checks the clipboard result.
 - Manual screen-reader, physical-device PWA, and WebKit checks remain open. Real-user performance data for the deployed origin is unavailable.
 
 ## Validation record
@@ -1047,4 +1046,4 @@ Measured local production builds before and after the changes. The mobile runs u
 
 ## Resume here
 
-Continue with the unused-code and dependency inventory in Phase 17 of the [migration plan](MIGRATION_PLAN.md). Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
+Review the [Phase 17 cleanup plan](CLEANUP_PLAN.md) before approving another batch. Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
