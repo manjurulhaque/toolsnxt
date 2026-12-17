@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 16, production performance and indexing validation |
-| Last completed batch | Phase 17, unused shared icons and utilities removed |
-| Current gate | Review the [remaining Phase 17 candidates](CLEANUP_PLAN.md#further-cleanup-candidates) before approving another batch. Manual accessibility and deployed field measurements remain open. |
+| Last completed batch | Phase 17, legal footer styling migrated to MDS tokens |
+| Current gate | Review the [remaining Phase 17 visual drift](CLEANUP_PLAN.md#active-visual-drift). Manual accessibility and deployed field measurements remain open. |
 | Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, and Phase 16 production-build validation |
 | Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phases 17-19 |
 | Target release | MDS 1.0.0, unreleased |
@@ -1046,4 +1046,4 @@ Measured local production builds before and after the changes. The mobile runs u
 
 ## Resume here
 
-Review the [remaining Phase 17 candidates](CLEANUP_PLAN.md#further-cleanup-candidates). Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
+Review the [remaining Phase 17 visual drift](CLEANUP_PLAN.md#active-visual-drift). Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.

@@ -25,24 +25,24 @@ export function LegalPageFooter({ currentPath, headingLevel = 4 }: {
   const Heading = headingLevel === 2 ? "h2" : "h4"
 
   return (
-    <div className="mt-12 border-t border-[var(--ink-900)]/10 pt-8">
-      <div className="rounded-2xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 p-5 sm:p-6">
-        <Heading className="text-base font-semibold text-[var(--ink-900)]">
+    <div className="mt-mds-12 border-t border-mds-border pt-mds-8">
+      <div className="rounded-mds-lg border border-mds-border bg-mds-secondary p-mds-5 sm:p-mds-6">
+        <Heading className="text-mds-body font-semibold text-mds-foreground">
           Questions or Clarifications?
         </Heading>
-        <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+        <p className="mt-mds-2 text-mds-body-sm text-mds-muted-foreground">
           If you have any questions regarding this policy or our privacy-first in-browser architecture,
           please reach out to us at{" "}
           <Link
             href="/contact"
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="rounded-mds-sm font-semibold text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover"
           >
             our Contact page
           </Link>{" "}
           or email{" "}
           <a
             href={`mailto:${SITE_CONTACT_EMAIL}`}
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="rounded-mds-sm font-semibold text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover"
           >
             {SITE_CONTACT_EMAIL}
           </a>
@@ -50,21 +50,17 @@ export function LegalPageFooter({ currentPath, headingLevel = 4 }: {
         </p>
       </div>
 
-      <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[var(--ink-900)]/10 pt-6 text-xs text-[var(--ink-700)] sm:flex-row sm:items-center">
-        <p>
+      <div className="mt-mds-8 flex flex-col items-start justify-between gap-mds-4 border-t border-mds-border pt-mds-6 text-mds-muted-foreground sm:flex-row sm:items-center">
+        <p className="text-mds-caption">
           &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
-        <nav aria-label="Legal documents" className="flex flex-wrap gap-4 font-medium">
+        <nav aria-label="Legal documents" className="flex flex-wrap gap-x-mds-4 gap-y-mds-1 text-mds-body-sm">
           {LEGAL_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={item.href === currentPath ? "page" : undefined}
-              className={
-                item.href === currentPath
-                  ? "font-semibold text-[var(--accent-rust)]"
-                  : "hover:text-[var(--ink-900)]"
-              }
+              className="inline-flex min-h-[var(--mds-target-size)] items-center rounded-mds-sm underline-offset-4 hover:text-mds-primary hover:underline aria-[current=page]:font-semibold aria-[current=page]:text-mds-primary"
             >
               {item.label}
             </Link>

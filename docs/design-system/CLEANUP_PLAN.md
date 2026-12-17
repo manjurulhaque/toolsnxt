@@ -45,11 +45,23 @@ Browser smoke checks verified that the Focus category icon renders and that text
 | --- | --- |
 | [Public assets](../../public) | The starter `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, and `window.svg` have no tracked route or precache links. They are still directly addressable URLs. Check deployed request data before proposing removal. Preserve the active install icons. References to `/apple-touch-icon.png` in the favicon generator are part of its generated examples and do not establish use of the public asset by the app. |
 
+## Legal footer styling batch
+
+The [shared footer](../../src/components/legal-page-layout.tsx) serves About directly and Privacy, Terms, Cookies, Disclaimer, and Contact through the [legal template](../../src/templates/legal-page-template.tsx). The [content template](../../src/templates/content-page-template.tsx) sets the article area to light under either site theme.
+
+On baseline `3f83eee`, all six footers rendered their six links in order, identified the current page, and fit at 320px with extra-large text. The About and Privacy footers had no reported Axe color-contrast violations in eight samples combining 320px and 1280px with both site theme settings. Captured screenshots, route metadata, structured data, and emitted page script baselines for comparison.
+
+The contact panel and document navigation now use MDS surface, border, spacing, radius, typography, and link tokens. The document links use the shared minimum target size, and the selected document uses the primary color and semibold weight with `aria-current="page"`. The [About page](../../src/app/about/page.tsx) now renders the footer directly. Policy content, including Contact, still uses the article-level legacy color aliases.
+
+The six footers matched the baseline for heading, destinations, navigation order, and current-page state. At 320px with extra-large text, all six fit without horizontal overflow and showed visible keyboard focus as users tabbed through the contact and legal links. Keyboard activation opened Contact from Privacy. All eight focused contrast checks passed on About and Privacy at 320px and 1280px with both site theme settings. Metadata, structured data, initial script counts, and emitted initial JavaScript bytes matched the baseline on all six routes.
+
+The production build, lint, TypeScript with unused-code checks, 25 unit tests, and all 14 About and legal-page browser tests passed, including cached Contact.
+
 ## Active visual drift
 
 Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` references occur in 72 tracked files under `src/app`. Shared `ToolPanel` and `InfoBox` still use literal colors, arbitrary corner radii, and legacy spacing or shadows. Use a representative guide and workspace to compare light and dark themes, narrow layouts, and tool-specific styles before adopting MDS tokens in these shared components. [Tool page components](../../src/components/tool-page.tsx)
 
-The legal footer still uses legacy borders and spacing. The Image Resizer comparison interface has active legacy color and sizing rules. Review these in focused visual batches that cover the legal navigation state and the comparison controls. Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Legal footer](../../src/components/legal-page-layout.tsx) · [Image Resizer](../../src/app/image-resizer/image-resizer-tool.tsx) · [Global styles](../../src/app/globals.css)
+The Image Resizer comparison interface has active legacy color and sizing rules. Review the comparison controls in a focused visual batch. Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Image Resizer](../../src/app/image-resizer/image-resizer-tool.tsx) · [Global styles](../../src/app/globals.css)
 
 ## Verification
 

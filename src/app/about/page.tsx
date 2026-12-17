@@ -232,11 +232,7 @@ export default function AboutPage() {
         breadcrumbSection="Legal and transparency"
         headerDetails={<LegalPageDetails effectiveDate={LEGAL_EFFECTIVE_DATE} lastReviewedDate="October 2026" stats={highlights} />}
         sections={sections}
-        articleFooter={(
-          <div className="[--accent-rust:var(--mds-color-primary)] [--ink-700:var(--mds-color-muted-foreground)]">
-            <LegalPageFooter currentPath="/about" headingLevel={2} />
-          </div>
-        )}
+        articleFooter={<LegalPageFooter currentPath="/about" headingLevel={2} />}
       />
     </>
   )
