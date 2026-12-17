@@ -113,7 +113,17 @@ test("image workspace reflows, reports cancellation, and returns focus from comp
     }
   })
   await page.goto("/image-resizer")
-  const workspace = page.locator("#image-editor-workspace")
+  const main = page.getByRole("main")
+  const workspace = main.getByRole("region", { name: "Image Resizer workspace" })
+  await expect(main).toHaveCount(1)
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Image Resizer")
+  await expect(workspace).toHaveAttribute("id", "image-editor-workspace")
+  await expect(main.getByRole("heading", { name: "How to Use the Image Resizer" })).toBeVisible()
+  await expect(main.getByRole("navigation", { name: "Related tools" }).getByRole("link")).toHaveText([
+    "Image Converter", "Batch Image Compressor", "Image to PDF Converter", "PDF to Images",
+    "Image to Favicon", "Image to ASCII Art", "PDF Compress", "SVG Optimizer",
+    "Base64 Encoder / Decoder", "QR Code Generator", "Color Converter",
+  ])
   const settings = workspace.getByRole("region", { name: "Image settings", exact: true })
   const result = workspace.getByRole("region", { name: "Resized Images", exact: true })
   const picker = settings.getByLabel("Choose images", { exact: true })
@@ -123,7 +133,7 @@ test("image workspace reflows, reports cancellation, and returns focus from comp
 
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => workspace.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await expect.poll(() => main.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
   }
   await settings.getByRole("button", { name: "Percentage (%)", exact: true }).press("Enter")
   const scale = settings.getByRole("slider", { name: "Scale percentage", exact: true })
@@ -160,8 +170,34 @@ test("image workspace reflows, reports cancellation, and returns focus from comp
   await expect(compare).toBeFocused()
 
   const checks = await new AxeBuilder({ page })
-    .include("#image-editor-workspace")
+    .include("main")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
   expect(checks.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([])
+})
+
+test.describe("with the service worker active", () => {
+  test.use({ serviceWorkers: "allow" })
+
+  test("the cached Image Resizer resizes and exports a PNG offline", async ({ page, context }) => {
+    await page.goto("/offline")
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/image-resizer")))).toBe(true)
+    await context.setOffline(true)
+    expect((await page.goto("/image-resizer"))?.fromServiceWorker()).toBe(true)
+    const workspace = page.getByRole("region", { name: "Image Resizer workspace" })
+    await workspace.getByLabel("Choose images", { exact: true }).setInputFiles(await imageFixture(page, "offline.png"))
+    await workspace.getByRole("button", { name: "Percentage (%)", exact: true }).press("Enter")
+    await workspace.getByRole("button", { name: "50% (Half)", exact: true }).press("Enter")
+    await workspace.getByRole("combobox", { name: "Output format" }).selectOption("image/png")
+    await workspace.getByRole("button", { name: "Resize Images", exact: true }).press("Enter")
+    const result = workspace.getByRole("region", { name: "Resized Images", exact: true })
+    const downloadEvent = page.waitForEvent("download")
+    await result.getByRole("button", { name: "Download", exact: true }).press("Enter")
+    const download = await downloadEvent
+    expect(download.suggestedFilename()).toBe("offline-50pct-4x2.png")
+    expect(await pixels(page, await readFile(await download.path()))).toEqual({
+      width: 4, height: 2, topLeft: [255, 0, 0, 255],
+    })
+  })
 })

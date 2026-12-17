@@ -5,7 +5,7 @@ import { ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/work
 import { Badge } from "@/components/ui/surface"
 
 export function ImageEditorWorkspace({ header, settings, originals, output }: {
-  header: ReactNode
+  header?: ReactNode
   settings: ReactNode
   originals: ReactNode
   output: ReactNode

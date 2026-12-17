@@ -3,18 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import JSZip from "jszip"
 import { Stack } from "@/components/layout/layout-primitives"
-import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 import { ResetButton } from "@/components/tools/actions"
 import { FilePicker } from "@/components/tools/files"
 import { ImageEditorGallery, ImageEditorWorkspace } from "@/components/tools/image-editor"
 import { ToolNumberField } from "@/components/tools/number-field"
-import { ToolHeader } from "@/components/tools/workspace"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/feedback"
 import { Select } from "@/components/ui/field"
 import { Checkbox } from "@/components/ui/selection-controls"
-import { Badge } from "@/components/ui/surface"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp" | "image/avif"
 type ResizeMode = "contain" | "cover" | "stretch"
@@ -597,16 +594,6 @@ export function ImageResizerTool() {
   return (
     <>
       <ImageEditorWorkspace
-        header={
-          <Stack gap={2}>
-            <SiteBreadcrumbs section="Local tool" title="Image Resizer" />
-            <ToolHeader
-              title="Image Resizer"
-              description="Resize one or more images in your browser with aspect-ratio, crop, fit, quality, and format controls."
-              actions={<Badge tone="success">100% In-Browser</Badge>}
-            />
-          </Stack>
-        }
         settings={
           <>
             <FilePicker

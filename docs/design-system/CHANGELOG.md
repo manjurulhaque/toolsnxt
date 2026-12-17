@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phase 13, image tools
+
+- Moved Image Resizer onto the shared page template and registered its existing related tools. Long reference names wrap on narrow screens.
+
 ### Phase 13, generators
 
 - Moved QR Code Generator onto the shared page template and registered its existing related tools. The visible FAQ and its structured data share the same content.

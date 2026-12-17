@@ -522,6 +522,7 @@ const relatedToolIds: Partial<Record<ToolId, readonly ToolId[]>> = {
   "regex-tester": ["json-formatter", "html-css-js-minifier", "case-converter", "word-character-counter", "text-diff-checker", "url-encoder-decoder"],
   "json-formatter": ["json-to-typescript", "csv-to-json", "yaml-json-converter", "jwt-decoder", "base64-encoder-decoder", "regex-tester", "html-css-js-minifier"],
   "qr-code-generator": ["barcode-generator", "url-encoder-decoder", "base64-encoder-decoder", "image-converter"],
+  "image-resizer": ["image-converter", "batch-image-compressor", "image-to-pdf", "pdf-to-images", "image-to-favicon", "image-to-ascii-art", "pdf-compress", "svg-optimizer", "base64-encoder-decoder", "qr-code-generator", "color-converter"],
   "meta-tag-generator": ["robots-txt-generator", "xml-sitemap-generator", "html-css-js-minifier", "html-to-markdown", "json-formatter", "url-encoder-decoder"],
   "markdown-previewer": ["html-to-markdown", "html-css-js-minifier", "json-formatter", "case-converter", "word-character-counter", "lorem-ipsum-generator"],
   "pdf-page-organizer": ["pdf-merge", "pdf-split", "pdf-to-images"],
