@@ -69,9 +69,21 @@ All four dialog download hashes, route metadata, and structured data matched the
 
 An emulated 320 × 568 touch viewport with extra-large text passed split dragging, scrolling to the resized comparison panel, holding and releasing Peek, and closing the dialog by touch. Peek gets additional minimum viewport space so the short-screen controls and preview can be reached together.
 
+## InfoBox styling batch
+
+The [shared `InfoBox`](../../src/components/tool-page.tsx) appears in 33 tool guide modules and in the [Image Converter workspace](../../src/app/image-converter/image-converter-tool.tsx), where it displays changing messages. Cron Expression Builder, Pomodoro Timer, and Image Converter pass extra top margin through `className`. The guide and workspace containers both supply a light MDS scope under either site theme setting.
+
+`InfoBox` now uses the MDS secondary surface, decorative border, muted foreground, body-small type, spacing, and extra-large radius. It continues to render a neutral container with the same children and caller-supplied classes.
+
+On baseline `12a4069`, the Percentage Calculator example, Cron Expression Builder note, and Image Converter workspace box fit at 320px with extra-large text and at 1280px under both site theme settings. The 12 focused Axe contrast checks reported no violations. Image Converter showed the initial prompt, rejected a non-image file with the existing message, and reported when a PNG was added. Captured these layouts and the three routes' metadata, structured data, and initial script baselines for comparison.
+
+All 12 repeated layout and contrast checks passed. Content, font size, padding, and the Image Converter messages matched the baseline. Extra margins in Cron Expression Builder, Pomodoro Timer, and Image Converter applied at both widths. Route metadata, structured data, and the initial script counts matched on all three sampled routes. Initial emitted JavaScript sizes matched on Percentage Calculator and Cron Expression Builder and dropped by five bytes on Image Converter.
+
+The production build, lint, TypeScript with unused-code checks, all 25 unit tests, and all 10 focused browser tests passed, including the cached Image Converter export.
+
 ## Active visual drift
 
-Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` references occur in 72 tracked files under `src/app`. Shared `ToolPanel` and `InfoBox` still use literal colors, arbitrary corner radii, and legacy spacing or shadows. Use a representative guide and workspace to compare light and dark themes, narrow layouts, and tool-specific styles before adopting MDS tokens in these shared components. [Tool page components](../../src/components/tool-page.tsx)
+Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` remain in active use. `ToolPanel` is rendered in 58 page modules and still uses a literal white fill, an arbitrary radius, and a legacy shadow. Review its card styling as a separate batch with representative guides and workspace layouts. [Tool page components](../../src/components/tool-page.tsx)
 
 Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Global styles](../../src/app/globals.css)
 

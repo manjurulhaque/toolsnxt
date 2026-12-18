@@ -53,7 +53,7 @@ export function StatusPill({ children, className = "" }: { children: ReactNode; 
 export function InfoBox({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm leading-6 text-[var(--ink-700)] ${className}`}
+      className={`rounded-mds-xl border border-mds-border bg-mds-secondary px-mds-4 py-mds-3 text-mds-body-sm text-mds-muted-foreground ${className}`}
     >
       {children}
     </div>
