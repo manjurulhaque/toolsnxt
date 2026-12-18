@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Post-release maintenance, tool-page theme consistency |
-| Current gate | Review and commit the tool palette correction, then follow [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) and governance. |
+| Last completed batch | Post-release maintenance, recent-tool guide 1 of 6 (Target Heart Rate Calculator) |
+| Current gate | Review the expanded Target Heart Rate guide, then continue with Pregnancy Due Date Calculator as the next approved guide batch. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
@@ -1064,6 +1064,27 @@ Baseline `c703eb0`. The tool template previously retained the cream page backgro
 | Corrected production and affected regression | Passed. A fresh production build generated all 266 static outputs with the real Geist fonts. Source and test files matched the working tree by hash. All five targeted light-mode and tool-theme tests passed, including the previously failing Image Resizer test, and all three Image Resizer tests passed with the dark system preference. Every unique app test passed across the initial and corrected runs. The corrected build also repeated the HTTP 200 and metadata, manifest, and cache-asset parity checks successfully. |
 | Source and documentation | Passed. Lint, the drift check across 218 source files, TypeScript, all 30 unit tests, and 308 local documentation links across 18 documents passed. The initial browser, component, and cross-browser reports and the final corrected browser reports and screenshots are retained locally in `node_modules/.cache/mds-theme-evidence-FdO2LY/`. |
 
+### Post-release maintenance, recent-tool guide expansion
+
+Expand the six tools in the homepage's recently added order, with independent content and validation batches. Keep the interactive workspace before the guide and use the existing tool template, semantic theme roles, and published calculation or processing contracts.
+
+| Order | Tool | Status |
+| --- | --- | --- |
+| 1 | Target Heart Rate Calculator | Complete. Expanded definitions, formula and rounding, ten age examples, interpretation of ranges, practical activity and pulse-reading guidance, limitations, safety, eight FAQs, and authoritative references. |
+| 2 | Pregnancy Due Date Calculator | Pending |
+| 3 | Blood Pressure Log | Pending |
+| 4 | PDF Page Organizer | Pending |
+| 5 | Color Contrast Checker | Pending |
+| 6 | Batch Image Compressor | Pending |
+
+| Check | Target Heart Rate Calculator result |
+| --- | --- |
+| Content and sources | Passed. Verified medical guidance against the American Heart Association, CDC and MedlinePlus. Worked examples follow the existing formula, accepted age range and rounding behavior. Preserved the existing calculator and educational disclaimer. |
+| Source and production checks | Passed. Lint, design drift across 218 source files, TypeScript, all 30 unit tests, and the normal production build with 266 static outputs. |
+| App functionality | Passed. All three existing focused browser tests in light and dark modes, including age validation, precise endpoints, reset, keyboard scrolling, and offline recalculation. |
+| Guide layout and accessibility | Passed. 32 reflow checks at eight viewport widths, normal and extra-large text, and both site themes. Both 320px Axe main-landmark scans passed with an expanded FAQ. Verified ten table rows, eight FAQ questions, and mobile warning-panel appearance. |
+| Route and metadata parity | Passed. The 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the release baseline. All 66 pages and 307 offline assets returned HTTP 200. |
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The verified tool palette correction is recorded under Unreleased. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The verified tool palette correction and Target Heart Rate guide are recorded under Unreleased. Continue the recent-tool guide sequence with Pregnancy Due Date Calculator. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
