@@ -3,6 +3,23 @@ import { expect, test } from "@playwright/test"
 
 test.use({ locale: "en-US" })
 
+test.describe("with a browser locale that formats dollars differently", () => {
+  test.use({ locale: "en-IN" })
+
+  test("Loan Calculator hydrates with localized currency and preserves the saved theme", async ({ page }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.addInitScript(() => localStorage.setItem("webtools_theme", "dark"))
+    await page.goto("/loan-calculator")
+    const expected = await page.evaluate(() => new Intl.NumberFormat(undefined, {
+      style: "currency", currency: "USD", maximumFractionDigits: 0,
+    }).format(568861))
+    await expect(page.getByText(expected, { exact: true })).toBeVisible()
+    await expect(page.locator("html")).toHaveAttribute("data-site-theme", "dark")
+    expect(errors).toEqual([])
+  })
+})
+
 test("Loan Calculator preserves monthly payment, extra-payment savings, and amortization rows", async ({ page }) => {
   const response = await page.goto("/loan-calculator")
   expect(response?.status()).toBe(200)

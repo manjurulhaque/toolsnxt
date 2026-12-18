@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 19, release validation
+
+- Corrected Age Calculator's initial local date and calendar-date formatting and Loan Calculator's locale-dependent currency rendering to prevent hydration errors and preserve the selected theme. Added browser regression checks for time-zone and locale differences.
+- Recorded the release acceptance results, browser coverage, and remaining manual accessibility and deployed field evidence in [Release validation](RELEASE_VALIDATION.md).
+
 ### Phase 18, governance and enforcement
 
 - Added contribution and review guidance, dependency boundary rules in ESLint, and a baseline-based design drift check.

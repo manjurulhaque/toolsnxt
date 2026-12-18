@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import { Grid } from "@/components/layout/layout-primitives"
 import { CalculatorWorkspace } from "@/components/tools/calculator"
 import { ToolNumberField } from "@/components/tools/number-field"
@@ -16,11 +16,22 @@ type ScheduleRow = {
   balance: number
 }
 
+const subscribeToLocale = () => () => {}
+const getLocale = () => new Intl.NumberFormat().resolvedOptions().locale
+
 export function LoanTool() {
   const [loanAmount, setLoanAmount] = useState("250000")
   const [annualRate, setAnnualRate] = useState("6.5")
   const [loanTermYears, setLoanTermYears] = useState("30")
   const [extraPayment, setExtraPayment] = useState("0")
+  const locale = useSyncExternalStore(subscribeToLocale, getLocale, () => "en-US")
+  const currency = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  })
+  const formatCurrency = (value: number) => currency.format(value)
+  const formatNullableCurrency = (value: number | null) => value == null ? "--" : formatCurrency(value)
 
   const result = useMemo(
     () => calculateLoan(loanAmount, annualRate, loanTermYears, extraPayment),
@@ -249,18 +260,6 @@ function emptyLoanResult(extraPayment: number) {
     payoffLabel: "Not calculated",
     schedule: [],
   }
-}
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
-function formatNullableCurrency(value: number | null) {
-  return value == null ? "--" : formatCurrency(value)
 }
 
 function formatPayoff(months: number) {

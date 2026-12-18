@@ -2,11 +2,11 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 18, governance and enforcement |
-| Last completed batch | Phase 18, contribution rules and local enforcement |
-| Current gate | Prepare the Phase 19 production release validation for approval. Manual accessibility and deployed field measurements remain open. |
-| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, Phase 16 production-build validation, Phase 17 approved cleanup batches, and Phase 18 governance and enforcement |
-| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phase 19 |
+| Last completed phase | Phase 19, local release validation |
+| Last completed batch | Phase 19, release candidate regression and verification |
+| Current gate | Review the [Phase 19 release evidence](RELEASE_VALIDATION.md) and outstanding acceptance items before approving the MDS 1.0.0 release. |
+| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, Phase 16 production-build validation, Phase 17 approved cleanup batches, Phase 18 governance and enforcement, and Phase 19 local release validation |
+| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phase 19 release acceptance |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
@@ -15,8 +15,8 @@
 ## Known issues and technical debt
 
 - Legacy visual values remain in active route-local styles and compatibility aliases. Remaining visual drift and directly addressable assets are recorded in the [cleanup plan](CLEANUP_PLAN.md). Some rust text and subtle control boundaries require contrast review.
-- Legacy overlays, including textarea focus mode and image previews, still need review. Complete focus and forced-colors verification at component and route level remains pending.
-- Manual screen-reader, physical-device PWA, and WebKit checks remain open. Real-user performance data for the deployed origin is unavailable.
+- Representative overlays, including textarea focus mode, have been checked for keyboard operation, focus return, and reflow. Complete native high-contrast and assistive-technology verification remains pending.
+- Manual screen-reader and physical-device touch and PWA checks remain open. Phase 19 completed representative WebKit checks. Real-user performance data and live crawl/indexing evidence for the deployed origin remain unavailable.
 
 ## Validation record
 
@@ -1044,6 +1044,10 @@ Measured local production builds before and after the changes. The mobile runs u
 | Field data and follow-up | The public PageSpeed Insights request returned HTTP 429. No authorized field dashboard or Chrome UX Report measurements were available, and the live site's crawl or indexing status was not verified. All sampled search timings were above 200 ms and the Image to ASCII Art mobile median LCP was 2.524 s in the local lab. Review those observations against real-user p75 data when available. Manual Phase 15 checks remain open. |
 | Regression suites | Production build, TypeScript, lint, and all 25 unit tests passed. All 21 focused Chromium tests passed. An additional check exported and opened both a standalone PDF and a ZIP of PDFs while offline. |
 
+### Phase 19, release validation
+
+See the [release acceptance evidence](RELEASE_VALIDATION.md) for the full validation results and the two corrected calculator hydration defects. The scope includes a clean production build, the complete app and component suites, all-route responsive and Axe checks, representative Chromium, Firefox, and WebKit theme and interaction checks, actual browser zoom, local PWA installation and recovery, and metadata and asset parity.
+
 ## Resume here
 
-Phase 18 governance and enforcement are complete. See [Governance](GOVERNANCE.md) for the approved rules, commands, and verification. Prepare the Phase 19 release validation under the [migration plan](MIGRATION_PLAN.md), including the full regression suites, design-system documentation review, and release decision. Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
+Review the [Phase 19 release acceptance evidence](RELEASE_VALIDATION.md). Local release validation is complete. MDS 1.0.0 remains unreleased pending the disposition of manual accessibility and deployed field evidence and approval of the release decision. Follow the [governance policy](GOVERNANCE.md) when recording the release version and changelog.

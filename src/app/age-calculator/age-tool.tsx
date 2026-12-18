@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import { Grid } from "@/components/layout/layout-primitives"
 import { CalculatorWorkspace } from "@/components/tools/calculator"
 import { ToolActions, ToolSettings } from "@/components/tools/workspace"
@@ -24,9 +24,14 @@ type AgeResult = {
   daysUntilBirthday: number
 }
 
+const subscribeToToday = () => () => {}
+const getToday = () => formatDateInput(new Date())
+
 export function AgeTool() {
   const [birthDate, setBirthDate] = useState("2000-01-01")
-  const [asOfDate, setAsOfDate] = useState(formatDateInput(new Date()))
+  const [selectedDate, setAsOfDate] = useState<string | null>(null)
+  const today = useSyncExternalStore(subscribeToToday, getToday, () => "")
+  const asOfDate = selectedDate ?? today
 
   const result = useMemo(() => calculateAge(birthDate, asOfDate), [asOfDate, birthDate])
   const invalidRange = birthDate && asOfDate && !result
@@ -49,7 +54,7 @@ export function AgeTool() {
             <FormField
               id="as-of-date"
               label="Age on"
-              error={asOfDate ? undefined : "Enter an age-on date."}
+              error={selectedDate === "" ? "Enter an age-on date." : undefined}
               renderControl={(attributes) => (
                 <Input {...attributes} type="date" value={asOfDate} onChange={(event) => setAsOfDate(event.currentTarget.value)} />
               )}
@@ -212,6 +217,7 @@ function formatDisplayDate(date: DateParts) {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   }).format(new Date(toUtcTime(date)))
 }
 

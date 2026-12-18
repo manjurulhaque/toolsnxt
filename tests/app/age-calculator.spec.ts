@@ -3,6 +3,24 @@ import { expect, test } from "@playwright/test"
 
 test.use({ locale: "en-US", timezoneId: "UTC" })
 
+test.describe("with a local calendar date", () => {
+  test.use({ timezoneId: "America/Los_Angeles" })
+
+  test("Age Calculator hydrates with the local date and preserves the saved theme", async ({ page }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.clock.setFixedTime(new Date("2028-03-01T02:00:00Z"))
+    await page.addInitScript(() => localStorage.setItem("webtools_theme", "dark"))
+    await page.goto("/age-calculator")
+    await expect(page.getByLabel("Age on", { exact: true })).toHaveValue("2028-02-29")
+    await page.getByLabel("Date of birth", { exact: true }).fill("2000-02-29")
+    await expect(page.getByText("28y 0m 0d", { exact: true })).toBeVisible()
+    await expect(page.getByText("Next birthday: Feb 29, 2028", { exact: true })).toBeVisible()
+    await expect(page.locator("html")).toHaveAttribute("data-site-theme", "dark")
+    expect(errors).toEqual([])
+  })
+})
+
 test("Age Calculator preserves calendar age, totals, validation, and Use Today", async ({ page }) => {
   const response = await page.goto("/age-calculator")
   expect(response?.status()).toBe(200)

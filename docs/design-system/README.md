@@ -23,6 +23,7 @@ MDS is the design system for MANJURUL Tools. Its target production version is **
 | [Migration plan](MIGRATION_PLAN.md) | Approval gates and phase acceptance criteria |
 | [Cleanup plan](CLEANUP_PLAN.md) | Phase 17 reference inventory, proposed removals, and verification |
 | [Governance](GOVERNANCE.md) | Phase 18 contribution, review, enforcement, and versioning rules |
+| [Release validation](RELEASE_VALIDATION.md) | Phase 19 acceptance criteria and release evidence |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Resume point and validation log |
 | [Changelog](CHANGELOG.md) | User-visible and project changes |
 | [Decisions](DECISIONS.md) | Architecture decisions and deferred choices |

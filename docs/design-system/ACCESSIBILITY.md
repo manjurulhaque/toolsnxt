@@ -22,3 +22,5 @@ MDS targets WCAG 2.2 Level AA. Document results for representative states and ro
 Record route, state, viewport, theme, browser, assistive technology where applicable, result, and follow-up in phase evidence. Automated checks complement manual testing. See the Phase 15 validation record for browser coverage and remaining assistive-technology checks. [Implementation status](IMPLEMENTATION_STATUS.md#phase-15-accessibility-and-responsive-audit)
 
 The Keyboard shortcuts dialog lets users disable the single-key shortcuts for Search tools and the shortcuts guide. The preference is stored locally. The labeled buttons and modifier-key search shortcuts remain available. [W3C guidance on character-key shortcuts](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)
+
+Phase 19 extends the local browser validation to Playwright WebKit and repeats the route, interaction, theme, and zoom audits. See [Release validation](RELEASE_VALIDATION.md) for the specific check results. Live screen-reader announcements and reading order, physical-device touch and installed PWA behavior, and native operating-system high contrast still require manual sessions.
