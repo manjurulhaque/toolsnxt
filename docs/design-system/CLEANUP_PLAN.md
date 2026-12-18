@@ -81,9 +81,21 @@ All 12 repeated layout and contrast checks passed. Content, font size, padding, 
 
 The production build, lint, TypeScript with unused-code checks, all 25 unit tests, and all 10 focused browser tests passed, including the cached Image Converter export.
 
+## Shared guide panel styling batch
+
+The [shared guide module](../../src/components/tool-page.tsx) defines `ToolPanel`, `PanelHeader`, and the optional `StatusPill`. A JSX inventory of tracked modules found 807 `ToolPanel` and 807 `PanelHeader` instances in the 58 tool pages. Every header supplies its eyebrow and title. None of the current callers supplies a panel class override or optional header badge, and `StatusPill` is only referenced by the header. The [tool template](../../src/templates/tool-page-template.tsx) supplies the light MDS scope for guide content under either site theme setting.
+
+`ToolPanel` now reuses the MDS `Card` primitive for spacing, radius, border, surface, and elevation. Guide cards allow long references and URLs to wrap. `PanelHeader` uses MDS label and card-heading typography with its existing `h2` element. The optional badge uses neutral MDS colors and caption typography. A server-rendered smoke check verified that panel, header, title, and badge class overrides still apply.
+
+On baseline `2e742c7`, all 58 routes loaded and their guide containers fit at 320px with extra-large text. Three of the 807 panels had local overflow, involving long text or URLs in Image to ASCII Art's References, Screen Reader Simulator's Key Features & Inspection Tools, and XML Sitemap Generator's Step-by-Step Deployment Guide. The 16 focused contrast checks on Percentage Calculator, QR Code Generator, PDF Page Organizer, and Pomodoro Timer reported no violations. Captured the 58 guides' content and build signatures, and the four representative routes' screenshots for comparison.
+
+All 58 prerendered guides matched the baseline for text, headings, and link destinations. All 807 panels fit at 320px with extra-large text, including the three previously overflowing panels. The 16 focused contrast samples reported no violations at 320px and 1280px under both site theme settings. Lint, TypeScript with unused-code checks, 25 unit tests, and all 12 focused browser tests passed, including cached QR Code Generator, PDF Page Organizer, and Pomodoro Timer.
+
+The production build passed with a temporary response fixture using the 11 cached Geist and Geist Mono font subsets because Google Fonts was unreachable. All 58 metadata and structured-data signatures matched the baseline after accounting for Next.js's generated `next-size-adjust` font meta tag, which was absent in the fixture build. Initial script counts matched, and initial emitted JavaScript measured ten additional bytes on each route. The baseline and verification builds used different font delivery paths, so the measured size change includes that difference.
+
 ## Active visual drift
 
-Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` remain in active use. `ToolPanel` is rendered in 58 page modules and still uses a literal white fill, an arbitrary radius, and a legacy shadow. Review its card styling as a separate batch with representative guides and workspace layouts. [Tool page components](../../src/components/tool-page.tsx)
+Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` remain in active use. Continue to review the route-local aliases and visual values within their existing layout and typography contracts.
 
 Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Global styles](../../src/app/globals.css)
 

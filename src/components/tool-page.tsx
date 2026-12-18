@@ -1,13 +1,8 @@
 import type { ReactNode } from "react"
+import { Card } from "@/components/ui/surface"
 
 export function ToolPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={`min-w-0 rounded-[1.75rem] border border-[var(--ink-900)]/10 bg-white p-6 shadow-[0_18px_50px_rgba(33,37,41,0.08)] ${className}`}
-    >
-      {children}
-    </div>
-  )
+  return <Card className={`wrap-anywhere ${className}`}>{children}</Card>
 }
 
 type PanelHeaderProps = {
@@ -28,12 +23,12 @@ export function PanelHeader({
   titleClassName = "",
 }: PanelHeaderProps) {
   return (
-    <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`}>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-rust)]">
+    <div className={`flex flex-wrap items-end justify-between gap-mds-3 ${className}`}>
+      <div className="min-w-0">
+        <p className="text-mds-label font-semibold text-mds-primary">
           {eyebrow}
         </p>
-        <h2 className={`mt-2 text-2xl font-semibold ${titleClassName}`}>{title}</h2>
+        <h2 className={`mt-mds-2 text-mds-h3 ${titleClassName}`}>{title}</h2>
       </div>
       {badge ? <StatusPill className={badgeClassName}>{badge}</StatusPill> : null}
     </div>
@@ -43,7 +38,7 @@ export function PanelHeader({
 export function StatusPill({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <p
-      className={`rounded-full bg-[var(--page-cream)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-700)] ${className}`}
+      className={`rounded-mds-full bg-mds-muted px-mds-4 py-mds-2 text-mds-caption font-semibold text-mds-muted-foreground ${className}`}
     >
       {children}
     </p>
