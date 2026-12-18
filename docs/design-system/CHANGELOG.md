@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Expanded the Batch Image Compressor guide with encoding and original-file retention behavior, quality-setting guidance, a four-image savings example, format and metadata review, ZIP naming, recovery, local processing and offline sessions, and eleven FAQs. Completed the six recently added tool guide expansions.
 - Expanded the Color Contrast Checker guide with nine calculated color combinations, sRGB and contrast formulas, unrounded threshold interpretation, CSS copying, real-interface and non-text contrast guidance, WCAG references, and ten FAQs.
 - Expanded the PDF Page Organizer guide with page controls and keyboard instructions, a five-page worked organization example, rotation and page-copy behavior, output review, recovery, local processing and offline editing, and ten FAQs.
 - Expanded the Blood Pressure Log guide with measurement and recording examples, separate pressure and pulse averages, chart interpretation, home-monitoring guidance, adult reference ranges, urgent-reading and pregnancy-specific safety guidance, printing, storage, and nine FAQs.

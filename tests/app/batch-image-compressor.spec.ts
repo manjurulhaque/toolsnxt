@@ -28,10 +28,10 @@ async function stillPng(page: Page) {
 test("compresses still images, keeps animation, and packages the ready files", async ({ page }) => {
   expect((await page.goto("/batch-image-compressor"))?.status()).toBe(200)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/batch-image-compressor$/)
-  const main = page.getByRole("main")
-  const picker = main.getByLabel("Choose images")
-  const compress = main.getByRole("button", { name: "Compress images", exact: true })
-  const quality = main.getByRole("slider", { name: /^Image quality/ })
+  const workspace = page.getByRole("region", { name: "Batch Image Compressor workspace" })
+  const picker = workspace.getByLabel("Choose images")
+  const compress = workspace.getByRole("button", { name: "Compress images", exact: true })
+  const quality = workspace.getByRole("slider", { name: /^Image quality/ })
   await expect(compress).toBeDisabled()
   await expect(quality).toHaveValue("80")
   const source = await stillPng(page)
@@ -42,13 +42,13 @@ test("compresses still images, keeps animation, and packages the ready files", a
     { name: "broken.png", mimeType: "image/png", buffer: Buffer.from("invalid image") },
   ])
   await compress.press("Enter")
-  await expect(main.getByRole("status")).toHaveText("3 ready to download. 1 failed.")
-  await expect(main.getByText("Saved as WebP", { exact: true })).toHaveCount(2)
-  await expect(main.getByText("Original kept to preserve animation", { exact: true })).toBeVisible()
-  await expect(main.getByText(/Could not compress this file/)).toBeVisible()
+  await expect(workspace.getByRole("status")).toHaveText("3 ready to download. 1 failed.")
+  await expect(workspace.getByText("Saved as WebP", { exact: true })).toHaveCount(2)
+  await expect(workspace.getByText("Original kept to preserve animation", { exact: true })).toBeVisible()
+  await expect(workspace.getByText(/Could not compress this file/)).toBeVisible()
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    main.getByRole("button", { name: "Download ZIP" }).click(),
+    workspace.getByRole("button", { name: "Download ZIP" }).click(),
   ])
   expect(download.suggestedFilename()).toBe("compressed-images.zip")
   const zip = await JSZip.loadAsync(await readFile(await download.path()))
@@ -71,10 +71,10 @@ test("compresses still images, keeps animation, and packages the ready files", a
 
   await quality.press("ArrowLeft")
   await expect(quality).toHaveValue("79")
-  await expect(main.getByRole("button", { name: "Download ZIP" })).toHaveCount(0)
-  await main.getByRole("button", { name: "Remove broken.png" }).click()
-  await expect(main.getByText(/broken\.png/)).toHaveCount(0)
-  await main.getByRole("button", { name: "Clear all" }).click()
+  await expect(workspace.getByRole("button", { name: "Download ZIP" })).toHaveCount(0)
+  await workspace.getByRole("button", { name: "Remove broken.png" }).click()
+  await expect(workspace.getByText(/broken\.png/)).toHaveCount(0)
+  await workspace.getByRole("button", { name: "Clear all" }).click()
   await expect(compress).toBeDisabled()
 })
 

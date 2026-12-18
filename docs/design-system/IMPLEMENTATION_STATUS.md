@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Post-release maintenance, recent-tool guide 5 of 6 (Color Contrast Checker) |
-| Current gate | Review the expanded Color Contrast Checker guide, then continue with Batch Image Compressor as the next guide batch. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
+| Last completed batch | Post-release maintenance, recent-tool guide 6 of 6 (Batch Image Compressor) |
+| Current gate | Review the expanded Batch Image Compressor guide. All six recent-tool guide batches are complete. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
@@ -1075,7 +1075,7 @@ Expand the six tools in the homepage's recently added order, with independent co
 | 3 | Blood Pressure Log | Complete. Expanded recording instructions, daily trends and seven-day averages, worked examples, adult reference ranges, measurement and urgent-care guidance, printable reports, local storage, privacy, nine FAQs, and clinical references. |
 | 4 | PDF Page Organizer | Complete. Expanded page controls, keyboard operations, page-copy and rotation behavior, a worked five-page example, output verification, recovery, local processing and session handling, and ten FAQs. |
 | 5 | Color Contrast Checker | Complete. Expanded HEX and sRGB guidance, relative luminance and contrast formulas, nine computed color pairs, AA and AAA threshold interpretation, CSS copying, practical interface and non-text contrast guidance, and ten FAQs. |
-| 6 | Batch Image Compressor | Pending |
+| 6 | Batch Image Compressor | Complete. Expanded encoding and original-file retention behavior, quality-setting guidance, a four-image worked savings example, format and metadata review, individual and ZIP downloads, recovery, local sessions, offline use, and eleven FAQs. |
 
 | Check | Target Heart Rate Calculator result |
 | --- | --- |
@@ -1117,6 +1117,14 @@ Expand the six tools in the homepage's recently added order, with independent co
 | Guide layout and accessibility | Passed. 32 reflow checks across eight widths, both text sizes and both themes. Both Axe main-landmark scans at 320px with extra-large text and an expanded FAQ passed. Verified nine example rows and 18 live workspace comparisons, keyboard table scrolling, ten FAQ questions, and mobile table and information-panel appearance in both themes. |
 | Route and metadata parity | Passed. All 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the baseline. All 66 pages and 307 offline assets returned HTTP 200. |
 
+| Check | Batch Image Compressor result |
+| --- | --- |
+| Content and sources | Passed. Verified the JPEG, PNG and WebP encoding, animation preservation, smaller-file selection, quality reset, and ZIP naming guidance against the existing implementation and MDN and W3C references. Verified the four illustrative file savings, the 40.8% batch total, and the rounded display sizes. Preserved the interactive compressor and educational disclaimer. |
+| Source and production checks | Passed. Lint, design drift across 218 source files, TypeScript, all 30 unit tests, and the normal production build with 266 static outputs. |
+| App functionality | Passed. All three focused browser tests in light and dark modes, including still PNG conversion, transparency, animated PNG preservation, failed inputs, duplicate ZIP filenames, equal-size original retention, loading states, quality changes, individual downloads, keyboard focus, and offline ZIP downloads. Scoped file-result locators to the interactive workspace. |
+| Guide layout and accessibility | Passed. 32 reflow checks across eight widths, both text sizes and both themes. Both Axe main-landmark scans at 320px with extra-large text and an expanded FAQ passed. Verified four illustrative example rows and their totals, keyboard table scrolling, eleven FAQ questions, and mobile table and warning-panel appearance in both themes. Two further mixed-batch browser runs verified ZIP entries, byte-exact retained originals, and matching displayed totals against extracted file sizes, including exclusion of the failed input. |
+| Route and metadata parity | Passed. All 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the baseline. All 66 pages and 307 offline assets returned HTTP 200. |
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The palette correction and the first five recent-tool guide expansions are recorded under Unreleased. Continue the guide sequence with Batch Image Compressor. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The palette correction and all six recent-tool guide expansions are recorded under Unreleased. The guide expansion sequence is complete. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
