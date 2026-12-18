@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Expanded the Blood Pressure Log guide with measurement and recording examples, separate pressure and pulse averages, chart interpretation, home-monitoring guidance, adult reference ranges, urgent-reading and pregnancy-specific safety guidance, printing, storage, and nine FAQs.
 - Expanded the Pregnancy Due Date Calculator guide with nine formula-backed cycle examples, a worked cycle adjustment, pregnancy age and countdown interpretation, prenatal planning, safety guidance, nine FAQs, and verified maternity-care references.
 - Expanded the Target Heart Rate Calculator guide with additional age examples, rounding steps, result interpretation, workout and pulse-measurement guidance, limitations, exercise safety, FAQs, and authoritative medical references.
 - Unified the background and light, dark, and system theme across the homepage and all 58 registered tool pages. Migrated retained cream, ink, and rust interface colors to MDS semantic roles, including the controls and guidance within image tools. Kept functional output and preview colors.

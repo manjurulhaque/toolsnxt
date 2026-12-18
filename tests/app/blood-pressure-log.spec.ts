@@ -160,7 +160,7 @@ test("a storage write failure keeps readings temporarily in the tab", async ({ p
   await fillReading(page, "2026-12-10T09:00", "120", "78")
   await page.getByRole("button", { name: "Save reading" }).click()
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Changes will only last in this tab.")
-  await expect(page.getByRole("table")).toBeVisible()
+  await expect(page.getByRole("region", { name: "Saved blood pressure readings table" }).getByRole("table")).toBeVisible()
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull()
   await page.reload()
   await expect(page.getByText("Your readings will appear here.")).toBeVisible()
