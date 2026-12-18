@@ -238,7 +238,7 @@ export default function BmiCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the BMI Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Metric or U.S. units.</li>
               <li>Enter your height in the visible height fields.</li>
               <li>Enter your weight in the visible weight field.</li>
@@ -254,12 +254,12 @@ export default function BmiCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -268,7 +268,7 @@ export default function BmiCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is BMI?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Body mass index is a calculated measure of body weight relative to height. Healthcare
               professionals commonly use BMI as a quick adult screening tool because it is simple,
@@ -286,15 +286,15 @@ export default function BmiCalculatorPage() {
           <PanelHeader eyebrow="Formula" title="BMI Formula" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Metric formula</strong>
-              <p className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+              <strong className="block text-mds-foreground">Metric formula</strong>
+              <p className="mt-2 text-base font-semibold text-mds-foreground">
                 BMI = weight (kg) / height<sup>2</sup> (m<sup>2</sup>)
               </p>
               <span>Weight is kilograms and height is meters squared.</span>
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">U.S. formula</strong>
-              <p className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+              <strong className="block text-mds-foreground">U.S. formula</strong>
+              <p className="mt-2 text-base font-semibold text-mds-foreground">
                 BMI = 703 x weight (lb) / height<sup>2</sup> (in<sup>2</sup>)
               </p>
               <span>Weight is pounds and height is total inches squared.</span>
@@ -311,7 +311,7 @@ export default function BmiCalculatorPage() {
               ["Category", "The calculator assigns the adult BMI category from the calculated BMI score."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -346,7 +346,7 @@ export default function BmiCalculatorPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Adult BMI classifications may vary slightly between organizations and populations.
             Children and teens use age- and sex-specific BMI percentiles rather than this adult
             chart.
@@ -355,7 +355,7 @@ export default function BmiCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Calculation" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>Example inputs: height 175 cm and weight 70 kg.</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Convert height to meters: 175 cm = 1.75 m.</li>
@@ -374,23 +374,23 @@ export default function BmiCalculatorPage() {
           <PanelHeader eyebrow="Results" title="Understanding Your Results" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Underweight</strong>
+              <strong className="block text-mds-foreground">Underweight</strong>
               May indicate body weight is below the adult reference range for height.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Healthy Weight</strong>
+              <strong className="block text-mds-foreground">Healthy Weight</strong>
               Falls within the standard adult BMI reference range.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Overweight</strong>
+              <strong className="block text-mds-foreground">Overweight</strong>
               Falls above the standard adult healthy weight BMI range.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Obesity Classes</strong>
+              <strong className="block text-mds-foreground">Obesity Classes</strong>
               BMI of 30 or higher is subdivided into Class I, Class II, and Class III.
             </InfoBox>
           </div>
-          <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-5 text-sm leading-7 text-mds-muted-foreground">
             BMI does not directly measure body fat. Muscle mass, age, ethnicity, pregnancy, body
             composition, and waist circumference can all affect interpretation.
           </p>
@@ -400,12 +400,12 @@ export default function BmiCalculatorPage() {
           <PanelHeader eyebrow="Practical Notes" title="Benefits and Limitations" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Benefits</strong>
+              <strong className="block text-mds-foreground">Benefits</strong>
               BMI is quick, easy to calculate, widely accepted, useful for adult screening, and
               helpful for monitoring broad weight trends over time.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Limitations</strong>
+              <strong className="block text-mds-foreground">Limitations</strong>
               BMI may be less informative for athletes, bodybuilders, older adults, pregnant
               individuals, children, adolescents, and some ethnic populations.
             </InfoBox>
@@ -417,7 +417,7 @@ export default function BmiCalculatorPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Measure height without shoes.</li>
                 <li>Weigh yourself under consistent conditions.</li>
                 <li>Select the correct unit system before entering values.</li>
@@ -426,7 +426,7 @@ export default function BmiCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Mixing metric and U.S. units.</li>
                 <li>Entering inches as feet or centimeters as meters.</li>
                 <li>Using outdated height or weight measurements.</li>
@@ -439,7 +439,7 @@ export default function BmiCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["BMI", "A number calculated from height and weight to estimate adult weight status."],
               ["Body Mass Index", "The full name for BMI."],
@@ -453,7 +453,7 @@ export default function BmiCalculatorPage() {
               ["Screening Tool", "A quick check that may indicate whether more assessment is useful."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -462,10 +462,10 @@ export default function BmiCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html"
               >
                 Centers for Disease Control and Prevention. Adult BMI Categories.
@@ -473,7 +473,7 @@ export default function BmiCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.cdc.gov/bmi/adult-calculator/index.html"
               >
                 Centers for Disease Control and Prevention. Adult BMI Calculator.
@@ -481,7 +481,7 @@ export default function BmiCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nhlbi.nih.gov/calculate-your-bmi"
               >
                 National Heart, Lung, and Blood Institute. Calculate Your BMI.
@@ -489,7 +489,7 @@ export default function BmiCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
               >
                 World Health Organization. Obesity and overweight.

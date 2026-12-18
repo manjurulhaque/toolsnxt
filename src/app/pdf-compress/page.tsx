@@ -248,7 +248,7 @@ export default function PdfCompressPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF Compressor" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one PDF file.</li>
               <li>Review the detected page count and original file size.</li>
               <li>Select Balanced or Smallest compression mode.</li>
@@ -264,12 +264,12 @@ export default function PdfCompressPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -278,7 +278,7 @@ export default function PdfCompressPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a PDF Compressor?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A PDF Compressor reduces the size of a PDF file so it is easier to email, upload,
               store, archive, and share. It is useful for business reports, contracts, invoices,
@@ -307,7 +307,7 @@ export default function PdfCompressPage() {
               ["Show savings", "The result compares original size, compressed size, and percentage saved."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -316,7 +316,7 @@ export default function PdfCompressPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This page supports standard PDFs that pdf-lib can load and save. Supported files
               may include single-page or multi-page documents with text, embedded fonts, images,
@@ -343,7 +343,7 @@ export default function PdfCompressPage() {
               ["No preview", "This page reports file details and savings but does not render page previews."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -362,7 +362,7 @@ export default function PdfCompressPage() {
               ["Output settings", "The downloaded file reflects the selected Balanced or Smallest mode."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -380,7 +380,7 @@ export default function PdfCompressPage() {
               ["Presentation PDF", "Shrink a presentation export before sending it to a team."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -399,7 +399,7 @@ export default function PdfCompressPage() {
               ["Direct download", "Download the optimized PDF without creating a separate preview step."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -418,7 +418,7 @@ export default function PdfCompressPage() {
               ["No preview", "The page does not render the compressed document before download."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -437,7 +437,7 @@ export default function PdfCompressPage() {
               ["Personal records", "Keep smaller copies of scanned paperwork."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -449,7 +449,7 @@ export default function PdfCompressPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Compress PDFs in the browser without installing desktop software.</li>
                 <li>Create smaller files for upload, download, sharing, and storage.</li>
                 <li>Compare original and compressed sizes after processing.</li>
@@ -458,7 +458,7 @@ export default function PdfCompressPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only PDFs that pdf-lib can load and save are supported.</li>
                 <li>Batch compression, visual preview, password entry, and image quality sliders are not implemented.</li>
                 <li>Already optimized PDFs may show little or no size reduction.</li>
@@ -467,7 +467,7 @@ export default function PdfCompressPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Choose Balanced first when you want to keep common document information.</li>
                 <li>Use Smallest when metadata removal is acceptable for your workflow.</li>
                 <li>Keep the original PDF as a backup.</li>
@@ -476,7 +476,7 @@ export default function PdfCompressPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Expecting large savings from a PDF that is already optimized.</li>
                 <li>Using Smallest without considering metadata changes.</li>
                 <li>Expecting document editing instead of compression.</li>
@@ -488,7 +488,7 @@ export default function PdfCompressPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="PDF Compression Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["PDF", "Portable Document Format, a fixed-layout document format for exchange and viewing."],
               ["Compression", "Reducing file size through document optimization or data encoding methods."],
@@ -502,7 +502,7 @@ export default function PdfCompressPage() {
               ["Document Structure", "The internal organization of PDF objects, pages, resources, streams, and references."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -511,10 +511,10 @@ export default function PdfCompressPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/51502.html"
                 rel="noreferrer"
               >
@@ -523,7 +523,7 @@ export default function PdfCompressPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
                 rel="noreferrer"
               >
@@ -532,7 +532,7 @@ export default function PdfCompressPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/prepare/reduce"
                 rel="noreferrer"
               >
@@ -541,7 +541,7 @@ export default function PdfCompressPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdfa.org/brotli-compression-coming-to-pdf/"
                 rel="noreferrer"
               >
@@ -550,7 +550,7 @@ export default function PdfCompressPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/docs/api/classes/pdfdocument"
                 rel="noreferrer"
               >
@@ -559,7 +559,7 @@ export default function PdfCompressPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/docs/api/interfaces/saveoptions"
                 rel="noreferrer"
               >

@@ -236,7 +236,7 @@ export default function PomodoroTimerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Pomodoro Timer" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one task before starting.</li>
               <li>Confirm Focus mode is selected, or select another mode manually.</li>
               <li>Click Start and work until the countdown ends.</li>
@@ -253,12 +253,12 @@ export default function PomodoroTimerPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -267,7 +267,7 @@ export default function PomodoroTimerPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is the Pomodoro Technique?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The Pomodoro Technique is a time-management method created by Francesco Cirillo in
               the late 1980s. It uses short, timed work intervals to make focus concrete and to
@@ -290,12 +290,12 @@ export default function PomodoroTimerPage() {
               ["Session flow", "Every completed focus session increments the counter; every fourth focus leads to a long break."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
           </div>
-          <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-5 text-sm leading-7 text-mds-muted-foreground">
             The timer includes manual mode buttons, Start/Pause, Reset, a circular progress
             indicator, Focus Done, Round, Next Long Break, and a browser tab title that updates
             with the remaining time. It does not include sound alerts, browser notifications,
@@ -305,7 +305,7 @@ export default function PomodoroTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Workflow" title="Standard Pomodoro Workflow" />
-          <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Choose a specific task.</li>
             <li>Work for 25 minutes without multitasking.</li>
             <li>Take a 5-minute short break.</li>
@@ -319,7 +319,7 @@ export default function PomodoroTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Productivity Session" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>Task: write a project report.</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Focus: 25 minutes.</li>
@@ -338,27 +338,27 @@ export default function PomodoroTimerPage() {
           <PanelHeader eyebrow="Features" title="Understanding the Features" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Remaining time</strong>
+              <strong className="block text-mds-foreground">Remaining time</strong>
               The large countdown shows minutes and seconds left in the current mode.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Current session</strong>
+              <strong className="block text-mds-foreground">Current session</strong>
               The mode label shows Focus, Short Break, or Long Break.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Session counter</strong>
+              <strong className="block text-mds-foreground">Session counter</strong>
               Focus Done counts completed focus sessions.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Round</strong>
+              <strong className="block text-mds-foreground">Round</strong>
               Shows where you are in the four-focus cycle before a long break.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Progress indicator</strong>
+              <strong className="block text-mds-foreground">Progress indicator</strong>
               The circular ring fills as the current timer mode progresses.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Browser title</strong>
+              <strong className="block text-mds-foreground">Browser title</strong>
               The page title updates with the remaining time and current mode while the page is open.
             </InfoBox>
           </div>
@@ -366,7 +366,7 @@ export default function PomodoroTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Benefits" title="Benefits of the Pomodoro Method" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Encourages single-task focus for a defined period.</li>
             <li>Makes large tasks feel smaller and easier to begin.</li>
             <li>Creates planned breaks instead of accidental distraction.</li>
@@ -381,7 +381,7 @@ export default function PomodoroTimerPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Productivity Tips</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Plan your task before starting the timer.</li>
                 <li>Silence unnecessary notifications.</li>
                 <li>Work on one task at a time.</li>
@@ -391,7 +391,7 @@ export default function PomodoroTimerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Skipping breaks repeatedly.</li>
                 <li>Restarting the timer whenever focus feels imperfect.</li>
                 <li>Multitasking during a focus session.</li>
@@ -404,7 +404,7 @@ export default function PomodoroTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Pomodoro", "One focused work interval in the Pomodoro Technique."],
               ["Focus Session", "A timed block for one task, 25 minutes in this timer."],
@@ -417,7 +417,7 @@ export default function PomodoroTimerPage() {
               ["Session Counter", "A count of completed focus sessions."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -426,10 +426,10 @@ export default function PomodoroTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.pomodorotechnique.com/"
               >
                 Francesco Cirillo. The Pomodoro Technique official resources.

@@ -268,7 +268,7 @@ export default function CaseConverterPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Case Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter or paste text into the Input text field.</li>
               <li>Select the desired case format from the conversion buttons.</li>
               <li>Review the converted text and input statistics.</li>
@@ -284,12 +284,12 @@ export default function CaseConverterPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -298,7 +298,7 @@ export default function CaseConverterPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Case Converter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A Case Converter changes capitalization and word separators in text. Writers,
               students, developers, editors, designers, marketers, content creators, researchers,
@@ -329,7 +329,7 @@ export default function CaseConverterPage() {
               ["CONSTANT_CASE", "Joins extracted tokens with underscores and uppercases the result."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -348,7 +348,7 @@ export default function CaseConverterPage() {
               ["Copy or clear", "Copy Result copies the output; Clear removes input; Load Sample restores the sample text."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -367,7 +367,7 @@ export default function CaseConverterPage() {
               ["Tool differences", "Different converters may produce different results because title, sentence, and tokenization rules vary."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -385,7 +385,7 @@ export default function CaseConverterPage() {
               ["Data preparation", "Standardize labels before using them in filenames, spreadsheets, or simple code examples."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -406,7 +406,7 @@ export default function CaseConverterPage() {
               ["Browser-based processing", "Conversion runs in the browser without new dependencies."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -415,7 +415,7 @@ export default function CaseConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Text Case" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Uppercase and lowercase are letter forms used by scripts with case distinctions.
               Title Case commonly capitalizes words in headings, while Sentence case commonly
@@ -443,7 +443,7 @@ export default function CaseConverterPage() {
               ["Data preparation", "Make text labels consistent before moving them into another system."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -455,7 +455,7 @@ export default function CaseConverterPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Change text capitalization quickly without manual retyping.</li>
                 <li>Use writing-focused and developer-focused case formats in one tool.</li>
                 <li>Copy converted text for reuse in documents, code, filenames, and UI copy.</li>
@@ -464,7 +464,7 @@ export default function CaseConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Case conversion does not correct grammar, spelling, or meaning.</li>
                 <li>Acronyms, brand names, and proper nouns may need manual review.</li>
                 <li>Some Unicode characters and scripts have special or no case mappings.</li>
@@ -473,7 +473,7 @@ export default function CaseConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Review output before publishing or committing code.</li>
                 <li>Preserve intentional capitalization in names, brands, and acronyms.</li>
                 <li>Use the case style required by the target language, platform, or project.</li>
@@ -482,7 +482,7 @@ export default function CaseConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Converting the wrong text or losing intentional capitalization.</li>
                 <li>Expecting case conversion to fix grammar or spelling.</li>
                 <li>Using Title Case when Sentence case is required.</li>
@@ -494,7 +494,7 @@ export default function CaseConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Case Conversion Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Case", "The uppercase, lowercase, or titlecase form of letters in scripts that support casing."],
               ["Uppercase", "Capital letter forms, such as A, B, and C."],
@@ -516,7 +516,7 @@ export default function CaseConverterPage() {
               ["String", "A sequence of characters handled as text by software."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -525,10 +525,10 @@ export default function CaseConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-4/"
                 rel="noreferrer"
               >
@@ -537,7 +537,7 @@ export default function CaseConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/"
                 rel="noreferrer"
               >
@@ -546,7 +546,7 @@ export default function CaseConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.unicode.org/reports/tr44/"
                 rel="noreferrer"
               >
@@ -555,7 +555,7 @@ export default function CaseConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://tc39.es/ecma262/#sec-string.prototype.tolowercase"
                 rel="noreferrer"
               >
@@ -564,7 +564,7 @@ export default function CaseConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://tc39.es/ecma262/#sec-string.prototype.touppercase"
                 rel="noreferrer"
               >
@@ -573,7 +573,7 @@ export default function CaseConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase"
                 rel="noreferrer"
               >

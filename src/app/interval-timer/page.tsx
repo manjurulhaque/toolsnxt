@@ -128,7 +128,7 @@ export default function IntervalTimerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Use the Interval Timer" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Enter work and rest minutes and seconds, or select a preset.</li><li>Set the number of rounds.</li><li>Select Set Intervals to apply the values and return to round one.</li><li>Use Start to begin the work phase.</li><li>Pause, skip, or reset the session when needed.</li></ol>
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li>Enter work and rest minutes and seconds, or select a preset.</li><li>Set the number of rounds.</li><li>Select Set Intervals to apply the values and return to round one.</li><li>Use Start to begin the work phase.</li><li>Pause, skip, or reset the session when needed.</li></ol>
           </ToolPanel>
         }
         faq={
@@ -136,9 +136,9 @@ export default function IntervalTimerPage() {
             <PanelHeader eyebrow="Questions" title="FAQ" />
             <div className="mt-6 grid gap-4">
               {faqs.map((faq) => (
-                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -147,7 +147,7 @@ export default function IntervalTimerPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is an Interval Timer?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>An interval timer alternates between timed phases. This page uses work and rest phases, letting you set each duration, repeat them for a selected number of rounds, and follow the remaining time with a circular progress display.</p>
             <p>It can support exercise intervals, mobility breaks, rehearsals, classroom activities, and focused work routines. The timer is a scheduling aid; it does not provide training plans, medical guidance, sound cues, notifications, or saved sessions.</p>
           </div>
@@ -166,14 +166,14 @@ export default function IntervalTimerPage() {
               ["Progress display", "View the current phase, remaining time, and circular progress indicator."],
               ["Session counts", "View completed rounds, remaining rounds, and a simple status."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p></div>
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p></div>
             ))}
           </div>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How the Interval Timer Works" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>The page converts the entered whole-number minutes and seconds into durations. While running, it uses a browser interval with a one-second delay to reduce the remaining time. At the end of a work phase, a configured rest phase begins; when rest is zero, the next work round begins immediately.</p>
             <p>When the final configured round finishes, the timer stops at zero and shows Finished. The current countdown is also written into the browser page title while this tool is mounted.</p>
           </div>
@@ -184,22 +184,22 @@ export default function IntervalTimerPage() {
           <div role="region" aria-label="Interval preset comparison" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[620px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10">
+                <tr className="border-b border-mds-border">
                   <th scope="col" className="py-3 pr-4 font-semibold">Preset</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Work</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Rest</th>
                   <th scope="col" className="py-3 font-semibold">Rounds</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["Tabata", "00:20", "00:10", "8"],
                   ["HIIT", "00:45", "00:15", "10"],
                   ["Stretch", "00:30", "00:10", "6"],
                   ["Boxing", "03:00", "01:00", "3"],
                 ].map(([preset, work, rest, rounds]) => (
-                  <tr key={preset} className="border-b border-[var(--ink-900)]/8">
-                    <th scope="row" className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{preset}</th>
+                  <tr key={preset} className="border-b border-mds-border">
+                    <th scope="row" className="py-3 pr-4 font-semibold text-mds-foreground">{preset}</th>
                     <td className="py-3 pr-4">{work}</td>
                     <td className="py-3 pr-4">{rest}</td>
                     <td className="py-3">{rounds}</td>
@@ -218,22 +218,22 @@ export default function IntervalTimerPage() {
             ["Rehearsal", "Time repeated practice blocks with planned pauses for review or reset."],
             ["Study breaks", "Create a short focus-and-break cycle when you prefer custom lengths to a fixed Pomodoro session."],
             ["Classroom activity", "Keep a repeated timed activity visible for students or participants."],
-          ].map(([title, text]) => <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p></div>)}</div>
+          ].map(([title, text]) => <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p></div>)}</div>
         </ToolPanel>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <ToolPanel><PanelHeader eyebrow="Advantages" title="Benefits" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Customizes work, rest, and round values without a separate app.</li><li>Shows a clear active phase and remaining time.</li><li>Includes practical presets that can be adjusted after loading.</li><li>Provides pause, skip, and reset controls for changing sessions.</li><li>Uses a responsive browser interface.</li></ul></ToolPanel>
-          <ToolPanel><PanelHeader eyebrow="Boundaries" title="Limitations" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Timer updates depend on browser interval callbacks and can be delayed in inactive tabs.</li><li>No audible alarm, browser notification, vibration, or fullscreen mode is implemented.</li><li>Sessions are not saved after a reload or navigation.</li><li>Inputs use non-negative whole-number values; fractional durations are not supported.</li><li>The tool provides timing only, not training, health, or productivity advice.</li></ul></ToolPanel>
+          <ToolPanel><PanelHeader eyebrow="Advantages" title="Benefits" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li>Customizes work, rest, and round values without a separate app.</li><li>Shows a clear active phase and remaining time.</li><li>Includes practical presets that can be adjusted after loading.</li><li>Provides pause, skip, and reset controls for changing sessions.</li><li>Uses a responsive browser interface.</li></ul></ToolPanel>
+          <ToolPanel><PanelHeader eyebrow="Boundaries" title="Limitations" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li>Timer updates depend on browser interval callbacks and can be delayed in inactive tabs.</li><li>No audible alarm, browser notification, vibration, or fullscreen mode is implemented.</li><li>Sessions are not saved after a reload or navigation.</li><li>Inputs use non-negative whole-number values; fractional durations are not supported.</li><li>The tool provides timing only, not training, health, or productivity advice.</li></ul></ToolPanel>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <ToolPanel><PanelHeader eyebrow="Guidance" title="Tips for Best Results" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Set intervals before starting so the first work phase matches the intended routine.</li><li>Use a zero rest duration only when you want work rounds to follow one another.</li><li>Keep the timer visible during sessions where timing matters.</li><li>Test a preset before using it in a group, class, or training setting.</li><li>Plan any needed audio or accessibility cues outside this implementation.</li></ul></ToolPanel>
-          <ToolPanel><PanelHeader eyebrow="Avoid" title="Common Mistakes" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li>Expecting a background browser tab to visibly update every second.</li><li>Changing input values without selecting Set Intervals to reset the current session.</li><li>Assuming a rest duration is required; zero rest proceeds to the next work round.</li><li>Using the timer as a replacement for a professionally designed exercise or medical plan.</li><li>Leaving the page and expecting the session state to persist.</li></ul></ToolPanel>
+          <ToolPanel><PanelHeader eyebrow="Guidance" title="Tips for Best Results" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li>Set intervals before starting so the first work phase matches the intended routine.</li><li>Use a zero rest duration only when you want work rounds to follow one another.</li><li>Keep the timer visible during sessions where timing matters.</li><li>Test a preset before using it in a group, class, or training setting.</li><li>Plan any needed audio or accessibility cues outside this implementation.</li></ul></ToolPanel>
+          <ToolPanel><PanelHeader eyebrow="Avoid" title="Common Mistakes" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li>Expecting a background browser tab to visibly update every second.</li><li>Changing input values without selecting Set Intervals to reset the current session.</li><li>Assuming a rest duration is required; zero rest proceeds to the next work round.</li><li>Using the timer as a replacement for a professionally designed exercise or medical plan.</li><li>Leaving the page and expecting the session state to persist.</li></ul></ToolPanel>
         </div>
 
-        <ToolPanel><PanelHeader eyebrow="Terms" title="Glossary" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Interval", "A timed period within a session."], ["Work Phase", "The active interval that begins each round in this tool."], ["Rest Phase", "The optional recovery interval after work."], ["Round", "One configured work phase and, when present, its following rest phase."], ["Duration", "The length of an interval, expressed here in minutes and seconds."], ["Countdown", "A display that decreases from a starting duration to zero."], ["Progress", "The portion of the active interval shown by the circular indicator."], ["Preset", "A stored combination of work, rest, and round values."], ["Pause", "Temporarily stops the countdown while retaining its current remaining time."], ["Browser Timer", "A scheduled callback, such as setInterval(), used to update a page over time."]].map(([term, definition]) => <div key={term}><h3 className="font-semibold">{term}</h3><p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p></div>)}</div></ToolPanel>
+        <ToolPanel><PanelHeader eyebrow="Terms" title="Glossary" /><div className="mt-6 grid gap-4 md:grid-cols-2">{[["Interval", "A timed period within a session."], ["Work Phase", "The active interval that begins each round in this tool."], ["Rest Phase", "The optional recovery interval after work."], ["Round", "One configured work phase and, when present, its following rest phase."], ["Duration", "The length of an interval, expressed here in minutes and seconds."], ["Countdown", "A display that decreases from a starting duration to zero."], ["Progress", "The portion of the active interval shown by the circular indicator."], ["Preset", "A stored combination of work, rest, and round values."], ["Pause", "Temporarily stops the countdown while retaining its current remaining time."], ["Browser Timer", "A scheduled callback, such as setInterval(), used to update a page over time."]].map(([term, definition]) => <div key={term}><h3 className="font-semibold">{term}</h3><p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p></div>)}</div></ToolPanel>
 
-        <ToolPanel><PanelHeader eyebrow="Sources" title="References" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]"><li><a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">WHATWG HTML Standard: Timers</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Window.setInterval()</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Page Visibility API</a></li></ul></ToolPanel>
+        <ToolPanel><PanelHeader eyebrow="Sources" title="References" /><ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground"><li><a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">WHATWG HTML Standard: Timers</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Window.setInterval()</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: Page Visibility API</a></li></ul></ToolPanel>
 
         <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>

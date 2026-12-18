@@ -249,7 +249,7 @@ export default function TypingSpeedTestPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="Step-by-Step Testing Guide" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Select duration:</strong> Choose 30, 60, or 120 seconds based on your training goal.
               </li>
@@ -276,12 +276,12 @@ export default function TypingSpeedTestPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -291,7 +291,7 @@ export default function TypingSpeedTestPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Typing Speed Test?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A <strong>Typing Speed Test</strong> measures how rapidly and accurately you can translate
               visual text into physical keystrokes. In our digital-first economy, typing efficiency is directly
@@ -313,14 +313,14 @@ export default function TypingSpeedTestPage() {
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <caption className="sr-only">Typing speed tier breakdown</caption>
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
+                <tr className="border-b border-mds-border text-mds-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">Speed Tier</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">WPM Range</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Accuracy Target</th>
                   <th scope="col" className="py-3 font-semibold">Typical Profile</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["Beginner / Hunt & Peck", "10 - 25 WPM", "85% - 90%", "Casual computer users searching for keys visually."],
                   ["Average Typist", "35 - 45 WPM", "92% - 95%", "Most adults; sufficient for daily email and casual messaging."],
@@ -328,8 +328,8 @@ export default function TypingSpeedTestPage() {
                   ["Advanced / Touch Typist", "75 - 90 WPM", "98%+", "Professional typists, medical transcriptionists, paralegals."],
                   ["Elite Competitive", "100+ WPM", "99%+", "Competitive typists and stenographers in top 1% globally."],
                 ].map(([tier, wpm, acc, desc]) => (
-                  <tr key={tier} className="border-b border-[var(--ink-900)]/8">
-                    <th scope="row" className="py-3 pr-4 font-semibold text-[var(--ink-900)]">{tier}</th>
+                  <tr key={tier} className="border-b border-mds-border">
+                    <th scope="row" className="py-3 pr-4 font-semibold text-mds-foreground">{tier}</th>
                     <td className="py-3 pr-4 font-mono font-medium">{wpm}</td>
                     <td className="py-3 pr-4 font-mono">{acc}</td>
                     <td className="py-3">{desc}</td>
@@ -380,10 +380,10 @@ export default function TypingSpeedTestPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -392,7 +392,7 @@ export default function TypingSpeedTestPage() {
         {/* Scientific Method */}
         <ToolPanel>
           <PanelHeader eyebrow="Measurement" title="How Typing Speed Is Measured Scientifically" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Since words vary dramatically in length (compare <em>&quot;a&quot;</em> to <em>&quot;internationalization&quot;</em>),
               standard typing tests normalize word count by defining <strong>1 word = 5 keystrokes</strong>
@@ -401,13 +401,13 @@ export default function TypingSpeedTestPage() {
             <p>
               The formula for Gross WPM is:
             </p>
-            <div className="rounded-xl border border-[var(--ink-900)]/10 bg-white p-4 font-mono text-sm text-[var(--ink-900)]">
+            <div className="rounded-xl border border-mds-border bg-mds-surface p-4 font-mono text-sm text-mds-foreground">
               Gross WPM = (Total Typed Characters / 5) / (Elapsed Seconds / 60)
             </div>
             <p>
               Accuracy represents the ratio of correct keystrokes to total attempted keystrokes:
             </p>
-            <div className="rounded-xl border border-[var(--ink-900)]/10 bg-white p-4 font-mono text-sm text-[var(--ink-900)]">
+            <div className="rounded-xl border border-mds-border bg-mds-surface p-4 font-mono text-sm text-mds-foreground">
               Accuracy % = (Correct Characters / Total Typed Characters) * 100
             </div>
           </div>
@@ -417,7 +417,7 @@ export default function TypingSpeedTestPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of High Typing Speed" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Saves hours of work each week for writers, coders, and administrators.</li>
               <li>Allows you to keep up with your internal thoughts without mental buffering.</li>
               <li>Reduces physical neck strain by eliminating constant keyboard looking.</li>
@@ -428,7 +428,7 @@ export default function TypingSpeedTestPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Typing speed on synthetic passages does not guarantee writing quality.</li>
               <li>Programming involves syntax symbols that may require specialized symbol practice.</li>
               <li>Virtual mobile touchscreens yield significantly lower WPM than physical keyboards.</li>
@@ -441,7 +441,7 @@ export default function TypingSpeedTestPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips to Increase WPM" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Prioritize 98% accuracy first; speed naturally accelerates as muscle memory solidifies.</li>
               <li>Never look down at your fingers—force your brain to build spatial key awareness.</li>
               <li>Keep your wrists elevated and float your hands above the keyboard.</li>
@@ -452,7 +452,7 @@ export default function TypingSpeedTestPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Rushing through words and generating bursts of errors that require backspacing.</li>
               <li>Resting wrists on hard desk surfaces, which compresses carpal nerves.</li>
               <li>Using only 2 or 3 fingers (&quot;hunt and peck&quot;) which imposes a hard 50 WPM ceiling.</li>
@@ -480,8 +480,8 @@ export default function TypingSpeedTestPage() {
               ["RSI", "Repetitive Strain Injury, pain in tendons or muscles from repetitive awkward motions."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -490,7 +490,7 @@ export default function TypingSpeedTestPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Ergonomics & Typing References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.osha.gov/etools/computer-workstations/components/keyboards"

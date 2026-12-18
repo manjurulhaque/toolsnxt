@@ -81,7 +81,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased">
+      <body className="site-theme antialiased">
         <PageShell skipToContent header={<SiteHeader />} footer={<SiteFooter />}>
           {children}
         </PageShell>

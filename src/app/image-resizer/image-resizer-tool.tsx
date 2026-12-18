@@ -609,10 +609,10 @@ export function ImageResizerTool() {
 
           {/* Mode Switcher: Exact Dimensions vs Percentage Scaling */}
           <div className="mt-6">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
               Resize Mode
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--ink-900)]/5 p-1.5 border border-[var(--ink-900)]/10">
+            <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-mds-secondary p-1.5 border border-mds-border">
               <button
                 type="button"
                 onClick={() => {
@@ -622,8 +622,8 @@ export function ImageResizerTool() {
                 disabled={isResizing}
                 className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                   resizeType === "dimensions"
-                    ? "bg-white text-[var(--ink-900)] shadow-sm"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-surface text-mds-foreground shadow-sm"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -640,8 +640,8 @@ export function ImageResizerTool() {
                 disabled={isResizing}
                 className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                   resizeType === "percentage"
-                    ? "bg-white text-[var(--ink-900)] shadow-sm"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-surface text-mds-foreground shadow-sm"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -657,11 +657,11 @@ export function ImageResizerTool() {
               {/* Smart Aspect Ratio Presets */}
               <div className="mt-5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--ink-700)]">
+                  <span className="text-xs font-semibold text-mds-muted-foreground">
                     Smart Aspect Ratio
                   </span>
                   {activeRatioId ? (
-                    <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[11px] font-medium text-mds-accent-foreground">
+                    <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[11px] font-medium text-mds-accent-foreground">
                       Locked to {activeRatioId}
                     </span>
                   ) : null}
@@ -677,8 +677,8 @@ export function ImageResizerTool() {
                         disabled={isResizing}
                         className={`rounded-full border px-3 py-1 text-xs transition ${
                           isSelected
-                            ? "border-[var(--accent-rust)] bg-mds-primary text-white shadow-sm font-semibold"
-                            : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white hover:border-[var(--ink-900)]/20"
+                            ? "border-mds-primary bg-mds-primary text-mds-primary-foreground shadow-sm font-semibold"
+                            : "border-mds-border bg-mds-background text-mds-muted-foreground hover:bg-mds-surface hover:border-mds-input"
                         }`}
                         title={preset.description}
                       >
@@ -690,20 +690,20 @@ export function ImageResizerTool() {
               </div>
 
               {/* Categorized Platform Templates */}
-              <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/40 p-3.5 space-y-3">
+              <div className="mt-5 rounded-2xl border border-mds-border bg-mds-background/40 p-3.5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--ink-800)]">
+                  <span className="text-xs font-semibold text-mds-muted-foreground">
                     Platform Templates
                   </span>
                   {activeTemplateName ? (
-                    <span className="truncate max-w-[180px] rounded-full bg-[var(--ink-900)] px-2 py-0.5 text-[10px] font-medium text-white shadow-xs">
+                    <span className="truncate max-w-[180px] rounded-full bg-mds-primary px-2 py-0.5 text-[10px] font-medium text-mds-primary-foreground shadow-xs">
                       {activeTemplateName}
                     </span>
                   ) : null}
                 </div>
 
                 {/* Category Navigation Pills */}
-                <div className="flex flex-wrap gap-1 border-b border-[var(--ink-900)]/8 pb-2">
+                <div className="flex flex-wrap gap-1 border-b border-mds-border pb-2">
                   {PLATFORM_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -712,8 +712,8 @@ export function ImageResizerTool() {
                       disabled={isResizing}
                       className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
                         selectedCategory === cat.id
-                          ? "bg-[var(--ink-900)] text-white shadow-xs font-semibold"
-                          : "bg-white/80 text-[var(--ink-700)] hover:bg-white hover:text-[var(--ink-900)] border border-[var(--ink-900)]/5"
+                          ? "bg-mds-primary text-mds-primary-foreground shadow-xs font-semibold"
+                          : "bg-mds-surface/80 text-mds-muted-foreground hover:bg-mds-surface hover:text-mds-foreground border border-mds-border"
                       }`}
                     >
                       {cat.label}
@@ -733,11 +733,11 @@ export function ImageResizerTool() {
                         disabled={isResizing}
                         className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
                           isSelected
-                            ? "border-[var(--accent-rust)] bg-white ring-1.5 ring-[var(--accent-rust)] shadow-xs"
-                            : "border-[var(--ink-900)]/8 bg-white/90 hover:bg-white hover:border-[var(--ink-900)]/20 shadow-xs"
+                            ? "border-mds-primary bg-mds-surface ring-1.5 ring-mds-focus-ring shadow-xs"
+                            : "border-mds-border bg-mds-surface/90 hover:bg-mds-surface hover:border-mds-input shadow-xs"
                         }`}
                       >
-                        <span className="truncate text-[11px] font-semibold text-[var(--ink-900)] w-full">
+                        <span className="truncate text-[11px] font-semibold text-mds-foreground w-full">
                           {template.name}
                         </span>
                         <div className="mt-1 flex items-center justify-between w-full text-[10px] text-mds-muted-foreground">
@@ -784,7 +784,7 @@ export function ImageResizerTool() {
           ) : (
             <div className="mt-5 space-y-4">
               <div>
-                <span className="block text-xs font-semibold text-[var(--ink-700)]">
+                <span className="block text-xs font-semibold text-mds-muted-foreground">
                   Quick Percentage Presets
                 </span>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -798,8 +798,8 @@ export function ImageResizerTool() {
                       }}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                         scalePercent === preset.value
-                          ? "border-[var(--accent-rust)] bg-mds-primary text-white shadow-sm"
-                          : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
+                          ? "border-mds-primary bg-mds-primary text-mds-primary-foreground shadow-sm"
+                          : "border-mds-border bg-mds-background text-mds-muted-foreground hover:bg-mds-surface"
                       }`}
                     >
                       {preset.label}
@@ -808,9 +808,9 @@ export function ImageResizerTool() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-4 space-y-3">
+              <div className="rounded-2xl border border-mds-border bg-mds-background/50 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="scale-percent-input" className="text-xs font-semibold text-[var(--ink-800)]">
+                  <label htmlFor="scale-percent-input" className="text-xs font-semibold text-mds-muted-foreground">
                     Scale Factor
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -827,9 +827,9 @@ export function ImageResizerTool() {
                           clearResizedImages()
                         }
                       }}
-                      className="w-20 rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-1.5 text-right font-mono text-sm font-semibold outline-none focus:border-[var(--accent-rust)]"
+                      className="w-20 rounded-xl border border-mds-input bg-mds-surface px-3 py-1.5 text-right font-mono text-sm font-semibold outline-none focus:border-mds-primary"
                     />
-                    <span className="font-semibold text-sm text-[var(--ink-900)]">%</span>
+                    <span className="font-semibold text-sm text-mds-foreground">%</span>
                   </div>
                 </div>
 
@@ -844,7 +844,7 @@ export function ImageResizerTool() {
                     setScalePercent(Number(e.target.value))
                     clearResizedImages()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
 
                 <div className="flex justify-between text-[11px] font-mono text-mds-muted-foreground">
@@ -869,7 +869,7 @@ export function ImageResizerTool() {
           {/* Resampling Quality / Scaling Algorithm */}
           <div className="mt-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Resampling Algorithm
               </span>
               <span className="shrink-0 text-[11px] font-medium text-mds-accent-foreground">
@@ -891,29 +891,29 @@ export function ImageResizerTool() {
                     disabled={isResizing}
                     className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)]/25 shadow-xs"
-                        : "border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 hover:bg-white hover:border-[var(--ink-900)]/20"
+                        ? "border-mds-primary bg-mds-surface ring-2 ring-mds-focus-ring/25 shadow-xs"
+                        : "border-mds-border bg-mds-background/50 hover:bg-mds-surface hover:border-mds-input"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full min-w-0">
-                      <span className="truncate text-xs font-bold text-[var(--ink-900)]" title={algo.label}>
+                      <span className="truncate text-xs font-bold text-mds-foreground" title={algo.label}>
                         {algo.label}
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           isSelected
-                            ? "bg-mds-primary text-white"
+                            ? "bg-mds-primary text-mds-primary-foreground"
                             : algo.id === "nearest"
-                            ? "bg-purple-100 text-purple-800"
+                            ? "bg-mds-category-image-background text-mds-category-image-foreground"
                             : algo.id === "lanczos"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-[var(--ink-900)]/10 text-[var(--ink-800)]"
+                            ? "bg-mds-information-subtle text-mds-information-text"
+                            : "bg-mds-secondary text-mds-muted-foreground"
                         }`}
                       >
                         {algo.badge}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug text-[var(--ink-700)] break-words">
+                    <p className="mt-1 text-[11px] leading-snug text-mds-muted-foreground break-words">
                       {algo.bestFor}
                     </p>
                   </button>
@@ -922,32 +922,32 @@ export function ImageResizerTool() {
             </div>
 
             {/* Informative Tip based on active algorithm */}
-            <div className="mt-2.5 rounded-xl border border-[var(--ink-900)]/8 bg-white/70 p-3 text-[11px] text-[var(--ink-700)]">
+            <div className="mt-2.5 rounded-xl border border-mds-border bg-mds-surface/70 p-3 text-[11px] text-mds-muted-foreground">
               {scalingAlgorithm === "nearest" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-purple-950">✨ Nearest Neighbor:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-purple-950">
+                  <span className="font-bold shrink-0 text-mds-category-image-foreground">✨ Nearest Neighbor:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-category-image-foreground">
                     Disables interpolation blur completely. Preserves crisp, pixel-perfect boundaries for pixel art, retro sprites, UI screenshots, and favicons.
                   </span>
                 </div>
               ) : scalingAlgorithm === "lanczos" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-blue-950">⚡ Lanczos Stepped:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-blue-950">
+                  <span className="font-bold shrink-0 text-mds-information-text">⚡ Lanczos Stepped:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-information-text">
                     Iterative 50% multi-pass downscaling. Eliminates moiré patterns and texture shimmer when downscaling high-resolution camera photos.
                   </span>
                 </div>
               ) : scalingAlgorithm === "bicubic" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bicubic Smooth:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                  <span className="font-bold shrink-0 text-mds-foreground">✦ Bicubic Smooth:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-muted-foreground">
                     Calculates 4×4 pixel neighborhood curves. Ideal for portraits, natural landscapes, smooth gradients, and general web publishing.
                   </span>
                 </div>
               ) : (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bilinear Medium:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                  <span className="font-bold shrink-0 text-mds-foreground">✦ Bilinear Medium:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-muted-foreground">
                     Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced for simple illustrations and diagrams.
                   </span>
                 </div>
@@ -961,7 +961,7 @@ export function ImageResizerTool() {
                 Output format
               </label>
               {hasAvifSupport ? (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="rounded-full bg-mds-success-subtle px-2.5 py-0.5 text-[11px] font-semibold text-mds-success-text">
                   AVIF Supported
                 </span>
               ) : null}
@@ -987,10 +987,10 @@ export function ImageResizerTool() {
           </div>
 
           {outputFormat === "image/webp" ? (
-            <div className="mt-4 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-3.5">
+            <div className="mt-4 rounded-2xl border border-mds-border bg-mds-background/70 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                  <span className="block text-xs font-semibold text-mds-foreground">
                     WebP Compression Mode
                   </span>
                   <span className="text-[11px] text-mds-muted-foreground">
@@ -999,7 +999,7 @@ export function ImageResizerTool() {
                       : "Lossy: Adjustable quality slider for smaller size"}
                   </span>
                 </div>
-                <div className="flex min-w-0 flex-wrap rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-sm">
+                <div className="flex min-w-0 flex-wrap rounded-xl border border-mds-border bg-mds-surface p-0.5 shadow-sm">
                   <button
                     type="button"
                     onClick={() => {
@@ -1008,8 +1008,8 @@ export function ImageResizerTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       !webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossy
@@ -1022,8 +1022,8 @@ export function ImageResizerTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossless
@@ -1039,7 +1039,7 @@ export function ImageResizerTool() {
                 Quality: {Math.round(quality * 100)}%
               </label>
               {outputFormat === "image/avif" ? (
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                <span className="rounded-full bg-mds-success-subtle border border-mds-success-border px-2 py-0.5 text-[10px] font-semibold text-mds-success-text">
                   Next-Gen Ultra Compression
                 </span>
               ) : null}
@@ -1056,14 +1056,14 @@ export function ImageResizerTool() {
                 setQuality(Number(event.target.value))
                 clearResizedImages()
               }}
-              className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
+              className="w-full accent-mds-primary disabled:opacity-40"
             />
             {outputFormat === "image/png" ? (
               <p className="text-xs text-mds-muted-foreground">PNG output ignores quality because it is naturally lossless.</p>
             ) : outputFormat === "image/webp" && webpLossless ? (
               <p className="text-xs text-mds-muted-foreground">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
             ) : outputFormat === "image/avif" ? (
-              <p className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller files than JPG at equivalent visual quality.</p>
+              <p className="text-xs text-mds-success-text">Next-gen AVIF delivers up to 50% smaller files than JPG at equivalent visual quality.</p>
             ) : (
               <p className="text-xs text-mds-muted-foreground">Lower values reduce file size; higher values preserve fine detail.</p>
             )}
@@ -1080,7 +1080,7 @@ export function ImageResizerTool() {
                   setBackground(event.target.value)
                   clearResizedImages()
                 }}
-                className="mt-2 h-11 w-full rounded-xl border border-[var(--ink-900)]/10 bg-white p-1"
+                className="mt-2 h-11 w-full rounded-xl border border-mds-border bg-mds-surface p-1"
               />
             </label>
           ) : null}
@@ -1141,57 +1141,57 @@ export function ImageResizerTool() {
           >
             {resizedImages.length > 0 ? (
               <Stack>
-                <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
-                  <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-mds-border bg-mds-surface p-3 shadow-sm sm:gap-3 sm:p-4">
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
                     <span className="block text-[11px] font-medium text-mds-muted-foreground">Original Total</span>
-                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
                       {formatBytes(totalOriginalSize)}
                     </span>
                   </div>
-                  <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
                     <span className="block text-[11px] font-medium text-mds-muted-foreground">Resized Total</span>
-                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
                       {formatBytes(outputSize)}
                     </span>
                   </div>
                   <div
                     className={`rounded-xl p-2.5 sm:p-3 border ${
                       netSavingsBytes > 0
-                        ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+                        ? "bg-mds-success-subtle border-mds-success-border text-mds-success-text"
                         : netSavingsBytes < 0
-                        ? "bg-amber-50/90 border-amber-200 text-amber-950"
-                        : "bg-[var(--page-cream)]/70 border-[var(--ink-900)]/8 text-[var(--ink-900)]"
+                        ? "bg-mds-warning-subtle border-mds-warning-border text-mds-warning-text"
+                        : "bg-mds-background/70 border-mds-border text-mds-foreground"
                     }`}
                   >
                     <span
                       className={`block text-[11px] font-semibold ${
-                        netSavingsBytes >= 0 ? "text-emerald-800" : "text-amber-800"
+                        netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
                       }`}
                     >
                       {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
                     </span>
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
-                      <span className={netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"}>
+                      <span className={netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"}>
                         {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
                       </span>
                       <span
                         className={`text-[10px] sm:text-[11px] font-medium ${
-                          netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"
+                          netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
                         }`}
                       >
                         ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
                       </span>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
                     <span className="block text-[11px] font-medium text-mds-muted-foreground">Pixel Delta</span>
-                    <span className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                    <span className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
                       <span
                         className={
                           totalOutputPixels < totalInputPixels
-                            ? "text-emerald-700 font-bold"
+                            ? "text-mds-success-text font-bold"
                             : totalOutputPixels > totalInputPixels
-                            ? "text-amber-700 font-bold"
+                            ? "text-mds-warning-text font-bold"
                             : ""
                         }
                       >
@@ -1205,10 +1205,10 @@ export function ImageResizerTool() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
+                <div className="mt-6 rounded-2xl border border-mds-border bg-mds-surface p-4 shadow-sm">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex-1">
-                      <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-800)] mb-1">
+                      <label htmlFor="zip-name" className="block text-xs font-semibold text-mds-muted-foreground mb-1">
                         Archive File Name
                       </label>
                       <div className="relative flex items-center max-w-xs">
@@ -1219,9 +1219,9 @@ export function ImageResizerTool() {
                           onChange={(e) => setZipFileName(e.target.value)}
                           placeholder="resized-images"
                           disabled={isZipping || isResizing}
-                          className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-[var(--accent-rust)]"
+                          className="w-full rounded-xl border border-mds-input bg-mds-background/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-mds-primary"
                         />
-                        <span className="pointer-events-none absolute right-3 rounded bg-[var(--ink-900)]/8 px-1.5 py-0.5 text-xs font-mono font-medium text-[var(--ink-700)]">
+                        <span className="pointer-events-none absolute right-3 rounded bg-mds-secondary px-1.5 py-0.5 text-xs font-mono font-medium text-mds-muted-foreground">
                           .zip
                         </span>
                       </div>
@@ -1231,7 +1231,7 @@ export function ImageResizerTool() {
                         type="button"
                         onClick={downloadAllAsZip}
                         disabled={isZipping || isResizing}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-mds-primary px-4 py-2.5 text-sm font-semibold text-mds-primary-foreground shadow-sm transition hover:bg-mds-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <DownloadIcon className="h-4 w-4" />
                         {isZipping ? "Creating ZIP..." : "Download All (ZIP)"}
@@ -1242,7 +1242,7 @@ export function ImageResizerTool() {
                           onClick={downloadAll}
                           disabled={isZipping || isResizing}
                           title="Download each resized image as a separate file"
-                          className="inline-flex items-center justify-center rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)] disabled:opacity-50"
+                          className="inline-flex items-center justify-center rounded-xl border border-mds-input bg-mds-surface px-3 py-2.5 text-xs font-semibold text-mds-muted-foreground transition hover:bg-mds-background disabled:opacity-50"
                         >
                           Single Files
                         </button>
@@ -1346,21 +1346,21 @@ function ImageCard({
     const percent = Math.round((Math.abs(diff) / originalSize) * 100)
     if (diff < 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-success-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-success-text border border-mds-success-border">
           <span>↓ -{percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(-{formatBytes(Math.abs(diff))})</span>
+          <span className="text-[10px] font-normal">(-{formatBytes(Math.abs(diff))})</span>
         </span>
       )
     } else if (diff > 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-warning-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-warning-text border border-mds-warning-border">
           <span>↑ +{percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(+{formatBytes(diff)})</span>
+          <span className="text-[10px] font-normal">(+{formatBytes(diff)})</span>
         </span>
       )
     } else {
       statsBadge = (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+        <span className="inline-flex items-center rounded-full bg-mds-secondary px-2 py-0.5 text-[11px] font-semibold text-mds-muted-foreground">
           0% size change
         </span>
       )
@@ -1368,7 +1368,7 @@ function ImageCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
+    <article className="overflow-hidden rounded-[1.4rem] border border-mds-border bg-mds-background shadow-sm">
       <div
         className={`relative aspect-[4/3] bg-white ${onCompare ? "cursor-pointer group" : ""}`}
         onClick={onCompare}
@@ -1386,13 +1386,13 @@ function ImageCard({
           </span>
         ) : null}
         {badge ? (
-          <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--ink-900)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
+          <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--mds-slate-950)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
             {badge}
           </span>
         ) : null}
         {onCompare ? (
           <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100 backdrop-blur-[1px]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-mds-surface/95 px-3 py-1 text-xs font-semibold text-mds-foreground shadow-md">
               <CompareIcon className="h-3.5 w-3.5" />
               Compare Before / After
             </span>
@@ -1401,25 +1401,25 @@ function ImageCard({
       </div>
       <div className="space-y-3 p-4">
         <div>
-          <p className="truncate text-sm font-semibold text-[var(--ink-900)]" title={title}>
+          <p className="truncate text-sm font-semibold text-mds-foreground" title={title}>
             {title}
           </p>
 
           {originalDimensions && resizedDimensions ? (
-            <div className="mt-2 space-y-1.5 border-t border-[var(--ink-900)]/6 pt-2">
+            <div className="mt-2 space-y-1.5 border-t border-mds-border pt-2">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-mds-muted-foreground">
                   {originalDimensions.width}×{originalDimensions.height}
                 </span>
                 <span className="text-mds-accent-foreground font-bold">→</span>
-                <span className="font-semibold text-[var(--ink-900)]">
+                <span className="font-semibold text-mds-foreground">
                   {resizedDimensions.width}×{resizedDimensions.height}
                 </span>
               </div>
               {originalSize !== undefined && resizedSize !== undefined ? (
                 <div className="flex items-center justify-between text-xs font-mono text-mds-muted-foreground pt-0.5">
                   <span className="text-mds-muted-foreground line-through">{formatBytes(originalSize)}</span>
-                  <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(resizedSize)}</span>
+                  <span className="font-semibold text-mds-foreground">→ {formatBytes(resizedSize)}</span>
                 </div>
               ) : null}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -1428,10 +1428,10 @@ function ImageCard({
                   <span
                     className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                       scalingAlgorithm === "nearest"
-                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                        ? "bg-mds-category-image-background text-mds-category-image-foreground border-mds-border"
                         : scalingAlgorithm === "lanczos"
-                        ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-slate-100 text-slate-700 border-slate-200"
+                        ? "bg-mds-information-subtle text-mds-information-text border-mds-information-border"
+                        : "bg-mds-secondary text-mds-muted-foreground border-mds-border"
                     }`}
                   >
                     {scalingAlgorithm === "nearest"
@@ -1455,7 +1455,7 @@ function ImageCard({
               type="button"
               onClick={onAction}
               disabled={disabled}
-              className="w-full rounded-full bg-[var(--ink-900)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:opacity-40"
+              className="w-full rounded-full bg-mds-primary px-3 py-2 text-xs font-semibold text-mds-primary-foreground transition hover:bg-mds-primary-hover disabled:opacity-40"
             >
               {actionLabel}
             </button>
@@ -1463,7 +1463,7 @@ function ImageCard({
               type="button"
               onClick={onCompare}
               disabled={disabled}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--ink-900)]/12 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-mds-input bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-muted-foreground transition hover:border-mds-input hover:bg-mds-background/50 disabled:opacity-40"
             >
               <CompareIcon className="h-3.5 w-3.5" />
               Compare
@@ -1474,7 +1474,7 @@ function ImageCard({
             type="button"
             onClick={onAction}
             disabled={disabled}
-            className="w-full rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            className="w-full rounded-full border border-mds-border bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-muted-foreground transition hover:border-mds-input disabled:opacity-40"
           >
             {actionLabel}
           </button>

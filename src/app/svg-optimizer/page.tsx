@@ -247,7 +247,7 @@ export default function SvgOptimizerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Optimize and Use SVGs" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Import vector markup:</strong> Paste your SVG markup into the text editor or upload an SVG file.
               </li>
@@ -275,12 +275,12 @@ export default function SvgOptimizerPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -290,7 +290,7 @@ export default function SvgOptimizerPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is SVG Optimization and Why Does It Matter?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               <strong>Scalable Vector Graphics (SVG)</strong> are XML-based vector image files that define
               shapes, paths, colors, and curves mathematically rather than through pixel grids. Unlike raster
@@ -313,13 +313,13 @@ export default function SvgOptimizerPage() {
           <div role="region" aria-label="SVG cleanup comparison table" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
+                <tr className="border-b border-mds-border text-mds-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">Element / Attribute</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Source</th>
                   <th scope="col" className="py-3 font-semibold">Why It Gets Removed / Cleaned</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["XML Prolog (<?xml ...?>)", "Standard XML exporters", "Unnecessary in modern HTML5 documents."],
                   ["Doctype Declaration", "Legacy SVG 1.1 specs", "Deprecated and unneeded for web browser rendering."],
@@ -329,8 +329,8 @@ export default function SvgOptimizerPage() {
                   ["Excessive Coordinate Floats", "Bezier curve math (e.g. 12.3847291)", "Rounds to 2 or 3 decimals with zero visible distortion."],
                   ["Unused IDs and Classes", "Internal canvas object labels", "Prevents DOM namespace pollution and shrinks document size."],
                 ].map(([elem, src, why]) => (
-                  <tr key={elem} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{elem}</td>
+                  <tr key={elem} className="border-b border-mds-border">
+                    <td className="py-3 pr-4 font-mono font-semibold text-mds-foreground">{elem}</td>
                     <td className="py-3 pr-4">{src}</td>
                     <td className="py-3">{why}</td>
                   </tr>
@@ -380,10 +380,10 @@ export default function SvgOptimizerPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -392,7 +392,7 @@ export default function SvgOptimizerPage() {
         {/* How It Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How the SVGO Optimization Engine Works" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The optimization process runs through a series of discrete AST (Abstract Syntax Tree) transformation
               plugins. The raw SVG text is parsed into an XML hierarchy of elements and attributes. SVGO traverses
@@ -440,10 +440,10 @@ export default function SvgOptimizerPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -453,7 +453,7 @@ export default function SvgOptimizerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of SVG Optimization" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Significantly improves Core Web Vitals (LCP and FCP) on image-heavy pages.</li>
               <li>Reduces mobile cellular data consumption for your site visitors.</li>
               <li>Flattens messy design hierarchies into clean, legible HTML markup.</li>
@@ -464,7 +464,7 @@ export default function SvgOptimizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Cannot optimize embedded raster images (base64 PNG/JPEGs inside the SVG).</li>
               <li>Complex SMIL or CSS animations should be tested after optimization to confirm keyframes persist.</li>
               <li>Extremely aggressive path rounding on tiny detailed micro-icons can cause minor corner rounding.</li>
@@ -477,7 +477,7 @@ export default function SvgOptimizerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for SVG Management" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Always keep viewBox enabled so the SVG can fluidly adapt to responsive container sizes.</li>
               <li>Set <code>fill=&quot;currentColor&quot;</code> on icon paths to easily recolor them with CSS.</li>
               <li>Add <code>aria-hidden=&quot;true&quot;</code> to purely decorative icons for better web accessibility.</li>
@@ -487,7 +487,7 @@ export default function SvgOptimizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Removing the viewBox and replacing it with rigid hard-coded <code>width</code> and <code>height</code>.</li>
               <li>Using inline SVGs with duplicate IDs on the same page, which breaks HTML validation.</li>
               <li>Embedding multi-megabyte PNG screenshots inside an SVG wrapper instead of using real vectors.</li>
@@ -515,8 +515,8 @@ export default function SvgOptimizerPage() {
               ["SMIL", "Synchronized Multimedia Integration Language, declarative animation markup inside SVGs."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -525,7 +525,7 @@ export default function SvgOptimizerPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & Specifications" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.w3.org/TR/SVG2/"

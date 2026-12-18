@@ -104,7 +104,7 @@ export default function BloodPressureLogPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Log a Home Blood Pressure Reading" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Set the date and time to when you took the reading.</li>
               <li>Enter the top number in <strong>Systolic</strong> and the bottom number in <strong>Diastolic</strong>. Both use mmHg.</li>
               <li>Add pulse and notes if you have them, then select <strong>Save reading</strong>.</li>
@@ -117,9 +117,9 @@ export default function BloodPressureLogPage() {
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-4 grid gap-3">
               {faqs.map(({ question, answer }) => (
-                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={question} className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -128,7 +128,7 @@ export default function BloodPressureLogPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Blood Pressure Log?" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             A blood pressure log records readings from your home monitor alongside the date and time.
             You can review changes over several days and bring the individual measurements to a healthcare appointment.
           </p>
@@ -136,7 +136,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Inputs" title="What to Record Alongside Your Blood Pressure" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li><strong>Pulse.</strong> If the monitor shows a pulse, record it in beats per minute.</li>
             <li><strong>Notes.</strong> Add details you may want to discuss later, such as which arm you used.</li>
             <li><strong>Repeat readings.</strong> If you take a second measurement, save it as a separate entry.</li>
@@ -145,7 +145,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Calculation" title="How Seven-Day Averages Are Calculated" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The summary covers today and the previous six calendar days in your browser’s time zone.
             It averages systolic and diastolic pressure separately, giving every reading in that
             period equal weight. Average pulse uses only entries where you recorded a pulse.
@@ -154,7 +154,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Results" title="How to Read the Blood Pressure Trend Chart" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Each date has one systolic point and one diastolic point, calculated from that day’s
             readings. A gap means you entered no reading for that day. If a point catches your eye,
             check the individual values and notes for that date under <strong>Saved readings</strong>.
@@ -163,7 +163,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Daily vs. Seven-Day Average Example" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Suppose you log 120/78 and 126/82 mmHg on Monday, then 132/88 mmHg on Tuesday.
             Monday’s chart points are 123 and 80, and Tuesday’s are 132 and 88. If those are your only
             readings in the seven-day window, the summary shows 126/82.7 mmHg because it averages
@@ -173,7 +173,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Print" title="Print Your Blood Pressure Log or Save It as a PDF" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Select <strong>Print summary</strong>, then choose a printer or <strong>Save as PDF</strong>
             {" "}if your browser offers it. The report includes available seven-day averages, the time
             zone used, and your full saved history with notes.
@@ -182,7 +182,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Storage" title="Where Your Readings Are Saved" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Your readings are stored in the current browser profile. Clearing site data or closing
             a private browsing session can erase them. If browser storage is unavailable, the log
             shows a notice and holds new entries in the current tab. Use the printout to keep a copy.
@@ -192,7 +192,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Practical Notes" title="Tips for Consistent Home Measurements" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Follow the measurement schedule you agreed on with your clinician. Use a cuff that fits,
             sit quietly before measuring, and support your arm at heart level. The American Heart
             Association guide below explains cuff placement and repeat measurements.
@@ -201,7 +201,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Common Logging Mistakes" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>When adding an older reading, replace the prefilled time with the time you measured it.</li>
             <li>Copy the numbers shown by the cuff. The log calculates averages from individual readings.</li>
             <li>Leave optional fields blank if you did not record them.</li>
@@ -210,7 +210,7 @@ export default function BloodPressureLogPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Blood Pressure Terms" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {glossary.map(([term, definition]) => (
               <div key={term}><dt className="font-semibold">{term}</dt><dd>{definition}</dd></div>
             ))}

@@ -107,7 +107,7 @@ export default function ColorContrastCheckerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Check Text Color Contrast" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the text color as <strong>Foreground</strong> and the color behind it as <strong>Background</strong>.</li>
               <li>Use the preview to compare body text and headings, then read the WCAG result for the text size in your design.</li>
               <li>Adjust either color until it reaches the threshold you need. Select <strong>Copy color pair</strong> to copy the CSS declarations.</li>
@@ -119,9 +119,9 @@ export default function ColorContrastCheckerPage() {
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-4 grid gap-3">
               {faqs.map(({ question, answer }) => (
-                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={question} className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -130,7 +130,7 @@ export default function ColorContrastCheckerPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Color Contrast Checker?" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             A color contrast checker measures how strongly text stands out from its background.
             Designers and developers can use it to compare candidate colors for labels, links,
             and headings before applying them to a website or app.
@@ -155,7 +155,7 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="What the Contrast Ratio Measures" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The checker converts both HEX colors to sRGB channels and calculates their relative luminance.
             It divides the lighter luminance plus 0.05 by the darker luminance plus 0.05. Matching colors
             have a ratio of 1:1, while black on white has the maximum ratio of 21:1.
@@ -164,7 +164,7 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Calculation Accuracy and Text Preview" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The displayed ratio is rounded to two decimal places. The pass and fail checks use the
             full calculation. The preview uses 16 CSS px body text and a 24 CSS px heading.
             Check the typeface, weight, and size in your final layout as well, since thin strokes
@@ -188,7 +188,7 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Features" title="Color Contrast Checker Features" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Paste HEX values or choose both colors with the browser color pickers.</li>
             <li>Swap foreground and background to compare light and dark treatments of the same pair.</li>
             <li>Copy the pair as CSS <code>color</code> and <code>background-color</code> declarations.</li>
@@ -208,7 +208,7 @@ export default function ColorContrastCheckerPage() {
               The thresholds are 7:1 for normal text and 4.5:1 for large text.
             </InfoBox>
           </div>
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Large text starts at 18 pt (24 CSS px), or 14 pt (about 18.7 CSS px) when bold.
             Use the normal-text result for smaller text, even when it appears in a heading.
           </p>
@@ -216,7 +216,7 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Color Science" title="sRGB and Relative Luminance" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The checker interprets HEX values as sRGB. It linearizes the red, green, and blue channels
             before combining them into a luminance value. Green carries the most weight in that
             calculation, so changing different channels by the same amount can affect contrast differently.
@@ -225,7 +225,7 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li><strong>Design systems.</strong> Document which text and background tokens can be paired for small labels and body copy.</li>
             <li><strong>Light and dark themes.</strong> Check each theme’s actual color values, including secondary text on cards and dialogs.</li>
             <li><strong>Forms and buttons.</strong> Check text labels, help messages, and errors on the surfaces where they appear.</li>
@@ -235,28 +235,28 @@ export default function ColorContrastCheckerPage() {
         <div className="grid gap-6 md:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Live results make it easy to compare candidate colors and keep a verified pair together
               when you hand off CSS. The check runs locally in your browser.
             </p>
           </ToolPanel>
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Each check covers one pair of opaque sRGB colors. A full accessibility review also checks
               the final page, including non-text elements such as control outlines and meaningful graphics.
             </p>
           </ToolPanel>
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Use the rendered text and background colors from the final page. Check default, hover,
               and other states that change either color. Leave room above the threshold for thin type.
             </p>
           </ToolPanel>
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               A brand color can pass on a white page and fail on a tinted card. Check every surface
               that uses it. When a background varies across an image or gradient, sample multiple
               points behind the text instead of testing an average color.
@@ -266,10 +266,10 @@ export default function ColorContrastCheckerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Color Contrast Glossary" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {glossary.map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}

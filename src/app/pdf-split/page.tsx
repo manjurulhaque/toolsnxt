@@ -243,7 +243,7 @@ export default function PdfSplitPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF Split" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose a PDF file.</li>
               <li>Select Page range or Every page mode.</li>
               <li>For Page range mode, enter Start page and End page.</li>
@@ -259,12 +259,12 @@ export default function PdfSplitPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -273,7 +273,7 @@ export default function PdfSplitPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a PDF Split Tool?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A PDF Split tool separates pages from a PDF into smaller PDF files. It is useful
               for sharing only part of a document, extracting form pages, preparing print packets,
@@ -300,7 +300,7 @@ export default function PdfSplitPage() {
               ["Download files", "Generated PDFs are saved through browser download links."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -309,7 +309,7 @@ export default function PdfSplitPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This page supports standard PDFs that pdf-lib can load and copy. It can process
               single-page and multi-page PDFs, and copied pages can include text, embedded fonts,
@@ -336,7 +336,7 @@ export default function PdfSplitPage() {
               ["No preview", "This page shows file details and settings but does not render page previews."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -355,7 +355,7 @@ export default function PdfSplitPage() {
               ["Output names", "Files include the original name plus the selected range or page number."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -373,7 +373,7 @@ export default function PdfSplitPage() {
               ["Email attachment", "Create a smaller PDF by downloading only the relevant page range."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -392,7 +392,7 @@ export default function PdfSplitPage() {
               ["Multiple downloads", "Every page mode can trigger many individual downloads."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -411,7 +411,7 @@ export default function PdfSplitPage() {
               ["No preview", "The page does not render visual previews of PDF pages or outputs."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -430,7 +430,7 @@ export default function PdfSplitPage() {
               ["Project documentation", "Split large documentation PDFs into smaller task-specific files."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -442,7 +442,7 @@ export default function PdfSplitPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Split PDFs in the browser without installing desktop software.</li>
                 <li>Extract a smaller PDF for sharing or printing.</li>
                 <li>Create one PDF per page for organization workflows.</li>
@@ -451,7 +451,7 @@ export default function PdfSplitPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only PDFs that pdf-lib can load and copy are supported.</li>
                 <li>Password entry, page preview, arbitrary page lists, and ZIP export are not implemented.</li>
                 <li>Very large PDFs may require more processing time and browser memory.</li>
@@ -460,7 +460,7 @@ export default function PdfSplitPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Verify page numbers before splitting.</li>
                 <li>Keep the original PDF as a backup.</li>
                 <li>Use page ranges for large documents when you only need part of the file.</li>
@@ -469,7 +469,7 @@ export default function PdfSplitPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Selecting the wrong page range.</li>
                 <li>Confusing printed page labels with PDF page numbers.</li>
                 <li>Expecting page content editing instead of page extraction.</li>
@@ -481,7 +481,7 @@ export default function PdfSplitPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="PDF Split Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["PDF", "Portable Document Format, a fixed-layout document format."],
               ["Page Range", "A continuous sequence of pages, such as pages 5 through 10."],
@@ -495,7 +495,7 @@ export default function PdfSplitPage() {
               ["PDF Object", "An internal building block used by a PDF file."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -504,10 +504,10 @@ export default function PdfSplitPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/51502.html"
                 rel="noreferrer"
               >
@@ -516,7 +516,7 @@ export default function PdfSplitPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
                 rel="noreferrer"
               >
@@ -525,7 +525,7 @@ export default function PdfSplitPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.adobe.com/open/standards/"
                 rel="noreferrer"
               >
@@ -534,7 +534,7 @@ export default function PdfSplitPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/docs/api/classes/pdfdocument"
                 rel="noreferrer"
               >
@@ -543,7 +543,7 @@ export default function PdfSplitPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/docs/api/classes/pdfpage"
                 rel="noreferrer"
               >

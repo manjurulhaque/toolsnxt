@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Unified the background and light, dark, and system theme across the homepage and all 58 registered tool pages. Migrated retained cream, ink, and rust interface colors to MDS semantic roles, including the controls and guidance within image tools. Kept functional output and preview colors.
+
 ## 1.0.0 (2026-12-18)
 
 - Approved the first MANJURUL Design System release following the completed Phase 19 validation of `f6f277a`. Manual assistive-technology, physical-device, native high-contrast, and deployed field checks are approved post-release follow-up items with their verification status recorded in [Release validation](RELEASE_VALIDATION.md#release-decision).

@@ -130,3 +130,7 @@ Keep the global compact text adjustments for narrow and standalone layouts until
 - Production build, lint, TypeScript with unused-code checks, and all 25 unit tests passed after the removals. The initial Playwright runs reported every test passing and stalled during web-server shutdown on Windows. A rerun against the already-started production and Storybook servers exited cleanly with 28 app tests and 14 component tests passing, including offline and visual checks.
 
 Phase 17 is complete for the verified and approved batches. Carry the active route-local visual values and externally addressable asset candidates forward as documented debt. Further deletions require verified references and approval.
+
+### Post-release tool palette correction
+
+All registered tool routes now use semantic MDS backgrounds, foregrounds, control colors, and theme inheritance from the homepage. The tool-route references to the five legacy aliases listed above have been replaced. Existing secondary-page references remain in the inventory, and explicitly chosen image and document preview colors are part of their functional contracts. The maintenance validation is recorded in [Implementation status](IMPLEMENTATION_STATUS.md).

@@ -258,7 +258,7 @@ export default function TextDiffCheckerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Compare Texts Effectively" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Input baseline text:</strong> Paste the original, unedited version of your document into the left pane.
               </li>
@@ -286,12 +286,12 @@ export default function TextDiffCheckerPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -301,7 +301,7 @@ export default function TextDiffCheckerPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Text Diff Checker?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A <strong>Text Diff Checker</strong> is an essential developer and editorial tool designed
               to calculate the exact differences between two versions of text. First pioneered in computer
@@ -358,10 +358,10 @@ export default function TextDiffCheckerPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -370,7 +370,7 @@ export default function TextDiffCheckerPage() {
         {/* How It Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Algorithm" title="How Text Diff Algorithms Work" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Most modern diff tools are based on the <strong>Longest Common Subsequence (LCS)</strong> problem
               and the seminal 1986 algorithm published by computer scientist Eugene W. Myers (<em>An O(ND)
@@ -410,10 +410,10 @@ export default function TextDiffCheckerPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -423,7 +423,7 @@ export default function TextDiffCheckerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of This Diff Checker" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Instant real-time calculation without waiting for server responses.</li>
               <li>High-contrast visual indicators simplify spotting subtle line changes.</li>
               <li>Complete data privacy for proprietary code and sensitive legal contracts.</li>
@@ -434,7 +434,7 @@ export default function TextDiffCheckerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Line-based diffing may not highlight sub-character shifts within long single-line files.</li>
               <li>Very large multi-megabyte files may take several seconds to compute in the browser.</li>
               <li>Does not support three-way merge resolution with common ancestor tracking.</li>
@@ -447,7 +447,7 @@ export default function TextDiffCheckerPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for Comparing Text" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Format minified code (like JSON or JS) before comparing to get meaningful line diffs.</li>
               <li>Use &quot;Ignore whitespace&quot; when reviewing re-indented code to focus on logic changes.</li>
               <li>Always verify line counts to ensure complete files were pasted without truncation.</li>
@@ -457,7 +457,7 @@ export default function TextDiffCheckerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Comparing single-line minified files where a single change alters 100% of the line.</li>
               <li>Forgetting that trailing spaces can cause lines to be marked as modified.</li>
               <li>Assuming text diff checkers evaluate semantic equivalence (e.g. <code>var a</code> vs <code>let a</code>).</li>
@@ -485,8 +485,8 @@ export default function TextDiffCheckerPage() {
               ["Three-Way Diff", "A comparison between two modified files and their common ancestor."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -495,7 +495,7 @@ export default function TextDiffCheckerPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.gnu.org/software/diffutils/manual/diffutils.html"

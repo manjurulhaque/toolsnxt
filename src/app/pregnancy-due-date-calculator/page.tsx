@@ -112,7 +112,7 @@ export default function PregnancyDueDateCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Calculate Your Due Date From Your Last Period" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the first day of your last period.</li>
               <li>Enter your usual cycle length if your periods are regular. A blank field uses 28 days.</li>
               <li>Read the estimated due date and pregnancy age for today.</li>
@@ -124,9 +124,9 @@ export default function PregnancyDueDateCalculatorPage() {
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-4 grid gap-3">
               {faqs.map(({ question, answer }) => (
-                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={question} className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -135,7 +135,7 @@ export default function PregnancyDueDateCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Your Estimated Due Date Means" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Your estimated due date (EDD) is the day you reach 40 weeks in the pregnancy estimate.
             Birth can happen before or after that date. Use the date recorded by your maternity team for prenatal care.
           </p>
@@ -143,7 +143,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Inputs" title="How to Count Your Cycle Length" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Measure the gap between the start of one period and the start of the next. If your periods
             started on May 1 and May 31, that cycle lasted 30 days. The calculator adjusts the estimate
             for regular cycles of {minCycleLength}–{maxCycleLength} days.
@@ -152,7 +152,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How Cycle Length Changes the Due Date" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The standard estimate adds 280 calendar days to the date your last period started.
             Each day above a 28-day cycle moves the estimate one day later, and each day below 28
             moves it one day earlier. The calculator uses that adjusted date as the 40-week point
@@ -162,7 +162,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Due Date Examples for Shorter and Longer Cycles" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             These examples all use May 1, 2026, as the first day of the last period. Pregnancy age
             is shown as of July 3, 2026.
           </p>
@@ -191,7 +191,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Results" title="How to Read Pregnancy Weeks and Days" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             If you see 8 completed weeks and 4 extra days, you are four days into the ninth week
             by this estimate. Your maternity team may write that as <strong>8+4</strong>. The result
             uses today’s date in your browser’s time zone.
@@ -200,7 +200,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Limitations" title="When a Dating Scan Is More Helpful" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             A calendar estimate depends on a reliable period start date and a regular cycle.
             If either is uncertain, your maternity team can use an early ultrasound to help date
             the pregnancy. After fertility treatment, use the date provided by your care team.
@@ -209,7 +209,7 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Common Date Entry Mistakes" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Use the date your last period started. If you only remember when it ended, ask your clinician or midwife for help with dating.</li>
             <li>Count the full cycle from one period start to the next, including the days between periods.</li>
           </ul>
@@ -217,14 +217,14 @@ export default function PregnancyDueDateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Privacy" title="Your Dates Stay in This Tab" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The estimate is calculated in your browser. Select <strong>Reset dates</strong> or reload the page to clear the inputs.
           </p>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Pregnancy Dating Terms" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {glossary.map(([term, definition]) => (
               <div key={term}><dt className="font-semibold">{term}</dt><dd>{definition}</dd></div>
             ))}

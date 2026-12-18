@@ -270,7 +270,7 @@ export default function JsonToTypeScriptPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Method" title="How JSON to TypeScript Conversion Works" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Paste valid JSON into the input area.</li>
               <li>Choose the root type name used for the top-level declaration.</li>
               <li>Select interface or type alias output.</li>
@@ -285,9 +285,9 @@ export default function JsonToTypeScriptPage() {
             <PanelHeader eyebrow="Questions" title="FAQ" />
             <div className="mt-6 grid grid-cols-1 gap-4">
               {faqs.map((faq) => (
-                <details key={faq.question} className="wrap-anywhere rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={faq.question} className="wrap-anywhere rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -296,7 +296,7 @@ export default function JsonToTypeScriptPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a JSON to TypeScript Converter?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A JSON to TypeScript Converter reads JSON data and generates TypeScript declarations
               that describe the observed structure. JSON is runtime data, while TypeScript types
@@ -327,9 +327,9 @@ export default function JsonToTypeScriptPage() {
               ["Mixed arrays", "Arrays with multiple inferred item types use union item types."],
               ["Empty objects", "Empty objects generate an index signature of [key: string]: unknown;."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -337,7 +337,7 @@ export default function JsonToTypeScriptPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Types" title="TypeScript Type Generation" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The converter can generate exported interface declarations or exported type aliases
               for object-shaped JSON. The root type name field is sanitized into a PascalCase type
@@ -354,7 +354,7 @@ export default function JsonToTypeScriptPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Inference" title="Type Inference and Data Mapping" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Type generation is based on the JSON sample you provide. A string becomes string, a
               number becomes number, a boolean becomes boolean, null becomes null, an object becomes
@@ -373,7 +373,7 @@ export default function JsonToTypeScriptPage() {
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <div>
               <h3 className="font-semibold">JSON input</h3>
-              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-mds-background p-4 text-xs leading-6">
 {`{
   "id": 123,
   "name": "Alice",
@@ -384,7 +384,7 @@ export default function JsonToTypeScriptPage() {
             </div>
             <div>
               <h3 className="font-semibold">Interface output with root name User</h3>
-              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-mds-background p-4 text-xs leading-6">
 {`export interface User {
   id: number;
   name: string;
@@ -401,21 +401,21 @@ export default function JsonToTypeScriptPage() {
           <div className="mt-5 grid gap-6 lg:grid-cols-3">
             <div>
               <h3 className="font-semibold">JSON</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 JSON is a data interchange format. It stores values such as objects, arrays,
                 strings, numbers, booleans, and null at runtime.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">TypeScript</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 TypeScript adds type syntax and compile-time checking on top of JavaScript. Types
                 help describe expected object, array, and primitive shapes.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">Declarations</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 Interfaces and type aliases can name object-shaped structures. This page can output
                 either style for generated object declarations.
               </p>
@@ -465,9 +465,9 @@ export default function JsonToTypeScriptPage() {
               ["TypeScript migration", "Create initial types while moving JavaScript code toward TypeScript."],
               ["Development fixtures", "Generate types for mock JSON data used during testing."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -476,7 +476,7 @@ export default function JsonToTypeScriptPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Creates a quick starting point for TypeScript declarations.</li>
               <li>Reduces repetitive manual typing for sample JSON structures.</li>
               <li>Supports interface or type alias output from the same JSON input.</li>
@@ -487,7 +487,7 @@ export default function JsonToTypeScriptPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Generated types are based only on the provided JSON sample.</li>
               <li>File upload, download, JSON Schema, and runtime validation are not implemented.</li>
               <li>Array objects with distinct shapes produce separate types in a union.</li>
@@ -499,7 +499,7 @@ export default function JsonToTypeScriptPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use representative JSON samples with realistic fields and values.</li>
               <li>Include several array objects when the API can return varied records.</li>
               <li>Review null-valued fields and optional-property behavior carefully.</li>
@@ -510,7 +510,7 @@ export default function JsonToTypeScriptPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Providing invalid JSON rather than a valid JSON value.</li>
               <li>Assuming one sample contains every possible API field.</li>
               <li>Treating null as the same thing as an absent property.</li>
@@ -543,7 +543,7 @@ export default function JsonToTypeScriptPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -551,7 +551,7 @@ export default function JsonToTypeScriptPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 TypeScript Handbook: Everyday Types

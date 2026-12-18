@@ -236,7 +236,7 @@ export default function SleepTimeCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Sleep Time Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose Wake Up At to calculate bedtimes, or Sleep At to calculate wake-up times.</li>
               <li>Enter your desired target time.</li>
               <li>Enter how many minutes you usually take to fall asleep.</li>
@@ -252,12 +252,12 @@ export default function SleepTimeCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -266,7 +266,7 @@ export default function SleepTimeCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Are Sleep Cycles?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A sleep cycle is a repeating pattern of non-REM and REM sleep. Non-REM sleep includes
               lighter sleep and deep sleep, while REM sleep is a more active stage when dreaming
@@ -290,7 +290,7 @@ export default function SleepTimeCalculatorPage() {
               ["Cycles", "The calculator shows 3, 4, 5, and 6 cycles using 90 minutes per cycle."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -299,7 +299,7 @@ export default function SleepTimeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Calculation" title="Sleep Time Calculation Method" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The calculator uses a fixed 90-minute sleep cycle. For each option, sleep duration is
               cycles x 90 minutes. The displayed options are 3 cycles, 4 cycles, 5 cycles, and 6
@@ -315,7 +315,7 @@ export default function SleepTimeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Calculation" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>Desired wake-up time: 07:00. Minutes to fall asleep: 15.</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Six cycles: 6 x 90 minutes = 9 hours asleep. Bedtime is 21:45.</li>
@@ -334,19 +334,19 @@ export default function SleepTimeCalculatorPage() {
           <PanelHeader eyebrow="Results" title="Understanding the Results" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Suggested bedtime</strong>
+              <strong className="block text-mds-foreground">Suggested bedtime</strong>
               In Wake Up At mode, this is the time to get into bed before your target wake-up time.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Suggested wake time</strong>
+              <strong className="block text-mds-foreground">Suggested wake time</strong>
               In Sleep At mode, this is the clock time after sleep latency and full cycles.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Cycle count</strong>
+              <strong className="block text-mds-foreground">Cycle count</strong>
               Each option shows 3, 4, 5, or 6 cycles and the matching asleep duration.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Wind-down</strong>
+              <strong className="block text-mds-foreground">Wind-down</strong>
               The displayed wind-down value is the entered minutes to fall asleep.
             </InfoBox>
           </div>
@@ -383,7 +383,7 @@ export default function SleepTimeCalculatorPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             These are general CDC sleep-duration recommendations. Individual sleep needs vary, and
             sleep quality can be as important as time in bed.
           </p>
@@ -393,17 +393,17 @@ export default function SleepTimeCalculatorPage() {
           <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, and Better Sleep Tips" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Benefits</strong>
+              <strong className="block text-mds-foreground">Benefits</strong>
               Helps plan bedtimes, align schedules with sleep cycles, compare sleep durations, and
               build a more consistent routine.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Limitations</strong>
+              <strong className="block text-mds-foreground">Limitations</strong>
               Estimates cannot measure actual sleep stages, sleep disorders, sleep quality, or
               your real nightly sleep latency.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Sleep hygiene</strong>
+              <strong className="block text-mds-foreground">Sleep hygiene</strong>
               Keep a consistent schedule, limit caffeine later in the day, reduce screens before
               bed, keep the room quiet and cool, and avoid heavy meals close to bedtime.
             </InfoBox>
@@ -412,7 +412,7 @@ export default function SleepTimeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Entering AM instead of PM, or PM instead of AM.</li>
             <li>Ignoring how long it usually takes to fall asleep.</li>
             <li>Assuming every person has exactly 90-minute cycles.</li>
@@ -424,7 +424,7 @@ export default function SleepTimeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Sleep Cycle", "A repeating sequence of non-REM and REM sleep stages."],
               ["REM Sleep", "A sleep stage with active brain patterns where dreaming often occurs."],
@@ -437,7 +437,7 @@ export default function SleepTimeCalculatorPage() {
               ["Sleep Hygiene", "Habits and environment choices that support healthy sleep."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -446,10 +446,10 @@ export default function SleepTimeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.cdc.gov/sleep/about/"
               >
                 Centers for Disease Control and Prevention. About Sleep.
@@ -457,7 +457,7 @@ export default function SleepTimeCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nhlbi.nih.gov/health/sleep/stages-of-sleep"
               >
                 National Heart, Lung, and Blood Institute. How Sleep Works: Sleep Phases and Stages.
@@ -465,7 +465,7 @@ export default function SleepTimeCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/sleep/art-20048379"
               >
                 Mayo Clinic. Sleep tips: 6 steps to better sleep.

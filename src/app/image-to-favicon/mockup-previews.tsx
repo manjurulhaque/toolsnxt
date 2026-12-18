@@ -113,14 +113,14 @@ export function RealWorldMockups({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
           {mode !== "ios" ? (
-            <div className="flex items-center rounded-lg border border-[var(--ink-900)]/10 bg-white p-0.5">
+            <div className="flex items-center rounded-lg border border-mds-border bg-mds-surface p-0.5">
               <button
                 type="button"
                 onClick={() => setTheme("light")}
                 className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                   theme === "light"
-                    ? "bg-[var(--ink-900)] text-white shadow-2xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <SunIcon className="h-3 w-3" />
@@ -131,8 +131,8 @@ export function RealWorldMockups({
                 onClick={() => setTheme("dark")}
                 className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                   theme === "dark"
-                    ? "bg-[var(--ink-900)] text-white shadow-2xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <MoonIcon className="h-3 w-3" />
@@ -140,21 +140,21 @@ export function RealWorldMockups({
               </button>
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-700)]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-mds-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-mds-success-subtle" />
               Simulating Apple iOS 18+ Squircle Curvature
             </span>
           )}
 
           {mode === "serp" ? (
-            <div className="flex items-center rounded-lg border border-[var(--ink-900)]/10 bg-white p-0.5 ml-1">
+            <div className="flex items-center rounded-lg border border-mds-border bg-mds-surface p-0.5 ml-1">
               <button
                 type="button"
                 onClick={() => setSerpDevice("desktop")}
                 className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                   serpDevice === "desktop"
-                    ? "bg-[var(--accent-rust)] text-white shadow-2xs"
-                    : "text-[var(--ink-700)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
+                    : "text-mds-muted-foreground"
                 }`}
               >
                 Desktop SERP
@@ -164,8 +164,8 @@ export function RealWorldMockups({
                 onClick={() => setSerpDevice("mobile")}
                 className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                   serpDevice === "mobile"
-                    ? "bg-[var(--accent-rust)] text-white shadow-2xs"
-                    : "text-[var(--ink-700)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
+                    : "text-mds-muted-foreground"
                 }`}
               >
                 Mobile SERP
@@ -184,7 +184,7 @@ export function RealWorldMockups({
       </div>
 
       {/* Mockup Canvas Container */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--ink-900)]/10 shadow-sm transition-all duration-200">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-mds-border shadow-sm transition-all duration-200">
         {mode === "browser" && (
           <BrowserTabMockup
             iconUrl={activeIconUrl}
@@ -230,7 +230,7 @@ export function RealWorldMockups({
       </div>
 
       {/* Contextual Usability Hint */}
-      <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3.5 py-2.5 text-xs text-[var(--ink-700)]">
+      <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-mds-border bg-mds-background/70 px-3.5 py-2.5 text-xs text-mds-muted-foreground">
         <span className="text-sm">💡</span>
         <div>
           <strong>Favicon Contrast Pro-Tip:</strong> Check both <strong>Light</strong> and <strong>Dark</strong> browser themes. If your logo has dark elements with a transparent background, it may become invisible when users switch their browser or OS to Dark Mode. Adding 8%–12% padding or a subtle background fill ensures high visibility anywhere.

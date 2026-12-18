@@ -33,8 +33,8 @@ export function ToolPageTemplate({
   faq,
 }: ToolPageTemplateProps) {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-      <Container size={workspaceSize} data-mds-theme="light" className="bg-transparent py-mds-8 lg:py-mds-12">
+    <main className="site-theme mds-tool-page bg-mds-background font-mds-sans text-mds-body text-mds-foreground">
+      <Container size={workspaceSize} className="py-mds-8 lg:py-mds-12">
         <Stack gap={6}>
           <Stack gap={2}>
             <SiteBreadcrumbs section={category} title={title} />
@@ -58,8 +58,7 @@ export function ToolPageTemplate({
       {relatedTools || instructions || children || faq ? (
         <Container
           size="workspace"
-          data-mds-theme="light"
-          className="bg-transparent pb-mds-12 [--accent-rust:var(--mds-color-primary)] [--ink-700:var(--mds-color-muted-foreground)] lg:pb-mds-16"
+          className="pb-mds-12 lg:pb-mds-16"
         >
           <Stack gap={6}>
             {relatedTools}

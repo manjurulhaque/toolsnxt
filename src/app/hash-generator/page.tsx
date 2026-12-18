@@ -254,7 +254,7 @@ export default function HashGeneratorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Hash Generator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter text, paste text, or choose a text file.</li>
               <li>Select which supported algorithms should be visible in the output panel.</li>
               <li>Click Generate to calculate MD5 and SHA digests for the current text.</li>
@@ -270,12 +270,12 @@ export default function HashGeneratorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -284,7 +284,7 @@ export default function HashGeneratorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Hash Generator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A hash generator calculates a message digest from text or text-file contents.
               Cryptographic hash functions are deterministic one-way functions used in
@@ -311,7 +311,7 @@ export default function HashGeneratorPage() {
               ["Input stats", "The page shows character, line, and byte counts for the current text input."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -329,7 +329,7 @@ export default function HashGeneratorPage() {
               ["SHA-512", "SHA-2 algorithm with a 512-bit digest."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -341,15 +341,15 @@ export default function HashGeneratorPage() {
           <div role="region" aria-label="Hash algorithm comparison table" tabIndex={0} className="mt-6 overflow-x-auto rounded-mds-sm">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <caption className="sr-only">Hash algorithm comparison</caption>
-              <thead className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+              <thead className="bg-mds-background text-mds-foreground">
                 <tr>
-                  <th scope="col" className="border border-[var(--ink-900)]/10 px-4 py-3">Algorithm</th>
-                  <th scope="col" className="border border-[var(--ink-900)]/10 px-4 py-3">Digest length</th>
-                  <th scope="col" className="border border-[var(--ink-900)]/10 px-4 py-3">Best fit on this page</th>
-                  <th scope="col" className="border border-[var(--ink-900)]/10 px-4 py-3">Security note</th>
+                  <th scope="col" className="border border-mds-border px-4 py-3">Algorithm</th>
+                  <th scope="col" className="border border-mds-border px-4 py-3">Digest length</th>
+                  <th scope="col" className="border border-mds-border px-4 py-3">Best fit on this page</th>
+                  <th scope="col" className="border border-mds-border px-4 py-3">Security note</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["MD5", "128 bits", "Legacy checksums and compatibility", "Avoid for new collision-resistant security uses."],
                   ["SHA-1", "160 bits", "Legacy comparisons", "Avoid for new collision-resistant security uses."],
@@ -358,12 +358,12 @@ export default function HashGeneratorPage() {
                   ["SHA-512", "512 bits", "Longer SHA-2 digest needs", "Modern SHA-2 option."],
                 ].map(([algorithm, length, use, note]) => (
                   <tr key={algorithm}>
-                    <th scope="row" className="border border-[var(--ink-900)]/10 px-4 py-3 text-[var(--ink-900)]">
+                    <th scope="row" className="border border-mds-border px-4 py-3 text-mds-foreground">
                       {algorithm}
                     </th>
-                    <td className="border border-[var(--ink-900)]/10 px-4 py-3">{length}</td>
-                    <td className="border border-[var(--ink-900)]/10 px-4 py-3">{use}</td>
-                    <td className="border border-[var(--ink-900)]/10 px-4 py-3">{note}</td>
+                    <td className="border border-mds-border px-4 py-3">{length}</td>
+                    <td className="border border-mds-border px-4 py-3">{use}</td>
+                    <td className="border border-mds-border px-4 py-3">{note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -375,17 +375,17 @@ export default function HashGeneratorPage() {
           <PanelHeader eyebrow="Examples" title="Example Hashes" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Hello World with SHA-256</strong>
+              <strong className="block text-mds-foreground">Hello World with SHA-256</strong>
               Enter the exact text, generate SHA-256, and compare the fixed-length hexadecimal
               digest. Letter case and spacing matter.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">OpenAI with SHA-512</strong>
+              <strong className="block text-mds-foreground">OpenAI with SHA-512</strong>
               SHA-512 returns a longer lowercase hexadecimal digest than SHA-256 for the same
               input.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">example.txt with SHA-256</strong>
+              <strong className="block text-mds-foreground">example.txt with SHA-256</strong>
               Load a text file and compare the digest with another hash generated from identical
               text content.
             </InfoBox>
@@ -404,7 +404,7 @@ export default function HashGeneratorPage() {
               ["Copy status", "The message area reports when a hash is copied or when generation is required first."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -423,7 +423,7 @@ export default function HashGeneratorPage() {
               ["Security education", "Demonstrate determinism, one-way digests, and avalanche-style changes."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -435,7 +435,7 @@ export default function HashGeneratorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-lg font-semibold">Benefits</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Quickly generates deterministic hashes from text.</li>
                 <li>Supports multiple MD5 and SHA algorithms for compatibility testing.</li>
                 <li>Helps detect text modifications through exact digest comparison.</li>
@@ -444,7 +444,7 @@ export default function HashGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Limitations</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Hashing is not encryption and cannot normally be reversed.</li>
                 <li>MD5 and SHA-1 are not recommended for new collision-resistant security uses.</li>
                 <li>Password storage should use Argon2, bcrypt, scrypt, or PBKDF2, not a fast hash alone.</li>
@@ -453,7 +453,7 @@ export default function HashGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Tips for Accurate Results</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Verify that you selected the intended algorithm.</li>
                 <li>Compare every hexadecimal character exactly.</li>
                 <li>Check whitespace, line endings, and Unicode characters.</li>
@@ -462,7 +462,7 @@ export default function HashGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Common Mistakes</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Confusing hashing with encryption.</li>
                 <li>Comparing hashes from different algorithms.</li>
                 <li>Using MD5 for password storage or new security-sensitive signatures.</li>
@@ -474,7 +474,7 @@ export default function HashGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Hashing Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Hash Function", "A function that maps input data to a fixed-format digest."],
               ["Cryptographic Hash", "A hash function designed for properties such as preimage and collision resistance."],
@@ -491,7 +491,7 @@ export default function HashGeneratorPage() {
               ["Hexadecimal", "Base-16 notation using 0-9 and a-f in this tool's output."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -500,10 +500,10 @@ export default function HashGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
               >
                 NIST FIPS 180-4. Secure Hash Standard.
@@ -511,7 +511,7 @@ export default function HashGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
               >
                 NIST SP 800-131A Rev. 2. Transitioning the Use of Cryptographic Algorithms and Key Lengths.
@@ -519,7 +519,7 @@ export default function HashGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://datatracker.ietf.org/doc/html/rfc1321"
               >
                 IETF RFC 1321. The MD5 Message-Digest Algorithm.
@@ -527,7 +527,7 @@ export default function HashGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://csrc.nist.gov/glossary/term/hash_function"
               >
                 NIST CSRC Glossary. Hash function.
@@ -535,7 +535,7 @@ export default function HashGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
               >
                 OWASP Password Storage Cheat Sheet.

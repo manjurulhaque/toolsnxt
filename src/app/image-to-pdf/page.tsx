@@ -316,7 +316,7 @@ export default function ImageToPdfPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Image to PDF Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one or more image files.</li>
               <li>Review the selected images in the PDF page list and reorder with drag & drop, Up/Down, or A-Z sorting.</li>
               <li>Use the rotation buttons (-90° / +90°) on individual cards to fix sideways or upside-down photos.</li>
@@ -336,12 +336,12 @@ export default function ImageToPdfPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -350,7 +350,7 @@ export default function ImageToPdfPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is an Image to PDF Converter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An Image to PDF Converter turns photos, scans, screenshots, and graphics into a
               PDF document. PDF is widely used because it presents fixed-layout pages that are
@@ -385,7 +385,7 @@ export default function ImageToPdfPage() {
               ["pdf-lib & JSZip engine", "Generates standard ISO-compliant PDFs and compressed ZIP archives locally in your browser."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -394,11 +394,11 @@ export default function ImageToPdfPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-          <div className="mt-6 space-y-4 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
             <p>
               The file picker accepts image files and the interface lists JPG, PNG, WebP, and
               GIF. In practice, conversion depends on browser image decoding through
-              <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>
+              <code className="mx-1 rounded bg-mds-background px-1">createImageBitmap</code>
               and canvas rendering. Unsupported or damaged image files may fail during conversion.
             </p>
             <InfoBox>
@@ -421,7 +421,7 @@ export default function ImageToPdfPage() {
               ["Download ready", "Downloads immediately in your browser for printing or sharing."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -439,7 +439,7 @@ export default function ImageToPdfPage() {
               ["Screenshots", "Combine screenshots into a single shareable PDF."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -472,7 +472,7 @@ export default function ImageToPdfPage() {
               ["Memory safety", "Sequential processing prevents browser crashes with large batches."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -491,7 +491,7 @@ export default function ImageToPdfPage() {
               ["Errors", "If conversion fails, the status message asks you to try different image files."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -510,7 +510,7 @@ export default function ImageToPdfPage() {
               ["Archiving", "Store related image records together in a single document file."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -522,7 +522,7 @@ export default function ImageToPdfPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Combines multiple images into one downloadable PDF.</li>
                 <li>Runs directly in the browser without intentional file upload.</li>
                 <li>Supports page ordering and individual image removal.</li>
@@ -531,7 +531,7 @@ export default function ImageToPdfPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Output depends on browser-supported image decoding.</li>
                 <li>Very large images may increase memory use and PDF file size.</li>
                 <li>The converter does not perform OCR or PDF/A certification.</li>
@@ -540,7 +540,7 @@ export default function ImageToPdfPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use clear, high-resolution source images.</li>
                 <li>Upload images in the desired page order or reorder them before download.</li>
                 <li>Crop unnecessary borders before uploading when needed.</li>
@@ -549,7 +549,7 @@ export default function ImageToPdfPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Uploading unsupported or corrupted image files.</li>
                 <li>Using blurry, low-resolution, or rotated images.</li>
                 <li>Forgetting to arrange the page order.</li>
@@ -561,7 +561,7 @@ export default function ImageToPdfPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="PDF and Image Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["PDF", "Portable Document Format, a fixed-layout document format."],
               ["Raster Image", "An image made from pixels, such as a photo or screenshot."],
@@ -578,7 +578,7 @@ export default function ImageToPdfPage() {
               ["Lossy Compression", "Compression that can discard some data to reduce file size."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -587,10 +587,10 @@ export default function ImageToPdfPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/51502.html"
                 rel="noreferrer"
               >
@@ -599,7 +599,7 @@ export default function ImageToPdfPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
                 rel="noreferrer"
               >
@@ -608,7 +608,7 @@ export default function ImageToPdfPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
                 rel="noreferrer"
               >
@@ -617,7 +617,7 @@ export default function ImageToPdfPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/WAI/tutorials/images/"
                 rel="noreferrer"
               >
@@ -626,7 +626,7 @@ export default function ImageToPdfPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/"
                 rel="noreferrer"
               >
@@ -635,7 +635,7 @@ export default function ImageToPdfPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.section508.gov/create/pdfs/"
                 rel="noreferrer"
               >

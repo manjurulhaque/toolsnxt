@@ -248,7 +248,7 @@ export default function PdfMergePage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF Merge" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose two or more PDF files.</li>
               <li>Review the selected file list and page counts where available.</li>
               <li>Use Up, Down, Remove, or Clear to arrange the desired merge order.</li>
@@ -264,12 +264,12 @@ export default function PdfMergePage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -278,7 +278,7 @@ export default function PdfMergePage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a PDF Merge Tool?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A PDF Merge tool combines multiple PDF documents into one file. It is useful for
               business workflows, legal packets, education materials, reports, contracts,
@@ -305,7 +305,7 @@ export default function PdfMergePage() {
               ["Download merged.pdf", "The final merged PDF downloads as merged.pdf."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -314,7 +314,7 @@ export default function PdfMergePage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This page supports standard PDFs that pdf-lib can load and copy. It can combine
               single-page and multi-page PDFs, and copied pages can include text, embedded fonts,
@@ -341,7 +341,7 @@ export default function PdfMergePage() {
               ["No preview", "This page lists files and page counts but does not render document previews."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -360,7 +360,7 @@ export default function PdfMergePage() {
               ["Output name", "The downloaded file is named merged.pdf."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -378,7 +378,7 @@ export default function PdfMergePage() {
               ["Project reports", "Merge status reports before sharing with a team."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -397,7 +397,7 @@ export default function PdfMergePage() {
               ["Single merged output", "Download one merged PDF file."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -416,7 +416,7 @@ export default function PdfMergePage() {
               ["Minimum files", "At least two PDFs are required before merging."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -435,7 +435,7 @@ export default function PdfMergePage() {
               ["Personal archives", "Organize related records into a single document."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -447,7 +447,7 @@ export default function PdfMergePage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Merge PDFs in the browser without installing desktop software.</li>
                 <li>Organize related documents into a single shareable file.</li>
                 <li>Preserve page content by copying pages instead of rasterizing them.</li>
@@ -456,7 +456,7 @@ export default function PdfMergePage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only PDFs that pdf-lib can load and copy are supported.</li>
                 <li>Password entry, visual preview, page-level rearranging, and ZIP output are not implemented.</li>
                 <li>Very large PDF collections may require more processing time and browser memory.</li>
@@ -465,7 +465,7 @@ export default function PdfMergePage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Arrange files in the correct order before merging.</li>
                 <li>Keep original PDFs as backups.</li>
                 <li>Use a PDF Split tool first if you need to remove unnecessary pages.</li>
@@ -474,7 +474,7 @@ export default function PdfMergePage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Uploading files in the wrong order.</li>
                 <li>Forgetting to rearrange documents before merging.</li>
                 <li>Expecting text or page editing instead of document merging.</li>
@@ -486,7 +486,7 @@ export default function PdfMergePage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="PDF Merge Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["PDF", "Portable Document Format, a fixed-layout document format."],
               ["Merge", "Combining multiple PDFs into one PDF file."],
@@ -500,7 +500,7 @@ export default function PdfMergePage() {
               ["Document Structure", "The internal organization of pages, objects, resources, and references."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -509,10 +509,10 @@ export default function PdfMergePage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/51502.html"
                 rel="noreferrer"
               >
@@ -521,7 +521,7 @@ export default function PdfMergePage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
                 rel="noreferrer"
               >
@@ -530,7 +530,7 @@ export default function PdfMergePage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.adobe.com/open/standards/"
                 rel="noreferrer"
               >
@@ -539,7 +539,7 @@ export default function PdfMergePage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/docs/api/classes/pdfdocument"
                 rel="noreferrer"
               >
@@ -548,7 +548,7 @@ export default function PdfMergePage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pdf-lib.js.org/"
                 rel="noreferrer"
               >

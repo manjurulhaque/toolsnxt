@@ -426,7 +426,7 @@ export function ImageToAsciiArtTool() {
             <FileList label="Source file" items={[{ id: image.url, file: { name: image.name, size: image.size } }]} />
           ) : null}
           {/* Preset Sample Gallery */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div>
               <h3 className="text-mds-label">Sample presets</h3>
               <p className="text-mds-caption text-mds-muted-foreground">Choose a sample to load its image and recommended settings.</p>
@@ -443,11 +443,11 @@ export function ImageToAsciiArtTool() {
                     onClick={() => loadSamplePreset(preset)}
                     className={`group relative flex flex-col items-start overflow-hidden rounded-xl border p-2 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                        ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                        : "border-mds-border bg-mds-surface/70 hover:border-mds-input hover:bg-mds-surface"
                     }`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/5 border border-[var(--ink-900)]/5">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/5 border border-mds-border">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={preset.dataUrl}
@@ -461,7 +461,7 @@ export function ImageToAsciiArtTool() {
                       </span>
                     </div>
 
-                    <span className="mt-1.5 text-xs font-bold text-[var(--ink-900)] group-hover:text-mds-primary transition-colors truncate w-full">
+                    <span className="mt-1.5 text-xs font-bold text-mds-foreground group-hover:text-mds-primary transition-colors truncate w-full">
                       {preset.title}
                     </span>
                     <span className="text-[9px] text-mds-muted-foreground line-clamp-1 leading-tight mt-0.5">
@@ -474,9 +474,9 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Resolution & Grid Sizing */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Output Width & Columns
               </span>
               <span className="font-mono text-xs font-bold text-mds-primary">
@@ -493,7 +493,7 @@ export function ImageToAsciiArtTool() {
                 step="4"
                 value={width}
                 onChange={(e) => setWidth(e.target.value)}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
               <input
                 type="number"
@@ -502,7 +502,7 @@ export function ImageToAsciiArtTool() {
                 max="240"
                 value={width}
                 onChange={(e) => setWidth(e.target.value)}
-                className="w-20 rounded-xl border border-[var(--ink-900)]/12 bg-white px-2.5 py-1 text-center font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
+                className="w-20 rounded-xl border border-mds-input bg-mds-surface px-2.5 py-1 text-center font-mono text-xs outline-none focus:border-mds-primary"
               />
             </div>
 
@@ -523,7 +523,7 @@ export function ImageToAsciiArtTool() {
                   className={`rounded-md px-2 py-0.5 font-medium transition ${
                     width === p.val
                       ? "bg-mds-primary text-mds-primary-foreground shadow-2xs"
-                      : "border border-[var(--ink-900)]/10 bg-white text-[var(--ink-800)] hover:border-[var(--ink-900)]/30"
+                      : "border border-mds-border bg-mds-surface text-mds-muted-foreground hover:border-mds-input"
                   }`}
                 >
                   {p.label}
@@ -532,14 +532,14 @@ export function ImageToAsciiArtTool() {
             </div>
 
             {/* Character Aspect Correction */}
-            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+            <div className="border-t border-mds-border pt-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--ink-700)]">Font Aspect Stretch:</span>
+                <span className="font-medium text-mds-muted-foreground">Font Aspect Stretch:</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleAutoMeasureAspect}
-                    className="rounded-md border border-[var(--ink-900)]/12 bg-white px-2 py-0.5 text-[10px] font-semibold text-mds-primary hover:bg-[var(--page-cream)] transition shadow-2xs"
+                    className="rounded-md border border-mds-input bg-mds-surface px-2 py-0.5 text-[10px] font-semibold text-mds-primary hover:bg-mds-background transition shadow-2xs"
                     title="Calibrate aspect ratio by measuring the active monospace font"
                   >
                     📐 Auto-Calibrate
@@ -556,7 +556,7 @@ export function ImageToAsciiArtTool() {
                 step="0.01"
                 value={aspectCorrection}
                 onChange={(e) => setAspectCorrection(Number(e.target.value))}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
 
               <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
@@ -575,7 +575,7 @@ export function ImageToAsciiArtTool() {
                     className={`rounded px-1.5 py-0.5 font-medium transition ${
                       Math.abs(aspectCorrection - ap.val) < 0.015
                         ? "bg-mds-primary text-mds-primary-foreground"
-                        : "border border-[var(--ink-900)]/10 bg-white/80 hover:bg-white text-[var(--ink-800)]"
+                        : "border border-mds-border bg-mds-surface/80 hover:bg-mds-surface text-mds-muted-foreground"
                     }`}
                   >
                     {ap.label}
@@ -584,16 +584,16 @@ export function ImageToAsciiArtTool() {
               </div>
 
               {/* Live Auto-Update toggle */}
-              <div className="pt-1.5 border-t border-[var(--ink-900)]/8">
-                <label className="flex items-center gap-2 text-xs font-medium text-[var(--ink-800)] cursor-pointer">
+              <div className="pt-1.5 border-t border-mds-border">
+                <label className="flex items-center gap-2 text-xs font-medium text-mds-muted-foreground cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoUpdate}
                     onChange={(e) => setAutoUpdate(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                    className="h-3.5 w-3.5 accent-mds-primary rounded"
                   />
                   <span className="flex items-center gap-1.5">
-                    <span className="text-amber-500 font-bold">⚡</span>
+                    <span className="text-mds-warning-text font-bold">⚡</span>
                     <span>Live Auto-Update (Instant re-render on slider change)</span>
                   </span>
                 </label>
@@ -602,12 +602,12 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Color Mode Selector */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Color Styling Mode
               </span>
-              <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+              <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
                 {colorMode.toUpperCase()}
               </span>
             </div>
@@ -627,13 +627,13 @@ export function ImageToAsciiArtTool() {
                   onClick={() => setColorMode(m.id as ColorMode)}
                   className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
                     colorMode === m.id
-                      ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                      : "border-mds-border bg-mds-surface/70 hover:border-mds-input hover:bg-mds-surface"
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs">{m.icon}</span>
-                    <span className="text-xs font-bold text-[var(--ink-900)]">{m.label}</span>
+                    <span className="text-xs font-bold text-mds-foreground">{m.label}</span>
                   </div>
                   <span className="mt-0.5 text-[10px] text-mds-muted-foreground">{m.sub}</span>
                 </button>
@@ -642,9 +642,9 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Character Tone Ramp */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Character Density & Matrix Ramp
               </span>
               <span className="font-mono text-[10px] text-mds-muted-foreground">
@@ -667,14 +667,14 @@ export function ImageToAsciiArtTool() {
                     }}
                     className={`rounded-xl border p-2 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                        ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                        : "border-mds-border bg-mds-surface/70 hover:bg-mds-surface"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[var(--ink-900)]">{item.label}</span>
+                      <span className="text-xs font-semibold text-mds-foreground">{item.label}</span>
                       {item.badge && (
-                        <span className="text-[9px] font-semibold text-mds-primary bg-[var(--accent-rust)]/10 px-1 py-0.5 rounded">
+                        <span className="text-[9px] font-semibold text-mds-primary bg-mds-accent px-1 py-0.5 rounded">
                           {item.badge}
                         </span>
                       )}
@@ -687,10 +687,10 @@ export function ImageToAsciiArtTool() {
 
             {/* Braille Special Threshold Slider */}
             {tone === "braille" && !customToneChars && (
-              <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 space-y-2 mt-2">
+              <div className="rounded-xl border border-mds-border bg-mds-category-health-background p-3 space-y-2 mt-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-teal-900">Braille Dot Sensitivity:</span>
-                  <span className="font-mono font-bold text-teal-700">{brailleThreshold}</span>
+                  <span className="font-semibold text-mds-category-health-foreground">Braille Dot Sensitivity:</span>
+                  <span className="font-mono font-bold text-mds-category-health-foreground">{brailleThreshold}</span>
                 </div>
                 <input
                   type="range"
@@ -702,16 +702,16 @@ export function ImageToAsciiArtTool() {
                   onChange={(e) => setBrailleThreshold(Number(e.target.value))}
                   className="w-full accent-teal-600"
                 />
-                <p className="text-[10px] text-teal-900/80 leading-normal">
+                <p className="text-[10px] text-mds-category-health-foreground leading-normal">
                   Unicode Braille packs 8 subpixel dots (2×4 matrix <code>⠀</code>–<code>⣿</code>) per character cell for 8× higher resolution. Lower thresholds create delicate stippling; higher values add dense dot coverage.
                 </p>
               </div>
             )}
 
             {/* Custom Character Ramp */}
-            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-2">
+            <div className="border-t border-mds-border pt-3 space-y-2">
               <div className="flex items-center justify-between">
-                <label htmlFor="custom-tone" className="text-[11px] font-medium text-[var(--ink-700)]">
+                <label htmlFor="custom-tone" className="text-[11px] font-medium text-mds-muted-foreground">
                   Or Custom Character Ramp (dark to light):
                 </label>
                 {customToneChars && (
@@ -730,7 +730,7 @@ export function ImageToAsciiArtTool() {
                 value={customToneChars}
                 onChange={(e) => setCustomToneChars(e.target.value)}
                 placeholder="e.g.  .:-=+*#%@"
-                className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent-rust)]"
+                className="w-full rounded-xl border border-mds-input bg-mds-surface px-3 py-1.5 font-mono text-xs outline-none focus:border-mds-primary"
               />
               <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[10px]">
                 <span className="text-mds-muted-foreground">Insert preset:</span>
@@ -745,7 +745,7 @@ export function ImageToAsciiArtTool() {
                     aria-pressed={customToneChars === p.chars}
                     type="button"
                     onClick={() => setCustomToneChars(p.chars)}
-                    className="rounded-md border border-[var(--ink-900)]/10 bg-white/80 px-1.5 py-0.5 font-mono text-[var(--ink-800)] hover:bg-white"
+                    className="rounded-md border border-mds-border bg-mds-surface/80 px-1.5 py-0.5 font-mono text-mds-muted-foreground hover:bg-mds-surface"
                   >
                     {p.name}
                   </button>
@@ -755,12 +755,12 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Dithering Engine Selector */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Dithering & Diffusion Engine
               </span>
-              <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+              <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
                 {DITHER_OPTIONS[dither].label}
               </span>
             </div>
@@ -777,19 +777,19 @@ export function ImageToAsciiArtTool() {
                     onClick={() => setDither(alg)}
                     className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 hover:border-[var(--ink-900)]/25 hover:bg-white"
+                        ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                        : "border-mds-border bg-mds-surface/70 hover:border-mds-input hover:bg-mds-surface"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                      <span className="text-xs font-bold text-mds-foreground">{opt.label}</span>
                       {alg === "floyd-steinberg" && (
-                        <span className="text-[9px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-semibold text-mds-success-text bg-mds-success-subtle px-1.5 py-0.5 rounded">
                           Best
                         </span>
                       )}
                     </div>
-                    <span className="mt-0.5 text-[10px] font-medium text-[var(--ink-700)]">{opt.sub}</span>
+                    <span className="mt-0.5 text-[10px] font-medium text-mds-muted-foreground">{opt.sub}</span>
                     <span className="mt-1 text-[9px] text-mds-muted-foreground line-clamp-2 leading-tight">
                       {opt.desc}
                     </span>
@@ -800,12 +800,12 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Sobel Edge Detection & Contour Engine */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Sobel Contour & Edge Detection
               </span>
-              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+              <span className="rounded-full bg-mds-category-utility-background px-2 py-0.5 text-[10px] font-semibold text-mds-category-utility-foreground">
                 {EDGE_MODES[edgeMode].label}
               </span>
             </div>
@@ -822,11 +822,11 @@ export function ImageToAsciiArtTool() {
                     onClick={() => setEdgeMode(em)}
                     className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                        ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                        : "border-mds-border bg-mds-surface/70 hover:bg-mds-surface"
                     }`}
                   >
-                    <span className="text-xs font-bold text-[var(--ink-900)]">{opt.label}</span>
+                    <span className="text-xs font-bold text-mds-foreground">{opt.label}</span>
                     <span className="mt-0.5 text-[9px] text-mds-muted-foreground leading-tight">{opt.sub}</span>
                   </button>
                 )
@@ -834,10 +834,10 @@ export function ImageToAsciiArtTool() {
             </div>
 
             {edgeMode !== "none" && (
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2 mt-2">
+              <div className="rounded-xl border border-mds-border bg-mds-category-utility-background p-3 space-y-2 mt-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-indigo-950">Edge Threshold Sensitivity:</span>
-                  <span className="font-mono font-bold text-indigo-700">{edgeThreshold}</span>
+                  <span className="font-semibold text-mds-category-utility-foreground">Edge Threshold Sensitivity:</span>
+                  <span className="font-mono font-bold text-mds-category-utility-foreground">{edgeThreshold}</span>
                 </div>
                 <input
                   type="range"
@@ -849,7 +849,7 @@ export function ImageToAsciiArtTool() {
                   onChange={(e) => setEdgeThreshold(Number(e.target.value))}
                   className="w-full accent-indigo-600"
                 />
-                <p className="text-[10px] text-indigo-800/80 leading-normal">
+                <p className="text-[10px] text-mds-category-utility-foreground leading-normal">
                   Contours are mapped to directional text glyphs (<code>/</code>, <code>\</code>, <code>|</code>, <code>-</code>, <code>+</code>) following pixel gradients. Lower thresholds capture subtler details; higher values isolate bold silhouettes.
                 </p>
               </div>
@@ -857,9 +857,9 @@ export function ImageToAsciiArtTool() {
           </div>
 
           {/* Luminance, Contrast, Gamma & Sharpening Suite */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-4">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Luminance & Tuning Suite
               </span>
               <button
@@ -874,7 +874,7 @@ export function ImageToAsciiArtTool() {
             {/* Contrast */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--ink-700)]">Contrast:</span>
+                <span className="font-medium text-mds-muted-foreground">Contrast:</span>
                 <span className="font-mono font-bold text-mds-primary">
                   {clampFloat(contrast, 0.4, 2.6, 1).toFixed(1)}x
                 </span>
@@ -887,14 +887,14 @@ export function ImageToAsciiArtTool() {
                 step="0.1"
                 value={clampFloat(contrast, 0.4, 2.6, 1)}
                 onChange={(event) => setContrast(event.target.value)}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
             </div>
 
             {/* Brightness */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--ink-700)]">Brightness Offset:</span>
+                <span className="font-medium text-mds-muted-foreground">Brightness Offset:</span>
                 <span className="font-mono font-bold text-mds-primary">
                   {brightness > 0 ? `+${brightness}` : brightness}
                 </span>
@@ -907,14 +907,14 @@ export function ImageToAsciiArtTool() {
                 step="2"
                 value={brightness}
                 onChange={(event) => setBrightness(Number(event.target.value))}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
             </div>
 
             {/* Gamma */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--ink-700)]">Gamma Correction:</span>
+                <span className="font-medium text-mds-muted-foreground">Gamma Correction:</span>
                 <span className="font-mono font-bold text-mds-primary">
                   {gamma.toFixed(2)}
                 </span>
@@ -927,14 +927,14 @@ export function ImageToAsciiArtTool() {
                 step="0.05"
                 value={gamma}
                 onChange={(event) => setGamma(Number(event.target.value))}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
             </div>
 
             {/* Sharpening */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--ink-700)]">Laplacian Sharpening:</span>
+                <span className="font-medium text-mds-muted-foreground">Laplacian Sharpening:</span>
                 <span className="font-mono font-bold text-mds-primary">
                   {sharpen}%
                 </span>
@@ -947,25 +947,25 @@ export function ImageToAsciiArtTool() {
                 step="5"
                 value={sharpen}
                 onChange={(event) => setSharpen(Number(event.target.value))}
-                className="w-full accent-[var(--accent-rust)]"
+                className="w-full accent-mds-primary"
               />
             </div>
 
             {/* Invert */}
-            <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-[var(--ink-800)] cursor-pointer border-t border-[var(--ink-900)]/8">
+            <label className="flex items-center gap-2.5 pt-1 text-xs font-medium text-mds-muted-foreground cursor-pointer border-t border-mds-border">
               <input
                 type="checkbox"
                 checked={invert}
                 onChange={(event) => setInvert(event.target.checked)}
-                className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                className="h-3.5 w-3.5 accent-mds-primary rounded"
               />
               <span>Invert Luminance (Negative text rendering)</span>
             </label>
           </div>
 
           {/* Terminal Canvas Background & Typeface */}
-          <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 space-y-3">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+          <div className="mt-6 rounded-[1.2rem] border border-mds-border bg-mds-background/70 p-4 space-y-3">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
               Terminal Theme & Environment
             </span>
 
@@ -981,8 +981,8 @@ export function ImageToAsciiArtTool() {
                     onClick={() => setTerminalTheme(th)}
                     className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)] text-[var(--ink-900)]"
-                        : "border-[var(--ink-900)]/10 bg-white/70 text-[var(--ink-700)] hover:bg-white"
+                        ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring text-mds-foreground"
+                        : "border-mds-border bg-mds-surface/70 text-mds-muted-foreground hover:bg-mds-surface"
                     }`}
                   >
                     <span
@@ -996,8 +996,8 @@ export function ImageToAsciiArtTool() {
             </div>
 
             {/* Monospace Typeface */}
-            <div className="border-t border-[var(--ink-900)]/8 pt-3 space-y-1.5">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-800)]">
+            <div className="border-t border-mds-border pt-3 space-y-1.5">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Monospace Typeface
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -1012,11 +1012,11 @@ export function ImageToAsciiArtTool() {
                       onClick={() => setFontFamily(mf)}
                       className={`rounded-xl border p-2 text-left transition ${
                         isSelected
-                          ? "border-[var(--accent-rust)] bg-white shadow-xs ring-1 ring-[var(--accent-rust)]"
-                          : "border-[var(--ink-900)]/10 bg-white/70 hover:bg-white"
+                          ? "border-mds-primary bg-mds-surface shadow-xs ring-1 ring-mds-focus-ring"
+                          : "border-mds-border bg-mds-surface/70 hover:bg-mds-surface"
                       }`}
                     >
-                      <span className="text-xs font-bold text-[var(--ink-900)]">{item.label}</span>
+                      <span className="text-xs font-bold text-mds-foreground">{item.label}</span>
                       <span className="block mt-0.5 text-[9px] text-mds-muted-foreground truncate">{item.desc}</span>
                     </button>
                   )
@@ -1025,13 +1025,13 @@ export function ImageToAsciiArtTool() {
             </div>
 
             {/* CRT Effects */}
-            <div className="border-t border-[var(--ink-900)]/8 pt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--ink-800)]">
+            <div className="border-t border-mds-border pt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-mds-muted-foreground">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={crtScanlines}
                   onChange={(e) => setCrtScanlines(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                  className="h-3.5 w-3.5 accent-mds-primary rounded"
                 />
                 <span>⚡ CRT Scanlines</span>
               </label>
@@ -1041,7 +1041,7 @@ export function ImageToAsciiArtTool() {
                   type="checkbox"
                   checked={crtGlow}
                   onChange={(e) => setCrtGlow(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--accent-rust)] rounded"
+                  className="h-3.5 w-3.5 accent-mds-primary rounded"
                 />
                 <span>✨ Phosphor Bloom</span>
               </label>
@@ -1063,12 +1063,12 @@ export function ImageToAsciiArtTool() {
           title="Source Image"
           actions={<Badge>{image ? image.width + "?" + image.height + " px ? " + formatBytes(image.size) : "No file"}</Badge>}
         >
-          <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+          <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[1.5rem] border border-mds-border bg-mds-background p-4">
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={image.url} alt={image.name} className="max-h-[380px] w-full object-contain" />
             ) : (
-              <p className="text-center text-sm text-[var(--ink-700)]">
+              <p className="text-center text-sm text-mds-muted-foreground">
                 Your selected image will appear here.
               </p>
             )}
@@ -1097,7 +1097,7 @@ export function ImageToAsciiArtTool() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-[var(--ink-700)]">Font Size:</span>
+                      <span className="text-[11px] font-medium text-mds-muted-foreground">Font Size:</span>
                       <input
                         type="range"
                         aria-label="Font size"
@@ -1106,7 +1106,7 @@ export function ImageToAsciiArtTool() {
                         step="1"
                         value={fontSize}
                         onChange={(e) => setFontSize(Number(e.target.value))}
-                        className="w-24 accent-[var(--accent-rust)]"
+                        className="w-24 accent-mds-primary"
                       />
                       <span className="font-mono text-[11px] font-semibold text-mds-primary">{fontSize}px</span>
                     </div>
@@ -1132,7 +1132,7 @@ export function ImageToAsciiArtTool() {
               {/* Raw Text Sub-tab */}
               {viewTab === "raw" && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[var(--ink-700)]">
+                  <div className="flex items-center justify-between text-xs text-mds-muted-foreground">
                     <span>Monochrome Plain Monospace Text</span>
                     <span className="font-mono">{asciiResult.lineCount} lines</span>
                   </div>
@@ -1186,7 +1186,7 @@ export function ImageToAsciiArtTool() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 p-10 text-center text-sm text-[var(--ink-700)]">
+            <div className="mt-6 rounded-2xl border border-dashed border-mds-input bg-mds-background/50 p-10 text-center text-sm text-mds-muted-foreground">
               {image ? 'Click "Generate ASCII" to process the image.' : "Upload an image to preview and export ASCII art."}
             </div>
           )}

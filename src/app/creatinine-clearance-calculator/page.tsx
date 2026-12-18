@@ -219,7 +219,7 @@ export default function CreatinineClearanceCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select male or female as used by the Cockcroft-Gault equation.</li>
               <li>Enter adult age in years.</li>
               <li>Enter body weight and choose kg or lb.</li>
@@ -235,12 +235,12 @@ export default function CreatinineClearanceCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -249,7 +249,7 @@ export default function CreatinineClearanceCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is This Calculator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This creatinine clearance calculator estimates how much blood plasma the kidneys
               clear of creatinine each minute. It is based on the Cockcroft-Gault equation, a
@@ -273,7 +273,7 @@ export default function CreatinineClearanceCalculatorPage() {
               ["Output", "Estimated creatinine clearance is displayed in mL/min."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -282,32 +282,32 @@ export default function CreatinineClearanceCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formula" title="Cockcroft-Gault Equation" />
-          <div className="mt-6 space-y-5 text-sm leading-7 text-[var(--ink-700)]">
-            <div className="overflow-x-auto rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-              <code className="wrap-anywhere text-base font-semibold text-[var(--ink-900)]">
+          <div className="mt-6 space-y-5 text-sm leading-7 text-mds-muted-foreground">
+            <div className="overflow-x-auto rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
+              <code className="wrap-anywhere text-base font-semibold text-mds-foreground">
                 CrCl = ((140 - age) x weight kg x sex factor) / (72 x SCr)
               </code>
             </div>
             <ul className="grid gap-3 md:grid-cols-2">
               <li>
-                <strong className="text-[var(--ink-900)]">CrCl:</strong> estimated creatinine
+                <strong className="text-mds-foreground">CrCl:</strong> estimated creatinine
                 clearance in mL/min.
               </li>
               <li>
-                <strong className="text-[var(--ink-900)]">Age:</strong> adult age in years.
+                <strong className="text-mds-foreground">Age:</strong> adult age in years.
               </li>
               <li>
-                <strong className="text-[var(--ink-900)]">Weight:</strong> body weight in kilograms.
+                <strong className="text-mds-foreground">Weight:</strong> body weight in kilograms.
               </li>
               <li>
-                <strong className="text-[var(--ink-900)]">SCr:</strong> serum creatinine in mg/dL.
+                <strong className="text-mds-foreground">SCr:</strong> serum creatinine in mg/dL.
               </li>
               <li>
-                <strong className="text-[var(--ink-900)]">Sex factor:</strong> 1.00 for male and
+                <strong className="text-mds-foreground">Sex factor:</strong> 1.00 for male and
                 0.85 for female in this equation.
               </li>
               <li>
-                <strong className="text-[var(--ink-900)]">Unit note:</strong> 1 mg/dL is commonly
+                <strong className="text-mds-foreground">Unit note:</strong> 1 mg/dL is commonly
                 converted from about 88.4 umol/L.
               </li>
             </ul>
@@ -321,7 +321,7 @@ export default function CreatinineClearanceCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Worked Example" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Example inputs: male, age 55 years, body weight 80 kg, serum creatinine 1.1 mg/dL.
             </p>
@@ -381,17 +381,17 @@ export default function CreatinineClearanceCalculatorPage() {
           <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, and Accuracy Tips" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Benefits</strong>
+              <strong className="block text-mds-foreground">Benefits</strong>
               Quick CrCl estimate, supports unit conversion, and shows the values used in the
               calculation.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Limitations</strong>
+              <strong className="block text-mds-foreground">Limitations</strong>
               Less reliable in acute kidney injury, pregnancy, amputations, unusual muscle mass,
               severe malnutrition, and extremes of body size.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Accuracy tips</strong>
+              <strong className="block text-mds-foreground">Accuracy tips</strong>
               Use a recent stable serum creatinine, confirm units, enter weight carefully, and
               compare with clinician-reviewed lab reports.
             </InfoBox>
@@ -400,7 +400,7 @@ export default function CreatinineClearanceCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Mixing up mg/dL and umol/L creatinine units.</li>
             <li>Entering pounds while kg is selected, or kilograms while lb is selected.</li>
             <li>Using the result as a diagnosis without urine testing or clinical review.</li>
@@ -412,29 +412,29 @@ export default function CreatinineClearanceCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">Creatinine</dt>
+              <dt className="font-semibold text-mds-foreground">Creatinine</dt>
               <dd>A waste product from muscle metabolism measured in blood and urine.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">Creatinine clearance</dt>
+              <dt className="font-semibold text-mds-foreground">Creatinine clearance</dt>
               <dd>An estimate of how quickly creatinine is cleared from blood, reported in mL/min.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">Serum creatinine</dt>
+              <dt className="font-semibold text-mds-foreground">Serum creatinine</dt>
               <dd>The creatinine concentration measured in a blood sample.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">eGFR</dt>
+              <dt className="font-semibold text-mds-foreground">eGFR</dt>
               <dd>Estimated glomerular filtration rate, often indexed to 1.73 m2 body surface area.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">Cockcroft-Gault equation</dt>
+              <dt className="font-semibold text-mds-foreground">Cockcroft-Gault equation</dt>
               <dd>An adult formula that estimates CrCl from age, weight, sex, and serum creatinine.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[var(--ink-900)]">Renal dosing</dt>
+              <dt className="font-semibold text-mds-foreground">Renal dosing</dt>
               <dd>Adjusting medication selection or dose based on kidney function and drug labeling.</dd>
             </div>
           </dl>
@@ -442,10 +442,10 @@ export default function CreatinineClearanceCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pubmed.ncbi.nlm.nih.gov/1244564/"
               >
                 Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine.
@@ -454,7 +454,7 @@ export default function CreatinineClearanceCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://kdigo.org/guidelines/ckd-evaluation-and-management/"
               >
                 Kidney Disease: Improving Global Outcomes (KDIGO). 2024 Clinical Practice
@@ -463,7 +463,7 @@ export default function CreatinineClearanceCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.kidney.org/professionals/kdoqi/guidelines_ckd"
               >
                 National Kidney Foundation. KDOQI clinical practice guidelines for chronic kidney
@@ -472,7 +472,7 @@ export default function CreatinineClearanceCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pharmacokinetics-patients-impaired-renal-function-study-design-data-analysis-and-impact-dosing"
               >
                 U.S. Food and Drug Administration. Pharmacokinetics in Patients with Impaired

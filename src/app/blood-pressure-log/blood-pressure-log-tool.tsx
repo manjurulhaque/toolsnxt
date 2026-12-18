@@ -304,7 +304,7 @@ function ReadingTable({ readings, actions }: { readings: Reading[]; actions?: Re
       <table className={actions ? "w-full min-w-max text-left text-mds-body-sm" : "w-full text-left text-sm"}>
         <caption className="sr-only">Blood pressure readings, most recent first</caption>
         <thead>
-          <tr className={actions ? "border-b border-mds-border bg-mds-secondary text-mds-secondary-foreground" : "border-b border-[var(--ink-900)]/15"}>
+          <tr className={actions ? "border-b border-mds-border bg-mds-secondary text-mds-secondary-foreground" : "border-b border-mds-input"}>
             <th scope="col" className={cellClass}>Date and time</th>
             <th scope="col" className={cellClass}>Systolic (mmHg)</th>
             <th scope="col" className={cellClass}>Diastolic (mmHg)</th>
@@ -317,7 +317,7 @@ function ReadingTable({ readings, actions }: { readings: Reading[]; actions?: Re
           {readings.map((reading) => {
             const timestamp = displayTime.format(reading.time)
             return (
-              <tr key={reading.id} className={actions ? "border-b border-mds-border align-top last:border-0" : "border-b border-[var(--ink-900)]/8 align-top last:border-0"}>
+              <tr key={reading.id} className={actions ? "border-b border-mds-border align-top last:border-0" : "border-b border-mds-border align-top last:border-0"}>
                 <td className={cellClass}><time dateTime={new Date(reading.time).toISOString()}>{timestamp}</time></td>
                 <td className={cellClass + " tabular-nums"}>{reading.systolic}</td>
                 <td className={cellClass + " tabular-nums"}>{reading.diastolic}</td>

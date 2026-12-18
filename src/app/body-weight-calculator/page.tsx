@@ -261,7 +261,7 @@ export default function BodyWeightCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Metric or U.S. units.</li>
               <li>Select female or male as used by the implemented adult formulas.</li>
               <li>Enter height in centimeters, or feet and inches.</li>
@@ -277,12 +277,12 @@ export default function BodyWeightCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -291,7 +291,7 @@ export default function BodyWeightCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is Body Weight?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Body weight is the total mass of the body, usually measured in kilograms or pounds.
               A healthy body weight is broader than one number: it depends on height, body
@@ -314,7 +314,7 @@ export default function BodyWeightCalculatorPage() {
               ["Final result", "The tool shows the average of four formulas plus a BMI-based healthy weight range."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -346,7 +346,7 @@ export default function BodyWeightCalculatorPage() {
               </tbody>
             </table>
           </div>
-          <div className="mt-5 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <p>
               In each equation, inches over 5 ft means total height in inches minus 60, with a
               minimum of zero. Metric height is converted to inches before formulas are applied.
@@ -360,7 +360,7 @@ export default function BodyWeightCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Calculation" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>Example inputs: female, 170 cm tall. The calculator converts 170 cm to 66.93 in.</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Inches over 5 ft: 66.93 - 60 = 6.93.</li>
@@ -382,19 +382,19 @@ export default function BodyWeightCalculatorPage() {
           <PanelHeader eyebrow="Results" title="Understanding the Results" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Formula average</strong>
+              <strong className="block text-mds-foreground">Formula average</strong>
               A combined reference value from Devine, Robinson, Miller, and Hamwi estimates.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Healthy BMI range</strong>
+              <strong className="block text-mds-foreground">Healthy BMI range</strong>
               A broad adult weight range based on BMI 18.5 to 24.9 for the entered height.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Individual formulas</strong>
+              <strong className="block text-mds-foreground">Individual formulas</strong>
               Separate estimates that show how formula assumptions can change the result.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Clinical context</strong>
+              <strong className="block text-mds-foreground">Clinical context</strong>
               Medical interpretation should include body composition, symptoms, labs, and history.
             </InfoBox>
           </div>
@@ -402,7 +402,7 @@ export default function BodyWeightCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Context" title="Factors Affecting Healthy Body Weight" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Height affects the reference range used by every formula here.</li>
             <li>Age can change muscle mass, bone density, and health priorities.</li>
             <li>Sex is included because the formulas use different base values.</li>
@@ -416,17 +416,17 @@ export default function BodyWeightCalculatorPage() {
           <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, and Accuracy Tips" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Benefits</strong>
+              <strong className="block text-mds-foreground">Benefits</strong>
               Quick estimation, easy screening context, fitness planning support, goal tracking,
               and education about formula differences.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Limitations</strong>
+              <strong className="block text-mds-foreground">Limitations</strong>
               Estimates do not measure body fat or overall health and may not fit athletes,
               pregnancy, children, or people with unusual body composition.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Accuracy tips</strong>
+              <strong className="block text-mds-foreground">Accuracy tips</strong>
               Measure height carefully, select the correct unit system, and double-check values
               before interpreting the result.
             </InfoBox>
@@ -435,7 +435,7 @@ export default function BodyWeightCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Mixing metric and U.S. height units.</li>
             <li>Entering total inches in the feet field.</li>
             <li>Using outdated or guessed height measurements.</li>
@@ -447,7 +447,7 @@ export default function BodyWeightCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Body Weight", "Total body mass measured in kilograms or pounds."],
               ["Healthy Weight", "A broad weight range that may support health for a given height and context."],
@@ -460,7 +460,7 @@ export default function BodyWeightCalculatorPage() {
               ["Weight Range", "A lower-to-upper interval rather than a single target number."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -469,10 +469,10 @@ export default function BodyWeightCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html"
               >
                 Centers for Disease Control and Prevention. Adult BMI Categories.
@@ -480,7 +480,7 @@ export default function BodyWeightCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nhlbi.nih.gov/calculate-your-bmi"
               >
                 National Heart, Lung, and Blood Institute. Calculate Your BMI.
@@ -488,7 +488,7 @@ export default function BodyWeightCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
               >
                 World Health Organization. Obesity and overweight.

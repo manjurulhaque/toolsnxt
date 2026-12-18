@@ -8,7 +8,7 @@ type SiteBreadcrumbsProps = {
 
 export function SiteBreadcrumbs({ section, title, className }: SiteBreadcrumbsProps) {
   return (
-    <nav data-mds-theme="light" aria-label="Breadcrumbs" className={`bg-transparent ${className ?? ""}`}>
+    <nav aria-label="Breadcrumbs" className={`bg-transparent ${className ?? ""}`}>
       <ol className="flex flex-wrap items-baseline gap-x-mds-2 gap-y-mds-1 text-mds-caption text-mds-muted-foreground">
         <li><Link href="/" className="rounded-mds-sm underline-offset-4 hover:underline">Home</Link></li>
         <li className="flex items-baseline gap-mds-2">

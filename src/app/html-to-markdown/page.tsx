@@ -248,7 +248,7 @@ export default function HtmlToMarkdownPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use HTML to Markdown" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Paste HTML into the HTML input editor.</li>
               <li>Review the generated Markdown in the output editor.</li>
               <li>Check the input and output statistics if useful.</li>
@@ -264,12 +264,12 @@ export default function HtmlToMarkdownPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -278,7 +278,7 @@ export default function HtmlToMarkdownPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is HTML to Markdown?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               HTML to Markdown conversion turns structured web markup into lighter plain-text
               Markdown. Developers, technical writers, documentation teams, students, bloggers,
@@ -306,7 +306,7 @@ export default function HtmlToMarkdownPage() {
               ["Copy Markdown", "Use Copy Markdown to copy the generated output."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -327,7 +327,7 @@ export default function HtmlToMarkdownPage() {
               ["Copy, clear, sample", "Copy Markdown, Clear, and Load Sample are implemented."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -346,7 +346,7 @@ export default function HtmlToMarkdownPage() {
               ["Converter differences", "Other converters may produce different Markdown due to parser, escaping, and flavor choices."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -364,7 +364,7 @@ export default function HtmlToMarkdownPage() {
               ["Note-taking", "Simplify HTML fragments into plain text markup for personal notes."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -373,7 +373,7 @@ export default function HtmlToMarkdownPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding HTML and Markdown" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               HTML is a markup language made from elements and tags. It can represent rich
               document structure, attributes, embedded media, styling hooks, scripts, and
@@ -401,7 +401,7 @@ export default function HtmlToMarkdownPage() {
               ["Education", "Compare HTML elements with Markdown syntax for learning markup concepts."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -413,7 +413,7 @@ export default function HtmlToMarkdownPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-lg font-semibold">Benefits</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Convert HTML snippets into readable Markdown in the browser.</li>
                 <li>Make content easier to edit, review, and store in plain text workflows.</li>
                 <li>Copy generated Markdown without installing a command-line converter.</li>
@@ -422,7 +422,7 @@ export default function HtmlToMarkdownPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Limitations</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Not every HTML element has an equivalent Markdown representation.</li>
                 <li>Complex layouts, CSS, scripts, forms, and interactive elements are simplified or omitted.</li>
                 <li>Markdown flavors support different features, especially tables and strikethrough.</li>
@@ -431,7 +431,7 @@ export default function HtmlToMarkdownPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use clean, valid HTML when possible.</li>
                 <li>Remove unnecessary styles, scripts, and layout wrappers before conversion.</li>
                 <li>Review generated Markdown before publishing.</li>
@@ -440,7 +440,7 @@ export default function HtmlToMarkdownPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Common Mistakes</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Expecting pixel-perfect HTML reproduction.</li>
                 <li>Assuming every HTML element has a Markdown equivalent.</li>
                 <li>Forgetting that Markdown flavors differ.</li>
@@ -452,7 +452,7 @@ export default function HtmlToMarkdownPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="HTML and Markdown Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["HTML", "HyperText Markup Language, the markup language browsers parse for web documents."],
               ["Markdown", "A readable plain-text markup format for structured writing."],
@@ -466,7 +466,7 @@ export default function HtmlToMarkdownPage() {
               ["Markup Language", "A text format that uses symbols or tags to describe document structure."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -475,10 +475,10 @@ export default function HtmlToMarkdownPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://spec.commonmark.org/spec"
                 rel="noreferrer"
               >
@@ -487,7 +487,7 @@ export default function HtmlToMarkdownPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://github.github.com/gfm/"
                 rel="noreferrer"
               >
@@ -496,7 +496,7 @@ export default function HtmlToMarkdownPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://html.spec.whatwg.org/multipage/parsing.html"
                 rel="noreferrer"
               >
@@ -505,7 +505,7 @@ export default function HtmlToMarkdownPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/DOMParser/parseFromString"
                 rel="noreferrer"
               >
@@ -514,7 +514,7 @@ export default function HtmlToMarkdownPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements"
                 rel="noreferrer"
               >

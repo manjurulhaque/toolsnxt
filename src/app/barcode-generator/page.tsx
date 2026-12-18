@@ -248,7 +248,7 @@ export default function BarcodeGeneratorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Barcode Generator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter printable ASCII text in the barcode value field.</li>
               <li>Optionally load a product, URL, asset, or ticket preset.</li>
               <li>Adjust foreground color, background color, bar width, bar height, and quiet zone.</li>
@@ -265,12 +265,12 @@ export default function BarcodeGeneratorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -279,7 +279,7 @@ export default function BarcodeGeneratorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Barcode Generator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A barcode generator creates a scannable image from text or numbers. Barcodes help
               organizations identify products, shipments, assets, tickets, documents, and
@@ -308,7 +308,7 @@ export default function BarcodeGeneratorPage() {
               ["Download SVG", "Save the barcode image as barcode.svg."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -317,7 +317,7 @@ export default function BarcodeGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Format" title="Supported Barcode Format" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The implemented format is Code 128-B. It supports printable ASCII input in this
               page and calculates the required Code 128 checksum internally. The page does not
@@ -344,7 +344,7 @@ export default function BarcodeGeneratorPage() {
               ["Testing", "Always scan-test the final printed or embedded barcode before production use."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -361,7 +361,7 @@ export default function BarcodeGeneratorPage() {
               ["Order URL", `${SITE_URL}/order/12345 for a short internal order link.`],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -380,7 +380,7 @@ export default function BarcodeGeneratorPage() {
               ["Download option", "Downloads the SVG file for design, print, or label workflows."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -399,7 +399,7 @@ export default function BarcodeGeneratorPage() {
               ["Events and support", "Encode ticket, order, or case identifiers."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -411,7 +411,7 @@ export default function BarcodeGeneratorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-lg font-semibold">Benefits</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Fast Code 128 barcode creation in the browser.</li>
                 <li>Scalable SVG output for digital and print workflows.</li>
                 <li>Useful for internal labels, assets, tickets, and inventory.</li>
@@ -420,7 +420,7 @@ export default function BarcodeGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Limitations</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only Code 128-B is implemented.</li>
                 <li>Only printable ASCII input is accepted.</li>
                 <li>Scan reliability depends on final size, contrast, print quality, and scanner support.</li>
@@ -429,7 +429,7 @@ export default function BarcodeGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use the right symbology for your workflow before generating labels.</li>
                 <li>Keep dark bars on a light background with strong contrast.</li>
                 <li>Preserve quiet zones and avoid cropping the SVG.</li>
@@ -439,7 +439,7 @@ export default function BarcodeGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Common Mistakes</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Entering unsupported characters.</li>
                 <li>Choosing Code 128 for a workflow that requires EAN/UPC or GS1-128.</li>
                 <li>Printing too small or with poor contrast.</li>
@@ -452,7 +452,7 @@ export default function BarcodeGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Barcode Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Barcode", "A machine-readable pattern of bars and spaces."],
               ["Barcode Symbology", "The rules used to encode data in a barcode format."],
@@ -468,7 +468,7 @@ export default function BarcodeGeneratorPage() {
               ["SKU", "A stock keeping unit used internally to identify an item."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -477,10 +477,10 @@ export default function BarcodeGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/43896.html"
                 rel="noreferrer"
               >
@@ -489,7 +489,7 @@ export default function BarcodeGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.gs1.org/standards/barcodes"
                 rel="noreferrer"
               >
@@ -498,7 +498,7 @@ export default function BarcodeGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.gs1.org/standards/barcodes/10-steps-to-barcode-your-product/english"
                 rel="noreferrer"
               >
@@ -507,7 +507,7 @@ export default function BarcodeGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.gs1uk.org/knowledge-hub/barcodes/what-is-a-quiet-zone"
                 rel="noreferrer"
               >
@@ -516,7 +516,7 @@ export default function BarcodeGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.aimglobal.org/technical-symbology/"
                 rel="noreferrer"
               >

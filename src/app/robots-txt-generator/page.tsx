@@ -252,7 +252,7 @@ export default function RobotsTxtGeneratorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Create and Install robots.txt" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Choose base rule:</strong> Select <em>Allow All</em> (recommended for public sites) or
                 <em>Disallow All</em> (for staging/private environments).
@@ -285,12 +285,12 @@ export default function RobotsTxtGeneratorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -300,7 +300,7 @@ export default function RobotsTxtGeneratorPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is robots.txt and How Does It Work?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A <strong>robots.txt</strong> file is a foundational web standard governed by <strong>IETF RFC 9309</strong>
               (Robots Exclusion Protocol). It serves as the primary gatekeeper for your website, providing guidelines
@@ -323,13 +323,13 @@ export default function RobotsTxtGeneratorPage() {
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <caption className="sr-only">Robots.txt directive examples</caption>
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
+                <tr className="border-b border-mds-border text-mds-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">Directive</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Syntax Example</th>
                   <th scope="col" className="py-3 font-semibold">Function &amp; Scope</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["User-agent", "User-agent: Googlebot", "Designates which specific crawler or bot the subsequent rules apply to."],
                   ["Disallow", "Disallow: /checkout/", "Prevents matching crawlers from accessing URLs that begin with this path prefix."],
@@ -339,9 +339,9 @@ export default function RobotsTxtGeneratorPage() {
                   ["Wildcard (*)", "Disallow: /*.pdf$", "Matches any sequence of characters in the URL string."],
                   ["End of Line ($)", "Disallow: /*.json$", "Designates the end of the URL pattern for strict extension matching."],
                 ].map(([directive, example, func]) => (
-                  <tr key={directive} className="border-b border-[var(--ink-900)]/8">
-                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{directive}</th>
-                    <td className="py-3 pr-4 font-mono text-xs text-[var(--accent-rust)]">{example}</td>
+                  <tr key={directive} className="border-b border-mds-border">
+                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-mds-foreground">{directive}</th>
+                    <td className="py-3 pr-4 font-mono text-xs text-mds-primary">{example}</td>
                     <td className="py-3">{func}</td>
                   </tr>
                 ))}
@@ -390,10 +390,10 @@ export default function RobotsTxtGeneratorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -402,15 +402,15 @@ export default function RobotsTxtGeneratorPage() {
         {/* How It Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Precedence" title="How Crawlers Interpret Rules & Priority" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               When a crawler evaluates a URL against conflicting <code>Allow</code> and <code>Disallow</code> directives,
               RFC 9309 mandates that <strong>the most specific rule wins</strong> based on path length:
             </p>
-            <div className="rounded-xl border border-[var(--ink-900)]/10 bg-white p-4 font-mono text-sm text-[var(--ink-900)]">
+            <div className="rounded-xl border border-mds-border bg-mds-surface p-4 font-mono text-sm text-mds-foreground">
               Disallow: /admin/<br />
               Allow: /admin/login<br />
-              <span className="text-[var(--ink-700)]">→ /admin/login is allowed because its path (12 chars) is longer and more specific than /admin/ (7 chars).</span>
+              <span className="text-mds-muted-foreground">→ /admin/login is allowed because its path (12 chars) is longer and more specific than /admin/ (7 chars).</span>
             </div>
             <p>
               If both Allow and Disallow rules match with equal path lengths, the <strong>Allow</strong> directive
@@ -443,10 +443,10 @@ export default function RobotsTxtGeneratorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -456,7 +456,7 @@ export default function RobotsTxtGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of Proper robots.txt" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Directs crawler resources to high-value, revenue-generating pages.</li>
               <li>Protects database-heavy search and filtering endpoints from crawler overload.</li>
               <li>Prevents administrative dashboards from appearing in search results.</li>
@@ -467,7 +467,7 @@ export default function RobotsTxtGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Robots.txt is public: anyone can read your disallowed paths to find private directories.</li>
               <li>Malicious bots and scrapers intentionally ignore robots.txt directives.</li>
               <li>Does not guarantee de-indexing if external sites link to the disallowed URL.</li>
@@ -480,7 +480,7 @@ export default function RobotsTxtGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for Robots.txt" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Always verify that <code>/robots.txt</code> returns HTTP 200 OK, not a 404 or 500 error.</li>
               <li>Ensure CSS and JavaScript bundles are never blocked so Google can render pages.</li>
               <li>Keep paths case-accurate: <code>/Admin/</code> does not match <code>/admin/</code>.</li>
@@ -490,7 +490,7 @@ export default function RobotsTxtGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Using robots.txt to hide sensitive user data or passwords (it is publicly viewable).</li>
               <li>Accidentally deploying staging robots.txt (<code>Disallow: /</code>) to production.</li>
               <li>Forgetting that <code>Disallow: /app</code> blocks <code>/application</code> as well as <code>/app/</code>.</li>
@@ -518,8 +518,8 @@ export default function RobotsTxtGeneratorPage() {
               ["Scraper", "Automated script extracting content or data from web pages."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -528,7 +528,7 @@ export default function RobotsTxtGeneratorPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & Documentation" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.rfc-editor.org/rfc/rfc9309"

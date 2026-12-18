@@ -264,7 +264,7 @@ export default function CsvToJsonPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Method" title="How CSV to JSON Conversion Works" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Paste comma-separated text into the CSV input area.</li>
               <li>Choose whether the first row should be treated as headers.</li>
               <li>Choose whether parsed field values should be trimmed.</li>
@@ -279,9 +279,9 @@ export default function CsvToJsonPage() {
             <PanelHeader eyebrow="Questions" title="FAQ" />
             <div className="mt-6 grid gap-4">
               {faqs.map((faq) => (
-                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -290,7 +290,7 @@ export default function CsvToJsonPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a CSV to JSON Converter?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A CSV to JSON Converter transforms tabular comma-separated values into JSON text.
               CSV stores records as rows and fields, while JSON can represent structured data with
@@ -319,9 +319,9 @@ export default function CsvToJsonPage() {
               ["Trim values", "The Trim values checkbox removes leading and trailing whitespace from parsed fields."],
               ["Blank rows", "Rows whose cells are all empty are filtered out before output."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -329,7 +329,7 @@ export default function CsvToJsonPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Output" title="JSON Output Documentation" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               With First row is header enabled, the first parsed row provides object keys and every
               following row becomes one JSON object. Blank header cells become names such as
@@ -346,7 +346,7 @@ export default function CsvToJsonPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Behavior" title="Conversion Behavior and Accuracy" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Conversion depends on the parser rules implemented on this page: comma separators,
               quote toggling, doubled quote escaping, CRLF or LF row breaks outside quoted fields,
@@ -366,21 +366,21 @@ export default function CsvToJsonPage() {
           <div className="mt-5 grid gap-6 lg:grid-cols-3">
             <div>
               <h3 className="font-semibold">CSV</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 CSV is a tabular text format. It commonly uses records, fields, rows, columns,
                 headers, commas, quoted fields, escaped quotes, and line breaks.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">JSON</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 JSON is structured text with arrays, objects, property names, strings, numbers,
                 booleans, null, brackets, braces, commas, colons, and escaping rules.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">Mapping</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 This page maps header cells to property names when headers are enabled, then maps
                 each following CSV row to a JSON object. Without headers, rows become arrays.
               </p>
@@ -393,7 +393,7 @@ export default function CsvToJsonPage() {
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <div>
               <h3 className="font-semibold">CSV input</h3>
-              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-mds-background p-4 text-xs leading-6">
 {`name,age,city
 Alice,30,London
 Bob,25,Paris`}
@@ -401,7 +401,7 @@ Bob,25,Paris`}
             </div>
             <div>
               <h3 className="font-semibold">Object output with headers enabled</h3>
-              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-xs leading-6">
+              <pre className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-[1.1rem] bg-mds-background p-4 text-xs leading-6">
 {`[
   {
     "name": "Alice",
@@ -461,9 +461,9 @@ Bob,25,Paris`}
               ["Configuration or import", "Create JSON objects from flat CSV data when another system expects that shape."],
               ["Development fixtures", "Convert small sample datasets into readable JSON fixtures."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -472,7 +472,7 @@ Bob,25,Paris`}
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Converts pasted CSV data into JSON without manual row mapping.</li>
               <li>Supports object output, row-array output, and minified JSON presentation.</li>
               <li>Helps developers, testers, and analysts create quick JSON fixtures.</li>
@@ -483,7 +483,7 @@ Bob,25,Paris`}
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Only comma-delimited pasted text is supported.</li>
               <li>File upload, drag-and-drop, and custom delimiters are not implemented.</li>
               <li>The converter does not infer numbers, booleans, dates, nested objects, or null values.</li>
@@ -496,7 +496,7 @@ Bob,25,Paris`}
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use comma-separated data with consistent rows where possible.</li>
               <li>Check the header row before using object output.</li>
               <li>Quote fields that contain commas, quotes, or line breaks.</li>
@@ -507,7 +507,7 @@ Bob,25,Paris`}
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Using semicolon- or tab-delimited data when the tool expects commas.</li>
               <li>Forgetting to enable or disable the header row option correctly.</li>
               <li>Expecting flat CSV to produce nested JSON automatically.</li>
@@ -540,7 +540,7 @@ Bob,25,Paris`}
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -548,7 +548,7 @@ Bob,25,Paris`}
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://datatracker.ietf.org/doc/rfc4180/" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 RFC 4180: Common Format and MIME Type for CSV Files

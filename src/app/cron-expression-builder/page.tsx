@@ -213,7 +213,7 @@ export default function CronExpressionBuilderPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Build a Cron Expression" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select a preset: Every Minute, Hourly, Daily, Weekly, Monthly, or Custom.</li>
               <li>Enter the displayed minute, hour, day-of-month, or weekday values where available.</li>
               <li>Use Custom for supported five-field numeric expressions such as */15 9-17 * * 1-5.</li>
@@ -228,9 +228,9 @@ export default function CronExpressionBuilderPage() {
             <PanelHeader eyebrow="Questions" title="FAQ" />
             <div className="mt-6 grid gap-4">
               {faqs.map((faq) => (
-                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -239,7 +239,7 @@ export default function CronExpressionBuilderPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Cron Expression Builder?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A Cron Expression Builder helps create schedule text for recurring jobs. This page
               generates a numeric five-field expression in the order minute, hour, day of month,
@@ -256,7 +256,7 @@ export default function CronExpressionBuilderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Format" title="Cron Expression Format" />
-          <pre role="region" aria-label="Cron field diagram" tabIndex={0} className="mt-5 overflow-x-auto rounded-[1.1rem] bg-[var(--page-cream)] p-4 text-sm leading-7">
+          <pre role="region" aria-label="Cron field diagram" tabIndex={0} className="mt-5 overflow-x-auto rounded-[1.1rem] bg-mds-background p-4 text-sm leading-7">
 {`minute hour day-of-month month day-of-week
 *      *    *            *     *`}
           </pre>
@@ -268,9 +268,9 @@ export default function CronExpressionBuilderPage() {
               ["Month", "1-12"],
               ["Day of week", "0-7, where 0 and 7 can represent Sunday"],
             ].map(([field, range]) => (
-              <div key={field} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={field} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{field}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">Supported numeric range: {range}.</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">Supported numeric range: {range}.</p>
               </div>
             ))}
           </div>
@@ -285,9 +285,9 @@ export default function CronExpressionBuilderPage() {
               ["-", "Range. Matches an inclusive numeric range."],
               ["/", "Step. Applies a numeric interval to a wildcard or range."],
             ].map(([operator, text]) => (
-              <div key={operator} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={operator} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-mono text-lg font-semibold">{operator}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -300,7 +300,7 @@ export default function CronExpressionBuilderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Behavior" title="Validation, Descriptions, and Next Runs" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Validation requires exactly five whitespace-separated fields. Each field is checked
               against the implemented numeric range and the supported operators. The human-readable
@@ -318,7 +318,7 @@ export default function CronExpressionBuilderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Dialects" title="Cron Dialect Differences" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Cron syntax varies. Traditional user crontabs commonly use five time fields before a
               command, while Quartz and some cloud schedulers use additional fields or special
@@ -344,9 +344,9 @@ export default function CronExpressionBuilderPage() {
               ["Every Monday at 09:30", "30 9 * * 1"],
               ["Monthly on day 1 at 09:30", "30 9 1 * *"],
             ].map(([label, expression]) => (
-              <div key={label} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={label} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{label}</h3>
-                <code className="mt-2 block break-all font-mono text-sm text-[var(--ink-800)]">{expression}</code>
+                <code className="mt-2 block break-all font-mono text-sm text-mds-muted-foreground">{expression}</code>
               </div>
             ))}
           </div>
@@ -362,9 +362,9 @@ export default function CronExpressionBuilderPage() {
               ["Monitoring", "Run periodic checks or data synchronization jobs."],
               ["Development", "Draft schedules for CI/CD, batch jobs, and automation testing."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -373,7 +373,7 @@ export default function CronExpressionBuilderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Creates common numeric five-field cron expressions quickly.</li>
               <li>Supports presets plus custom expressions for simple scheduling work.</li>
               <li>Validates the supported field count, ranges, lists, ranges, and steps.</li>
@@ -384,7 +384,7 @@ export default function CronExpressionBuilderPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Only a numeric five-field subset is supported.</li>
               <li>Month and weekday names, macros, seconds, years, and Quartz operators are not supported.</li>
               <li>Next-run previews are only shown for simple numeric or wildcard fields.</li>
@@ -397,7 +397,7 @@ export default function CronExpressionBuilderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Confirm which cron dialect your target system supports.</li>
               <li>Test copied expressions in the scheduler that will execute them.</li>
               <li>Be careful with day-of-month and day-of-week combinations.</li>
@@ -408,7 +408,7 @@ export default function CronExpressionBuilderPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Assuming all cron implementations use the same fields or operators.</li>
               <li>Using Quartz syntax in a five-field Unix-style scheduler.</li>
               <li>Confusing a cron expression with the scheduler that executes a job.</li>
@@ -437,7 +437,7 @@ export default function CronExpressionBuilderPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -445,7 +445,7 @@ export default function CronExpressionBuilderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://man7.org/linux/man-pages/man5/crontab.5.html" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 Linux man-pages: crontab(5)

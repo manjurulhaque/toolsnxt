@@ -252,7 +252,7 @@ export default function XmlSitemapGeneratorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="Step-by-Step Deployment Guide" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Define your base URL:</strong> Enter your full canonical website domain (e.g. <code>https://example.com</code>).
               </li>
@@ -283,12 +283,12 @@ export default function XmlSitemapGeneratorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -298,7 +298,7 @@ export default function XmlSitemapGeneratorPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is an XML Sitemap and Why Is It Vital for SEO?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An <strong>XML Sitemap</strong> is an essential technical SEO file that acts as a comprehensive
               roadmap of your website for search engines. Jointly supported by Google, Microsoft Bing, Yahoo,
@@ -321,13 +321,13 @@ export default function XmlSitemapGeneratorPage() {
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <caption className="sr-only">Sitemaps.org XML schema tags</caption>
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
+                <tr className="border-b border-mds-border text-mds-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">XML Tag</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Requirement</th>
                   <th scope="col" className="py-3 font-semibold">Purpose &amp; Formatting Rules</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["<urlset>", "Mandatory", "Enclosing root element containing namespace declaration xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'."],
                   ["<url>", "Mandatory", "Parent container tag for each individual URL entry."],
@@ -336,8 +336,8 @@ export default function XmlSitemapGeneratorPage() {
                   ["<changefreq>", "Optional", "Hints how frequently content changes (always, hourly, daily, weekly, monthly, yearly, never)."],
                   ["<priority>", "Optional", "Priority relative to other URLs on your site (0.0 to 1.0, default 0.5). Does not affect external rankings."],
                 ].map(([tag, req, desc]) => (
-                  <tr key={tag} className="border-b border-[var(--ink-900)]/8">
-                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{tag}</th>
+                  <tr key={tag} className="border-b border-mds-border">
+                    <th scope="row" className="py-3 pr-4 font-mono font-semibold text-mds-foreground">{tag}</th>
                     <td className="py-3 pr-4 font-medium">{req}</td>
                     <td className="py-3">{desc}</td>
                   </tr>
@@ -387,10 +387,10 @@ export default function XmlSitemapGeneratorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -399,7 +399,7 @@ export default function XmlSitemapGeneratorPage() {
         {/* How It Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How the XML Sitemap Generator Operates" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The generator parses the input URL lines, cleans trailing whitespace, and filters empty rows.
               For each entry, it checks whether the URL is already absolute (starts with <code>http://</code> or
@@ -438,10 +438,10 @@ export default function XmlSitemapGeneratorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -451,7 +451,7 @@ export default function XmlSitemapGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of XML Sitemaps" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Directly communicates canonical page inventory to Google and Bing.</li>
               <li>Speeds up discovery of deep content that has few internal inbound links.</li>
               <li>Helps crawlers prioritize newly updated pages using the lastmod date.</li>
@@ -462,7 +462,7 @@ export default function XmlSitemapGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Does not guarantee page indexation or high search engine rankings.</li>
               <li>Limited to 50,000 URLs and 50 MB per single sitemap file.</li>
               <li>Must only contain 200 OK indexable canonical URLs (no redirects or 404s).</li>
@@ -475,7 +475,7 @@ export default function XmlSitemapGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for Optimal Sitemap SEO" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Add a reference link at the bottom of your robots.txt: <code className="wrap-anywhere">Sitemap: https://yourdomain.com/sitemap.xml</code>.</li>
               <li>Keep the <code>&lt;lastmod&gt;</code> date accurate—do not falsely update it without changing content.</li>
               <li>Ensure all URLs end consistently with or without trailing slashes according to your canonical rule.</li>
@@ -485,7 +485,7 @@ export default function XmlSitemapGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Including pages with <code>noindex</code> robots tags, which causes Search Console errors.</li>
               <li>Including redirecting URLs (301/302) or broken links (404) in the sitemap.</li>
               <li>Using non-canonical URLs (e.g. mixing http:// and https:// or www and non-www).</li>
@@ -513,8 +513,8 @@ export default function XmlSitemapGeneratorPage() {
               ["Robots.txt", "A text file in the site root instructing crawlers which paths they may access."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -523,7 +523,7 @@ export default function XmlSitemapGeneratorPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & Documentation" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.sitemaps.org/protocol.html"

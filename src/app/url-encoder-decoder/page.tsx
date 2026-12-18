@@ -249,7 +249,7 @@ export default function UrlEncoderDecoderPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Use the URL Encoder & Decoder" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Choose your mode:</strong> Select <em>Component Encode</em> for query parameter values,
                 <em>Full URL Encode</em> for entire web links, or <em>Decode</em> to read percent-encoded strings.
@@ -278,12 +278,12 @@ export default function UrlEncoderDecoderPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="wrap-anywhere rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="wrap-anywhere rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -293,7 +293,7 @@ export default function UrlEncoderDecoderPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is URL Encoding & Percent-Encoding?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Uniform Resource Identifiers (URIs) must adhere to a strict character set defined by
               Internet Standard <strong>RFC 3986</strong>. Characters outside the standard US-ASCII
@@ -349,10 +349,10 @@ export default function UrlEncoderDecoderPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="wrap-anywhere font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="wrap-anywhere font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -361,7 +361,7 @@ export default function UrlEncoderDecoderPage() {
         {/* Technical Method */}
         <ToolPanel>
           <PanelHeader eyebrow="Specification" title="How URL Encoding Works Under RFC 3986" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Under RFC 3986, characters are classified into two main categories:
             </p>
@@ -415,10 +415,10 @@ export default function UrlEncoderDecoderPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 wrap-anywhere text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 wrap-anywhere text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -428,7 +428,7 @@ export default function UrlEncoderDecoderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of URL Encoding" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Guarantees cross-browser and server compatibility for complex URLs.</li>
               <li>Prevents query parameters from being misinterpreted as URL delimiters.</li>
               <li>Supports all international UTF-8 characters and emojis safely.</li>
@@ -439,7 +439,7 @@ export default function UrlEncoderDecoderPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Increases character count, which can exceed older 2,048-character URL limits.</li>
               <li>Reduces visual readability for human end-users when displayed raw.</li>
               <li>Does not provide encryption; encoded values are easily decoded by anyone.</li>
@@ -452,7 +452,7 @@ export default function UrlEncoderDecoderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for URL Handling" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Always encode individual parameter values rather than the entire completed URL.</li>
               <li>Use the browser&apos;s native <code className="wrap-anywhere">URLSearchParams</code> API in modern JavaScript projects.</li>
               <li>Keep URL lengths under 2,000 characters for universal proxy and browser compatibility.</li>
@@ -463,7 +463,7 @@ export default function UrlEncoderDecoderPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Encoding an entire URL with <code className="wrap-anywhere">encodeURIComponent</code>, which breaks <code className="wrap-anywhere">https://</code>.</li>
               <li>Double-encoding URLs by repeatedly running encoding passes on previously encoded text.</li>
               <li>Treating URL encoding as a security or obfuscation mechanism.</li>
@@ -494,8 +494,8 @@ export default function UrlEncoderDecoderPage() {
               ["x-www-form-urlencoded", "MIME type used by HTML form submissions where spaces are encoded as '+'."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="wrap-anywhere font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="wrap-anywhere font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -504,7 +504,7 @@ export default function UrlEncoderDecoderPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.rfc-editor.org/rfc/rfc3986"

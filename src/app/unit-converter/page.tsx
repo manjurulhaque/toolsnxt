@@ -249,7 +249,7 @@ export default function UnitConverterPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Unit Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select a measurement category.</li>
               <li>Enter the value you want to convert.</li>
               <li>Choose the source unit in the From selector.</li>
@@ -266,12 +266,12 @@ export default function UnitConverterPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -280,7 +280,7 @@ export default function UnitConverterPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Unit Converter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A unit converter changes a measurement from one unit to another while preserving
               the same physical quantity. Unit conversion matters in education, engineering,
@@ -307,7 +307,7 @@ export default function UnitConverterPage() {
               ["Scientific notation", "Very large or very small values may be displayed with exponential notation."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -326,7 +326,7 @@ export default function UnitConverterPage() {
               ["Speed", "Meter per second, kilometer per hour, mile per hour, foot per second, knot."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -335,7 +335,7 @@ export default function UnitConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Most categories use fixed conversion factors to and from a base unit for that
               category. Temperature conversions use formulas because the scales have different
@@ -362,7 +362,7 @@ export default function UnitConverterPage() {
               ["Area", "1 acre to square meters."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -381,7 +381,7 @@ export default function UnitConverterPage() {
               ["Invalid input", "If the input is empty or not finite, the result asks for a number."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -400,7 +400,7 @@ export default function UnitConverterPage() {
               ["International trade", "Compare measurements across systems when reviewing product dimensions or quantities."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -412,7 +412,7 @@ export default function UnitConverterPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Fast conversions across multiple measurement systems.</li>
                 <li>Reduces manual calculation errors.</li>
                 <li>Useful for students, professionals, and everyday tasks.</li>
@@ -421,7 +421,7 @@ export default function UnitConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only the implemented categories and units are supported.</li>
                 <li>Displayed values may be rounded.</li>
                 <li>Very large or small values may use scientific notation.</li>
@@ -430,7 +430,7 @@ export default function UnitConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Select the correct measurement category first.</li>
                 <li>Verify source and destination units before using the result.</li>
                 <li>Check decimal placement carefully.</li>
@@ -439,7 +439,7 @@ export default function UnitConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Selecting the wrong category.</li>
                 <li>Confusing weight and mass terminology.</li>
                 <li>Mixing metric and imperial unit abbreviations.</li>
@@ -451,7 +451,7 @@ export default function UnitConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Measurement Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Unit", "A defined quantity used to express a measurement."],
               ["SI Unit", "A unit from the International System of Units."],
@@ -467,7 +467,7 @@ export default function UnitConverterPage() {
               ["Measurement", "The process of assigning a number and unit to a quantity."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -476,10 +476,10 @@ export default function UnitConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nist.gov/pml/owm/metric-si/si-units"
               >
                 NIST. SI Units.
@@ -487,7 +487,7 @@ export default function UnitConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nist.gov/pml/owm/metric-si/unit-conversion"
               >
                 NIST. Unit Conversion.
@@ -495,7 +495,7 @@ export default function UnitConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.bipm.org/en/measurement-units"
               >
                 International Bureau of Weights and Measures. The International System of Units.

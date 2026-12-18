@@ -319,7 +319,7 @@ export default function ImageToAsciiArtPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to ASCII Art" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose a browser-readable image file.</li>
               <li>Set the output width and choose a tone map.</li>
               <li>Adjust contrast or enable Invert brightness if needed.</li>
@@ -335,12 +335,12 @@ export default function ImageToAsciiArtPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -349,7 +349,7 @@ export default function ImageToAsciiArtPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is Image to ASCII Art?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Image to ASCII Art converts a raster image into text art by representing sampled
               pixels with characters. It is useful for terminal artwork, README files,
@@ -376,7 +376,7 @@ export default function ImageToAsciiArtPage() {
               ["Export multi-formats", "One-click download as Plain Text, Color HTML, Rendered PNG, Scalable SVG, or ANSI shell code."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -407,7 +407,7 @@ export default function ImageToAsciiArtPage() {
               ["100% Client-side privacy", "All pixel sampling, convolution, and text encoding execute entirely in your browser with zero server uploads."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -426,7 +426,7 @@ export default function ImageToAsciiArtPage() {
               ["Different tools", "Other ASCII generators may produce different results because mapping, scaling, and trimming rules vary."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -444,7 +444,7 @@ export default function ImageToAsciiArtPage() {
               ["Digital art project", "Experiment with tone maps, contrast, and width in creative coding."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -453,7 +453,7 @@ export default function ImageToAsciiArtPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding ASCII Art" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               ASCII characters are text symbols originally defined for a 7-bit character set.
               Modern text systems often use Unicode, which includes ASCII-compatible characters
@@ -480,7 +480,7 @@ export default function ImageToAsciiArtPage() {
               ["Programming practice", "Study how canvas pixel data can be transformed into text output."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -492,7 +492,7 @@ export default function ImageToAsciiArtPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Convert images into copyable text art in the browser.</li>
                 <li>Adjust width, tone map, contrast, and brightness inversion.</li>
                 <li>Copy or download ASCII output for projects and documentation.</li>
@@ -501,7 +501,7 @@ export default function ImageToAsciiArtPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>ASCII art approximates smooth gradients using discrete text glyphs.</li>
                 <li>Output fidelity depends on input resolution, lighting, and selected column width.</li>
                 <li>Extremely narrow output widths (&lt;40 cols) will simplify complex subjects into silhouettes.</li>
@@ -510,7 +510,7 @@ export default function ImageToAsciiArtPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use clear, well-lit, high-contrast images.</li>
                 <li>Crop unnecessary backgrounds before uploading.</li>
                 <li>Choose a wider output for more detail.</li>
@@ -519,7 +519,7 @@ export default function ImageToAsciiArtPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Uploading very low-resolution or blurry images.</li>
                 <li>Expecting photographic accuracy from character art.</li>
                 <li>Choosing an output width that is too small for the subject.</li>
@@ -531,7 +531,7 @@ export default function ImageToAsciiArtPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="ASCII Art Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["ASCII", "American Standard Code for Information Interchange, a 7-bit character encoding."],
               ["Unicode", "A modern character encoding standard that supports text from many writing systems."],
@@ -545,7 +545,7 @@ export default function ImageToAsciiArtPage() {
               ["ASCII Art", "Artwork represented by arranged text characters."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -554,10 +554,10 @@ export default function ImageToAsciiArtPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iana.org/assignments/character-sets/character-sets.xhtml"
                 rel="noreferrer"
               >
@@ -566,7 +566,7 @@ export default function ImageToAsciiArtPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Glossary/ASCII"
                 rel="noreferrer"
               >
@@ -575,7 +575,7 @@ export default function ImageToAsciiArtPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.unicode.org/standard/standard.html"
                 rel="noreferrer"
               >
@@ -584,7 +584,7 @@ export default function ImageToAsciiArtPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData"
                 rel="noreferrer"
               >
@@ -593,7 +593,7 @@ export default function ImageToAsciiArtPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/2015/REC-2dcontext-20151119/"
                 rel="noreferrer"
               >

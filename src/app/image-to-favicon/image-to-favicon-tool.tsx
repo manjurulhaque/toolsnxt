@@ -579,18 +579,18 @@ export const metadata: Metadata = {
               Cropping & Framing
             </span>
             {sourceImage && sourceImage.aspectRatio !== 1 ? (
-              <span className="rounded-full bg-amber-500/15 text-amber-800 px-2 py-0.5 text-[10px] font-bold">
+              <span className="rounded-full bg-mds-warning-subtle text-mds-warning-text px-2 py-0.5 text-[10px] font-bold">
                 {sourceImage.aspectRatio > 1.05 ? "Wide Logo" : "Tall Graphic"} ({sourceImage.width}×{sourceImage.height})
               </span>
             ) : (
-              <span className="rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-[10px] font-semibold text-mds-muted-foreground">
+              <span className="rounded-full bg-mds-secondary px-2 py-0.5 text-[10px] font-semibold text-mds-muted-foreground">
                 Square Output
               </span>
             )}
           </div>
 
           {/* Mode Selector */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-mds-border bg-white p-1 shadow-2xs">
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-mds-border bg-mds-surface p-1 shadow-2xs">
             <button
               type="button" aria-pressed={cropMode === "contain"}
               onClick={() => {
@@ -644,7 +644,7 @@ export const metadata: Metadata = {
 
           {/* Focus & Zoom Fine-tuning Controls */}
           {cropMode === "focus" ? (
-            <div className="pt-2 border-t border-[var(--ink-900)]/6 space-y-3">
+            <div className="pt-2 border-t border-mds-border space-y-3">
               {/* Quick Symbol Presets */}
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="text-[10px] font-semibold text-mds-muted-foreground">Quick Focus:</span>
@@ -656,7 +656,7 @@ export const metadata: Metadata = {
                     setZoom(1.1)
                     clearOutput()
                   }}
-                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-mds-surface px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-mds-secondary"
                 >
                   👈 Left Symbol
                 </button>
@@ -668,7 +668,7 @@ export const metadata: Metadata = {
                     setZoom(1.0)
                     clearOutput()
                   }}
-                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-mds-surface px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-mds-secondary"
                 >
                   🎯 Center
                 </button>
@@ -680,7 +680,7 @@ export const metadata: Metadata = {
                     setZoom(1.1)
                     clearOutput()
                   }}
-                  className="rounded-md border border-mds-border bg-white px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-slate-50"
+                  className="rounded-md border border-mds-border bg-mds-surface px-2 py-0.5 text-[10px] font-medium text-mds-foreground hover:bg-mds-secondary"
                 >
                   👉 Right
                 </button>
@@ -768,7 +768,7 @@ export const metadata: Metadata = {
             <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               Shape Mask & Background
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+            <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               {maskShape.toUpperCase()} • {bgMode.toUpperCase()}
             </span>
           </div>
@@ -794,8 +794,8 @@ export const metadata: Metadata = {
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     maskShape === s.id
-                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-mds-primary bg-mds-surface text-mds-foreground shadow-xs ring-1 ring-mds-focus-ring"
+                      : "border-mds-border bg-mds-surface/70 text-mds-muted-foreground hover:border-mds-input hover:bg-mds-surface"
                   }`}
                 >
                   <span
@@ -815,7 +815,7 @@ export const metadata: Metadata = {
             </div>
 
             {maskShape === "rounded" && (
-              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-1.5">
+              <div className="mt-3 rounded-xl border border-mds-border bg-mds-surface p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-mds-muted-foreground">Corner Radius</span>
                   <span className="font-mono font-semibold text-mds-primary">{borderRadius}%</span>
@@ -857,8 +857,8 @@ export const metadata: Metadata = {
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     bgMode === m.id
-                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-mds-primary bg-mds-surface text-mds-foreground shadow-xs ring-1 ring-mds-focus-ring"
+                      : "border-mds-border bg-mds-surface/70 text-mds-muted-foreground hover:border-mds-input hover:bg-mds-surface"
                   }`}
                 >
                   <span className="text-xs font-semibold">{m.label}</span>
@@ -868,7 +868,7 @@ export const metadata: Metadata = {
             </div>
 
             {bgMode === "solid" && (
-              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-3">
+              <div className="mt-3 rounded-xl border border-mds-border bg-mds-surface p-3 space-y-3">
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
@@ -889,7 +889,7 @@ export const metadata: Metadata = {
                         setSolidColor(e.target.value)
                         clearOutput()
                       }}
-                      className="w-full rounded-lg border border-[var(--ink-900)]/12 px-2.5 py-1 font-mono text-xs text-mds-foreground outline-none focus:border-[var(--accent-rust)]"
+                      className="w-full rounded-lg border border-mds-input px-2.5 py-1 font-mono text-xs text-mds-foreground outline-none focus:border-mds-primary"
                       placeholder="#ffffff"
                     />
                   </div>
@@ -912,7 +912,7 @@ export const metadata: Metadata = {
                         title={p.label}
                         className={`h-6 w-6 rounded-full border border-black/15 transition-transform hover:scale-110 active:scale-95 ${
                           solidColor.toLowerCase() === p.value.toLowerCase()
-                            ? "ring-2 ring-[var(--accent-rust)] ring-offset-1"
+                            ? "ring-2 ring-mds-focus-ring ring-offset-1"
                             : ""
                         }`}
                         style={{ backgroundColor: p.value }}
@@ -924,7 +924,7 @@ export const metadata: Metadata = {
             )}
 
             {bgMode === "gradient" && (
-              <div className="mt-3 rounded-xl border border-mds-border bg-white p-3 space-y-3">
+              <div className="mt-3 rounded-xl border border-mds-border bg-mds-surface p-3 space-y-3">
                 <div className="grid gap-3 @sm:grid-cols-2">
                   <div>
                     <label className="block text-[11px] font-medium text-mds-muted-foreground mb-1">
@@ -949,7 +949,7 @@ export const metadata: Metadata = {
                           setGradientColor1(e.target.value)
                           clearOutput()
                         }}
-                        className="w-full rounded-md border border-[var(--ink-900)]/12 px-2 py-1 font-mono text-[11px] outline-none"
+                        className="w-full rounded-md border border-mds-input px-2 py-1 font-mono text-[11px] outline-none"
                       />
                     </div>
                   </div>
@@ -977,7 +977,7 @@ export const metadata: Metadata = {
                           setGradientColor2(e.target.value)
                           clearOutput()
                         }}
-                        className="w-full rounded-md border border-[var(--ink-900)]/12 px-2 py-1 font-mono text-[11px] outline-none"
+                        className="w-full rounded-md border border-mds-input px-2 py-1 font-mono text-[11px] outline-none"
                       />
                     </div>
                   </div>
@@ -1024,7 +1024,7 @@ export const metadata: Metadata = {
                           setGradientAngle(gp.angle)
                           clearOutput()
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-mds-border bg-white px-2 py-1 text-[11px] font-medium transition hover:border-[var(--ink-900)]/30 hover:shadow-2xs"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-mds-border bg-mds-surface px-2 py-1 text-[11px] font-medium transition hover:border-mds-input hover:shadow-2xs"
                       >
                         <span
                           className="h-3 w-3 rounded-full border border-black/10 shrink-0"
@@ -1073,7 +1073,7 @@ export const metadata: Metadata = {
                       }}
                       title={bp.label}
                       className={`h-5 w-5 rounded-full border border-black/20 ${
-                        borderColor === bp.value ? "ring-2 ring-[var(--accent-rust)] ring-offset-1" : ""
+                        borderColor === bp.value ? "ring-2 ring-mds-focus-ring ring-offset-1" : ""
                       }`}
                       style={{ backgroundColor: bp.value }}
                     />
@@ -1117,7 +1117,7 @@ export const metadata: Metadata = {
             <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               Downscaling & Legibility
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+            <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               {scalingAlgorithm === "multipass" ? "MIP-STEPPED" : scalingAlgorithm.toUpperCase()}
             </span>
           </div>
@@ -1147,8 +1147,8 @@ export const metadata: Metadata = {
                   }}
                   className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition ${
                     scalingAlgorithm === algo.id
-                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-mds-primary bg-mds-surface text-mds-foreground shadow-xs ring-1 ring-mds-focus-ring"
+                      : "border-mds-border bg-mds-surface/70 text-mds-muted-foreground hover:border-mds-input hover:bg-mds-surface"
                   }`}
                 >
                   <span className="text-xs font-semibold">{algo.label}</span>
@@ -1188,8 +1188,8 @@ export const metadata: Metadata = {
                   }}
                   className={`rounded-xl border py-1.5 text-center text-xs font-semibold transition ${
                     sharpenLevel === lvl.id
-                      ? "border-[var(--accent-rust)] bg-white text-mds-foreground shadow-xs ring-1 ring-[var(--accent-rust)]"
-                      : "border-mds-border bg-white/70 text-mds-muted-foreground hover:border-[var(--ink-900)]/25 hover:bg-white"
+                      ? "border-mds-primary bg-mds-surface text-mds-foreground shadow-xs ring-1 ring-mds-focus-ring"
+                      : "border-mds-border bg-mds-surface/70 text-mds-muted-foreground hover:border-mds-input hover:bg-mds-surface"
                   }`}
                 >
                   {lvl.label}
@@ -1209,7 +1209,7 @@ export const metadata: Metadata = {
             <span className="text-xs font-semibold uppercase tracking-wider text-mds-foreground">
               PWA Manifest Settings
             </span>
-            <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
+            <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[10px] font-semibold text-mds-primary">
               site.webmanifest
             </span>
           </div>
@@ -1224,7 +1224,7 @@ export const metadata: Metadata = {
                 value={siteName}
                 onChange={(e) => setSiteName(e.target.value)}
                 placeholder="e.g. My Website"
-                className="mt-1 w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-2 text-xs outline-none focus:border-[var(--accent-rust)]"
+                className="mt-1 w-full rounded-xl border border-mds-input bg-mds-surface px-3 py-2 text-xs outline-none focus:border-mds-primary"
               />
             </div>
             <div>
@@ -1237,7 +1237,7 @@ export const metadata: Metadata = {
                 value={shortName}
                 onChange={(e) => setShortName(e.target.value)}
                 placeholder="e.g. Website"
-                className="mt-1 w-full rounded-xl border border-[var(--ink-900)]/12 bg-white px-3 py-2 text-xs outline-none focus:border-[var(--accent-rust)]"
+                className="mt-1 w-full rounded-xl border border-mds-input bg-mds-surface px-3 py-2 text-xs outline-none focus:border-mds-primary"
               />
             </div>
           </div>
@@ -1263,14 +1263,14 @@ export const metadata: Metadata = {
           {sourceImage ? (
             <div className="mt-6 space-y-4">
               {sourceImage.aspectRatio !== 1 && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 rounded-xl border border-amber-500/20 bg-amber-50/60 px-3.5 py-2 text-xs text-amber-900">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 rounded-xl border border-mds-warning-border bg-mds-warning-subtle px-3.5 py-2 text-xs text-mds-warning-text">
                   <div className="flex items-center gap-2">
                     <span className="text-sm">⚠️</span>
                     <span>
                       <strong>{sourceImage.aspectRatio > 1.05 ? "Wide Logo" : "Tall Graphic"} Detected:</strong> ({sourceImage.width}×{sourceImage.height}, {sourceImage.aspectRatio.toFixed(2)}:1).
                     </span>
                   </div>
-                  <span className="font-semibold text-amber-800">
+                  <span className="font-semibold text-mds-warning-text">
                     Mode: {cropMode === "contain" ? "Fit Entire (Letterbox)" : cropMode === "cover" ? "Square Crop" : "Extract Symbol"}
                   </span>
                 </div>
@@ -1306,14 +1306,14 @@ export const metadata: Metadata = {
                     <p className="mt-1 text-xs text-mds-muted-foreground">
                       {sourceImage.width} × {sourceImage.height} px • {formatBytes(sourceImage.file.size)}
                     </p>
-                    <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-md bg-[var(--ink-900)]/6 px-2 py-0.5 text-[11px] font-mono text-mds-foreground">
+                    <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-md bg-mds-secondary px-2 py-0.5 text-[11px] font-mono text-mds-foreground">
                       <span>Aspect: {sourceImage.aspectRatio.toFixed(2)}:1</span>
                       <span>•</span>
                       <span>{cropMode === "contain" ? "Fit" : cropMode === "cover" ? "Cover" : "Symbol"}</span>
                     </div>
                   </div>
 
-                  <div className="mt-4 border-t border-[var(--ink-900)]/6 pt-4">
+                  <div className="mt-4 border-t border-mds-border pt-4">
                     <span className="block text-xs font-semibold text-mds-foreground">Framing Scale Check:</span>
                     <div className="mt-2.5 flex flex-wrap items-center gap-3">
                       <IconPreview imageUrl={sourceImage.url} sizeClass="h-8 w-8" label="32px" imageStyle={framingPreviewStyle} containerStyle={containerPreviewStyle} />
@@ -1325,7 +1325,7 @@ export const metadata: Metadata = {
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
+            <div className="mt-6 rounded-[1.4rem] border border-dashed border-mds-input bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
               Your source image preview will appear here.
             </div>
           )}
@@ -1385,10 +1385,10 @@ export const metadata: Metadata = {
           {faviconUrl ? (
             <div className="mt-5 space-y-4">
               {/* 1-Click Master ZIP Export Card */}
-              <div className="rounded-2xl border-2 border-[var(--accent-rust)]/20 bg-white p-4 shadow-sm space-y-3">
+              <div className="rounded-2xl border-2 border-mds-primary/20 bg-mds-surface p-4 shadow-sm space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-rust)] text-white shadow-xs">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mds-primary text-mds-primary-foreground shadow-xs">
                       <ZipIcon className="h-5 w-5" />
                     </div>
                     <div>
@@ -1401,7 +1401,7 @@ export const metadata: Metadata = {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center rounded-xl border border-[var(--ink-900)]/15 bg-mds-background px-2.5 py-1.5 focus-within:border-[var(--accent-rust)]">
+                    <div className="flex items-center rounded-xl border border-mds-input bg-mds-background px-2.5 py-1.5 focus-within:border-mds-primary">
                       <input
                         type="text"
                         value={zipFileName}
@@ -1416,7 +1416,7 @@ export const metadata: Metadata = {
                       type="button"
                       onClick={downloadPackageZip}
                       disabled={isZipping}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-mds-primary px-4 py-2.5 text-xs font-bold text-mds-primary-foreground shadow-sm transition hover:bg-mds-primary-hover disabled:opacity-50"
                     >
                       <DownloadIcon className="h-3.5 w-3.5" />
                       {isZipping ? "Packaging ZIP..." : "Download All (ZIP)"}
@@ -1424,26 +1424,26 @@ export const metadata: Metadata = {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--ink-900)]/6 pt-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 border-t border-mds-border pt-2.5 text-xs">
                   <span className="text-mds-muted-foreground">Quick single downloads:</span>
                   <button
                     type="button"
                     onClick={() => downloadUrl(faviconUrl, "favicon.ico")}
-                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-mds-surface"
                   >
                     favicon.ico
                   </button>
                   <button
                     type="button"
                     onClick={downloadManifestFile}
-                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-mds-surface"
                   >
                     site.webmanifest
                   </button>
                   <button
                     type="button"
                     onClick={downloadAllIndividual}
-                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-white ml-auto"
+                    className="rounded-lg border border-mds-border bg-mds-background px-2.5 py-1 text-[11px] font-semibold text-mds-foreground hover:bg-mds-surface ml-auto"
                     title="Triggers individual downloads for each file"
                   >
                     Individual Files
@@ -1454,7 +1454,7 @@ export const metadata: Metadata = {
           ) : null}
 
           {generatedIcons.length === 0 ? (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
+            <div className="mt-6 rounded-[1.4rem] border border-dashed border-mds-input bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
               Generated favicon and PNG icon files will appear here with instant download and packaging.
             </div>
           ) : (
@@ -1463,7 +1463,7 @@ export const metadata: Metadata = {
               <article className="rounded-2xl border border-mds-border bg-mds-background p-3.5 shadow-xs flex flex-col justify-between">
                 <div>
                   <div
-                    className="grid aspect-square place-items-center rounded-xl border border-[var(--ink-900)]/6 p-2"
+                    className="grid aspect-square place-items-center rounded-xl border border-mds-border p-2"
                     style={{
                       backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
                       backgroundSize: "12px 12px",
@@ -1481,7 +1481,7 @@ export const metadata: Metadata = {
                   <div className="mt-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-bold text-mds-foreground">favicon.ico</span>
-                      <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
+                      <span className="rounded-full bg-mds-secondary px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
                         Multi-Size ICO
                       </span>
                     </div>
@@ -1492,7 +1492,7 @@ export const metadata: Metadata = {
                 <button
                   type="button"
                   onClick={() => downloadUrl(faviconUrl, "favicon.ico")}
-                  className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                  className="mt-3 w-full rounded-xl bg-mds-surface border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-mds-primary hover:text-mds-primary-foreground shadow-2xs"
                 >
                   Download .ico
                 </button>
@@ -1506,7 +1506,7 @@ export const metadata: Metadata = {
                 >
                   <div>
                     <div
-                      className="grid aspect-square place-items-center rounded-xl border border-[var(--ink-900)]/6 p-2"
+                      className="grid aspect-square place-items-center rounded-xl border border-mds-border p-2"
                       style={{
                         backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
                         backgroundSize: "12px 12px",
@@ -1524,7 +1524,7 @@ export const metadata: Metadata = {
                     <div className="mt-3">
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-xs font-bold text-mds-foreground">{icon.fileName}</span>
-                        <span className="rounded-full bg-[var(--ink-900)]/8 px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
+                        <span className="rounded-full bg-mds-secondary px-1.5 py-0.2 text-[9px] font-bold text-mds-foreground">
                           {icon.badge}
                         </span>
                       </div>
@@ -1535,7 +1535,7 @@ export const metadata: Metadata = {
                   <button
                     type="button"
                     onClick={() => downloadUrl(icon.url, icon.fileName)}
-                    className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                    className="mt-3 w-full rounded-xl bg-mds-surface border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-mds-primary hover:text-mds-primary-foreground shadow-2xs"
                   >
                     Download PNG
                   </button>
@@ -1545,7 +1545,7 @@ export const metadata: Metadata = {
               {/* site.webmanifest card */}
               <article className="rounded-2xl border border-mds-border bg-mds-background p-3.5 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="grid aspect-square place-items-center rounded-xl border border-[var(--ink-900)]/6 bg-white p-2">
+                  <div className="grid aspect-square place-items-center rounded-xl border border-mds-border bg-mds-surface p-2">
                     <div className="flex flex-col items-center justify-center text-center">
                       <CodeIcon className="h-8 w-8 text-mds-primary" />
                       <span className="mt-1 font-mono text-[10px] font-bold text-mds-muted-foreground">JSON</span>
@@ -1554,7 +1554,7 @@ export const metadata: Metadata = {
                   <div className="mt-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-bold text-mds-foreground">site.webmanifest</span>
-                      <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.2 text-[9px] font-bold">
+                      <span className="rounded-full bg-mds-success-subtle text-mds-success-text px-1.5 py-0.2 text-[9px] font-bold">
                         PWA Manifest
                       </span>
                     </div>
@@ -1565,7 +1565,7 @@ export const metadata: Metadata = {
                 <button
                   type="button"
                   onClick={downloadManifestFile}
-                  className="mt-3 w-full rounded-xl bg-white border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-[var(--ink-900)] hover:text-white shadow-2xs"
+                  className="mt-3 w-full rounded-xl bg-mds-surface border border-mds-border py-2 text-xs font-semibold text-mds-foreground transition hover:bg-mds-primary hover:text-mds-primary-foreground shadow-2xs"
                 >
                   Download .webmanifest
                 </button>

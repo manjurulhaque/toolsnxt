@@ -258,7 +258,7 @@ export default function WordCharacterCounterPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Counter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Type or paste text into the text input.</li>
               <li>Review the live words, characters, no-spaces characters, sentences, paragraphs, lines, and reading time.</li>
               <li>Use Exclude spaces from character count if your requirement ignores whitespace.</li>
@@ -274,12 +274,12 @@ export default function WordCharacterCounterPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -288,7 +288,7 @@ export default function WordCharacterCounterPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Word & Character Counter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A Word & Character Counter measures the length and structure of entered text. It
               helps students, writers, bloggers, journalists, authors, SEO professionals,
@@ -315,7 +315,7 @@ export default function WordCharacterCounterPage() {
               ["Keyword table", "Repeated terms of at least three characters are ranked by count and percentage."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -336,7 +336,7 @@ export default function WordCharacterCounterPage() {
               ["Top keywords", "Up to 10 repeated terms with count and percentage."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -355,7 +355,7 @@ export default function WordCharacterCounterPage() {
               ["Software differences", "Other editors may count punctuation, emoji, hyphenation, and formatted text differently."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -373,7 +373,7 @@ export default function WordCharacterCounterPage() {
               ["Book chapter", "Track writing progress by words, paragraphs, and lines."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -392,7 +392,7 @@ export default function WordCharacterCounterPage() {
               ["Browser-based operation", "Counting runs in the browser without extra dependencies."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -413,7 +413,7 @@ export default function WordCharacterCounterPage() {
               ["Top Keywords", "Repeated terms ranked by frequency and percentage of total words."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -432,7 +432,7 @@ export default function WordCharacterCounterPage() {
               ["Creative writing", "Monitor chapter progress, paragraphs, and writing targets."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -444,7 +444,7 @@ export default function WordCharacterCounterPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-lg font-semibold">Benefits</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Analyze text instantly while writing or editing.</li>
                 <li>Check word, character, sentence, paragraph, line, and keyword statistics in one place.</li>
                 <li>Use browser-based counting without installing writing software.</li>
@@ -453,7 +453,7 @@ export default function WordCharacterCounterPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Limitations</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Counts depend on the implemented matching and whitespace rules.</li>
                 <li>Different applications may count words, emoji, punctuation, and formatting differently.</li>
                 <li>Reading time is an estimate, not a measurement of individual reading pace.</li>
@@ -462,7 +462,7 @@ export default function WordCharacterCounterPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Paste plain text when possible.</li>
                 <li>Check whether your target platform includes or excludes spaces.</li>
                 <li>Use reading time as guidance rather than an exact promise.</li>
@@ -471,7 +471,7 @@ export default function WordCharacterCounterPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Common Mistakes</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Assuming every editor counts words identically.</li>
                 <li>Confusing characters with words.</li>
                 <li>Ignoring spaces when a platform limit includes them.</li>
@@ -483,7 +483,7 @@ export default function WordCharacterCounterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Text Analysis Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Word", "A text token counted by the implemented word-matching rule."],
               ["Character", "A unit of text length; in JavaScript string length, this means UTF-16 code units."],
@@ -497,7 +497,7 @@ export default function WordCharacterCounterPage() {
               ["Text Statistics", "Measurements such as words, characters, sentences, paragraphs, lines, and reading time."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -506,10 +506,10 @@ export default function WordCharacterCounterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.unicode.org/reports/tr29/"
                 rel="noreferrer"
               >
@@ -518,7 +518,7 @@ export default function WordCharacterCounterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length"
                 rel="noreferrer"
               >
@@ -527,7 +527,7 @@ export default function WordCharacterCounterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Glossary/UTF-16"
                 rel="noreferrer"
               >
@@ -536,7 +536,7 @@ export default function WordCharacterCounterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/charmod/"
                 rel="noreferrer"
               >
@@ -545,7 +545,7 @@ export default function WordCharacterCounterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://tc39.es/ecma262/#sec-properties-of-string-instances-length"
                 rel="noreferrer"
               >

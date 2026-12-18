@@ -3,18 +3,18 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Phase 19, approved release decision and version record |
-| Current gate | MDS 1.0.0 release accepted. Review [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) and scope future changes under governance. |
+| Last completed batch | Post-release maintenance, tool-page theme consistency |
+| Current gate | Review and commit the tool palette correction, then follow [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) and governance. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-105](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-106](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
-- Legacy visual values remain in active route-local styles and compatibility aliases. Remaining visual drift and directly addressable assets are recorded in the [cleanup plan](CLEANUP_PLAN.md). Some rust text and subtle control boundaries require contrast review.
+- Legacy visual values remain in secondary-page styles and compatibility aliases. Registered tool routes use the MDS semantic palette in both themes. Remaining secondary-page visual drift and directly addressable assets are recorded in the [cleanup plan](CLEANUP_PLAN.md). Some rust text and subtle control boundaries on secondary pages require contrast review.
 - Representative overlays, including textarea focus mode, have been checked for keyboard operation, focus return, and reflow. Complete native high-contrast and assistive-technology verification remains pending.
 - Manual screen-reader and physical-device touch and PWA checks remain open. Phase 19 completed representative WebKit checks. Real-user performance data and live crawl/indexing evidence for the deployed origin remain unavailable.
 
@@ -1048,6 +1048,22 @@ Measured local production builds before and after the changes. The mobile runs u
 
 See the [release acceptance evidence](RELEASE_VALIDATION.md) for the full validation results and the two corrected calculator hydration defects. The scope includes a clean production build, the complete app and component suites, all-route responsive and Axe checks, representative Chromium, Firefox, and WebKit theme and interaction checks, actual browser zoom, local PWA installation and recovery, and metadata and asset parity.
 
+### Post-release maintenance, tool-page theme consistency
+
+Baseline `c703eb0`. The tool template previously retained the cream page background and forced separate light scopes while the homepage followed the site preference. The shared tool template, document canvas, breadcrumbs, related links, and tool interface utilities now use the selected MDS palette. All 58 registered tool routes share the homepage background in light and dark modes. Interface colors in the image workspaces were migrated to semantic surfaces and status roles. Functional image and PDF previews retain their chosen backgrounds and generated file colors. The maintenance change is recorded under Unreleased.
+
+| Check | Result |
+| --- | --- |
+| Tool theme regression | Passed. Two new registry-backed browser tests checked every published tool's main and body backgrounds, workspace theme, stored preference, and system setting. |
+| Responsive and contrast audit | Passed. 1,856 Chromium reflow checks across all 58 tool routes, eight viewport widths, normal and extra-large text, and both site themes. All 116 main-landmark Axe WCAG A/AA scans at 320px with extra-large text reported zero violations. No visible legacy cream background was found in those initial states. |
+| Dark-theme functionality | Passed. All 30 targeted image, PDF, JSON, and calculator app tests, including real uploads, previews, exports, keyboard interaction, error recovery, and offline operations. |
+| Cross-browser theme review | Passed. Homepage and six representative tool pages in Firefox and WebKit passed 42 reflow checks and 14 Axe scans per browser in both themes with extra-large text. |
+| Component and visual checks | Passed. Storybook built and all 14 component tests passed, including the four existing visual baselines. Reviewed representative tool screenshots at 390px and 1280px in light and dark mode. |
+| Route, metadata and offline asset parity | Passed. The production build generated 266 static outputs, and all 76 route paths, 65 sitemap URLs, 66 pages, robots, manifest, and parsed metadata and structured data matched the Phase 17 baseline. All 307 cached asset URLs returned HTTP 200. |
+| Initial full app regression | 226 passed and one failed of 227 tests. Image Resizer's file-size savings badge had insufficient contrast in light mode because its secondary text was rendered at 80% opacity. The correction removes opacity from both savings and increase text so the theme's feedback foreground remains fully opaque. |
+| Corrected production and affected regression | Passed. A fresh production build generated all 266 static outputs with the real Geist fonts. Source and test files matched the working tree by hash. All five targeted light-mode and tool-theme tests passed, including the previously failing Image Resizer test, and all three Image Resizer tests passed with the dark system preference. Every unique app test passed across the initial and corrected runs. The corrected build also repeated the HTTP 200 and metadata, manifest, and cache-asset parity checks successfully. |
+| Source and documentation | Passed. Lint, the drift check across 218 source files, TypeScript, all 30 unit tests, and 308 local documentation links across 18 documents passed. The initial browser, component, and cross-browser reports and the final corrected browser reports and screenshots are retained locally in `node_modules/.cache/mds-theme-evidence-FdO2LY/`. |
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The verified tool palette correction is recorded under Unreleased. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.

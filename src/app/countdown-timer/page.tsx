@@ -246,7 +246,7 @@ export default function CountdownTimerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Countdown Timer" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose a preset or enter hours, minutes, and seconds.</li>
               <li>Click Set Countdown to apply the duration.</li>
               <li>Press Start to begin the countdown.</li>
@@ -262,12 +262,12 @@ export default function CountdownTimerPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -276,7 +276,7 @@ export default function CountdownTimerPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Countdown Timer?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A countdown timer measures the remaining time in a set duration and updates the
               display until it reaches zero. Students, professionals, event organizers, teachers,
@@ -303,7 +303,7 @@ export default function CountdownTimerPage() {
               ["Reset", "Reset returns the remaining time to the stored Set For duration."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -324,7 +324,7 @@ export default function CountdownTimerPage() {
               ["Summary tiles", "Show Set For, Elapsed, and Done counts."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -343,7 +343,7 @@ export default function CountdownTimerPage() {
               ["Different tools", "Other countdown applications may use timestamps, Date objects, or high-resolution timing and display different rounding."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -361,7 +361,7 @@ export default function CountdownTimerPage() {
               ["Content workflow", "Time a recording segment, live-stream break, or production task."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -370,7 +370,7 @@ export default function CountdownTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Countdown Timers" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Countdown timers measure remaining time. Elapsed time is how much of the set
               duration has already passed; remaining time is how much is left. This page displays
@@ -396,7 +396,7 @@ export default function CountdownTimerPage() {
               ["Project work", "Create visible time boxes for small tasks and deadlines."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -408,7 +408,7 @@ export default function CountdownTimerPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use a simple browser-based timer without installing an app.</li>
                 <li>Start from presets or custom hours, minutes, and seconds.</li>
                 <li>Pause, resume, reset, and track completed countdowns.</li>
@@ -417,7 +417,7 @@ export default function CountdownTimerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Browser timer callbacks can be delayed in inactive tabs or under heavy load.</li>
                 <li>Date picker, time picker, time zone conversion, sound, fullscreen, and sharing are not implemented.</li>
                 <li>Device sleep or closing the page interrupts the visible countdown.</li>
@@ -426,7 +426,7 @@ export default function CountdownTimerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Double-check the hours, minutes, and seconds before pressing Set Countdown.</li>
                 <li>Keep the page visible for the most reliable visual updates.</li>
                 <li>Test important countdown workflows in advance.</li>
@@ -435,7 +435,7 @@ export default function CountdownTimerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Forgetting to click Set Countdown after changing inputs.</li>
                 <li>Entering minutes when hours were intended, or the reverse.</li>
                 <li>Expecting a duration timer to count down to a calendar date.</li>
@@ -447,7 +447,7 @@ export default function CountdownTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Countdown Timer Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Countdown", "A timer that counts remaining time down toward zero."],
               ["Timer", "A tool that measures a set amount of time."],
@@ -461,7 +461,7 @@ export default function CountdownTimerPage() {
               ["Interval", "A repeated scheduled callback or a span between events."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -470,10 +470,10 @@ export default function CountdownTimerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://html.spec.whatwg.org/multipage/timers.html"
                 rel="noreferrer"
               >
@@ -482,7 +482,7 @@ export default function CountdownTimerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval"
                 rel="noreferrer"
               >
@@ -491,7 +491,7 @@ export default function CountdownTimerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
                 rel="noreferrer"
               >
@@ -500,7 +500,7 @@ export default function CountdownTimerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://tc39.es/ecma262/#sec-date-objects"
                 rel="noreferrer"
               >
@@ -509,7 +509,7 @@ export default function CountdownTimerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/hr-time-3/"
                 rel="noreferrer"
               >

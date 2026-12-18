@@ -24,9 +24,9 @@ The workspace slot supports single-column calculators, separate input and result
 
 [ToolPageTemplate](../../src/templates/tool-page-template.tsx) renders the primary main landmark, breadcrumbs, page H1, description, and a labeled workspace. The route can supply an icon, a header action, and an existing container width for the workspace. Related tools, instructions, reference content, and FAQ follow in that order when supplied. The root shell supplies the header, footer, and skip link.
 
-[Percentage Calculator](../../src/app/percentage-calculator/page.tsx) retains its route, metadata, structured data, and article content. It passes the interactive calculator into the workspace and uses the existing related-tool registry. Its article keeps the existing headings and nests the benefits, limits, tips, and mistakes under their shared section heading. The educational disclaimer is a peer section. The supporting area uses the light MDS palette for text and links in existing article panels.
+[Percentage Calculator](../../src/app/percentage-calculator/page.tsx) retains its route, metadata, structured data, and article content. It passes the interactive calculator into the workspace and uses the existing related-tool registry. Its article keeps the existing headings and nests the benefits, limits, tips, and mistakes under their shared section heading. The educational disclaimer is a peer section. The complete tool page inherits the site theme, including the supporting area, breadcrumbs and related tools. All 58 tool pages share the homepage's semantic background role. Tool interface surfaces use the theme palette; output previews may retain a functional background.
 
-The [production browser tests](../../tests/app/percentage-calculator.spec.ts) exercise calculator behavior, the skip target, breadcrumbs, heading order, FAQ, related links, keyboard navigation, and reflow.
+The [production browser tests](../../tests/app/percentage-calculator.spec.ts) exercise calculator behavior, the skip target, breadcrumbs, heading order, FAQ, related links, keyboard navigation, and reflow. The [tool theme tests](../../tests/app/tool-theme.spec.ts) verify the homepage background, body background, workspace theme, and stored/system preference across the published registry.
 
 ## Content page pilot
 

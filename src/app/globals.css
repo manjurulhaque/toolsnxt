@@ -5,8 +5,6 @@
 @import "../design-system/base.css";
 
 :root {
-  --background: #f5efe6;
-  --foreground: #212529;
   --page-cream: #f5efe6;
   --ink-900: #212529;
   --ink-800: #334155;
@@ -66,8 +64,8 @@ body {
   --app-safe-area-bottom: calc(env(safe-area-inset-bottom, 0px) * var(--app-standalone));
   --app-safe-area-left: calc(env(safe-area-inset-left, 0px) * var(--app-standalone));
 
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--mds-color-background);
+  color: var(--mds-color-foreground);
   font-family: var(--font-sans);
   padding: var(--app-safe-area-top) var(--app-safe-area-right)
     var(--app-safe-area-bottom) var(--app-safe-area-left);
@@ -96,6 +94,6 @@ body {
 }
 
 ::selection {
-  background: rgba(199, 107, 62, 0.22);
-  color: var(--ink-900);
+  background: var(--mds-color-selected);
+  color: var(--mds-color-selected-foreground);
 }

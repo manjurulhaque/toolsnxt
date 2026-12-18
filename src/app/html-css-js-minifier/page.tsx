@@ -254,7 +254,7 @@ export default function HtmlCssJsMinifierPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Minifier" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select HTML, CSS, or JS.</li>
               <li>Paste valid code into the input editor, or use Load Sample.</li>
               <li>Click Minify to generate output.</li>
@@ -270,12 +270,12 @@ export default function HtmlCssJsMinifierPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -284,7 +284,7 @@ export default function HtmlCssJsMinifierPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is an HTML, CSS & JavaScript Minifier?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An HTML, CSS & JavaScript Minifier reduces frontend code size by removing
               unnecessary characters and applying supported safe optimizations. Developers,
@@ -312,7 +312,7 @@ export default function HtmlCssJsMinifierPage() {
               ["JavaScript path", "JavaScript uses Terser with compression, name mangling, and comments disabled in output formatting."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -333,7 +333,7 @@ export default function HtmlCssJsMinifierPage() {
               ["Clear and samples", "Clear the workspace or reload the current language sample."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -352,7 +352,7 @@ export default function HtmlCssJsMinifierPage() {
               ["No source maps", "This page does not generate source maps or preserve original formatting."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -370,7 +370,7 @@ export default function HtmlCssJsMinifierPage() {
               ["Frontend assets", "Prepare simple frontend files before adding them to a deployment workflow."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -379,7 +379,7 @@ export default function HtmlCssJsMinifierPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Code Minification" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Minification removes text that is useful for humans but usually unnecessary for
               browsers, such as indentation, many line breaks, and comments. Some minifiers also
@@ -407,7 +407,7 @@ export default function HtmlCssJsMinifierPage() {
               ["Frontend development", "Quickly test minifier behavior on examples and isolated snippets."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -419,7 +419,7 @@ export default function HtmlCssJsMinifierPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Reduce HTML, CSS, and JavaScript bytes for production delivery.</li>
                 <li>Compare input and output size estimates in the browser.</li>
                 <li>Copy or download minified output without installing a local command-line tool.</li>
@@ -428,7 +428,7 @@ export default function HtmlCssJsMinifierPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Minification is not gzip, Brotli, or another transfer compression method.</li>
                 <li>Invalid or unsupported syntax may fail or produce errors.</li>
                 <li>Output is harder to read and may not be easy to reconstruct exactly.</li>
@@ -437,7 +437,7 @@ export default function HtmlCssJsMinifierPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Validate code before minifying.</li>
                 <li>Keep an original readable copy under version control.</li>
                 <li>Test minified output in the target browser or production-like environment.</li>
@@ -446,7 +446,7 @@ export default function HtmlCssJsMinifierPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Editing minified code directly instead of the original source.</li>
                 <li>Confusing minification with compression or obfuscation.</li>
                 <li>Assuming every minifier and configuration produces identical output.</li>
@@ -458,7 +458,7 @@ export default function HtmlCssJsMinifierPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Minification Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Minification", "Reducing source text size by removing unnecessary characters and applying supported optimizations."],
               ["Compression", "Encoding data to reduce transfer or storage size, such as gzip or Brotli."],
@@ -472,7 +472,7 @@ export default function HtmlCssJsMinifierPage() {
               ["Production Build", "Optimized code prepared for deployment to users."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -481,10 +481,10 @@ export default function HtmlCssJsMinifierPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://html.spec.whatwg.org/multipage/syntax.html"
                 rel="noreferrer"
               >
@@ -493,7 +493,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/CSS"
                 rel="noreferrer"
               >
@@ -502,7 +502,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/JavaScript"
                 rel="noreferrer"
               >
@@ -511,7 +511,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/css-2026/"
                 rel="noreferrer"
               >
@@ -520,7 +520,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://tc39.es/ecma262/"
                 rel="noreferrer"
               >
@@ -529,7 +529,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://terser.org/docs/api-reference/"
                 rel="noreferrer"
               >
@@ -538,7 +538,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://github.com/css/csso"
                 rel="noreferrer"
               >
@@ -547,7 +547,7 @@ export default function HtmlCssJsMinifierPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://github.com/terser/html-minifier-terser"
                 rel="noreferrer"
               >

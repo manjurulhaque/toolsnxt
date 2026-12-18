@@ -244,7 +244,7 @@ export default function PercentageCalculatorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Percentage Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Percent Of, Percent Change, What Percent, or Increase / Decrease.</li>
               <li>Enter the values shown for that calculation type.</li>
               <li>For Increase / Decrease, choose increase or decrease.</li>
@@ -260,12 +260,12 @@ export default function PercentageCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -274,7 +274,7 @@ export default function PercentageCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Percentage Calculator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A percentage calculator turns percent problems into quick arithmetic. Percentages
               represent ratios out of 100, so they are useful for comparing values with different
@@ -300,7 +300,7 @@ export default function PercentageCalculatorPage() {
               ["Multiplier", "Shows the decimal factor, such as 0.15, 1.10, or 0.90."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -319,12 +319,12 @@ export default function PercentageCalculatorPage() {
               ["Multiplier", "Increase multiplier = 1 + p / 100; decrease multiplier = 1 - p / 100"],
             ].map(([label, formula]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{formula}</span>
               </InfoBox>
             ))}
           </div>
-          <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-5 text-sm leading-7 text-mds-muted-foreground">
             The page does not implement a separate reverse percentage calculator or a
             midpoint-based percentage difference calculator, so those formulas are not used here.
           </p>
@@ -334,15 +334,15 @@ export default function PercentageCalculatorPage() {
           <PanelHeader eyebrow="Examples" title="Example Calculations" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">20% of 250</strong>
+              <strong className="block text-mds-foreground">20% of 250</strong>
               Percent / 100 x value = 20 / 100 x 250 = 50.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">$80 to $100</strong>
+              <strong className="block text-mds-foreground">$80 to $100</strong>
               Percent change = (100 - 80) / |80| x 100 = 25% increase.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">500 decreased by 15%</strong>
+              <strong className="block text-mds-foreground">500 decreased by 15%</strong>
               Final value = 500 - 500 x 15 / 100 = 425.
             </InfoBox>
           </div>
@@ -360,7 +360,7 @@ export default function PercentageCalculatorPage() {
               ["Invalid zero reference", "Percent change and part-as-percent return -- when the required reference value is zero."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -381,7 +381,7 @@ export default function PercentageCalculatorPage() {
               ["Statistics and data analysis", "Use percentages to describe proportions and relative changes."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -393,7 +393,7 @@ export default function PercentageCalculatorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Performs quick percentage calculations online.</li>
                 <li>Reduces arithmetic errors and saves time.</li>
                 <li>Supports education, business, finance, and everyday comparisons.</li>
@@ -402,7 +402,7 @@ export default function PercentageCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Results depend on accurate inputs.</li>
                 <li>Displayed numbers may be rounded.</li>
                 <li>Financial and statistical decisions may require more context.</li>
@@ -411,7 +411,7 @@ export default function PercentageCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Double-check the values you enter.</li>
                 <li>Select the correct calculation type before comparing results.</li>
                 <li>Check decimal placement when typing percentages.</li>
@@ -420,7 +420,7 @@ export default function PercentageCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Confusing percentages with percentage points.</li>
                 <li>Typing 0.15 when the calculator expects 15 for 15%.</li>
                 <li>Reversing starting and ending values in percent change.</li>
@@ -432,7 +432,7 @@ export default function PercentageCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Percentage Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Percentage", "A ratio expressed per 100."],
               ["Percent", "The word used with the % symbol; percent means per hundred."],
@@ -447,7 +447,7 @@ export default function PercentageCalculatorPage() {
               ["Relative Change", "A change divided by a reference value, often expressed as a percentage."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -456,10 +456,10 @@ export default function PercentageCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents"
               >
                 OpenStax via Mathematics LibreTexts. Prealgebra 2e, Chapter 6: Percents.
@@ -467,7 +467,7 @@ export default function PercentageCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://math.libretexts.org/Bookshelves/PreAlgebra/Prealgebra_2e_%28OpenStax%29/06%3A_Percents/6.03%3A_Solve_General_Applications_of_Percent"
               >
                 OpenStax via Mathematics LibreTexts. Solve General Applications of Percent.
@@ -475,7 +475,7 @@ export default function PercentageCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values"
               >
                 National Institute of Standards and Technology. Guide to the SI, Chapter 7.

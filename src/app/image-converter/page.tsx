@@ -331,7 +331,7 @@ export default function ImageConverterPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Image Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one or more image files.</li>
               <li>Select WebP, AVIF, PNG, or JPG as the output format (and toggle WebP Lossless if needed).</li>
               <li>Adjust quality for JPG, AVIF, or WebP if needed.</li>
@@ -351,12 +351,12 @@ export default function ImageConverterPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -365,7 +365,7 @@ export default function ImageConverterPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is an Image Converter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An Image Converter changes image files into another supported format. Different
               formats exist because photos, screenshots, graphics, web assets, and print files
@@ -398,7 +398,7 @@ export default function ImageConverterPage() {
               ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -407,11 +407,11 @@ export default function ImageConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Output formats are WebP (lossy and lossless), AVIF (where supported by browser engines),
               PNG (lossless with full alpha transparency), and standard JPG. Input accepts any browser-readable
-              image file through <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>,
+              image file through <code className="mx-1 rounded bg-mds-background px-1">createImageBitmap</code>,
               including JPG, JPEG, PNG, WebP, GIF, and BMP.
             </p>
             <InfoBox>
@@ -432,7 +432,7 @@ export default function ImageConverterPage() {
               ["WebP to PNG or JPG", "Convert modern WebP assets into universal PNG or JPG formats."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -451,7 +451,7 @@ export default function ImageConverterPage() {
               ["Metadata", "No metadata-retention option is implemented; output is generated from rendered pixel data."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -470,7 +470,7 @@ export default function ImageConverterPage() {
               ["Batch to WebP / AVIF", "Convert several browser-readable images into modern web assets."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -504,7 +504,7 @@ export default function ImageConverterPage() {
               ["Individual downloads", "Download specific converted images one by one with a dedicated button."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -526,7 +526,7 @@ export default function ImageConverterPage() {
               ["ZIP package", "Download All (ZIP) packages all files into one .zip archive."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -545,7 +545,7 @@ export default function ImageConverterPage() {
               ["E-commerce and mobile apps", "Create product and app images in practical delivery formats."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -557,7 +557,7 @@ export default function ImageConverterPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Converts images locally in the browser with memory-safe buffer management.</li>
                 <li>Supports WebP (lossy/lossless), AVIF, PNG, and JPG output formats.</li>
                 <li>Full transparency preservation and customizable background fill colors for JPEG/alpha flattening.</li>
@@ -567,7 +567,7 @@ export default function ImageConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>AVIF output availability depends on native browser canvas encoder support.</li>
                 <li>JPEG output does not support native transparency; transparent areas are composited onto your chosen solid background color.</li>
                 <li>Lossy output may reduce visual quality at lower compression levels.</li>
@@ -576,7 +576,7 @@ export default function ImageConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use JPG for photos and broad compatibility.</li>
                 <li>Use PNG for graphics that need transparency or sharp detail.</li>
                 <li>Use WebP for web optimization where your target browsers support it.</li>
@@ -585,7 +585,7 @@ export default function ImageConverterPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Choosing JPG when transparency is required.</li>
                 <li>Using too much compression for text-heavy images.</li>
                 <li>Uploading a format the browser cannot decode.</li>
@@ -597,7 +597,7 @@ export default function ImageConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Image Format Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Raster Image", "An image made from pixels, such as a photo or screenshot."],
               ["JPEG", "A widely supported lossy image format often used for photographs."],
@@ -616,7 +616,7 @@ export default function ImageConverterPage() {
               ["Color Depth", "How much color information is stored per pixel or channel."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -625,10 +625,10 @@ export default function ImageConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
                 rel="noreferrer"
               >
@@ -637,7 +637,7 @@ export default function ImageConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
                 rel="noreferrer"
               >
@@ -646,7 +646,7 @@ export default function ImageConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/png-3/"
                 rel="noreferrer"
               >
@@ -655,7 +655,7 @@ export default function ImageConverterPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/FileAPI/"
                 rel="noreferrer"
               >

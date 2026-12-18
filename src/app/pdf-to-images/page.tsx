@@ -248,7 +248,7 @@ export default function PdfToImagesPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use PDF to Images" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose a PDF file.</li>
               <li>Confirm the loaded page count.</li>
               <li>Set Start page and End page for the continuous range.</li>
@@ -265,12 +265,12 @@ export default function PdfToImagesPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -279,7 +279,7 @@ export default function PdfToImagesPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a PDF to Images Converter?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A PDF to Images converter renders PDF pages as raster image files. This is useful
               when a page needs to be shared in a presentation, social media post, website,
@@ -305,7 +305,7 @@ export default function PdfToImagesPage() {
               ["Preview and download", "Rendered page images appear with dimensions, file size, and download buttons."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -314,7 +314,7 @@ export default function PdfToImagesPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="PDF Support" title="Supported PDF Features" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This page relies on PDF.js browser rendering. It supports PDFs that PDF.js can load
               and render through the display layer, including single-page and multi-page
@@ -336,7 +336,7 @@ export default function PdfToImagesPage() {
               ["JPEG", "Useful for photo-heavy pages or smaller files when lossy compression is acceptable."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -355,7 +355,7 @@ export default function PdfToImagesPage() {
               ["Download all images", "Starts individual downloads for all rendered image files."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -374,7 +374,7 @@ export default function PdfToImagesPage() {
               ["Quality", "Output quality depends on the original PDF, scale, format, and JPEG quality setting."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -392,7 +392,7 @@ export default function PdfToImagesPage() {
               ["Digital publishing", "Prepare document preview images for online articles or catalogs."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -411,7 +411,7 @@ export default function PdfToImagesPage() {
               ["Downloads", "Download each image or start all rendered image downloads."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -430,7 +430,7 @@ export default function PdfToImagesPage() {
               ["No ZIP archive", "Download All starts multiple image downloads rather than creating a ZIP file."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -449,7 +449,7 @@ export default function PdfToImagesPage() {
               ["OCR preprocessing", "Create page images for OCR workflows outside this tool."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -461,7 +461,7 @@ export default function PdfToImagesPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Converts PDF pages in the browser without installing desktop software.</li>
                 <li>Supports PNG and JPEG output for common sharing workflows.</li>
                 <li>Provides page-range, scale, JPEG quality, previews, and download controls.</li>
@@ -470,7 +470,7 @@ export default function PdfToImagesPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Only PDFs that PDF.js can load and render are supported.</li>
                 <li>Password entry and ZIP archive export are not implemented.</li>
                 <li>Large PDFs or high scale settings can take more time and memory.</li>
@@ -479,7 +479,7 @@ export default function PdfToImagesPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use a high-quality source PDF.</li>
                 <li>Choose PNG for text-heavy pages and graphics.</li>
                 <li>Choose JPEG for photo-heavy pages or smaller files.</li>
@@ -488,7 +488,7 @@ export default function PdfToImagesPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Uploading corrupted or password-protected PDFs.</li>
                 <li>Expecting editable text after conversion.</li>
                 <li>Using JPEG for pages that need crisp text edges.</li>
@@ -500,7 +500,7 @@ export default function PdfToImagesPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="PDF and Image Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["PDF", "Portable Document Format, a fixed-layout document format."],
               ["Raster Image", "An image made from pixels."],
@@ -516,7 +516,7 @@ export default function PdfToImagesPage() {
               ["Rendering Engine", "Software that interprets document content and draws the visible result."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -525,10 +525,10 @@ export default function PdfToImagesPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/51502.html"
                 rel="noreferrer"
               >
@@ -537,7 +537,7 @@ export default function PdfToImagesPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.adobe.com/acrobat/about-adobe-pdf.html"
                 rel="noreferrer"
               >
@@ -546,7 +546,7 @@ export default function PdfToImagesPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mozilla.github.io/pdf.js/getting_started/?lang=en"
                 rel="noreferrer"
               >
@@ -555,7 +555,7 @@ export default function PdfToImagesPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mozilla.github.io/pdf.js/examples/index.html"
                 rel="noreferrer"
               >
@@ -564,7 +564,7 @@ export default function PdfToImagesPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
                 rel="noreferrer"
               >

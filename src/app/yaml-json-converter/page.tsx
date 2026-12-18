@@ -252,7 +252,7 @@ export default function YamlJsonConverterPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="Step-by-Step Conversion Guide" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Choose conversion direction:</strong> Use the toggle button to switch between
                 <em>YAML to JSON</em> or <em>JSON to YAML</em>.
@@ -280,12 +280,12 @@ export default function YamlJsonConverterPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -295,7 +295,7 @@ export default function YamlJsonConverterPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is YAML and Why Convert to JSON?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               <strong>YAML</strong> (YAML Ain&apos;t Markup Language) and <strong>JSON</strong> (JavaScript
               Object Notation) are the two most prominent structured data serialization formats in modern
@@ -386,10 +386,10 @@ export default function YamlJsonConverterPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -398,7 +398,7 @@ export default function YamlJsonConverterPage() {
         {/* How It Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How the Parsing Engine Works" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The conversion is powered by the industry-standard <code>js-yaml</code> parsing library.
               When converting from YAML to JSON, the parser constructs an in-memory Abstract Syntax Tree
@@ -438,10 +438,10 @@ export default function YamlJsonConverterPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -451,7 +451,7 @@ export default function YamlJsonConverterPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of This Converter" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Instant real-time conversion without page reloads.</li>
               <li>Eliminates human error when migrating configuration templates.</li>
               <li>100% confidential: data never touches third-party cloud servers.</li>
@@ -462,7 +462,7 @@ export default function YamlJsonConverterPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>YAML comments cannot be preserved when converting to standard JSON.</li>
               <li>Custom language tags (e.g. !custom_tag) are parsed as plain strings or skipped.</li>
               <li>Massive files (&gt;20MB) may experience brief browser calculation latency.</li>
@@ -475,7 +475,7 @@ export default function YamlJsonConverterPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for YAML & JSON" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Always use 2 spaces for YAML indentation and never press the Tab key.</li>
               <li>Always quote strings that resemble booleans, numbers, or dates (e.g. &quot;true&quot;, &quot;123&quot;).</li>
               <li>Use the pipe character (<code>|</code>) for multi-line scripts to preserve line breaks.</li>
@@ -486,7 +486,7 @@ export default function YamlJsonConverterPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Mixing spaces and tabs in YAML, which causes fatal parsing errors.</li>
               <li>Leaving trailing commas in JSON objects or arrays (illegal in standard JSON).</li>
               <li>Assuming YAML comments will survive a round-trip conversion through JSON.</li>
@@ -515,8 +515,8 @@ export default function YamlJsonConverterPage() {
               ["YAML 1.2", "The current specification of YAML, designed for closer JSON compatibility."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -525,7 +525,7 @@ export default function YamlJsonConverterPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & Specifications" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://yaml.org/spec/1.2.2/"

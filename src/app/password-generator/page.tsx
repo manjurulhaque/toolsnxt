@@ -249,7 +249,7 @@ export default function PasswordGeneratorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Password Generator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Password or Passphrase mode.</li>
               <li>For passwords, choose length and character types.</li>
               <li>For passphrases, choose the word count and separator.</li>
@@ -266,12 +266,12 @@ export default function PasswordGeneratorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -280,7 +280,7 @@ export default function PasswordGeneratorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Password Generator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A password generator creates random credentials that are harder to predict than
               human-made passwords. Strong, unique passwords help protect personal accounts,
@@ -307,7 +307,7 @@ export default function PasswordGeneratorPage() {
               ["Copy and history", "Copy the current value or recent generated values from the session history."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -328,7 +328,7 @@ export default function PasswordGeneratorPage() {
               ["Strength label", "Weak, Moderate, Strong, and Very strong reflect the estimated bits of entropy for the generated value."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -347,7 +347,7 @@ export default function PasswordGeneratorPage() {
               ["Change when needed", "Update passwords after suspected compromise rather than on arbitrary schedules."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -358,17 +358,17 @@ export default function PasswordGeneratorPage() {
           <PanelHeader eyebrow="Examples" title="Example Password Configurations" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Online banking</strong>
+              <strong className="block text-mds-foreground">Online banking</strong>
               Length 16 with uppercase, lowercase, numbers, and symbols. Save the generated value
               in a password manager and enable MFA.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Email accounts</strong>
+              <strong className="block text-mds-foreground">Email accounts</strong>
               Length 20 with uppercase, lowercase, and numbers. Add symbols if the email provider
               accepts them.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Administrator accounts</strong>
+              <strong className="block text-mds-foreground">Administrator accounts</strong>
               Length 24 or more with all character types, or a long passphrase if the system
               accepts it. Do not reuse examples as real passwords.
             </InfoBox>
@@ -387,7 +387,7 @@ export default function PasswordGeneratorPage() {
               ["Passphrases", "The estimate uses the number of random words, the size of the word list, and the random suffix. Ambiguous separators can lower the estimate."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -406,7 +406,7 @@ export default function PasswordGeneratorPage() {
               ["API-like secrets", "Use dedicated secret-management tools when a system requires tokens, keys, rotation, or audit logs."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -418,7 +418,7 @@ export default function PasswordGeneratorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-lg font-semibold">Benefits</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Generates unpredictable passwords quickly.</li>
                 <li>Reduces password reuse when combined with a password manager.</li>
                 <li>Supports modern guidance that favors length and uniqueness.</li>
@@ -427,7 +427,7 @@ export default function PasswordGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Limitations</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Password security also depends on the account provider and storage habits.</li>
                 <li>No password alone prevents phishing or malware.</li>
                 <li>Weak storage can expose even strong passwords.</li>
@@ -436,7 +436,7 @@ export default function PasswordGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Tips for Better Security</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use a different password for every account.</li>
                 <li>Choose longer passwords whenever a service allows them.</li>
                 <li>Enable MFA and keep account recovery methods secure.</li>
@@ -445,7 +445,7 @@ export default function PasswordGeneratorPage() {
             </div>
             <div>
               <h2 className="text-lg font-semibold">Common Mistakes</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Reusing passwords across accounts.</li>
                 <li>Using short passwords or personal information.</li>
                 <li>Relying on predictable substitutions like @ for a.</li>
@@ -457,7 +457,7 @@ export default function PasswordGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Password Security Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Password", "A secret string used to authenticate access to an account."],
               ["Password Manager", "Software that stores, fills, and often generates passwords."],
@@ -473,7 +473,7 @@ export default function PasswordGeneratorPage() {
               ["Symbol", "A non-letter, non-number character such as ! or #."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -482,17 +482,17 @@ export default function PasswordGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.eff.org/dice"
               >
                 EFF Large Wordlist
               </a>
               {" by the Electronic Frontier Foundation. Bundled without dice-roll identifiers under "}
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://creativecommons.org/licenses/by/4.0/"
               >
                 CC BY 4.0
@@ -501,7 +501,7 @@ export default function PasswordGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://pages.nist.gov/800-63-4/sp800-63b.html"
               >
                 NIST SP 800-63B. Digital Identity Guidelines: Authentication and Authenticator Management.
@@ -509,7 +509,7 @@ export default function PasswordGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
               >
                 OWASP Authentication Cheat Sheet.
@@ -517,7 +517,7 @@ export default function PasswordGeneratorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.ncsc.gov.uk/collection/passwords/updating-your-approach"
               >
                 UK National Cyber Security Centre. Password policy: updating your approach.

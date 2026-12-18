@@ -352,7 +352,7 @@ export default function ImageResizerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Image Resizer" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one or more image files.</li>
               <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
               <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
@@ -371,12 +371,12 @@ export default function ImageResizerPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -385,7 +385,7 @@ export default function ImageResizerPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is an Image Resizer?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An Image Resizer changes the pixel width and height of a raster image. Resizing is
               useful when photos, screenshots, product images, banners, or app assets need to fit
@@ -412,7 +412,7 @@ export default function ImageResizerPage() {
               ["Preview and download", "Review selected and resized image cards, then download individual files or all outputs."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -421,13 +421,13 @@ export default function ImageResizerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-          <div className="mt-6 space-y-4 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
             <p>
               Output formats are WebP (lossy &amp; lossless), AVIF (next-gen ultra compression), PNG (lossless),
               and JPG. Input accepts files whose MIME type starts with
-              <code className="mx-1 rounded bg-[var(--page-cream)] px-1">image/</code>
+              <code className="mx-1 rounded bg-mds-background px-1">image/</code>
               and depends on browser decoding through
-              <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>.
+              <code className="mx-1 rounded bg-mds-background px-1">createImageBitmap</code>.
               The upload copy mentions JPG, PNG, WebP, GIF, BMP, and other browser-readable
               images.
             </p>
@@ -452,7 +452,7 @@ export default function ImageResizerPage() {
               ["Quality", "Applies to JPG and WebP exports; PNG ignores the quality slider."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -471,7 +471,7 @@ export default function ImageResizerPage() {
               ["Stretch mode", "Draws the source image directly into the target width and height."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -489,7 +489,7 @@ export default function ImageResizerPage() {
               ["Online submission", "Resize scanned document photos before uploading them to a form."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -518,7 +518,7 @@ export default function ImageResizerPage() {
               ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -539,7 +539,7 @@ export default function ImageResizerPage() {
               ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -559,7 +559,7 @@ export default function ImageResizerPage() {
               ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -571,7 +571,7 @@ export default function ImageResizerPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Resize images locally in the browser with total privacy.</li>
                 <li>Multiple resampling algorithms: Bicubic Smooth, Lanczos Stepped, Bilinear, and Nearest Neighbor.</li>
                 <li>Nearest Neighbor mode preserves sharp, pixel-perfect square edges without any blur for retro sprites and icons.</li>
@@ -594,7 +594,7 @@ export default function ImageResizerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Input depends on browser-readable image formats.</li>
                 <li>Only PNG, JPG, WebP, and AVIF output formats are supported.</li>
                 <li>Enlarging images cannot restore lost detail.</li>
@@ -603,7 +603,7 @@ export default function ImageResizerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Start with the highest-quality original available.</li>
                 <li>Use locked aspect-ratio editing when you want proportional dimensions.</li>
                 <li>Choose dimensions appropriate for your target website, platform, or document.</li>
@@ -612,7 +612,7 @@ export default function ImageResizerPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Using stretch mode unintentionally and distorting the image.</li>
                 <li>Upscaling a low-resolution image and expecting sharper detail.</li>
                 <li>Choosing dimensions that do not match the final platform.</li>
@@ -624,7 +624,7 @@ export default function ImageResizerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Image Resizing Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Resolution", "The pixel dimensions or detail level of an image."],
               ["Pixel", "The smallest addressable picture element in a raster image."],
@@ -642,7 +642,7 @@ export default function ImageResizerPage() {
               ["WebP", "A web image format supporting lossy and lossless compression."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -651,10 +651,10 @@ export default function ImageResizerPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
                 rel="noreferrer"
               >
@@ -663,7 +663,7 @@ export default function ImageResizerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D"
                 rel="noreferrer"
               >
@@ -672,7 +672,7 @@ export default function ImageResizerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled"
                 rel="noreferrer"
               >
@@ -681,7 +681,7 @@ export default function ImageResizerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Glossary/Aspect_ratio"
                 rel="noreferrer"
               >
@@ -690,7 +690,7 @@ export default function ImageResizerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
                 rel="noreferrer"
               >
@@ -699,7 +699,7 @@ export default function ImageResizerPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/TR/png-3/"
                 rel="noreferrer"
               >

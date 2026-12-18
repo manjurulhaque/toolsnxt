@@ -13,7 +13,6 @@ export function RelatedTools({ toolId, labels, descriptions }: RelatedToolsProps
 
   return (
     <nav
-      data-mds-theme="light"
       aria-label="Related tools"
       className="mt-mds-4 grid gap-mds-3 bg-transparent md:grid-cols-3"
     >

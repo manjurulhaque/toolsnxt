@@ -135,7 +135,7 @@ export default function BatchImageCompressorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Compress Multiple Images at Once" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Drag your JPG, PNG, or WebP files into the tool, or select them with <strong>Choose images</strong>.</li>
               <li>Use the <strong>Image quality</strong> slider to set one quality level for the batch.</li>
               <li>Select <strong>Compress images</strong>, then check each file’s original size, output size, and percentage saved.</li>
@@ -150,10 +150,10 @@ export default function BatchImageCompressorPage() {
               {faqs.map(({ question, answer }) => (
                 <details
                   key={question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -162,7 +162,7 @@ export default function BatchImageCompressorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Batch Image Compressor?" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             A batch image compressor reduces the storage size of several image files using one set of
             controls. You can prepare a folder of photos for a website or a set of screenshots for an
             email, then review each result before choosing which files to download.
@@ -171,7 +171,7 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How Batch Image Compression Works" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The browser reads one image at a time, draws it to a canvas at its original pixel dimensions,
             and encodes a new file at the selected quality. The tool compares the two file sizes in
             bytes and keeps the smaller file. If the sizes match, it keeps the original. Animated
@@ -181,10 +181,10 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-3">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-3">
             {formats.map(([format, detail]) => (
               <div key={format}>
-                <dt className="font-semibold text-[var(--ink-900)]">{format}</dt>
+                <dt className="font-semibold text-mds-foreground">{format}</dt>
                 <dd>{detail}</dd>
               </div>
             ))}
@@ -243,7 +243,7 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Features" title="Batch Image Compressor Features" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Add files with drag and drop or the file picker, and remove individual files from a batch.</li>
             <li>Track the number of files processed and see a message beside each file that fails.</li>
             <li>See output thumbnails and compare individual file sizes and total batch savings.</li>
@@ -253,7 +253,7 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Output" title="How to Read Your File Size Savings" />
-          <div className="mt-4 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-4 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <p>
               <strong>Original</strong> is the total size of the source files with a result.
               <strong> Output</strong> is the size of the corresponding downloads, including any
@@ -268,7 +268,7 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li><strong>Websites and portfolios.</strong> Prepare a gallery and review photos at the size they will appear on the page.</li>
             <li><strong>Online stores.</strong> Make product photos smaller while checking that labels and product details stay legible.</li>
             <li><strong>Email attachments.</strong> Add up the finished file sizes before sending a group of photos or screenshots.</li>
@@ -302,10 +302,10 @@ export default function BatchImageCompressorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Image Compression Terms" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {glossary.map(([term, meaning]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{meaning}</dd>
               </div>
             ))}

@@ -249,7 +249,7 @@ export default function LoanCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Loan Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the loan amount, or principal.</li>
               <li>Enter the annual interest rate as a percentage.</li>
               <li>Enter the loan term in years.</li>
@@ -266,12 +266,12 @@ export default function LoanCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -280,7 +280,7 @@ export default function LoanCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Loan Calculator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A loan calculator estimates repayment amounts for installment loans. Enter the
               principal, annual interest rate, and loan term to calculate monthly loan payments,
@@ -308,7 +308,7 @@ export default function LoanCalculatorPage() {
               ["Schedule preview", "The table shows principal, interest, and remaining balance for the first year and final month."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -317,10 +317,10 @@ export default function LoanCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Formula" title="Loan Payment Formula" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Monthly payment (EMI)</strong>
-              <p className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+              <strong className="block text-mds-foreground">Monthly payment (EMI)</strong>
+              <p className="mt-2 text-base font-semibold text-mds-foreground">
                 M = P x r(1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> - 1)
               </p>
             </InfoBox>
@@ -339,7 +339,7 @@ export default function LoanCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Calculation" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Example inputs: loan amount $25,000, annual interest rate 6%, and loan term 5 years
               with no extra monthly payment.
@@ -370,7 +370,7 @@ export default function LoanCalculatorPage() {
               ["Amortization preview", "A month-by-month view of principal paid, interest charged, and remaining balance for selected rows."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -389,7 +389,7 @@ export default function LoanCalculatorPage() {
               ["Variable rates", "Variable-rate loans may change over time, so this fixed-rate estimate may not reflect future payments."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -401,7 +401,7 @@ export default function LoanCalculatorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Simplifies budgeting with a monthly payment estimate.</li>
                 <li>Helps compare loan options and repayment terms.</li>
                 <li>Estimates total repayment cost and interest cost.</li>
@@ -410,7 +410,7 @@ export default function LoanCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Results are estimates, not lender offers.</li>
                 <li>Taxes, insurance, closing costs, and fees are not included.</li>
                 <li>Variable-rate loans may have different future payments.</li>
@@ -419,7 +419,7 @@ export default function LoanCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Enter the correct annual interest rate, not a monthly rate.</li>
                 <li>Verify the financed amount after down payments or trade-ins.</li>
                 <li>Use the correct repayment term in years.</li>
@@ -428,7 +428,7 @@ export default function LoanCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Confusing annual and monthly interest rates.</li>
                 <li>Entering months in the loan term field instead of years.</li>
                 <li>Ignoring lender fees or insurance costs outside the calculator.</li>
@@ -441,7 +441,7 @@ export default function LoanCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Loan Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Principal", "The amount borrowed before interest is added."],
               ["Interest Rate", "The cost of borrowing expressed as a percentage rate."],
@@ -455,7 +455,7 @@ export default function LoanCalculatorPage() {
               ["Outstanding Balance", "The remaining principal owed after payments are applied."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -464,10 +464,10 @@ export default function LoanCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.consumerfinance.gov/consumer-tools/mortgages/answers/key-terms/"
               >
                 Consumer Financial Protection Bureau. Mortgage key terms, including amortization and APR.
@@ -475,7 +475,7 @@ export default function LoanCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-fixed-rate-and-adjustable-rate-mortgage-arm-loan-en-100/"
               >
                 Consumer Financial Protection Bureau. Fixed-rate and adjustable-rate mortgage explanation.
@@ -483,7 +483,7 @@ export default function LoanCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/"
               >
                 Consumer Financial Protection Bureau. Interest rate and APR comparison.
@@ -491,7 +491,7 @@ export default function LoanCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://files.consumerfinance.gov/f/201204_CFPB_ARMs-brochure.pdf"
               >
                 CFPB and Federal Reserve Board. Consumer Handbook on Adjustable-Rate Mortgages.

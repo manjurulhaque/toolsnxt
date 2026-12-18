@@ -109,6 +109,7 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-103 | Publish homepage search and sitemap metadata that reflects the implemented behavior. | Keep the Website graph and remove the unused search action. Emit `lastmod` for the four policy pages with maintained dates. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) |
 | MDS-104 | Enforce presentation dependency direction and track legacy style usage against the Phase 17 baseline. | The existing ESLint configuration checks module boundaries, and the MDS drift command checks source patterns while preserving documented migration debt. See [Governance](GOVERNANCE.md). |
 | MDS-105 | Track MDS semantic versions through the design-system release record. | Record compatible additions and corrections, manage breaking contracts through major releases, and complete the approved validation before changing Unreleased to a released version. |
+| MDS-106 | Apply the homepage site theme to the complete shared tool template and document canvas. | All registered tool pages inherit the selected light, dark, or system palette. Breadcrumbs, related tools, workspaces, guide panels, and legacy interface utilities use the semantic roles. Functional preview and output colors retain their separate meaning. |
 
 ## Decisions pending their phase
 

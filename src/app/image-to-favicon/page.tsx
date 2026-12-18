@@ -294,7 +294,7 @@ export default function ImageToFaviconPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Image to Favicon" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select a logo or graphic file (PNG, SVG, JPG, or WebP).</li>
               <li>If uploading a non-square logo, select Fit Entire, Square Crop, or Extract Symbol to isolate your logomark.</li>
               <li>Choose a shape mask preset: Square, Apple Squircle, Custom Rounded, or Circle.</li>
@@ -313,12 +313,12 @@ export default function ImageToFaviconPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="wrap-anywhere rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="wrap-anywhere rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -327,7 +327,7 @@ export default function ImageToFaviconPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is Image to Favicon?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Image to Favicon converts a logo or picture into small website icon files. Favicons
               help browsers, bookmarks, tabs, shortcuts, and app-like surfaces identify a site.
@@ -356,7 +356,7 @@ export default function ImageToFaviconPage() {
               ["Create ICO", "The multi-resolution ICO file bundles PNG image data for 16, 32, and 48 px entries."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -379,7 +379,7 @@ export default function ImageToFaviconPage() {
               ["PWA site.webmanifest", "Configure website name, short name, and theme color with automatic Web App Manifest generation."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -398,7 +398,7 @@ export default function ImageToFaviconPage() {
               ["Generator differences", "Different tools may use different resizing, filtering, padding, and ICO encoding methods."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -416,7 +416,7 @@ export default function ImageToFaviconPage() {
               ["Landing page", "Make a quick favicon set before launching a campaign page."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -425,7 +425,7 @@ export default function ImageToFaviconPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Favicons" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A favicon is an icon representing a web page or site. In HTML, favicons are commonly
               referenced with link elements using rel=&quot;icon&quot;. Browsers may choose among
@@ -452,7 +452,7 @@ export default function ImageToFaviconPage() {
               ["Educational sites", "Generate icons for class projects and learning demos."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -464,7 +464,7 @@ export default function ImageToFaviconPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Smart non-square logo adaptation: prevents wide banner logos from shrinking into unreadable smudges at 16×16.</li>
                 <li>Symbol extractor with pan & zoom sliders to isolate brand logomarks directly in the browser.</li>
                 <li>Real-world interactive context mockups for Browser Tabs (Light & Dark mode), iOS Safari Home Screen, Google SERP, and Bookmarks Bar.</li>
@@ -476,7 +476,7 @@ export default function ImageToFaviconPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Very small 16×16 and 32×32 pixel icons cannot preserve intricate graphics or small typography.</li>
                 <li>Complex photos with subtle gradients may lose contrast when scaled to tiny icon sizes.</li>
                 <li>Browsers heavily cache favicons; updating may require a hard refresh (Ctrl+F5) or cache clear.</li>
@@ -484,7 +484,7 @@ export default function ImageToFaviconPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Start with a square or square-ish source image.</li>
                 <li>Use simple logos or icons with strong contrast.</li>
                 <li>Avoid small text and highly detailed photographs.</li>
@@ -493,7 +493,7 @@ export default function ImageToFaviconPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Uploading a low-resolution or blurry source image.</li>
                 <li>Expecting a tiny icon to preserve every logo detail.</li>
                 <li>Ignoring padding and ending up with artwork that touches the edges.</li>
@@ -505,7 +505,7 @@ export default function ImageToFaviconPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Favicon Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Favicon", "A small icon associated with a website or web page."],
               ["ICO", "An icon container format that can hold multiple icon images."],
@@ -519,7 +519,7 @@ export default function ImageToFaviconPage() {
               ["Image Scaling", "Resizing an image to fit a different pixel size."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -528,10 +528,10 @@ export default function ImageToFaviconPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://html.spec.whatwg.org/multipage/links.html#rel-icon"
                 rel="noreferrer"
               >
@@ -540,7 +540,7 @@ export default function ImageToFaviconPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel"
                 rel="noreferrer"
               >
@@ -549,7 +549,7 @@ export default function ImageToFaviconPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Glossary/Favicon"
                 rel="noreferrer"
               >
@@ -558,7 +558,7 @@ export default function ImageToFaviconPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
                 rel="noreferrer"
               >
@@ -567,7 +567,7 @@ export default function ImageToFaviconPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://learn.microsoft.com/en-us/windows/win32/menurc/icon-resource"
                 rel="noreferrer"
               >

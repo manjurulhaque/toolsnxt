@@ -106,7 +106,7 @@ export default function TargetHeartRateCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Calculate Your Target Heart Rate" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter your age in completed years ({minAge}–{maxAge}).</li>
               <li>Find the moderate or vigorous range in beats per minute (bpm).</li>
               <li>Compare the range with your pulse during activity and how hard the effort feels.</li>
@@ -118,9 +118,9 @@ export default function TargetHeartRateCalculatorPage() {
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-4 grid gap-3">
               {faqs.map(({ question, answer }) => (
-                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={question} className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -129,7 +129,7 @@ export default function TargetHeartRateCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Target Heart Rate?" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             A target heart rate zone is an estimated pulse range for a level of aerobic effort.
             It can help you compare how hard you’re working during activities like walking, cycling,
             or swimming.
@@ -138,16 +138,16 @@ export default function TargetHeartRateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="Target Heart Rate Formula" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             The American Heart Association’s age-based method estimates maximum heart rate as
             <strong> 220 − age</strong>. Multiply that estimate by the percentages below, then
             round each endpoint to the nearest beat per minute.
           </p>
           <dl className="mt-4 grid gap-3 text-sm md:grid-cols-2">
             {intensityZones.map(({ id, label, low, high }) => (
-              <div key={id} className="rounded-xl bg-[var(--page-cream)] p-4">
+              <div key={id} className="rounded-xl bg-mds-background p-4">
                 <dt className="font-semibold">{label}</dt>
-                <dd className="mt-1 text-[var(--ink-700)]">{low}–{high}% of estimated maximum heart rate</dd>
+                <dd className="mt-1 text-mds-muted-foreground">{low}–{high}% of estimated maximum heart rate</dd>
               </div>
             ))}
           </dl>
@@ -179,7 +179,7 @@ export default function TargetHeartRateCalculatorPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">
             At age 40, subtracting 40 from 220 gives 180 bpm. Multiplying by 0.50 and 0.70 gives
             a moderate range of 90–126 bpm. Multiplying by 0.70 and 0.85 gives a vigorous range
             of 126–153 bpm.
@@ -188,7 +188,7 @@ export default function TargetHeartRateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Results" title="How to Read Your Exercise Ranges" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             Use the bpm values for comparison with a pulse reading. The bar shows where each zone
             sits on a scale from 0 to 100% of the estimated maximum. For example, at age 40 a
             pulse of 120 bpm falls in the estimated moderate range.
@@ -198,20 +198,20 @@ export default function TargetHeartRateCalculatorPage() {
         <ToolPanel>
           <PanelHeader eyebrow="Practical Notes" title="Check Your Effort With the Talk Test" />
           <dl className="mt-4 grid gap-3 text-sm leading-6 md:grid-cols-2">
-            <div className="rounded-xl bg-[var(--page-cream)] p-4">
+            <div className="rounded-xl bg-mds-background p-4">
               <dt className="font-semibold">Moderate effort</dt>
-              <dd className="mt-1 text-[var(--ink-700)]">You can usually hold a conversation. Singing is difficult.</dd>
+              <dd className="mt-1 text-mds-muted-foreground">You can usually hold a conversation. Singing is difficult.</dd>
             </div>
-            <div className="rounded-xl bg-[var(--page-cream)] p-4">
+            <div className="rounded-xl bg-mds-background p-4">
               <dt className="font-semibold">Vigorous effort</dt>
-              <dd className="mt-1 text-[var(--ink-700)]">You may need to pause for breath after a few words.</dd>
+              <dd className="mt-1 text-mds-muted-foreground">You may need to pause for breath after a few words.</dd>
             </div>
           </dl>
         </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Limitations" title="When to Use a Personal Heart Rate Target" />
-          <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
             An age-based maximum is a population estimate. If you have a heart condition, take medication
             that affects your pulse, or have exercise limits from your care team, ask which range applies
             to you. Use any personal target they’ve already given you.
@@ -220,7 +220,7 @@ export default function TargetHeartRateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="How to Compare Pulse Readings Consistently" />
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Use a reading from the part of the workout you want to compare. Resting and recovery readings reflect different levels of effort.</li>
             <li>When comparing workouts, take the reading at a similar point in each session.</li>
             <li>Check whether your device is showing a current heart rate or an average across the workout.</li>
@@ -229,7 +229,7 @@ export default function TargetHeartRateCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Heart Rate Terms" />
-          <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {glossary.map(([term, definition]) => (
               <div key={term}><dt className="font-semibold">{term}</dt><dd>{definition}</dd></div>
             ))}

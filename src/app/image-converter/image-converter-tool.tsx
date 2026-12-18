@@ -393,7 +393,7 @@ export function ImageConverterTool() {
                 Output format
               </label>
               {hasAvifSupport ? (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="rounded-full bg-mds-success-subtle px-2.5 py-0.5 text-[11px] font-semibold text-mds-success-text">
                   AVIF Supported
                 </span>
               ) : null}
@@ -405,7 +405,7 @@ export function ImageConverterTool() {
                 setOutputFormat(event.target.value as OutputFormat)
                 clearConvertedImages()
               }}
-              className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
+              className="mt-2 w-full rounded-2xl border border-mds-border bg-mds-surface px-4 py-3 text-sm outline-none transition focus:border-mds-primary"
             >
               {formatOptions.map((format) => {
                 const isSupported = format.value === "image/avif" ? hasAvifSupport : true
@@ -419,10 +419,10 @@ export function ImageConverterTool() {
           </div>
 
           {outputFormat === "image/webp" ? (
-            <div className="mt-4 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-3.5">
+            <div className="mt-4 rounded-2xl border border-mds-border bg-mds-background/70 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                  <span className="block text-xs font-semibold text-mds-foreground">
                     WebP Compression Mode
                   </span>
                   <span className="text-[11px] text-mds-muted-foreground">
@@ -431,7 +431,7 @@ export function ImageConverterTool() {
                       : "Lossy: Adjustable quality slider for smaller size"}
                   </span>
                 </div>
-                <div className="flex shrink-0 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-sm">
+                <div className="flex shrink-0 rounded-xl border border-mds-border bg-mds-surface p-0.5 shadow-sm">
                   <button
                     type="button"
                     aria-pressed={!webpLossless}
@@ -441,8 +441,8 @@ export function ImageConverterTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       !webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossy
@@ -456,8 +456,8 @@ export function ImageConverterTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossless
@@ -468,14 +468,14 @@ export function ImageConverterTool() {
           ) : null}
 
           {/* Transparency & Background Color Controls */}
-          <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-4 shadow-2xs">
+          <div className="mt-5 rounded-2xl border border-mds-border bg-mds-background/70 p-4 shadow-2xs">
             {outputFormat === "image/jpeg" ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--ink-900)]">
+                  <span className="text-xs font-semibold text-mds-foreground">
                     JPEG Background Fill Color
                   </span>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                  <span className="rounded-full border border-mds-warning-border bg-mds-warning-subtle px-2 py-0.5 text-[10px] font-semibold text-mds-warning-text">
                     No Alpha in JPEG
                   </span>
                 </div>
@@ -496,7 +496,7 @@ export function ImageConverterTool() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                    <span className="block text-xs font-semibold text-mds-foreground">
                       Transparency & Matte
                     </span>
                     <span id="preserve-alpha-help" className="text-[11px] text-mds-muted-foreground">
@@ -505,7 +505,7 @@ export function ImageConverterTool() {
                         : "Flatten transparent areas onto solid background"}
                     </span>
                   </div>
-                  <div data-mds-theme="light" className="shrink-0 bg-transparent">
+                  <div className="shrink-0">
                     <Switch
                       label="Preserve alpha"
                       aria-describedby="preserve-alpha-help"
@@ -519,8 +519,8 @@ export function ImageConverterTool() {
                 </div>
 
                 {!preserveTransparency ? (
-                  <div className="mt-3 pt-3 border-t border-[var(--ink-900)]/8 space-y-2.5">
-                    <span className="block text-[11px] font-semibold text-[var(--ink-800)]">
+                  <div className="mt-3 pt-3 border-t border-mds-border space-y-2.5">
+                    <span className="block text-[11px] font-semibold text-mds-muted-foreground">
                       Matte Background Color
                     </span>
                     <BackgroundColorSelector
@@ -538,7 +538,7 @@ export function ImageConverterTool() {
             )}
           </div>
 
-          <div data-mds-theme="light" className="mt-6 space-y-3 bg-transparent">
+          <div className="mt-6 space-y-3">
             <label htmlFor="quality" className="block text-sm font-medium">
               Quality<span aria-hidden="true">: {Math.round(quality * 100)}%</span>
             </label>
@@ -558,7 +558,7 @@ export function ImageConverterTool() {
             ) : outputFormat === "image/webp" && webpLossless ? (
               <p id="quality-help" className="text-xs text-mds-muted-foreground">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
             ) : outputFormat === "image/avif" ? (
-              <p id="quality-help" className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
+              <p id="quality-help" className="text-xs text-mds-success-text">Next-gen AVIF delivers up to 50% smaller sizes than JPG at equal visual quality.</p>
             ) : null}
           </div>
 
@@ -577,7 +577,7 @@ export function ImageConverterTool() {
                 clearConvertedImages()
               }}
               placeholder="Keep original"
-              className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
+              className="mt-2 w-full rounded-2xl border border-mds-border bg-mds-surface px-4 py-3 text-sm outline-none transition focus:border-mds-primary"
             />
           </div>
 
@@ -586,7 +586,7 @@ export function ImageConverterTool() {
               <button
                 type="button"
                 onClick={cancelConversion}
-                className="rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
+                className="rounded-full bg-mds-destructive px-5 py-3 text-sm font-semibold text-mds-destructive-foreground shadow-sm transition hover:bg-mds-destructive-hover"
               >
                 Cancel Conversion ({progress?.percent ?? 0}%)
               </button>
@@ -595,7 +595,7 @@ export function ImageConverterTool() {
                 type="button"
                 onClick={convertImages}
                 disabled={images.length === 0}
-                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-full bg-mds-primary px-5 py-3 text-sm font-semibold text-mds-primary-foreground transition hover:bg-mds-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Convert Images
               </button>
@@ -604,27 +604,27 @@ export function ImageConverterTool() {
               type="button"
               onClick={clearImages}
               disabled={images.length === 0 || isConverting}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
+              className="rounded-full border border-mds-border bg-mds-surface px-5 py-3 text-sm font-semibold text-mds-muted-foreground transition hover:border-mds-input disabled:cursor-not-allowed disabled:opacity-45"
             >
               Clear
             </button>
           </div>
 
           {isConverting && progress ? (
-            <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm animate-in fade-in duration-200">
-              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-900)]">
+            <div className="mt-6 rounded-2xl border border-mds-border bg-mds-surface p-4 shadow-sm animate-in fade-in duration-200">
+              <div className="flex items-center justify-between text-xs font-semibold text-mds-foreground">
                 <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-[var(--accent-rust)] animate-ping" />
+                  <span className="inline-block h-2 w-2 rounded-full bg-mds-primary animate-ping" />
                   Converting {progress.current} of {progress.total}
                 </span>
-                <span className="font-mono text-[var(--accent-rust)]">{progress.percent}%</span>
+                <span className="font-mono text-mds-primary">{progress.percent}%</span>
               </div>
               <p className="mt-1.5 truncate text-xs text-mds-muted-foreground">
                 {progress.activeName}
               </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--ink-900)]/8">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-mds-secondary">
                 <div
-                  className="h-full rounded-full bg-[var(--accent-rust)] transition-all duration-300 ease-out"
+                  className="h-full rounded-full bg-mds-primary transition-all duration-300 ease-out"
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>
@@ -639,7 +639,7 @@ export function ImageConverterTool() {
         <Stack gap={4} className="@container">
           <ToolResult title="Selected Images" actions={<Badge>{images.length + " files / " + formatBytes(selectedSize)}</Badge>}>
             {images.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+              <div className="mt-6 rounded-[1.4rem] border border-dashed border-mds-input bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
                 Your selected images will appear here before conversion.
               </div>
             ) : (
@@ -672,42 +672,42 @@ export function ImageConverterTool() {
               }`}</Badge>}
           >
             {convertedImages.length > 0 ? (
-              <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl @sm:grid-cols-3 border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
-                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+              <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl @sm:grid-cols-3 border border-mds-border bg-mds-surface p-3 shadow-sm sm:gap-3 sm:p-4">
+                <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
                   <span className="block text-[11px] font-medium text-mds-muted-foreground">Original Total</span>
-                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
                     {formatBytes(totalOriginalConvertedSize)}
                   </span>
                 </div>
-                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
+                <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
                   <span className="block text-[11px] font-medium text-mds-muted-foreground">Converted Total</span>
-                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
+                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
                     {formatBytes(convertedSize)}
                   </span>
                 </div>
                 <div
                   className={`rounded-xl p-2.5 sm:p-3 border ${
                     netSavingsBytes > 0
-                      ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+                      ? "bg-mds-success-subtle border-mds-success-border text-mds-success-text"
                       : netSavingsBytes < 0
-                      ? "bg-amber-50/90 border-amber-200 text-amber-950"
-                      : "bg-[var(--page-cream)]/70 border-[var(--ink-900)]/8 text-[var(--ink-900)]"
+                      ? "bg-mds-warning-subtle border-mds-warning-border text-mds-warning-text"
+                      : "bg-mds-background/70 border-mds-border text-mds-foreground"
                   }`}
                 >
                   <span
                     className={`block text-[11px] font-semibold ${
-                      netSavingsBytes >= 0 ? "text-emerald-800" : "text-amber-800"
+                      netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
                     }`}
                   >
                     {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
                   </span>
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
-                    <span className={netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"}>
+                    <span className={netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"}>
                       {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
                     </span>
                     <span
                       className={`text-[10px] sm:text-[11px] font-medium ${
-                        netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"
+                        netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
                       }`}
                     >
                       ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
@@ -718,10 +718,10 @@ export function ImageConverterTool() {
             ) : null}
 
             {convertedImages.length > 1 ? (
-              <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
+              <div className="mt-5 rounded-2xl border border-mds-border bg-mds-surface p-4 shadow-sm">
                 <div className="flex flex-col gap-3 @lg:flex-row @lg:items-end">
                   <div className="min-w-0 flex-1">
-                    <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-700)]">
+                    <label htmlFor="zip-name" className="block text-xs font-semibold text-mds-muted-foreground">
                       Batch ZIP Archive Filename
                     </label>
                     <div className="relative mt-1.5 flex items-center">
@@ -731,9 +731,9 @@ export function ImageConverterTool() {
                         value={zipFileName}
                         onChange={(e) => setZipFileName(e.target.value)}
                         placeholder="converted-images"
-                        className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-[var(--accent-rust)]"
+                        className="w-full rounded-xl border border-mds-input bg-mds-background/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-mds-primary"
                       />
-                      <span className="pointer-events-none absolute right-3 rounded bg-[var(--ink-900)]/8 px-1.5 py-0.5 text-xs font-mono font-medium text-[var(--ink-700)]">
+                      <span className="pointer-events-none absolute right-3 rounded bg-mds-secondary px-1.5 py-0.5 text-xs font-mono font-medium text-mds-muted-foreground">
                         .zip
                       </span>
                     </div>
@@ -743,7 +743,7 @@ export function ImageConverterTool() {
                       type="button"
                       onClick={downloadAllAsZip}
                       disabled={isZipping}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-mds-primary px-4 py-2.5 text-sm font-semibold text-mds-primary-foreground shadow-sm transition hover:bg-mds-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <DownloadIcon className="h-4 w-4" />
                       {isZipping ? "Creating ZIP..." : `Download All (ZIP)`}
@@ -753,7 +753,7 @@ export function ImageConverterTool() {
                       onClick={downloadAllIndividually}
                       disabled={isZipping}
                       title="Download each converted image as a separate file"
-                      className="inline-flex items-center justify-center rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)]"
+                      className="inline-flex items-center justify-center rounded-xl border border-mds-input bg-mds-surface px-3 py-2.5 text-xs font-semibold text-mds-muted-foreground transition hover:bg-mds-background"
                     >
                       Single Files
                     </button>
@@ -766,7 +766,7 @@ export function ImageConverterTool() {
             ) : null}
 
             {convertedImages.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
+              <div className="mt-6 rounded-[1.4rem] border border-dashed border-mds-input bg-mds-background p-8 text-center text-sm text-mds-muted-foreground">
                 Converted files will appear here with file size savings, instant download, and ZIP packaging.
               </div>
             ) : (
@@ -844,21 +844,21 @@ function ImageCard({
     const percent = Math.round((Math.abs(diff) / originalSize) * 100)
     if (diff < 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-success-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-success-text border border-mds-success-border">
           <span>↓ {percent}%</span>
           <span className="text-[10px] font-normal">(-{formatBytes(Math.abs(diff))})</span>
         </span>
       )
     } else if (diff > 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-warning-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-warning-text border border-mds-warning-border">
           <span>↑ +{percent}%</span>
           <span className="text-[10px] font-normal">(+{formatBytes(diff)})</span>
         </span>
       )
     } else {
       statsBadge = (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+        <span className="inline-flex items-center rounded-full bg-mds-secondary px-2 py-0.5 text-[11px] font-semibold text-mds-muted-foreground">
           0% change
         </span>
       )
@@ -866,7 +866,7 @@ function ImageCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
+    <article className="overflow-hidden rounded-[1.4rem] border border-mds-border bg-mds-background shadow-sm">
       <div
         onClick={onCompare}
         className={`aspect-[4/3] flex items-center justify-center overflow-hidden ${
@@ -889,14 +889,14 @@ function ImageCard({
       </div>
       <div className="space-y-3 p-4">
         <div>
-          <p className="truncate text-sm font-semibold text-[var(--ink-900)]" title={title}>
+          <p className="truncate text-sm font-semibold text-mds-foreground" title={title}>
             {title}
           </p>
           {originalSize !== undefined && convertedSize !== undefined ? (
             <div className="mt-1.5 space-y-1.5">
               <div className="flex items-center justify-between text-xs font-mono text-mds-muted-foreground">
                 <span className="line-through">{formatBytes(originalSize)}</span>
-                <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(convertedSize)}</span>
+                <span className="font-semibold text-mds-foreground">→ {formatBytes(convertedSize)}</span>
               </div>
               <div>{statsBadge}</div>
             </div>
@@ -910,7 +910,7 @@ function ImageCard({
               type="button"
               onClick={onCompare}
               aria-haspopup="dialog"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-900)] shadow-2xs transition hover:bg-[var(--page-cream)]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-mds-input bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-foreground shadow-2xs transition hover:bg-mds-background"
             >
               <CompareIcon className="h-3.5 w-3.5" />
               Compare
@@ -919,7 +919,7 @@ function ImageCard({
               type="button"
               onClick={onAction}
               disabled={disabled}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--ink-900)] px-3 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[var(--ink-800)] disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-mds-primary px-3 py-2 text-xs font-semibold text-mds-primary-foreground shadow-2xs transition hover:bg-mds-primary-hover disabled:opacity-40"
             >
               <DownloadIcon className="h-3.5 w-3.5" />
               {actionLabel}
@@ -930,7 +930,7 @@ function ImageCard({
             type="button"
             onClick={onAction}
             disabled={disabled}
-            className="w-full rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            className="w-full rounded-full border border-mds-border bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-muted-foreground transition hover:border-mds-input disabled:opacity-40"
           >
             {actionLabel}
           </button>
@@ -998,8 +998,8 @@ function BackgroundColorSelector({
               title={`${preset.name} (${preset.hex})`}
               className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 isSelected
-                  ? "border-[var(--accent-rust)] bg-white text-[var(--ink-900)] font-semibold shadow-xs ring-1 ring-[var(--accent-rust)]/30"
-                  : "border-[var(--ink-900)]/12 bg-white/70 text-[var(--ink-700)] hover:border-[var(--ink-900)]/30 hover:bg-white"
+                  ? "border-mds-primary bg-mds-surface text-mds-foreground font-semibold shadow-xs ring-1 ring-mds-focus-ring/30"
+                  : "border-mds-input bg-mds-surface/70 text-mds-muted-foreground hover:border-mds-input hover:bg-mds-surface"
               }`}
             >
               <span
@@ -1018,7 +1018,7 @@ function BackgroundColorSelector({
           aria-label="Pick custom background color"
           value={isValidHexColor(value) ? value : "#ffffff"}
           onChange={(e) => onChange(e.target.value.toLowerCase())}
-          className="h-9 w-10 cursor-pointer rounded-lg border border-[var(--ink-900)]/15 bg-white p-0.5 shadow-2xs"
+          className="h-9 w-10 cursor-pointer rounded-lg border border-mds-input bg-mds-surface p-0.5 shadow-2xs"
         />
         <div className="relative flex-1">
           <input
@@ -1031,11 +1031,11 @@ function BackgroundColorSelector({
               const val = e.target.value.trim()
               onChange(val)
             }}
-            className="w-full rounded-lg border border-[var(--ink-900)]/12 bg-white px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink-900)] outline-none transition focus:border-[var(--accent-rust)]"
+            className="w-full rounded-lg border border-mds-input bg-mds-surface px-3 py-1.5 font-mono text-xs font-medium text-mds-foreground outline-none transition focus:border-mds-primary"
           />
         </div>
         <div
-          className="h-9 px-3 rounded-lg border border-[var(--ink-900)]/15 flex items-center justify-center font-mono text-xs font-semibold shadow-2xs"
+          className="h-9 px-3 rounded-lg border border-mds-input flex items-center justify-center font-mono text-xs font-semibold shadow-2xs"
           style={{
             backgroundColor: isValidHexColor(value) ? value : "#ffffff",
             color: isDarkColor(isValidHexColor(value) ? value : "#ffffff") ? "#ffffff" : "#0f172a",
@@ -1149,13 +1149,13 @@ function ComparisonModal({
     >
       <div className="flex h-[min(900px,calc(100dvh-2rem))] min-w-0 flex-col">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/90 px-4 py-3 sm:px-6 backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mds-border bg-mds-surface/90 px-4 py-3 sm:px-6 backdrop-blur-md">
           <div className="min-w-0 flex items-center gap-3">
-            <h2 id="compare-modal-title" className="wrap-anywhere text-sm sm:text-base font-semibold text-[var(--ink-900)]">
+            <h2 id="compare-modal-title" className="wrap-anywhere text-sm sm:text-base font-semibold text-mds-foreground">
               {image.originalName} → {image.fileName}
             </h2>
             {total > 1 ? (
-              <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
+              <span className="shrink-0 rounded-full bg-mds-secondary px-2 py-0.5 text-xs font-semibold text-mds-muted-foreground">
                 {index + 1} of {total}
               </span>
             ) : null}
@@ -1163,15 +1163,15 @@ function ComparisonModal({
 
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {/* View Mode Tabs */}
-            <div role="group" aria-label="Comparison view" className="flex flex-wrap rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-2xs">
+            <div role="group" aria-label="Comparison view" className="flex flex-wrap rounded-xl border border-mds-border bg-mds-surface p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setViewMode("slider")}
                 aria-pressed={viewMode === "slider"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "slider"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 Split Slider
@@ -1182,8 +1182,8 @@ function ComparisonModal({
                 aria-pressed={viewMode === "sideBySide"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "sideBySide"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 Side by Side
@@ -1194,8 +1194,8 @@ function ComparisonModal({
                 aria-pressed={viewMode === "peek"}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   viewMode === "peek"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-primary text-mds-primary-foreground shadow-xs"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 Toggle / Peek
@@ -1204,13 +1204,13 @@ function ComparisonModal({
 
             {/* Prev / Next */}
             {total > 1 ? (
-              <div className="flex items-center gap-1 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5">
+              <div className="flex items-center gap-1 rounded-xl border border-mds-border bg-mds-surface p-0.5">
                 <button
                   type="button"
                   onClick={onPrev}
                   disabled={!hasPrev}
                   title="Previous image (Alt + Left Arrow)"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-mds-muted-foreground transition hover:bg-mds-secondary disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   ‹
                 </button>
@@ -1219,7 +1219,7 @@ function ComparisonModal({
                   onClick={onNext}
                   disabled={!hasNext}
                   title="Next image (Alt + Right Arrow)"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-mds-muted-foreground transition hover:bg-mds-secondary disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   ›
                 </button>
@@ -1230,7 +1230,7 @@ function ComparisonModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-[var(--ink-700)] transition hover:bg-slate-200/80 hover:text-[var(--ink-900)]"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-mds-muted-foreground transition hover:bg-mds-secondary hover:text-mds-foreground"
               aria-label="Close comparison preview"
             >
               ✕
@@ -1239,25 +1239,25 @@ function ComparisonModal({
         </div>
 
         {/* Comparison Stats Subheader */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/80 px-4 py-2 sm:px-6 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mds-border bg-mds-background/80 px-4 py-2 sm:px-6 text-xs">
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-mono">
-            <span className="text-[var(--ink-700)]">
-              Before: <strong className="text-[var(--ink-900)]">{formatBytes(image.originalSize)}</strong>
+            <span className="text-mds-muted-foreground">
+              Before: <strong className="text-mds-foreground">{formatBytes(image.originalSize)}</strong>
             </span>
-            <span className="text-[var(--ink-700)]">→</span>
-            <span className="text-[var(--ink-700)]">
-              After: <strong className="text-[var(--ink-900)]">{formatBytes(image.size)}</strong>
+            <span className="text-mds-muted-foreground">→</span>
+            <span className="text-mds-muted-foreground">
+              After: <strong className="text-mds-foreground">{formatBytes(image.size)}</strong>
             </span>
             {diffBytes < 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-mds-success-subtle px-2 py-0.5 font-semibold text-mds-success-text">
                 ↓ {diffPercent}% (-{formatBytes(Math.abs(diffBytes))})
               </span>
             ) : diffBytes > 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-mds-warning-subtle px-2 py-0.5 font-semibold text-mds-warning-text">
                 ↑ +{diffPercent}% (+{formatBytes(diffBytes)})
               </span>
             ) : (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">0%</span>
+              <span className="rounded-full bg-mds-secondary px-2 py-0.5 font-medium text-mds-muted-foreground">0%</span>
             )}
           </div>
 
@@ -1265,7 +1265,7 @@ function ComparisonModal({
             <button
               type="button"
               onClick={onDownload}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-900)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ink-800)]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-mds-primary px-3 py-1.5 text-xs font-semibold text-mds-primary-foreground shadow-xs transition hover:bg-mds-primary-hover"
             >
               <DownloadIcon className="h-3.5 w-3.5" />
               Download Converted
@@ -1282,7 +1282,7 @@ function ComparisonModal({
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                className="relative h-full max-h-[62vh] w-full max-w-4xl cursor-ew-resize select-none overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
+                className="relative h-full max-h-[62vh] w-full max-w-4xl cursor-ew-resize select-none overflow-hidden rounded-2xl border border-mds-input shadow-md flex items-center justify-center"
                 style={{
                   backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
                   backgroundSize: "16px 16px",
@@ -1315,7 +1315,7 @@ function ComparisonModal({
                 <span className="pointer-events-none absolute top-3 left-3 z-20 rounded-md bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
                   Before (Original)
                 </span>
-                <span className="pointer-events-none absolute top-3 right-3 z-20 rounded-md bg-[var(--ink-900)]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
+                <span className="pointer-events-none absolute top-3 right-3 z-20 rounded-md bg-[var(--mds-slate-950)]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
                   After (Converted)
                 </span>
 
@@ -1324,7 +1324,7 @@ function ComparisonModal({
                   className="pointer-events-none absolute top-0 bottom-0 z-30 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.4)]"
                   style={{ left: `${sliderPos}%` }}
                 >
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[var(--ink-900)] shadow-lg border border-black/10 text-xs font-bold">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-mds-surface text-mds-foreground shadow-lg border border-black/10 text-xs font-bold">
                     ‹›
                   </div>
                 </div>
@@ -1332,7 +1332,7 @@ function ComparisonModal({
 
               {/* Slider Range Bar */}
               <div className="mt-3 flex w-full max-w-md items-center gap-3 px-2">
-                <span className="text-[11px] font-semibold text-[var(--ink-700)]">Before</span>
+                <span className="text-[11px] font-semibold text-mds-muted-foreground">Before</span>
                 <input
                   type="range"
                   min="0"
@@ -1340,10 +1340,10 @@ function ComparisonModal({
                   value={sliderPos}
                   onChange={(e) => setSliderPos(Number(e.target.value))}
                   aria-label="Split slider percentage"
-                  className="w-full min-w-0 accent-[var(--accent-rust)] cursor-pointer"
+                  className="w-full min-w-0 accent-mds-primary cursor-pointer"
                 />
-                <span className="text-[11px] font-semibold text-[var(--ink-700)]">After</span>
-                <span className="font-mono text-xs text-[var(--ink-900)] font-semibold w-9 text-right">
+                <span className="text-[11px] font-semibold text-mds-muted-foreground">After</span>
+                <span className="font-mono text-xs text-mds-foreground font-semibold w-9 text-right">
                   {sliderPos}%
                 </span>
               </div>
@@ -1351,10 +1351,10 @@ function ComparisonModal({
           ) : viewMode === "sideBySide" ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full h-full max-h-[70vh] max-w-5xl">
               {/* Left: Original */}
-              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
-                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--ink-900)]">Before (Original)</span>
-                  <span className="font-mono text-[var(--ink-700)]">{formatBytes(image.originalSize)}</span>
+              <div className="flex flex-col rounded-2xl border border-mds-input bg-mds-surface overflow-hidden shadow-sm">
+                <div className="border-b border-mds-border bg-mds-background/70 px-3 py-2 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-mds-foreground">Before (Original)</span>
+                  <span className="font-mono text-mds-muted-foreground">{formatBytes(image.originalSize)}</span>
                 </div>
                 <div
                   className="relative flex-1 flex items-center justify-center p-2 min-h-[220px]"
@@ -1373,13 +1373,13 @@ function ComparisonModal({
               </div>
 
               {/* Right: Converted */}
-              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
-                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--ink-900)]">After (Converted)</span>
+              <div className="flex flex-col rounded-2xl border border-mds-input bg-mds-surface overflow-hidden shadow-sm">
+                <div className="border-b border-mds-border bg-mds-background/70 px-3 py-2 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-mds-foreground">After (Converted)</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[var(--ink-700)]">{formatBytes(image.size)}</span>
+                    <span className="font-mono text-mds-muted-foreground">{formatBytes(image.size)}</span>
                     {diffBytes < 0 ? (
-                      <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-800">
+                      <span className="rounded-full bg-mds-success-subtle px-1.5 py-0.2 text-[10px] font-semibold text-mds-success-text">
                         -{diffPercent}%
                       </span>
                     ) : null}
@@ -1405,7 +1405,7 @@ function ComparisonModal({
             /* Peek / Toggle Mode */
             <div className="flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
               <div
-                className="relative h-full max-h-[60vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
+                className="relative h-full max-h-[60vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-mds-input shadow-md flex items-center justify-center"
                 style={{
                   backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
                   backgroundSize: "16px 16px",
@@ -1431,14 +1431,14 @@ function ComparisonModal({
                   onMouseLeave={() => setIsHoldingOriginal(false)}
                   onTouchStart={() => setIsHoldingOriginal(true)}
                   onTouchEnd={() => setIsHoldingOriginal(false)}
-                  className="rounded-xl border border-[var(--ink-900)]/15 bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-900)] shadow-xs transition active:bg-[var(--accent-rust)] active:text-white select-none cursor-pointer"
+                  className="rounded-xl border border-mds-input bg-mds-surface px-4 py-2 text-xs font-semibold text-mds-foreground shadow-xs transition active:bg-mds-primary active:text-mds-primary-foreground select-none cursor-pointer"
                 >
                   Press &amp; Hold to Peek Original
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsHoldingOriginal((v) => !v)}
-                  className="rounded-xl bg-[var(--page-cream)] px-4 py-2 text-xs font-semibold text-[var(--ink-800)] border border-[var(--ink-900)]/10 hover:bg-white"
+                  className="rounded-xl bg-mds-background px-4 py-2 text-xs font-semibold text-mds-muted-foreground border border-mds-border hover:bg-mds-surface"
                 >
                   Toggle View ({isHoldingOriginal ? "Switch to Converted" : "Switch to Original"})
                 </button>

@@ -248,7 +248,7 @@ export default function ScreenReaderSimulatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Workflow" title="How to Audit Components for Accessibility" />
-            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>
                 <strong>Paste target HTML:</strong> Copy the HTML markup of your component, form, or article into the input editor.
               </li>
@@ -275,12 +275,12 @@ export default function ScreenReaderSimulatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -290,7 +290,7 @@ export default function ScreenReaderSimulatorPage() {
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Screen Reader Simulator?" />
-          <div className="mt-5 space-y-4 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
             <p>
               A <strong>Screen Reader Simulator</strong> models how assistive technologies—such as NVDA,
               JAWS, VoiceOver, and Orca—interpret and announce web content to visually impaired, blind,
@@ -314,13 +314,13 @@ export default function ScreenReaderSimulatorPage() {
           <div role="region" aria-label="Semantic HTML to speech mapping table" tabIndex={0} className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--ink-900)]/10 text-[var(--ink-900)]">
+                <tr className="border-b border-mds-border text-mds-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">HTML5 Element</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Implicit ARIA Role</th>
                   <th scope="col" className="py-3 font-semibold">Sample Synthesized Announcement</th>
                 </tr>
               </thead>
-              <tbody className="text-[var(--ink-700)]">
+              <tbody className="text-mds-muted-foreground">
                 {[
                   ["<header>", "banner", "'Banner landmark'"],
                   ["<nav>", "navigation", "'Navigation landmark, Main menu'"],
@@ -334,10 +334,10 @@ export default function ScreenReaderSimulatorPage() {
                   ["<aside>", "complementary", "'Complementary landmark'"],
                   ["<footer>", "contentinfo", "'Content information landmark'"],
                 ].map(([elem, role, announcement]) => (
-                  <tr key={elem} className="border-b border-[var(--ink-900)]/8">
-                    <td className="py-3 pr-4 font-mono font-semibold text-[var(--ink-900)]">{elem}</td>
+                  <tr key={elem} className="border-b border-mds-border">
+                    <td className="py-3 pr-4 font-mono font-semibold text-mds-foreground">{elem}</td>
                     <td className="py-3 pr-4 font-mono text-xs">{role}</td>
-                    <td className="py-3 font-mono text-xs text-[var(--accent-rust)]">{announcement}</td>
+                    <td className="py-3 font-mono text-xs text-mds-primary">{announcement}</td>
                   </tr>
                 ))}
               </tbody>
@@ -385,10 +385,10 @@ export default function ScreenReaderSimulatorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -397,7 +397,7 @@ export default function ScreenReaderSimulatorPage() {
         {/* How Accessible Name Computation Works */}
         <ToolPanel>
           <PanelHeader eyebrow="Specification" title="How W3C Accessible Name Computation Works" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Every interactive element must convey an <strong>accessible name</strong> so screen reader users
               understand what it does. The W3C specification determines accessible names using a strict hierarchy:
@@ -449,10 +449,10 @@ export default function ScreenReaderSimulatorPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -462,7 +462,7 @@ export default function ScreenReaderSimulatorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of This Simulator" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Instant feedback during component development without installing desktop software.</li>
               <li>Simulates both visual linearized order and real auditory speech synthesis.</li>
               <li>Exposes hidden accessibility defects (empty names, missing alt text) immediately.</li>
@@ -473,7 +473,7 @@ export default function ScreenReaderSimulatorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations vs Real Screen Readers" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Does not emulate screen reader virtual cursor navigation keystrokes (H, B, F, T).</li>
               <li>Cannot test live focus traps in interactive JavaScript modals or live regions (aria-live).</li>
               <li>Browser Web Speech voices sound slightly different than specialized JAWS or NVDA synthesizers.</li>
@@ -486,7 +486,7 @@ export default function ScreenReaderSimulatorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for WCAG Compliance" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use native HTML5 semantic elements (&lt;button&gt;, &lt;a&gt;) instead of clickable &lt;div&gt; tags.</li>
               <li>Always maintain a strict sequential heading order (H1 &gt; H2 &gt; H3).</li>
               <li>Give distinct <code>aria-label</code> values when multiple &lt;nav&gt; landmarks exist on the same page.</li>
@@ -496,7 +496,7 @@ export default function ScreenReaderSimulatorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Accessibility Pitfalls" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Writing repetitive link text like &quot;click here&quot; or &quot;read more&quot; without context.</li>
               <li>Using <code>tabindex</code> greater than 0, which disrupts natural tab order.</li>
               <li>Overusing ARIA roles when native semantic HTML elements already exist (&quot;First rule of ARIA&quot;).</li>
@@ -524,8 +524,8 @@ export default function ScreenReaderSimulatorPage() {
               ["aria-labelledby", "Attribute referencing IDs of other elements to construct an accessible name."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -534,7 +534,7 @@ export default function ScreenReaderSimulatorPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & Specifications" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.w3.org/TR/WCAG22/"

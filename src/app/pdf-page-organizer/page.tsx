@@ -120,7 +120,7 @@ export default function PdfPageOrganizerPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Organize PDF Pages" />
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Drop a PDF into the file picker or select <strong>Choose PDF</strong>.</li>
               <li>Arrange the cards in the order you want them to appear in the edited document.</li>
               <li>Rotate or remove individual pages and review the resulting page count.</li>
@@ -133,9 +133,9 @@ export default function PdfPageOrganizerPage() {
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-4 grid gap-3">
               {faqs.map(({ question, answer }) => (
-                <details key={question} className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={question} className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -145,7 +145,7 @@ export default function PdfPageOrganizerPage() {
         <section aria-label="PDF Page Organizer guide" className="space-y-mds-6">
           <ToolPanel>
             <PanelHeader eyebrow="Guide" title="What Is a PDF Page Organizer?" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               A PDF page organizer edits the order, orientation, and selection of pages in one document.
               It is useful when pages were scanned out of sequence, turned sideways, or included by mistake.
             </p>
@@ -153,7 +153,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Method" title="How the PDF Page Organizer Works" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               PDF.js renders a small preview for each original page. The organizer tracks your changes
               separately and uses pdf-lib to copy the selected pages into a new PDF in the displayed order.
             </p>
@@ -161,7 +161,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="PDF Support" title="Supported PDF Documents" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Open one unlocked PDF at a time. The tool can arrange scans, PDFs with selectable text,
               and documents containing a mix of page sizes and orientations.
             </p>
@@ -169,7 +169,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Options" title="Reorder, Rotate, and Remove Pages" />
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li><strong>Reorder.</strong> Drag a thumbnail or use the arrow buttons to move one position earlier or later.</li>
               <li><strong>Rotate.</strong> Turn a page 90° clockwise or counterclockwise. Repeat for an upside-down scan.</li>
               <li><strong>Remove.</strong> Exclude a page from the download. The organizer keeps at least one page.</li>
@@ -178,7 +178,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Accuracy" title="Page Quality and Orientation" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Export uses copies of the original PDF pages, so scan resolution and page dimensions are
               preserved. Rotation changes how a page opens in a viewer and is applied on top of the
               rotation already recorded in the source PDF.
@@ -187,7 +187,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Examples" title="Common PDF Organization Examples" />
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Move an accidentally scanned cover sheet from the end of a report to the first position.</li>
               <li>Rotate a sideways receipt by 90° and remove the blank page that followed it.</li>
               <li>Arrange supporting evidence in the same order it is referenced in an application.</li>
@@ -196,7 +196,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Features" title="PDF Page Organizer Features" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Each card shows both its current position and original page number. The page count updates
               as you remove pages. Select <strong>Reset pages</strong> to restore the entire original arrangement.
             </p>
@@ -204,7 +204,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Output" title="Understanding the Edited PDF" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               The download adds <code>-organized.pdf</code> to the source filename stem. The cards define
               the new page order. Page numbers printed on the original pages remain part of the artwork,
               so they can differ from the document’s new numbering.
@@ -213,7 +213,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <p className="mt-4 text-sm leading-7 text-[var(--ink-700)]">
+            <p className="mt-4 text-sm leading-7 text-mds-muted-foreground">
               Tidy scanned paperwork, organize application attachments, or prepare a handout from a
               longer PDF. If you need one file per page, use PDF Split after arranging the document.
             </p>
@@ -221,7 +221,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips, and Common Mistakes" />
-            <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
               <div><dt className="font-semibold">Benefits</dt><dd>See the order and orientation before saving a separate copy.</dd></div>
               <div><dt className="font-semibold">Limitations</dt><dd>Interactive forms, bookmarks, attachments, and digital signatures may be lost in the edited copy.</dd></div>
               <div><dt className="font-semibold">Tips</dt><dd>For a long scan, keep the original page numbers handy while you check the new sequence.</dd></div>
@@ -231,7 +231,7 @@ export default function PdfPageOrganizerPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Glossary" title="PDF Page Organization Terms" />
-            <dl className="mt-4 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+            <dl className="mt-4 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
               {glossary.map(([term, definition]) => (
                 <div key={term}><dt className="font-semibold">{term}</dt><dd>{definition}</dd></div>
               ))}

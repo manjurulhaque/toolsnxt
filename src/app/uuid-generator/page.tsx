@@ -228,9 +228,9 @@ export default function UuidGeneratorPage() {
             <PanelHeader eyebrow="Questions" title="FAQ" />
             <div className="mt-6 grid gap-4">
               {faqs.map((faq) => (
-                <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                   <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                  <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -239,7 +239,7 @@ export default function UuidGeneratorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a UUID?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               UUID stands for Universally Unique Identifier. A UUID is a standardized 128-bit
               identifier commonly displayed as hexadecimal characters separated by hyphens.
@@ -258,7 +258,7 @@ export default function UuidGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Format" title="UUID Format Explained" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The common canonical UUID representation follows the pattern
               xxxxxxxx-xxxx-Mxxx-Nxxx-xxxxxxxxxxxx. The M position indicates the UUID version. For
@@ -276,16 +276,16 @@ export default function UuidGeneratorPage() {
         <ToolPanel>
           <PanelHeader eyebrow="Versions" title="Supported UUID Versions" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+            <div className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
               <h3 className="font-semibold">UUID v4</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 Supported. UUID v4 is the randomly or pseudorandomly generated UUID version defined
                 by the UUID specification. This implementation uses crypto.randomUUID().
               </p>
             </div>
-            <div className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+            <div className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
               <h3 className="font-semibold">Other UUID versions</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 UUID v1, v3, v5, v6, v7, v8, nil UUIDs, namespace inputs, name inputs, and timestamp
                 controls are not implemented on this page.
               </p>
@@ -295,7 +295,7 @@ export default function UuidGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How UUID Generation Works" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>Enter a quantity from 1 to 500.</li>
             <li>Choose whether the displayed UUIDs should use uppercase letters.</li>
             <li>Choose whether to remove hyphens from the displayed UUID strings.</li>
@@ -306,7 +306,7 @@ export default function UuidGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Randomness" title="Randomness, Uniqueness, and Collisions" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The page calls crypto.randomUUID(), which MDN documents as generating v4 UUIDs with a
               cryptographically secure random number generator. Random UUID uniqueness is still
@@ -323,7 +323,7 @@ export default function UuidGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Terminology" title="UUID vs GUID and Variant" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               UUID is the term used by the IETF specifications. GUID is historically associated with
               Microsoft ecosystems, and many practical tools use UUID and GUID to refer to the same
@@ -347,9 +347,9 @@ export default function UuidGeneratorPage() {
               ["Development and testing", "Generate UUIDs for fixtures, mock records, or sample payloads."],
               ["Correlation IDs", "Use identifiers to connect related logs, events, or requests where appropriate."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -358,7 +358,7 @@ export default function UuidGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Generates UUID v4 identifiers without manual numbering.</li>
               <li>Supports bulk generation from 1 to 500 UUIDs.</li>
               <li>Provides uppercase and hyphen-free display options.</li>
@@ -369,7 +369,7 @@ export default function UuidGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Only UUID v4 generation is implemented.</li>
               <li>UUID validation and duplicate detection are not implemented.</li>
               <li>Random UUID uniqueness is probabilistic rather than absolutely guaranteed.</li>
@@ -382,7 +382,7 @@ export default function UuidGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use UUID v4 when random identifiers fit the application requirements.</li>
               <li>Keep hyphenated canonical form when systems expect standard UUID strings.</li>
               <li>Validate UUIDs separately when accepting identifiers from external systems.</li>
@@ -393,7 +393,7 @@ export default function UuidGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Assuming UUIDs are guaranteed unique forever.</li>
               <li>Confusing UUID version with UUID variant.</li>
               <li>Assuming every UUID version is random.</li>
@@ -422,7 +422,7 @@ export default function UuidGeneratorPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -430,7 +430,7 @@ export default function UuidGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://www.rfc-editor.org/info/rfc9562/" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 RFC 9562: Universally Unique IDentifiers

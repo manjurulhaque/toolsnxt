@@ -233,7 +233,7 @@ export default function AgeCalculatorPage() {
         instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Age Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the date of birth.</li>
               <li>Select the age-on date, or choose Use Today.</li>
               <li>Review the exact age in years, months, and days.</li>
@@ -249,12 +249,12 @@ export default function AgeCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -263,7 +263,7 @@ export default function AgeCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is an Age Calculator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               An age calculator finds chronological age from a date of birth to a selected
               calculation date. It is useful when exact years, months, and days matter more than a
@@ -286,12 +286,12 @@ export default function AgeCalculatorPage() {
               ["Leap years", "Month lengths come from calendar dates, so February 29 is handled when present."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
           </div>
-          <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+          <p className="mt-5 text-sm leading-7 text-mds-muted-foreground">
             Total days are calculated as elapsed full days between the two dates at UTC midnight.
             Total weeks are full 7-day weeks, and completed months are years x 12 plus the
             remaining completed months.
@@ -300,7 +300,7 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Calculation" title="Age Calculation Method" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               The calculator first validates both dates. If the date of birth is after the age-on
               date, it returns no result. Otherwise, it finds the most recent birthday anniversary,
@@ -316,7 +316,7 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Example" title="Example Calculation" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>Date of birth: 15 March 1995. Calculation date: 14 July 2026.</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>The 31st birthday was on 15 March 2026.</li>
@@ -335,27 +335,27 @@ export default function AgeCalculatorPage() {
           <PanelHeader eyebrow="Results" title="Understanding the Results" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Years, months, days</strong>
+              <strong className="block text-mds-foreground">Years, months, days</strong>
               The exact calendar age after counting completed birthdays and month anniversaries.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Total days</strong>
+              <strong className="block text-mds-foreground">Total days</strong>
               The full-day difference between the start date and end date.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Total weeks</strong>
+              <strong className="block text-mds-foreground">Total weeks</strong>
               The number of complete 7-day weeks in the total-day count.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Completed months</strong>
+              <strong className="block text-mds-foreground">Completed months</strong>
               Completed years converted to months, plus remaining completed months.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Next birthday</strong>
+              <strong className="block text-mds-foreground">Next birthday</strong>
               The next birthday date on or after the selected age-on date.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Days until birthday</strong>
+              <strong className="block text-mds-foreground">Days until birthday</strong>
               Full days from the age-on date to the next birthday; it is 0 on the birthday.
             </InfoBox>
           </div>
@@ -363,7 +363,7 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Uses" title="Common Uses of an Age Calculator" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Personal records and birthday planning.</li>
             <li>School or program eligibility checks.</li>
             <li>Employment and retirement planning.</li>
@@ -377,17 +377,17 @@ export default function AgeCalculatorPage() {
           <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, and Accuracy Tips" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Benefits</strong>
+              <strong className="block text-mds-foreground">Benefits</strong>
               Saves time, reduces manual errors, supports planning, and gives both calendar age
               and total elapsed-day summaries.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Limitations</strong>
+              <strong className="block text-mds-foreground">Limitations</strong>
               Results depend on accurate inputs and standard Gregorian calendar dates. Time zones,
               times of day, and historical calendar changes are not modeled.
             </InfoBox>
             <InfoBox>
-              <strong className="block text-[var(--ink-900)]">Accuracy tips</strong>
+              <strong className="block text-mds-foreground">Accuracy tips</strong>
               Verify the birth date, select the correct calculation date, use the date picker, and
               double-check the year before relying on the result.
             </InfoBox>
@@ -396,7 +396,7 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
-          <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             <li>Reversing day and month when reading dates from another format.</li>
             <li>Selecting the wrong birth year or calculation year.</li>
             <li>Confusing age with birth year.</li>
@@ -408,7 +408,7 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Key Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Chronological Age", "Elapsed calendar time since a date of birth."],
               ["Date of Birth", "The calendar date someone was born."],
@@ -422,7 +422,7 @@ export default function AgeCalculatorPage() {
               ["Anniversary", "The yearly recurrence of a month and day, such as a birthday."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -431,10 +431,10 @@ export default function AgeCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.iso.org/standard/70908.html"
               >
                 International Organization for Standardization. ISO 8601-2:2019 Date and time.
@@ -442,7 +442,7 @@ export default function AgeCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.w3.org/QA/Tips/iso-date"
               >
                 World Wide Web Consortium. Use international date format.
@@ -450,7 +450,7 @@ export default function AgeCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://aa.usno.navy.mil/faq/calendars"
               >
                 United States Naval Observatory. Introduction to Calendars.

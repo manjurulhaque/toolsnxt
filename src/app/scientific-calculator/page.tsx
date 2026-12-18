@@ -247,7 +247,7 @@ export default function ScientificCalculatorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Scientific Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter a mathematical expression or insert values with the keypad.</li>
               <li>Use parentheses to make grouping explicit.</li>
               <li>Select DEG or RAD before evaluating trigonometric expressions.</li>
@@ -264,12 +264,12 @@ export default function ScientificCalculatorPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                <p className="mt-3 wrap-anywhere text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                <p className="mt-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -278,7 +278,7 @@ export default function ScientificCalculatorPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is a Scientific Calculator?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A scientific calculator is an advanced math calculator for expressions that go
               beyond basic addition, subtraction, multiplication, and division. It is useful for
@@ -306,7 +306,7 @@ export default function ScientificCalculatorPage() {
               ["Errors", "Invalid syntax, unsupported functions, non-finite results, and restricted factorial values show messages."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -329,7 +329,7 @@ export default function ScientificCalculatorPage() {
               ["Scientific notation", "Number inputs can use e notation, such as 1.2e6 or 3e-4."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -338,7 +338,7 @@ export default function ScientificCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Precedence" title="Order of Operations" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p className="wrap-anywhere">
               The parser follows the implemented expression hierarchy: parentheses first, then
               function calls and constants, postfix factorial, unary plus or minus, powers,
@@ -361,7 +361,7 @@ export default function ScientificCalculatorPage() {
               ["2^8", "Result: 256"],
             ].map(([expression, result]) => (
               <InfoBox key={expression}>
-                <strong className="block font-mono text-[var(--ink-900)]">{expression}</strong>
+                <strong className="block font-mono text-mds-foreground">{expression}</strong>
                 <span>{result}</span>
               </InfoBox>
             ))}
@@ -380,7 +380,7 @@ export default function ScientificCalculatorPage() {
               ["History and memory", "History stores recent completed calculations; memory stores a numeric register for reuse."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -401,7 +401,7 @@ export default function ScientificCalculatorPage() {
               ["Everyday advanced math", "Check tips, growth, decay, ratios, and calculator-style homework steps."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -413,7 +413,7 @@ export default function ScientificCalculatorPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Performs advanced mathematical calculations quickly.</li>
                 <li>Supports STEM education and engineering-style numeric checks.</li>
                 <li>Handles grouped expressions, functions, constants, memory, and history.</li>
@@ -422,7 +422,7 @@ export default function ScientificCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Results depend on correct input syntax.</li>
                 <li>Floating-point rounding can occur.</li>
                 <li>Functions have domain restrictions.</li>
@@ -431,7 +431,7 @@ export default function ScientificCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Use parentheses around complex sub-expressions.</li>
                 <li>Select the correct degree or radian mode before using trig functions.</li>
                 <li>Check decimal placement and scientific notation.</li>
@@ -440,7 +440,7 @@ export default function ScientificCalculatorPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Mixing degrees and radians.</li>
                 <li>Missing closing parentheses.</li>
                 <li>Expecting a different precedence for chained exponents.</li>
@@ -453,7 +453,7 @@ export default function ScientificCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Scientific Calculator Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Arithmetic", "Basic operations such as addition, subtraction, multiplication, and division."],
               ["Exponent", "A power that indicates repeated multiplication."],
@@ -469,7 +469,7 @@ export default function ScientificCalculatorPage() {
               ["Order of Operations", "Rules that determine which parts of an expression are evaluated first."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -478,10 +478,10 @@ export default function ScientificCalculatorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra"
               >
                 OpenStax. Prealgebra 2e: Use the Language of Algebra.
@@ -489,7 +489,7 @@ export default function ScientificCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mathworld.wolfram.com/TrigonometricFunctions.html"
               >
                 Wolfram MathWorld. Trigonometric Functions.
@@ -497,7 +497,7 @@ export default function ScientificCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mathworld.wolfram.com/Logarithm.html"
               >
                 Wolfram MathWorld. Logarithm.
@@ -505,7 +505,7 @@ export default function ScientificCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mathworld.wolfram.com/Factorial.html"
               >
                 Wolfram MathWorld. Factorial.
@@ -513,7 +513,7 @@ export default function ScientificCalculatorPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://mathworld.wolfram.com/ScientificNotation.html"
               >
                 Wolfram MathWorld. Scientific Notation.

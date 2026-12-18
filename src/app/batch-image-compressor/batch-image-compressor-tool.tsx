@@ -226,7 +226,7 @@ export function BatchImageCompressorTool() {
               <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                 {result ? (
                   // eslint-disable-next-line @next/next/no-img-element -- A local blob preview needs no optimization.
-                  <img src={result.url} alt="" loading="lazy" className="size-12 rounded-lg bg-[var(--page-cream)] object-contain" />
+                  <img src={result.url} alt="" loading="lazy" className="size-12 rounded-lg bg-mds-background object-contain" />
                 ) : null}
                 <div className="min-w-0 flex-1 basis-32">
                   <p className="wrap-anywhere text-mds-label">{file.name}</p>

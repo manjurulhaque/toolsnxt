@@ -75,7 +75,7 @@ export default function QrCodeGeneratorPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Method" title="How the QR Code Generator Works" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select a preset or enter the content to encode.</li>
               <li>Optionally set foreground and background colors, quiet zone, and module size.</li>
               <li>Review the generated QR code and its automatic version indicator.</li>
@@ -90,12 +90,12 @@ export default function QrCodeGeneratorPage() {
               {faqs.map(([question, answer]) => (
                 <details
                   key={question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{answer}</p>
                 </details>
               ))}
             </div>
@@ -113,7 +113,7 @@ function QrCodeGuide() {
     <>
       <ToolPanel>
         <PanelHeader eyebrow="Guide" title="What Is a QR Code Generator?" />
-        <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+        <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
           <p>
             A QR Code Generator turns information into a scannable two-dimensional barcode. QR
             codes make it quick to open a website, share a short message, start an email or call,
@@ -139,7 +139,7 @@ function QrCodeGuide() {
             ["Wi-Fi", "Encode a compatible Wi-Fi payload with network details."],
           ].map(([label, text]) => (
             <InfoBox key={label}>
-              <strong className="block text-[var(--ink-900)]">{label}</strong>
+              <strong className="block text-mds-foreground">{label}</strong>
               <span>{text}</span>
             </InfoBox>
           ))}
@@ -151,7 +151,7 @@ function QrCodeGuide() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
             <h3 className="text-lg font-semibold">Tips for Better QR Codes</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Keep URLs and other payloads as short as practical.</li>
               <li>Use a dark foreground on a light background with strong contrast.</li>
               <li>Keep the quiet zone clear; four modules is the standard minimum.</li>
@@ -162,7 +162,7 @@ function QrCodeGuide() {
           </div>
           <div>
             <h3 className="text-lg font-semibold">Common Mistakes</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Cropping or removing the quiet zone.</li>
               <li>Using low-contrast colors.</li>
               <li>Printing too small for the scanning distance.</li>
@@ -184,7 +184,7 @@ function QrCodeGuide() {
             ["Text", "Welcome to our event."],
           ].map(([label, text]) => (
             <InfoBox key={label}>
-              <strong className="block text-[var(--ink-900)]">{label}</strong>
+              <strong className="block text-mds-foreground">{label}</strong>
               <span>{text}</span>
             </InfoBox>
           ))}
@@ -203,7 +203,7 @@ function QrCodeGuide() {
             ["SVG output", "Copy or download the scalable SVG for digital or print use."],
           ].map(([label, text]) => (
             <InfoBox key={label}>
-              <strong className="block text-[var(--ink-900)]">{label}</strong>
+              <strong className="block text-mds-foreground">{label}</strong>
               <span>{text}</span>
             </InfoBox>
           ))}
@@ -215,7 +215,7 @@ function QrCodeGuide() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
             <h3 className="text-lg font-semibold">Common Uses</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Websites, menus, and marketing material.</li>
               <li>Product packaging and event registration.</li>
               <li>Wi-Fi sharing, education, and inventory labels.</li>
@@ -224,7 +224,7 @@ function QrCodeGuide() {
           </div>
           <div>
             <h3 className="text-lg font-semibold">Benefits and Limits</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>QR codes reduce typing and support contactless sharing.</li>
               <li>The code is only as useful as the information it stores.</li>
               <li>Outdated links, physical damage, and low contrast can reduce reliability.</li>
@@ -236,7 +236,7 @@ function QrCodeGuide() {
 
       <ToolPanel>
         <PanelHeader eyebrow="Glossary" title="QR Code Terms" />
-        <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+        <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
           {[
             ["QR Code", "A two-dimensional barcode."],
             ["Static QR Code", "A code whose encoded data is fixed."],
@@ -251,7 +251,7 @@ function QrCodeGuide() {
             ["Wi-Fi QR Code", "A QR code containing compatible network details."],
           ].map(([term, definition]) => (
             <div key={term}>
-              <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+              <dt className="font-semibold text-mds-foreground">{term}</dt>
               <dd>{definition}</dd>
             </div>
           ))}
@@ -260,10 +260,10 @@ function QrCodeGuide() {
 
       <ToolPanel>
         <PanelHeader eyebrow="Sources" title="References" />
-        <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+        <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
           <li>
             <a
-              className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+              className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
               href="https://www.iso.org/standard/83389.html"
               rel="noreferrer"
             >
@@ -272,7 +272,7 @@ function QrCodeGuide() {
           </li>
           <li>
             <a
-              className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+              className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
               href="https://ref.gs1.org/guidelines/2d-in-retail/1.0.0/"
               rel="noreferrer"
             >
@@ -281,7 +281,7 @@ function QrCodeGuide() {
           </li>
           <li>
             <a
-              className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+              className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
               href="https://ref.gs1.org/sme-guidance/2d-barcode-creation-and-printing-playbook/1.0.0/"
               rel="noreferrer"
             >

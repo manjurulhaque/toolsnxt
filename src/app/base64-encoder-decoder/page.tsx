@@ -253,7 +253,7 @@ export default function Base64EncoderDecoderPage() {
         instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Base64 Encoder / Decoder" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Encode or Decode.</li>
               <li>Paste text or Base64 into the input, or choose a file for file-to-Base64 conversion.</li>
               <li>In Encode mode, choose Plain or Data URL output.</li>
@@ -269,12 +269,12 @@ export default function Base64EncoderDecoderPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -283,7 +283,7 @@ export default function Base64EncoderDecoderPage() {
       >
         <ToolPanel>
           <PanelHeader eyebrow="Guide" title="What Is Base64?" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Base64 is a binary-to-text encoding scheme used to represent bytes with printable
               ASCII characters. It exists because many systems are built around text transport,
@@ -310,7 +310,7 @@ export default function Base64EncoderDecoderPage() {
               ["Actions", "Copy Result, Swap, Clear, Load Sample, and Download Decoded Bytes are available."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -331,7 +331,7 @@ export default function Base64EncoderDecoderPage() {
               ["Input stats", "Show input characters, lines, and bytes."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -350,7 +350,7 @@ export default function Base64EncoderDecoderPage() {
               ["File behavior", "File encoding uses the browser FileReader Data URL result and keeps only the Base64 payload."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -368,7 +368,7 @@ export default function Base64EncoderDecoderPage() {
               ["Development testing", "Check whether a Base64 string decodes to readable UTF-8 text."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -377,7 +377,7 @@ export default function Base64EncoderDecoderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Base64" />
-          <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Base64 represents binary data with a 64-character alphabet. The standard alphabet
               uses uppercase letters, lowercase letters, digits, plus, and slash. Equals signs are
@@ -405,7 +405,7 @@ export default function Base64EncoderDecoderPage() {
               ["Local processing", "Conversion runs in the browser, but you remain responsible for how you handle input and output."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -424,7 +424,7 @@ export default function Base64EncoderDecoderPage() {
               ["Software debugging", "Check logs, configuration values, and encoded fixtures during development."],
             ].map(([label, text]) => (
               <InfoBox key={label}>
-                <strong className="block text-[var(--ink-900)]">{label}</strong>
+                <strong className="block text-mds-foreground">{label}</strong>
                 <span>{text}</span>
               </InfoBox>
             ))}
@@ -436,7 +436,7 @@ export default function Base64EncoderDecoderPage() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold">Benefits</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Convert text instantly between UTF-8 and Base64.</li>
                 <li>Use Base64 in text-based protocols, APIs, JSON, XML, and debugging workflows.</li>
                 <li>Create plain Base64 or Data URL output in Encode mode.</li>
@@ -445,7 +445,7 @@ export default function Base64EncoderDecoderPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Limitations</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Base64 is not encryption or compression.</li>
                 <li>Encoded data is usually larger than the original bytes.</li>
                 <li>URL-safe Base64 is not exposed as a separate mode.</li>
@@ -454,7 +454,7 @@ export default function Base64EncoderDecoderPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Tips for Best Results</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Confirm whether your system expects standard Base64, a Data URL, or URL-safe Base64.</li>
                 <li>Use UTF-8 consistently when exchanging text across systems.</li>
                 <li>Keep original data backed up before decoding or downloading bytes.</li>
@@ -463,7 +463,7 @@ export default function Base64EncoderDecoderPage() {
             </div>
             <div>
               <h3 className="text-lg font-semibold">Common Mistakes</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
                 <li>Confusing Base64 encoding with encryption.</li>
                 <li>Using URL-safe Base64 where standard Base64 is expected, or the reverse.</li>
                 <li>Encoding data that was already Base64 encoded.</li>
@@ -475,7 +475,7 @@ export default function Base64EncoderDecoderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Glossary" title="Base64 Terms" />
-          <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
             {[
               ["Base64", "A binary-to-text encoding that represents bytes with 64 printable characters."],
               ["Binary", "Data represented as bytes rather than readable text."],
@@ -489,7 +489,7 @@ export default function Base64EncoderDecoderPage() {
               ["Data URL", "A URL that embeds data directly, often including a media type and Base64 payload."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
                 <dd>{definition}</dd>
               </div>
             ))}
@@ -498,10 +498,10 @@ export default function Base64EncoderDecoderPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://www.rfc-editor.org/info/rfc4648/"
                 rel="noreferrer"
               >
@@ -510,7 +510,7 @@ export default function Base64EncoderDecoderPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/docs/Web/API/Window/btoa"
                 rel="noreferrer"
               >
@@ -519,7 +519,7 @@ export default function Base64EncoderDecoderPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/Window/atob"
                 rel="noreferrer"
               >
@@ -528,7 +528,7 @@ export default function Base64EncoderDecoderPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://encoding.spec.whatwg.org/"
                 rel="noreferrer"
               >
@@ -537,7 +537,7 @@ export default function Base64EncoderDecoderPage() {
             </li>
             <li>
               <a
-                className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
                 href="https://developer.mozilla.org/en-US/docs/Web/API/FileReader/readAsDataURL"
                 rel="noreferrer"
               >
