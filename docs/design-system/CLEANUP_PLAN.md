@@ -105,9 +105,19 @@ All 58 disclaimer cards matched the baseline content and link signatures and fit
 
 Lint, TypeScript with unused-code checks, all 25 unit tests, and 24 focused browser tests passed across Age Calculator, Blood Pressure Log, BMI Calculator, Cron Expression Builder, Hash Generator, Loan Calculator, and Percentage Calculator, including the cached tool workflows.
 
+## Final legacy token removal batch
+
+The completed shared-component migrations removed the last consumer of `--accent-gold`. At baseline `dbbe34f`, that variable and `--color-background` and `--color-foreground` occur only as declarations in [globals.css](../../src/app/globals.css) within tracked application code, stories, tests, and scripts. Each also occurs once in the production CSS. No tracked class uses the corresponding unprefixed background, foreground, border, or ring utility and no tracked code reads those custom properties dynamically.
+
+Removed all three declarations and verified their absence from the tracked application source and emitted CSS. The production build, lint, TypeScript with unused-code checks, all 25 unit tests, and six browser tests for offline recovery and site indexing passed.
+
+Both production builds used the same cached Geist font fixture. Emitted CSS dropped from 334,468 to 334,372 bytes before compression. All 76 route-manifest paths, sitemap, robots, web app manifest, and the metadata and structured data of 66 pages matched the baseline. All 65 sitemap URLs plus Offline returned HTTP 200. The offline list retained 66 pages and 297 assets with new build fingerprints and identical non-build asset paths.
+
+Compared Home, Percentage Calculator, and Privacy at 390px and 1280px under both site theme settings. Eleven of the 12 screenshot pairs matched pixel for pixel. The desktop dark homepage had three differing pixels, with a maximum difference of one intensity level per color channel.
+
 ## Active visual drift
 
-Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` remain in active use. Continue to review the route-local aliases and visual values within their existing layout and typography contracts.
+The remaining five legacy color roles are active across 72 tracked files under `src/app`: `--page-cream`, `--ink-900`, `--ink-800`, `--ink-700`, and `--accent-rust`. Across tracked source, the respective `var()` reference counts are 171, 894, 43, 819, and 133. Continue to review route-local aliases, hardcoded colors, arbitrary sizes, and typography within their existing feature contracts. Directly addressable public assets are pending evidence about deployed URL usage before removal.
 
 Keep the global compact text adjustments for narrow and standalone layouts until their callers are verified. Timer ring geometry and colors embedded in generated images and documents serve functional purposes and need to be evaluated against their output contracts. [Global styles](../../src/app/globals.css)
 
@@ -119,4 +129,4 @@ Keep the global compact text adjustments for narrow and standalone layouts until
 - Compared the main content of Privacy, Percentage Calculator, and JSON Formatter at 390px and 1280px in light and dark mode. All 12 screenshot pairs had equal dimensions, nine matched pixel for pixel, and each remaining pair differed by at most five intensity levels per color channel in up to 231 pixels.
 - Production build, lint, TypeScript with unused-code checks, and all 25 unit tests passed after the removals. The initial Playwright runs reported every test passing and stalled during web-server shutdown on Windows. A rerun against the already-started production and Storybook servers exited cleanly with 28 app tests and 14 component tests passing, including offline and visual checks.
 
-The remaining candidates need separate review and approval before removal.
+Phase 17 is complete for the verified and approved batches. Carry the active route-local visual values and externally addressable asset candidates forward as documented debt. Further deletions require verified references and approval.

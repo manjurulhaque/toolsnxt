@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 17, design drift cleanup
+
+- Removed obsolete form controls, tool and legal layouts, unused icons and utility exports, legacy animation styles, and four unused global color tokens.
+- Removed the unused `@types/jszip` stub and `ts-node` development dependency.
+- Migrated the shared legal footer, guide panels, information boxes, and educational disclaimers to MDS tokens. All 807 guide panels fit at 320px with extra-large text.
+- Updated the Image Resizer comparison dialog with MDS controls, accessible selected-mode states, nonoverlapping split labels, and short-viewport touch support.
+
 ### Phase 16, performance and indexing
 
 - Deferred the Image to PDF export libraries until preview or download. Separate PDF exports load the ZIP library when needed.
