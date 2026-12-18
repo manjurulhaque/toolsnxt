@@ -2,12 +2,12 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 19, local release validation |
-| Last completed batch | Phase 19, release candidate regression and verification |
-| Current gate | Review the [Phase 19 release evidence](RELEASE_VALIDATION.md) and outstanding acceptance items before approving the MDS 1.0.0 release. |
-| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, Phase 16 production-build validation, Phase 17 approved cleanup batches, Phase 18 governance and enforcement, and Phase 19 local release validation |
-| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phase 19 release acceptance |
-| Target release | MDS 1.0.0, unreleased |
+| Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
+| Last completed batch | Phase 19, approved release decision and version record |
+| Current gate | MDS 1.0.0 release accepted. Review [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) and scope future changes under governance. |
+| Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
+| Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
+| Current release | MDS 1.0.0, approved 2026-12-18 |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
 | Architecture decisions | See [MDS-001 through MDS-105](DECISIONS.md). New route decisions remain phase gated. |
@@ -1050,4 +1050,4 @@ See the [release acceptance evidence](RELEASE_VALIDATION.md) for the full valida
 
 ## Resume here
 
-Review the [Phase 19 release acceptance evidence](RELEASE_VALIDATION.md). Local release validation is complete. MDS 1.0.0 remains unreleased pending the disposition of manual accessibility and deployed field evidence and approval of the release decision. Follow the [governance policy](GOVERNANCE.md) when recording the release version and changelog.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.

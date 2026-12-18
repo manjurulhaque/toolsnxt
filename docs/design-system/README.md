@@ -1,6 +1,6 @@
 # MANJURUL Design System
 
-MDS is the design system for MANJURUL Tools. Its target production version is **1.0.0**. The foundations and core primitives support incremental application adoption, and the local Storybook demonstrates and tests their behavior.
+MDS is the design system for MANJURUL Tools. Its current release is **1.0.0**. The shared foundations, primitives, patterns, and templates support all registered tool pages. The local Storybook demonstrates and tests the component contracts. See the [release decision](RELEASE_VALIDATION.md#release-decision) for the approved acceptance evidence and post-release follow-up.
 
 ## Start here
 

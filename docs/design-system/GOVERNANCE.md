@@ -27,7 +27,7 @@ The current 11 UI modules, one layout module, 16 tool-composite modules, and eig
 | Visual regression | Use the existing [Storybook and Playwright checks](COMPONENT_TESTING.md). Review screenshot differences in the pinned baseline environment before accepting updated snapshots. |
 | Documentation and versioning | Update the applicable token or component contract, stories, evidence, and changelog. Record manual checks that remain outstanding. |
 
-MDS tracks its own semantic release version in the design-system documentation. Its first production target is 1.0.0, with changes recorded under Unreleased until Phase 19 validation. After release, incompatible public contracts require a major version, compatible additions use a minor version, and compatible fixes use a patch version. The application package has its existing separate version. Update the release heading, changelog, implementation status, and affected specifications together when an approved release is validated.
+MDS tracks its own semantic release version in the design-system documentation. The first release is 1.0.0, accepted on 2026-12-18 under the [Phase 19 release decision](RELEASE_VALIDATION.md#release-decision). Record subsequent changes under Unreleased. Incompatible public contracts require a major version, compatible additions use a minor version, and compatible fixes use a patch version. The application package has its existing separate version. Update the release heading, changelog, implementation status, and affected specifications together when an approved release is validated.
 
 ## Local enforcement and agent guidance
 

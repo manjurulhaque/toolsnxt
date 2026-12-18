@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.0 (2026-12-18)
+
+- Approved the first MANJURUL Design System release following the completed Phase 19 validation of `f6f277a`. Manual assistive-technology, physical-device, native high-contrast, and deployed field checks are approved post-release follow-up items with their verification status recorded in [Release validation](RELEASE_VALIDATION.md#release-decision).
+
 ### Phase 19, release validation
 
 - Corrected Age Calculator's initial local date and calendar-date formatting and Loan Calculator's locale-dependent currency rendering to prevent hydration errors and preserve the selected theme. Added browser regression checks for time-zone and locale differences.
