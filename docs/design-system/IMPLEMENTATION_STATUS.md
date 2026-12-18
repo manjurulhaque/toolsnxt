@@ -2,15 +2,15 @@
 
 | Item | Current state |
 | --- | --- |
-| Last completed phase | Phase 17, design drift cleanup |
-| Last completed batch | Phase 17, final unused legacy color tokens removed |
-| Current gate | Prepare Phase 18 governance and enforcement for approval. Manual accessibility and deployed field measurements remain open. |
-| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, Phase 16 production-build validation, and Phase 17 approved cleanup batches |
-| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phases 18-19 |
+| Last completed phase | Phase 18, governance and enforcement |
+| Last completed batch | Phase 18, contribution rules and local enforcement |
+| Current gate | Prepare the Phase 19 production release validation for approval. Manual accessibility and deployed field measurements remain open. |
+| Completed phases | Phase 0 through Phase 14, Phase 15 automated checks, Phase 16 production-build validation, Phase 17 approved cleanup batches, and Phase 18 governance and enforcement |
+| Pending phases | Phase 15 manual checks, Phase 16 deployed field follow-up, and Phase 19 |
 | Target release | MDS 1.0.0, unreleased |
 | Implemented MDS components and tokens | Scoped tokens, base styles, layout and discovery, core actions and fields, overlays and feedback, shared tool workspace and file controls, and calculator, converter, file-processing, text-processing, generator, code-editor, image-editor, comparison, lookup, and multi-step patterns. |
 | Migrated pages | Phase 13 migrates Age Calculator, Time Zone Converter, Word / Character Counter, Markdown Previewer, HTML to Markdown, Typing Speed Test, Lorem Ipsum Generator, Barcode Generator, Gradient Generator, UUID Generator, Password Generator, Hash Generator, XML Sitemap Generator, Robots.txt Generator, Meta Tag Generator, Cron Expression Builder, Loan Calculator, BMI Calculator, Body Weight Calculator, Creatinine Clearance Calculator, Blood Pressure Log, Pregnancy Due Date Calculator, Target Heart Rate Calculator, Sleep Calculator, YAML JSON Converter, HTML CSS JS Minifier, CSV to JSON Converter, URL Encoder / Decoder, Base64 Encoder / Decoder, JWT Decoder, JSON to TypeScript, Image to Favicon, Image to ASCII Art, Image Converter, Batch Image Compressor, PDF Merge, PDF Split, the PDF Page Organizer page template, PDF Compress, PDF to Images, Color Converter, Color Contrast Checker, SVG Optimizer, Scientific Calculator, the Unit Converter page template, Screen Reader Simulator, Countdown Timer, Stopwatch, Interval Timer, Pomodoro Timer, the Case Converter, Text Diff Checker, Regex Tester, JSON Formatter, QR Code Generator, Image Resizer, and Image to PDF page templates. Phase 14 moves Contact & Support onto the shared legal page template. Phase 11 redesigns the homepage and its discovery surfaces. Phase 10 templates also cover Percentage Calculator, About, Privacy, Terms, Cookies, Disclaimer, and Offline. All 58 registered tool pages use the shared tool page template and registry-backed related links. Phase 9 pilots cover Percentage Calculator, Unit Converter, PDF Page Organizer, Case Converter, QR Code Generator, JSON Formatter, Image Resizer, Text Diff Checker, Regex Tester, and Image to PDF. |
-| Architecture decisions | See [MDS-001 through MDS-103](DECISIONS.md). New route decisions remain phase gated. |
+| Architecture decisions | See [MDS-001 through MDS-105](DECISIONS.md). New route decisions remain phase gated. |
 
 ## Known issues and technical debt
 
@@ -1046,4 +1046,4 @@ Measured local production builds before and after the changes. The mobile runs u
 
 ## Resume here
 
-Phase 17 cleanup is complete. See the [cleanup plan](CLEANUP_PLAN.md) for the removal batches, verification, and remaining debt. Prepare Phase 18 governance and enforcement using the existing ESLint, TypeScript, unit, Storybook, and Playwright checks. The tracked repository currently has no CI workflow. Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.
+Phase 18 governance and enforcement are complete. See [Governance](GOVERNANCE.md) for the approved rules, commands, and verification. Prepare the Phase 19 release validation under the [migration plan](MIGRATION_PLAN.md), including the full regression suites, design-system documentation review, and release decision. Keep the [manual accessibility checks](ACCESSIBILITY.md) and deployed performance follow-up open.

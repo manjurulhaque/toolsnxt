@@ -107,6 +107,8 @@ These decisions establish the Phase 1 design direction. They do not authorize la
 | MDS-101 | Let users turn off global single-key shortcuts from the Keyboard shortcuts dialog. | Existing shortcuts stay enabled by default. The local preference applies to the slash and question-mark shortcuts and leaves the labeled buttons and modifier-key shortcuts available. |
 | MDS-102 | Load the Image to PDF export engines when an export or preview begins. | The initial route renders its settings and gallery without PDF and ZIP code. Production precaching covers the deferred chunks so the converter can still export offline. |
 | MDS-103 | Publish homepage search and sitemap metadata that reflects the implemented behavior. | Keep the Website graph and remove the unused search action. Emit `lastmod` for the four policy pages with maintained dates. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) |
+| MDS-104 | Enforce presentation dependency direction and track legacy style usage against the Phase 17 baseline. | The existing ESLint configuration checks module boundaries, and the MDS drift command checks source patterns while preserving documented migration debt. See [Governance](GOVERNANCE.md). |
+| MDS-105 | Track MDS semantic versions through the design-system release record. | Record compatible additions and corrections, manage breaking contracts through major releases, and complete the approved validation before changing Unreleased to a released version. |
 
 ## Decisions pending their phase
 

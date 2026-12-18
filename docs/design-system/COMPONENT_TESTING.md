@@ -31,6 +31,8 @@ Playwright builds the static Storybook and starts a separate loopback server on 
 
 There are four checked-in Windows Chromium baselines under [`tests/component/__snapshots__`](../../tests/component/__snapshots__). Rendering can differ by operating system. Use `npm run test:components -- --grep-invert "@visual"` when running just interaction and accessibility checks on an OS without an approved baseline.
 
+For app workflow checks, run `npm run build` followed by `npm run test:app`. The app suite uses the production server on port 6008. Pass a spec path or grep filter for an affected subset. When running the component and app suites concurrently, choose distinct Playwright output directories with `--output` so their reports and traces stay independent.
+
 For an intentional visual change, run `npm run test:components -- --grep "@visual" --update-snapshots` in the baseline environment. Review each resulting image before committing it, then rerun the comparison without the update flag.
 
 For component changes, add or update a story using real MDS primitives and document the affected state in Autodocs. Check keyboard order, focus indicators and return, 200% text zoom, high contrast, reduced motion, and screen-reader announcements where relevant. Automated checks complement that manual review. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots) · [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing)

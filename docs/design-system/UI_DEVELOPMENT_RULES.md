@@ -4,6 +4,8 @@
 
 Inspect, plan, obtain approval, implement, validate, document, review, then stop. Before edits, describe the change and list files expected to be created, modified, or removed. Surface architecture conflicts for review when they exceed the approved scope. Preserve existing uncommitted work and follow the repository’s [AGENTS.md](../../AGENTS.md), including the installed Next.js guidance.
 
+Use [MDS governance](GOVERNANCE.md) for component and token contributions, dependency direction, the review checklist, design drift checks, and release versioning.
+
 Keep established URLs, rendering behavior, metadata, structured data, calculations, storage contracts, file handling, and legal copy. Propose repairs to known pre-existing behavior separately when they require approval. Dependency upgrades, additions, source moves, public showcases, and new routes need approval within the relevant scope.
 
 ## Author UI
@@ -16,6 +18,6 @@ Keep established URLs, rendering behavior, metadata, structured data, calculatio
 
 ## Validate and record
 
-Read the actual scripts in [package.json](../../package.json). The current project uses `npm.cmd run lint` and `npm.cmd test` on Windows PowerShell. A direct type check with `node node_modules/typescript/bin/tsc --noEmit --incremental false` avoids updating the incremental cache and uses the generated Next types already present. `npm.cmd run build` is appropriate for production, prerender, and service-worker verification when the approved phase permits writing build artifacts.
+Read the actual scripts in [package.json](../../package.json). Run `npm run lint`, `npm run check:mds`, `npm run typecheck`, and `npm test` for implementation validation. `typecheck` generates Next route types before checking TypeScript. Run `npm run build` for production, prerender, and service-worker verification, and use the applicable component and app browser checks. On Windows PowerShell, use `npm.cmd` when the npm script wrapper is unavailable.
 
 Inspect the diff and check affected routes, outputs, responsive behavior, accessibility, and performance as applicable. Report Passed, Failed, Not Run, or Not Applicable with context. Record pre-existing findings separately from regressions. Update implementation status and the changelog before reporting completion.

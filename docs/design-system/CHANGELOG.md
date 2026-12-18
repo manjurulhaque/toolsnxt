@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 18, governance and enforcement
+
+- Added contribution and review guidance, dependency boundary rules in ESLint, and a baseline-based design drift check.
+- Added local type-check and app browser-test commands and appended MDS development guidance to AGENTS.md.
+
 ### Phase 17, design drift cleanup
 
 - Removed obsolete form controls, tool and legal layouts, unused icons and utility exports, legacy animation styles, and four unused global color tokens.

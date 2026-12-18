@@ -1,0 +1,390 @@
+{
+  "baselineCommit": "0bdab75",
+  "files": {
+    "src/app/age-calculator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 16,
+      "--page-cream": 1
+    },
+    "src/app/barcode-generator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/base64-encoder-decoder/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 14,
+      "--page-cream": 1
+    },
+    "src/app/batch-image-compressor/batch-image-compressor-tool.tsx": {
+      "--page-cream": 1
+    },
+    "src/app/batch-image-compressor/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 3,
+      "--page-cream": 1
+    },
+    "src/app/blood-pressure-log/blood-pressure-log-tool.tsx": {
+      "--ink-900": 2
+    },
+    "src/app/blood-pressure-log/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 1,
+      "--page-cream": 1
+    },
+    "src/app/bmi-calculator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 18,
+      "--page-cream": 1
+    },
+    "src/app/body-weight-calculator/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 14,
+      "--page-cream": 1
+    },
+    "src/app/case-converter/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 15,
+      "--page-cream": 1
+    },
+    "src/app/color-contrast-checker/page.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 2,
+      "--page-cream": 1
+    },
+    "src/app/color-converter/page.tsx": {
+      "--ink-700": 15,
+      "--ink-900": 3,
+      "--page-cream": 3
+    },
+    "src/app/contact/page.tsx": {
+      "--ink-700": 19,
+      "--accent-rust": 8,
+      "--ink-900": 7
+    },
+    "src/app/cookies/page.tsx": {
+      "--ink-700": 24,
+      "--ink-900": 32,
+      "--page-cream": 2,
+      "--accent-rust": 18,
+      "--ink-800": 1
+    },
+    "src/app/countdown-timer/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/creatinine-clearance-calculator/page.tsx": {
+      "--ink-700": 8,
+      "--ink-900": 24,
+      "--page-cream": 2
+    },
+    "src/app/cron-expression-builder/page.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 5,
+      "--page-cream": 6,
+      "--ink-800": 1
+    },
+    "src/app/csv-to-json/page.tsx": {
+      "--ink-700": 16,
+      "--ink-900": 3,
+      "--page-cream": 5
+    },
+    "src/app/disclaimer/page.tsx": {
+      "--ink-700": 14,
+      "--accent-rust": 2,
+      "--ink-900": 2
+    },
+    "src/app/globals.css": {
+      "--page-cream": 1,
+      "--ink-900": 2,
+      "--ink-800": 1,
+      "--ink-700": 1,
+      "--accent-rust": 1
+    },
+    "src/app/gradient-generator/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 6,
+      "--page-cream": 3
+    },
+    "src/app/hash-generator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 25,
+      "--page-cream": 2
+    },
+    "src/app/html-css-js-minifier/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 16,
+      "--page-cream": 1
+    },
+    "src/app/html-to-markdown/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/image-converter/image-converter-tool.tsx": {
+      "--ink-900": 76,
+      "--accent-rust": 11,
+      "--page-cream": 15,
+      "--ink-700": 18,
+      "--ink-800": 12
+    },
+    "src/app/image-converter/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 14,
+      "--page-cream": 2
+    },
+    "src/app/image-resizer/image-resizer-tool.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 59,
+      "--accent-rust": 11,
+      "--page-cream": 14,
+      "--ink-800": 11
+    },
+    "src/app/image-resizer/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 16,
+      "--page-cream": 3
+    },
+    "src/app/image-to-ascii-art/image-to-ascii-art-tool.tsx": {
+      "--ink-900": 41,
+      "--page-cream": 11,
+      "--accent-rust": 30,
+      "--ink-800": 14,
+      "--ink-700": 12
+    },
+    "src/app/image-to-ascii-art/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/image-to-favicon/image-to-favicon-tool.tsx": {
+      "--ink-900": 27,
+      "--accent-rust": 19,
+      "--ink-800": 1
+    },
+    "src/app/image-to-favicon/mockup-previews.tsx": {
+      "--ink-900": 8,
+      "--ink-700": 6,
+      "--accent-rust": 2,
+      "--page-cream": 1
+    },
+    "src/app/image-to-favicon/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/image-to-favicon/pixel-inspector.tsx": {
+      "--accent-rust": 17,
+      "--ink-700": 2,
+      "--ink-900": 15,
+      "--page-cream": 3,
+      "--ink-800": 2
+    },
+    "src/app/image-to-pdf/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 15,
+      "--page-cream": 2
+    },
+    "src/app/interval-timer/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 6,
+      "--page-cream": 3
+    },
+    "src/app/json-formatter/page.tsx": {
+      "--ink-700": 15,
+      "--ink-900": 6,
+      "--page-cream": 3
+    },
+    "src/app/json-to-typescript/page.tsx": {
+      "--ink-700": 16,
+      "--ink-900": 3,
+      "--page-cream": 5
+    },
+    "src/app/jwt-decoder/page.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 7,
+      "--page-cream": 4
+    },
+    "src/app/loan-calculator/page.tsx": {
+      "--ink-700": 11,
+      "--ink-900": 12,
+      "--page-cream": 1
+    },
+    "src/app/lorem-ipsum-generator/page.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 9,
+      "--page-cream": 3
+    },
+    "src/app/markdown-previewer/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 6,
+      "--page-cream": 3
+    },
+    "src/app/meta-tag-generator/page.tsx": {
+      "--ink-700": 11,
+      "--ink-900": 4,
+      "--page-cream": 1
+    },
+    "src/app/password-generator/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 16,
+      "--page-cream": 1
+    },
+    "src/app/pdf-compress/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 16,
+      "--page-cream": 1
+    },
+    "src/app/pdf-merge/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 15,
+      "--page-cream": 1
+    },
+    "src/app/pdf-page-organizer/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 1,
+      "--page-cream": 1
+    },
+    "src/app/pdf-split/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 15,
+      "--page-cream": 1
+    },
+    "src/app/pdf-to-images/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 16,
+      "--page-cream": 1
+    },
+    "src/app/percentage-calculator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/pomodoro-timer/page.tsx": {
+      "--ink-700": 11,
+      "--ink-900": 11,
+      "--page-cream": 1
+    },
+    "src/app/pregnancy-due-date-calculator/page.tsx": {
+      "--ink-700": 11,
+      "--ink-900": 1,
+      "--page-cream": 1
+    },
+    "src/app/privacy/page.tsx": {
+      "--ink-700": 25,
+      "--accent-rust": 11,
+      "--ink-900": 15,
+      "--page-cream": 5
+    },
+    "src/app/qr-code-generator/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 9,
+      "--page-cream": 1
+    },
+    "src/app/regex-tester/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 6,
+      "--page-cream": 3
+    },
+    "src/app/robots-txt-generator/page.tsx": {
+      "--ink-700": 14,
+      "--ink-900": 13,
+      "--page-cream": 3,
+      "--accent-rust": 1
+    },
+    "src/app/scientific-calculator/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 13,
+      "--page-cream": 1
+    },
+    "src/app/screen-reader-simulator/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 11,
+      "--page-cream": 3,
+      "--accent-rust": 1
+    },
+    "src/app/sleep-time-calculator/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 14,
+      "--page-cream": 1
+    },
+    "src/app/stopwatch/page.tsx": {
+      "--ink-700": 16,
+      "--ink-900": 3,
+      "--page-cream": 3
+    },
+    "src/app/svg-optimizer/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 11,
+      "--page-cream": 3
+    },
+    "src/app/target-heart-rate-calculator/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 1,
+      "--page-cream": 4
+    },
+    "src/app/terms/page.tsx": {
+      "--ink-700": 21,
+      "--ink-900": 3,
+      "--page-cream": 1,
+      "--ink-800": 1,
+      "--accent-rust": 2
+    },
+    "src/app/text-diff-checker/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 7,
+      "--page-cream": 3
+    },
+    "src/app/timezone-converter/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 17,
+      "--page-cream": 1
+    },
+    "src/app/typing-speed-test/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 13,
+      "--page-cream": 2
+    },
+    "src/app/unit-converter/page.tsx": {
+      "--ink-700": 10,
+      "--ink-900": 11,
+      "--page-cream": 1
+    },
+    "src/app/url-encoder-decoder/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 7,
+      "--page-cream": 3
+    },
+    "src/app/uuid-generator/page.tsx": {
+      "--ink-900": 4,
+      "--page-cream": 4,
+      "--ink-700": 15
+    },
+    "src/app/word-character-counter/page.tsx": {
+      "--ink-700": 9,
+      "--ink-900": 15,
+      "--page-cream": 1
+    },
+    "src/app/xml-sitemap-generator/page.tsx": {
+      "--ink-700": 13,
+      "--ink-900": 11,
+      "--page-cream": 3
+    },
+    "src/app/yaml-json-converter/page.tsx": {
+      "--ink-700": 12,
+      "--ink-900": 7,
+      "--page-cream": 3
+    },
+    "src/templates/legal-page-template.tsx": {
+      "--accent-rust": 1,
+      "--ink-700": 1
+    },
+    "src/templates/tool-page-template.tsx": {
+      "--page-cream": 1,
+      "--ink-900": 1,
+      "--accent-rust": 1,
+      "--ink-700": 1
+    }
+  }
+}
