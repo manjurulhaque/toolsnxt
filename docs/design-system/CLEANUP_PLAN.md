@@ -93,6 +93,18 @@ All 58 prerendered guides matched the baseline for text, headings, and link dest
 
 The production build passed with a temporary response fixture using the 11 cached Geist and Geist Mono font subsets because Google Fonts was unreachable. All 58 metadata and structured-data signatures matched the baseline after accounting for Next.js's generated `next-size-adjust` font meta tag, which was absent in the fixture build. Initial script counts matched, and initial emitted JavaScript measured ten additional bytes on each route. The baseline and verification builds used different font delivery paths, so the measured size change includes that difference.
 
+## Educational disclaimer styling batch
+
+The [shared EducationalDisclaimerCard](../../src/components/educational-disclaimer.tsx) is used once on every registered tool page. A JSX inventory found 40 educational, seven medical, seven technical, three security, and one financial disclaimer. All 58 callers request an `h2` heading. Blood Pressure Log supplies the custom badge “Reading log.”
+
+On baseline `262c824`, all 58 disclaimer cards loaded with the expected heading level and legal link and fit at 320px with extra-large text. All 24 focused Axe contrast checks on Age Calculator, BMI Calculator, Loan Calculator, Hash Generator, Cron Expression Builder, and Blood Pressure Log reported no violations across both widths and site theme settings. Captured the disclaimer content and link signatures for all 58 pages and six representative visual baselines, using the existing cached-font production build.
+
+The shared disclaimer now uses the MDS Card, neutral Badge, heading and body type, accent icon surface, and primary link roles. Text wraps in the icon and title row, and the legal link uses the shared minimum target size. A server-rendered check verified the default and custom headings, badge, body, and class override. All 58 guide, heading, link, metadata, and structured-data signatures matched the baseline, as did the counts and bytes of the initial scripts on all 58 routes. The production build passed using the same cached Geist font fixture as the baseline.
+
+All 58 disclaimer cards matched the baseline content and link signatures and fit at 320px with extra-large text. All 24 focused contrast checks passed across the five notice types and the custom Blood Pressure Log badge at 320px and 1280px under both site theme settings. The first Age Calculator reflow sample was repeated after its stylesheet loaded to confirm its computed light theme and fit.
+
+Lint, TypeScript with unused-code checks, all 25 unit tests, and 24 focused browser tests passed across Age Calculator, Blood Pressure Log, BMI Calculator, Cron Expression Builder, Hash Generator, Loan Calculator, and Percentage Calculator, including the cached tool workflows.
+
 ## Active visual drift
 
 Legacy `--page-cream`, `--ink-*`, `--accent-rust`, and `--accent-gold` remain in active use. Continue to review the route-local aliases and visual values within their existing layout and typography contracts.
