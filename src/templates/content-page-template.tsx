@@ -34,7 +34,7 @@ export function ContentPageTemplate({
   const showContents = sections.length > 1
 
   return (
-    <main data-mds-theme="light" className="min-h-screen">
+    <main className="site-theme mds-content-page min-h-screen bg-mds-background font-mds-sans text-mds-body text-mds-foreground">
       <header className="border-b border-mds-border bg-mds-surface">
         <Container size="workspace" className="py-mds-8 lg:py-mds-12">
           <Stack>

@@ -12,7 +12,7 @@ export function ErrorPageTemplate({ title, description, icon, actions, children 
   const titleId = useId()
 
   return (
-    <main data-mds-theme="light" className="min-h-[80vh]">
+    <main className="site-theme mds-content-page min-h-[80vh] bg-mds-background font-mds-sans text-mds-body text-mds-foreground">
       <Container size="workspace" className="py-mds-8 lg:py-mds-12">
         <Stack gap={6}>
           <section aria-labelledby={titleId}>

@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Post-release maintenance, recent-tool guide 6 of 6 (Batch Image Compressor) |
-| Current gate | Review the expanded Batch Image Compressor guide. All six recent-tool guide batches are complete. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
+| Last completed batch | Post-release maintenance, secondary-page theme consistency |
+| Current gate | Review the secondary-page palette correction and completed theme verification. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
@@ -14,7 +14,7 @@
 
 ## Known issues and technical debt
 
-- Legacy visual values remain in secondary-page styles and compatibility aliases. Registered tool routes use the MDS semantic palette in both themes. Remaining secondary-page visual drift and directly addressable assets are recorded in the [cleanup plan](CLEANUP_PLAN.md). Some rust text and subtle control boundaries on secondary pages require contrast review.
+- The homepage, all registered tool routes, and all seven secondary pages use the MDS semantic palette in both themes. The five legacy color alias declarations remain in global CSS with no source `var()` references. Directly addressable asset candidates remain recorded in the [cleanup plan](CLEANUP_PLAN.md).
 - Representative overlays, including textarea focus mode, have been checked for keyboard operation, focus return, and reflow. Complete native high-contrast and assistive-technology verification remains pending.
 - Manual screen-reader and physical-device touch and PWA checks remain open. Phase 19 completed representative WebKit checks. Real-user performance data and live crawl/indexing evidence for the deployed origin remain unavailable.
 
@@ -1125,6 +1125,23 @@ Expand the six tools in the homepage's recently added order, with independent co
 | Guide layout and accessibility | Passed. 32 reflow checks across eight widths, both text sizes and both themes. Both Axe main-landmark scans at 320px with extra-large text and an expanded FAQ passed. Verified four illustrative example rows and their totals, keyboard table scrolling, eleven FAQ questions, and mobile table and warning-panel appearance in both themes. Two further mixed-batch browser runs verified ZIP entries, byte-exact retained originals, and matching displayed totals against extracted file sizes, including exclusion of the failed input. |
 | Route and metadata parity | Passed. All 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the baseline. All 66 pages and 307 offline assets returned HTTP 200. |
 
+### Post-release maintenance, secondary-page theme consistency
+
+Baseline `2ee6c7c`. The content and recovery templates previously forced light mode even under the dark site preference. About, Privacy, Terms, Cookies, Disclaimer, Contact, and Offline now inherit the selected MDS site theme and use the same background as the homepage. The shared content typography scope retains the existing heading and code styling. Five policy and support pages use semantic roles for all previous legacy colors and hardcoded notice, table, and panel colors. The legal template no longer supplies route-local color aliases. All five legacy global declarations remain available with no source `var()` references.
+
+| Check | Result |
+| --- | --- |
+| Source and production checks | Passed. Lint, MDS drift across 218 source files, TypeScript, all 30 unit tests, and the normal production build with 266 static outputs. |
+| Page functionality and indexing | Passed. All 20 focused About, legal, Offline, and site-indexing tests in light mode and all 18 focused secondary-page app tests in dark mode. Verified dates, canonical and indexing rules, section anchors, keyboard focus, table scrolling, contact links and FAQs, cached page access, retry after reconnecting, and offline launch. |
+| Theme regression | Passed. All four theme tests, including the existing checks of all 58 registered tools and two new checks of all seven secondary pages with explicit light, dark, and both system preferences. Verified the stored preference, main and body backgrounds, content theme, live theme changes, and reload. |
+| Chromium responsive and accessibility audit | Passed. All 224 checks across the seven routes, eight widths, both text sizes and both themes. All 14 main-landmark Axe scans at 320px with extra-large text and expanded Contact FAQs reported zero violations. An initial audit fixture refocused its target before reverse tabbing. After correcting the fixture, all 14 emulated forced-color focus checks verified a solid outline at least 2px wide. |
+| Cross-browser audit | Passed. Firefox and WebKit each passed 84 reflow checks across the seven routes, three widths, both text sizes and both themes, and 14 main-landmark Axe scans at 320px with extra-large text. |
+| Semantic and visual parity | Passed. All seven routes in both themes matched the baseline main-landmark markup after excluding styling classes and theme attributes. This comparison includes the original legal copy, headings, links, IDs, tables, controls, and accessibility attributes. Captured 28 baseline and 28 updated screenshots at 390px and 1280px. Reviewed representative full-page layouts, storage tables, contact cards, and policy notices in light and dark modes. |
+| Route, metadata and offline asset parity | Passed. All 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the release baseline. All 66 pages and 307 offline assets returned HTTP 200. |
+| Manual and deployed follow-up | Native high contrast, live screen-reader verification, physical-device PWA and touch checks, and deployed field performance and indexing evidence remain open under the release follow-up. |
+
+Browser reports, parity records, reflow and contrast measurements, and screenshots are retained locally under `node_modules/.cache/mds-secondary-theme-evidence/` and the associated secondary-theme Playwright reports.
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The palette correction and all six recent-tool guide expansions are recorded under Unreleased. The guide expansion sequence is complete. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The tool and secondary-page palette corrections and all six recent-tool guide expansions are recorded under Unreleased. The homepage, tools, and secondary pages use the unified site theme. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.

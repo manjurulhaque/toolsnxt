@@ -3,27 +3,27 @@
     @apply bg-mds-background text-mds-foreground font-mds-sans text-mds-body;
   }
 
-  :where([data-mds-theme], .mds-tool-page) h1 {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) h1 {
     @apply text-mds-h2 md:text-mds-h1;
   }
 
-  :where([data-mds-theme], .mds-tool-page) h2 {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) h2 {
     @apply text-mds-h3 md:text-mds-h2;
   }
 
-  :where([data-mds-theme], .mds-tool-page) h3 {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) h3 {
     @apply text-mds-h4 md:text-mds-h3;
   }
 
-  :where([data-mds-theme], .mds-tool-page) h4 {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) h4 {
     @apply text-mds-h4;
   }
 
-  :where([data-mds-theme], .mds-tool-page) :where(h1, h2, h3, h4) {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) :where(h1, h2, h3, h4) {
     overflow-wrap: anywhere;
   }
 
-  :where([data-mds-theme], .mds-tool-page) :is(code, kbd, pre, samp) {
+  :where([data-mds-theme], .mds-tool-page, .mds-content-page) :is(code, kbd, pre, samp) {
     @apply font-mds-mono;
   }
 }

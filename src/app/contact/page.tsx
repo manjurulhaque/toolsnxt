@@ -47,27 +47,27 @@ const sections: ContentSection[] = [
     title: "Direct Communication Channels",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We operate without clunky third-party ticketing forms or marketing automation funnels to preserve your
           privacy. For all technical, legal, and operational inquiries, please email our team directly:
         </p>
 
         <div className="rounded-mds-lg border border-mds-border bg-mds-muted p-mds-4 sm:p-mds-6">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-mds-primary">
             Official Contact Email
           </p>
           <p className="mt-mds-2 wrap-anywhere font-mds-mono text-mds-h3">
             <a
               href={`mailto:${SITE_CONTACT_EMAIL}`}
-              className="underline hover:text-[var(--accent-rust)] transition-colors"
+              className="underline hover:text-mds-primary-hover transition-colors"
             >
               {SITE_CONTACT_EMAIL}
             </a>
           </p>
-          <p className="mt-3 text-xs leading-6 text-[var(--ink-700)]">
+          <p className="mt-3 text-xs leading-6 text-mds-muted-foreground">
             Expected turnaround time: <strong>24 to 48 business hours</strong>. All emails are reviewed by our
             core maintainers. For privacy questions, please consult our{" "}
-            <Link href="/privacy" className="font-semibold text-[var(--accent-rust)] underline">
+            <Link href="/privacy" className="font-semibold text-mds-primary underline">
               Privacy Policy
             </Link>
             .
@@ -81,7 +81,7 @@ const sections: ContentSection[] = [
     title: "Categorized Inquiry Guidelines",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To help us expedite your request, choose the appropriate category below to see recommended details:
         </p>
 
@@ -90,13 +90,13 @@ const sections: ContentSection[] = [
             href={`mailto:${SITE_CONTACT_EMAIL}?subject=[Bug%20Report]%20Tool%20Issue`}
             className="block min-w-0 rounded-mds-md border border-mds-input bg-mds-surface p-mds-4 transition-colors hover:bg-mds-secondary"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Technical
             </span>
-            <h3 className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+            <h3 className="mt-2 text-base font-semibold text-mds-foreground">
               Bug Reports & Errors
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Report unexpected calculation results, parser crashes, or browser rendering discrepancies.
             </p>
           </a>
@@ -105,13 +105,13 @@ const sections: ContentSection[] = [
             href={`mailto:${SITE_CONTACT_EMAIL}?subject=[Feature%20Request]%20New%20Tool%20Suggestion`}
             className="block min-w-0 rounded-mds-md border border-mds-input bg-mds-surface p-mds-4 transition-colors hover:bg-mds-secondary"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Enhancement
             </span>
-            <h3 className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+            <h3 className="mt-2 text-base font-semibold text-mds-foreground">
               Feature & Tool Requests
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Suggest new in-browser calculators, converters, minifiers, or expanded export formats.
             </p>
           </a>
@@ -120,13 +120,13 @@ const sections: ContentSection[] = [
             href={`mailto:${SITE_CONTACT_EMAIL}?subject=[Legal%20Notice]%20DMCA%20or%20Copyright`}
             className="block min-w-0 rounded-mds-md border border-mds-input bg-mds-surface p-mds-4 transition-colors hover:bg-mds-secondary"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Legal
             </span>
-            <h3 className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+            <h3 className="mt-2 text-base font-semibold text-mds-foreground">
               DMCA & Legal Notices
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Submit intellectual property inquiries, trademark notices, or formal legal correspondence.
             </p>
           </a>
@@ -135,13 +135,13 @@ const sections: ContentSection[] = [
             href={`mailto:${SITE_CONTACT_EMAIL}?subject=[Accessibility]%20A11y%20Feedback`}
             className="block min-w-0 rounded-mds-md border border-mds-input bg-mds-surface p-mds-4 transition-colors hover:bg-mds-secondary"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Usability
             </span>
-            <h3 className="mt-2 text-base font-semibold text-[var(--ink-900)]">
+            <h3 className="mt-2 text-base font-semibold text-mds-foreground">
               Accessibility Feedback
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Share suggestions for screen reader compatibility, keyboard navigation, or color contrast.
             </p>
           </a>
@@ -154,11 +154,11 @@ const sections: ContentSection[] = [
     title: "How to Report a Bug or Calculation Error",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           When reporting a technical problem, including the following specifics allows us to diagnose and patch
           the issue swiftly:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li><strong>Tool URL:</strong> The specific page URL (e.g. <code className="font-mono text-xs">/creatinine-clearance-calculator</code>).</li>
           <li><strong>Environment:</strong> Your operating system (macOS, Windows, Linux, iOS, Android) and browser version (Chrome 124, Safari 17, Firefox 125).</li>
           <li><strong>Sample Input:</strong> The non-sensitive input string, formula values, or test file that caused the unexpected result.</li>
@@ -173,10 +173,10 @@ const sections: ContentSection[] = [
     title: "Requesting New Tools or Formats",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We are constantly expanding our collection of in-browser utilities. When suggesting a tool, please consider:
         </p>
-        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-mds-muted-foreground">
           <li>Can the tool execute 100% locally in the browser without requiring external paid server APIs?</li>
           <li>What common file formats, standard specifications, or mathematical formulas should it support?</li>
           <li>Who is the primary audience (developers, designers, students, researchers, everyday web users)?</li>
@@ -189,11 +189,11 @@ const sections: ContentSection[] = [
     title: "DMCA, Copyright & Legal Notices",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           {SITE_NAME} respects intellectual property rights. If you believe that content on our website infringes
           upon your copyright or trademark, please submit a formal notice containing:
         </p>
-        <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
+        <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-6 text-mds-muted-foreground">
           <li>Physical or electronic signature of the authorized copyright holder or legal representative.</li>
           <li>Clear identification of the copyrighted work claimed to have been infringed.</li>
           <li>The exact URL on {SITE_NAME} where the allegedly infringing material is located.</li>
@@ -209,11 +209,11 @@ const sections: ContentSection[] = [
     title: "Responsible Security Vulnerability Disclosure",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We value the contributions of security researchers. If you discover a security vulnerability or header
           misconfiguration on {SITE_NAME}, please report it responsibly:
         </p>
-        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-mds-muted-foreground">
           <li>Email details to <code className="font-mono text-xs">{SITE_CONTACT_EMAIL}</code> with the subject <code className="font-mono text-xs">[SECURITY DISCLOSURE]</code>.</li>
           <li>Provide reasonable time for our team to remediate the issue prior to public disclosure.</li>
           <li>Do not attempt to access other users&apos; devices or disrupt our edge hosting infrastructure.</li>
@@ -226,7 +226,7 @@ const sections: ContentSection[] = [
     title: "Accessibility & Usability Inquiries",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We are dedicated to ensuring digital accessibility for all users, including individuals with visual,
           auditory, motor, or cognitive disabilities. We aim to conform with WCAG 2.1 AA guidelines across the tool collection.
           If you encounter accessibility barriers, keyboard navigation traps, or screen reader difficulties, please
@@ -243,10 +243,10 @@ const sections: ContentSection[] = [
 
         <div className="space-y-3">
           <details className="rounded-mds-md border border-mds-border bg-mds-surface p-mds-4">
-            <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+            <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
               Can I use tool outputs for commercial client projects?
             </summary>
-            <p className="mt-2 text-xs leading-6 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-6 text-mds-muted-foreground">
               Yes. You retain 100% intellectual property ownership of all minified code, converted images,
               generated SVG assets, and calculations. You are free to incorporate them into commercial projects,
               client deliverables, or proprietary applications without licensing fees.
@@ -254,10 +254,10 @@ const sections: ContentSection[] = [
           </details>
 
           <details className="rounded-mds-md border border-mds-border bg-mds-surface p-mds-4">
-            <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+            <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
               Do you offer paid enterprise or dedicated API endpoints?
             </summary>
-            <p className="mt-2 text-xs leading-6 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-6 text-mds-muted-foreground">
               Our tools are intentionally engineered to execute client-side in the browser to maintain zero-cost
               and total data privacy. We do not provide server-side cloud APIs. If you need offline capability,
               you can install the website as a Progressive Web App (PWA) on your device.
@@ -265,11 +265,11 @@ const sections: ContentSection[] = [
           </details>
 
           <details className="rounded-mds-md border border-mds-border bg-mds-surface p-mds-4">
-            <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+            <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
               How do I suggest a new calculator or converter?
             </summary>
-            <p className="mt-2 text-xs leading-6 text-[var(--ink-700)]">
-              Send an email to <a href={`mailto:${SITE_CONTACT_EMAIL}`} className="underline text-[var(--accent-rust)]">{SITE_CONTACT_EMAIL}</a>{" "}
+            <p className="mt-2 text-xs leading-6 text-mds-muted-foreground">
+              Send an email to <a href={`mailto:${SITE_CONTACT_EMAIL}`} className="underline text-mds-primary">{SITE_CONTACT_EMAIL}</a>{" "}
               with your idea, the mathematical formula or transformation specification, and any reference documentation.
             </p>
           </details>

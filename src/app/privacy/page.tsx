@@ -47,13 +47,13 @@ const sections = [
     navigationTitle: "Core Architecture: Client-Side Execution",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           {SITE_NAME} is built upon a fundamental architectural commitment:{" "}
           <strong>your data belongs to you and should never leave your machine</strong>. Unlike conventional
           cloud-based web tools that transmit your files, code, or personal calculations to remote backend
           servers for processing, our utilities execute entirely inside your local web browser engine.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           When you format a JSON document, compress or merge a PDF, convert an image, hash a string, or
           calculate personal loan figures, your web browser utilizes its own JavaScript runtime, WebAssembly,
           HTML5 Canvas, and Web Workers. These operations keep your inputs, files, and results on your device.
@@ -61,11 +61,11 @@ const sections = [
           which can see the requested URL and your IP address.
         </p>
 
-        <div className="rounded-2xl border border-[var(--accent-rust)]/20 bg-[var(--accent-rust)]/5 p-4 sm:p-5">
-          <h3 className="text-sm font-semibold text-[var(--ink-900)]">
+        <div className="rounded-2xl border border-mds-border bg-mds-secondary p-4 sm:p-5">
+          <h3 className="text-sm font-semibold text-mds-foreground">
             Zero-Server & Offline Architecture Guarantee
           </h3>
-          <p className="mt-1 text-xs leading-6 text-[var(--ink-700)]">
+          <p className="mt-1 text-xs leading-6 text-mds-muted-foreground">
             You can verify this yourself: open your browser&apos;s Developer Tools (Press F12 &rarr; Network tab),
             drag a PDF into the PDF Compressor or paste text into the Minifier, and observe that zero network
             requests are initiated when processing your inputs. In fact, because our platform operates as a full offline
@@ -81,41 +81,41 @@ const sections = [
     title: "Data Processed Locally on Your Machine",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           The following categories of data are processed exclusively in volatile browser memory (RAM) and
           are permanently discarded when you close the tab or refresh the page:
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+          <div className="rounded-xl border border-mds-border bg-mds-background p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Files & Documents
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               PDF documents, JPG/PNG/WebP/SVG images, Markdown files, XML sitemaps, and CSV spreadsheets.
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+          <div className="rounded-xl border border-mds-border bg-mds-background p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Code & Structured Data
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               JSON objects, YAML configs, TypeScript interfaces, HTML/CSS/JavaScript source code, and SQL queries.
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+          <div className="rounded-xl border border-mds-border bg-mds-background p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Security & Cryptography Inputs
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Decoded JWT tokens, generated random passwords, UUID strings, and cryptographic hash inputs (SHA/MD5).
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+          <div className="rounded-xl border border-mds-border bg-mds-background p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mds-primary">
               Health & Financial Figures
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-1 text-xs leading-5 text-mds-muted-foreground">
               Body weight, height, serum creatinine, sleep times, loan principal, and interest rate entries.
             </p>
           </div>
@@ -129,16 +129,16 @@ const sections = [
     navigationTitle: "Local Browser Storage & Preferences",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To provide a seamless experience without requiring user accounts or logins, we utilize the HTML5
-          Web Storage API (<code className="rounded bg-black/5 px-1 py-0.5 font-mono text-xs">localStorage</code>)
+          Web Storage API (<code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-xs">localStorage</code>)
           on your local browser. This storage is completely private to your device and is never synchronized
           with remote servers:
         </p>
 
         <div role="region" aria-label="Local storage table" tabIndex={0} className="overflow-x-auto">
           <table aria-labelledby="local-storage-heading" className="w-full min-w-[34rem] text-left text-xs">
-            <thead className="border-b border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-900)]">
+            <thead className="border-b border-mds-border bg-mds-secondary text-mds-foreground">
               <tr>
                 <th scope="col" className="py-2.5 px-3 font-semibold">Key Name</th>
                 <th scope="col" className="py-2.5 px-3 font-semibold">Type</th>
@@ -146,15 +146,15 @@ const sections = [
                 <th scope="col" className="py-2.5 px-3 font-semibold">Retention</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ink-900)]/5 text-[var(--ink-700)]">
+            <tbody className="divide-y divide-mds-border text-mds-muted-foreground">
               <tr>
-                <td className="py-2.5 px-3 font-mono font-medium text-[var(--ink-900)]">webtools_favorites</td>
+                <td className="py-2.5 px-3 font-mono font-medium text-mds-foreground">webtools_favorites</td>
                 <td className="py-2.5 px-3">JSON String Array</td>
                 <td className="py-2.5 px-3">Stores the routes of tools you have starred for quick access.</td>
                 <td className="py-2.5 px-3">Until manually removed or browser data cleared.</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-mono font-medium text-[var(--ink-900)]">webtools_recents</td>
+                <td className="py-2.5 px-3 font-mono font-medium text-mds-foreground">webtools_recents</td>
                 <td className="py-2.5 px-3">JSON Object Array</td>
                 <td className="py-2.5 px-3">Stores up to 10 recently opened tools to help you resume work.</td>
                 <td className="py-2.5 px-3">Until &quot;Clear history&quot; clicked or browser data cleared.</td>
@@ -163,7 +163,7 @@ const sections = [
           </table>
         </div>
 
-        <p className="text-xs leading-6 text-[var(--ink-700)]">
+        <p className="text-xs leading-6 text-mds-muted-foreground">
           You can clear all stored preferences at any time by clicking the &quot;Clear history&quot; button on the
           homepage, or by clearing your site data through your browser settings.
         </p>
@@ -176,12 +176,12 @@ const sections = [
     navigationTitle: "Cookieless Analytics & Telemetry",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To ensure the site remains fast, accessible, and reliable across all modern devices, we utilize
           privacy-preserving telemetry through Vercel Web Analytics. Our telemetry configuration has been
           specifically hardened to respect user privacy:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             <strong>Zero Persistent Cookies for Telemetry:</strong> Core telemetry requires no tracking cookies, advertising IDs, or session cookies
             stored on your device.
@@ -217,12 +217,12 @@ const sections = [
     navigationTitle: "Third-Party Advertising & Google AdSense",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To keep our browser tools free and accessible,
           we may display advertisements served by third-party advertising networks, including Google AdSense. In
           accordance with Google Publisher Policies and privacy regulations, we provide the following required disclosures:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             <strong>Third-Party Cookies:</strong> Third-party vendors, including Google, use cookies and web beacons
             to serve ads based on a user&apos;s prior visits to this website or other websites on the Internet.
@@ -237,7 +237,7 @@ const sections = [
               href="https://www.google.com/settings/ads"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+              className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
             >
               Google Ads Settings
             </a>
@@ -247,7 +247,7 @@ const sections = [
               href="https://www.aboutads.info"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+              className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
             >
               www.aboutads.info
             </a>{" "}
@@ -256,7 +256,7 @@ const sections = [
               href="https://www.youronlinechoices.eu"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+              className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
             >
               Your Online Choices (Europe)
             </a>
@@ -276,11 +276,11 @@ const sections = [
     title: "Static Infrastructure & Security Headers",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           All HTML, CSS, JavaScript, and Web Worker assets are prerendered and served via an edge Content
           Delivery Network (CDN). We enforce strict HTTP security headers to protect your browser session:
         </p>
-        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-mds-muted-foreground">
           <li>
             <code className="font-mono font-semibold">Strict-Transport-Security:</code> Enforces HTTPS with HSTS
             preload, preventing SSL-stripping attacks.
@@ -306,10 +306,10 @@ const sections = [
     title: "Data Retention, Sharing & Sale Policies",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Our operational data policy is straightforward:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             <strong>We do not collect personal data:</strong> No account registration, email newsletter prompts,
             or payment credentials are requested.
@@ -331,11 +331,11 @@ const sections = [
     title: "Your Rights under GDPR & CCPA/CPRA",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Whether you reside in the European Union (GDPR), the United Kingdom (UK GDPR), California (CCPA/CPRA),
           or other privacy-conscious jurisdictions, {SITE_NAME} adheres to the highest standards of data minimization.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Because we do not maintain accounts, identities, or server-side databases of your visits, there is no
           identifiable dossier to request, rectify, or delete. If you ever contact us via email, you have the right
           to request immediate deletion of our email correspondence at any time.
@@ -349,7 +349,7 @@ const sections = [
     navigationTitle: "Children's Privacy (COPPA)",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           {SITE_NAME} is intended for general audiences, students, developers, and professionals. We do not knowingly
           solicit, collect, or process personal data from children under the age of 13 (or under 16 in applicable
           jurisdictions). In keeping with our zero-server model, children can safely utilize our educational and
@@ -363,7 +363,7 @@ const sections = [
     title: "Technical Safeguards & Sandboxing",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           All client-side operations benefit from modern browser process isolation and sandboxing. File parsers
           (such as PDF.js and image decoders) run in restricted memory scopes. We bundle our dependencies locally
           rather than loading executable scripts from external unverified CDNs, protecting you against supply-chain
@@ -377,24 +377,24 @@ const sections = [
     title: "Policy Updates & Privacy Inquiries",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We review and update this Privacy Policy periodically to reflect technical enhancements or regulatory
           requirements. When updates are published, the &quot;Effective Date&quot; at the top of this document
           will be revised accordingly.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           If you have questions, feedback, or verification inquiries regarding our privacy standards, please reach
           out to our data protection contact at{" "}
           <a
             href={`mailto:${SITE_CONTACT_EMAIL}`}
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
           >
             {SITE_CONTACT_EMAIL}
           </a>{" "}
           or visit our{" "}
           <Link
             href="/contact"
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
           >
             Contact & Support page
           </Link>

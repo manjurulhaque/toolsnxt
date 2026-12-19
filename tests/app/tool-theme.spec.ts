@@ -30,3 +30,44 @@ for (const theme of ["light", "dark"] as const) {
     await expect(main).toHaveCSS("color-scheme", theme === "light" ? "dark" : "light")
   })
 }
+
+const secondaryPages = ["/about", "/privacy", "/terms", "/cookies", "/disclaimer", "/contact", "/offline"]
+
+for (const theme of ["light", "dark"] as const) {
+  test(`secondary pages share the homepage ${theme} and system themes`, async ({ page }) => {
+    test.setTimeout(120_000)
+    const systemTheme = theme === "light" ? "dark" : "light"
+    await page.emulateMedia({ colorScheme: systemTheme })
+    await page.goto("/")
+    const main = page.getByRole("main")
+    const themeControl = page.getByRole("banner").getByRole("combobox", { name: "Theme" })
+
+    for (const preference of [theme, "system"] as const) {
+      await page.goto("/")
+      await themeControl.selectOption(preference)
+      const expectedTheme = preference === "system" ? systemTheme : theme
+      await expect(main).toHaveCSS("color-scheme", expectedTheme)
+      const background = await main.evaluate((element) => getComputedStyle(element).backgroundColor)
+
+      for (const path of secondaryPages) {
+        await test.step(`${path} with ${preference} preference`, async () => {
+          await page.goto(path)
+          await expect(themeControl).toHaveValue(preference)
+          await expect(main).toHaveCSS("color-scheme", expectedTheme)
+          await expect(main).toHaveCSS("background-color", background)
+          await expect(page.locator("body")).toHaveCSS("background-color", background)
+          const content = path === "/offline"
+            ? main.getByRole("region", { name: "You Are Browsing Offline" })
+            : main.getByRole("article")
+          await expect(content).toHaveCSS("color-scheme", expectedTheme)
+        })
+      }
+    }
+
+    await themeControl.selectOption(theme)
+    await expect(main).toHaveCSS("color-scheme", theme)
+    await page.reload()
+    await expect(themeControl).toHaveValue(theme)
+    await expect(main).toHaveCSS("color-scheme", theme)
+  })
+}

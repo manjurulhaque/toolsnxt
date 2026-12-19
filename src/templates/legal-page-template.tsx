@@ -19,7 +19,6 @@ export function LegalPageTemplate({ title, description, currentPath, effectiveDa
       breadcrumbSection="Legal and transparency"
       headerDetails={<LegalPageDetails effectiveDate={effectiveDate} lastReviewedDate={lastReviewedDate} stats={stats} />}
       sections={sections}
-      articleClassName="[--accent-rust:var(--mds-color-primary)] [--ink-700:var(--mds-color-muted-foreground)]"
       articleFooter={<LegalPageFooter currentPath={currentPath} headingLevel={2} />}
     />
   )

@@ -69,18 +69,18 @@ const sections = [
     title: "Overview & Core Philosophy",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           At {SITE_NAME}, we believe that using utility software should not come at the expense of your digital privacy.
           Most modern websites deploy dozens of third-party advertising cookies, retargeting pixels, and tracking beacons
           that follow you across the internet.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Our approach is simple: <strong>we do not use advertising cookies</strong>. When we need to remember convenient
           user settings (such as which tools you pinned to your favorites or recently accessed), we store that data
           locally inside your own browser using HTML5 Local Storage.
         </p>
-        <div className="flex items-start gap-3 rounded-2xl border border-emerald-600/20 bg-emerald-500/5 p-4 text-xs leading-6 text-emerald-950 sm:items-center">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-700">
+        <div className="flex items-start gap-3 rounded-2xl border border-mds-success-border bg-mds-success-subtle p-4 text-xs leading-6 text-mds-success-text sm:items-center">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-mds-success-subtle text-mds-success-text">
             <ShieldCheckIcon className="h-4 w-4" />
           </span>
           <p>
@@ -96,42 +96,42 @@ const sections = [
     navigationTitle: "Cookies vs. HTML5 Local Storage",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To understand how your data is handled, it is helpful to distinguish between traditional HTTP cookies and
           modern client-side Web Storage:
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-5">
+          <div className="rounded-2xl border border-mds-border bg-mds-background p-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-rust)]/15 text-[var(--accent-rust)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mds-accent text-mds-primary">
                 <CookieIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-sm font-bold text-[var(--ink-900)]">Traditional HTTP Cookies</h3>
+              <h3 className="text-sm font-bold text-mds-foreground">Traditional HTTP Cookies</h3>
             </div>
-            <p className="mt-3 text-xs leading-6 text-[var(--ink-700)]">
+            <p className="mt-3 text-xs leading-6 text-mds-muted-foreground">
               Small text files sent by a server that your browser automatically attaches to <em>every single subsequent
               network request</em> back to that server. Third-party cookies can track users across multiple websites.
             </p>
-            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-[var(--accent-rust)]">
+            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-mds-primary">
               <ShieldCheckIcon className="h-4 w-4 shrink-0" />
               <span>{SITE_NAME} uses ZERO third-party tracking cookies.</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-600/20 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-mds-success-border bg-mds-surface p-5 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mds-success-subtle text-mds-success-text">
                 <DatabaseIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-sm font-bold text-[var(--ink-900)]">HTML5 Local Storage (localStorage)</h3>
+              <h3 className="text-sm font-bold text-mds-foreground">HTML5 Local Storage (localStorage)</h3>
             </div>
-            <p className="mt-3 text-xs leading-6 text-[var(--ink-700)]">
+            <p className="mt-3 text-xs leading-6 text-mds-muted-foreground">
               Key-value storage maintained strictly within your local browser sandbox. Data saved in localStorage is
               <em>never automatically transmitted over the network</em> with HTTP requests, providing superior privacy.
             </p>
-            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-emerald-800">
-              <CheckCircleIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-mds-success-text">
+              <CheckCircleIcon className="h-4 w-4 shrink-0 text-mds-success-text" />
               <span>Used solely to persist your pinned tool preferences locally.</span>
             </div>
           </div>
@@ -144,13 +144,13 @@ const sections = [
     title: "Complete Inventory of Client Storage Keys",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Here is an exhaustive list of every browser storage key utilized by {SITE_NAME}:
         </p>
 
-        <div role="region" aria-label="Client storage keys table" tabIndex={0} className="overflow-x-auto rounded-2xl border border-[var(--ink-900)]/10">
+        <div role="region" aria-label="Client storage keys table" tabIndex={0} className="overflow-x-auto rounded-2xl border border-mds-border">
           <table aria-labelledby="inventory-heading" className="w-full min-w-[34rem] text-left text-xs">
-            <thead className="border-b border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-900)]">
+            <thead className="border-b border-mds-border bg-mds-secondary text-mds-foreground">
               <tr>
                 <th scope="col" className="py-3 px-4 font-semibold">Key Identifier</th>
                 <th scope="col" className="py-3 px-4 font-semibold">Mechanism</th>
@@ -159,47 +159,47 @@ const sections = [
                 <th scope="col" className="py-3 px-4 font-semibold">Sent to Server?</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ink-900)]/5 bg-white text-[var(--ink-700)]">
+            <tbody className="divide-y divide-mds-border bg-mds-surface text-mds-muted-foreground">
               <tr>
-                <td className="py-3 px-4 font-mono font-bold text-[var(--ink-900)]">
+                <td className="py-3 px-4 font-mono font-bold text-mds-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <StarIcon className="h-3.5 w-3.5 text-amber-500" />
+                    <StarIcon className="h-3.5 w-3.5 text-mds-warning-text" />
                     webtools_favorites
                   </span>
                 </td>
                 <td className="py-3 px-4">localStorage</td>
                 <td className="py-3 px-4">
-                  Array of route strings (e.g., <code className="rounded bg-black/5 px-1 py-0.5 font-mono text-[11px]">[&quot;/json-formatter&quot;, &quot;/pdf-compress&quot;]</code>)
+                  Array of route strings (e.g., <code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-[11px]">[&quot;/json-formatter&quot;, &quot;/pdf-compress&quot;]</code>)
                 </td>
                 <td className="py-3 px-4">Persistent until deleted</td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 font-semibold text-mds-success-text">
                     <CheckCircleIcon className="h-3.5 w-3.5" />
                     No (Local Only)
                   </span>
                 </td>
               </tr>
               <tr>
-                <td className="py-3 px-4 font-mono font-bold text-[var(--ink-900)]">
+                <td className="py-3 px-4 font-mono font-bold text-mds-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <ClockHistoryIcon className="h-3.5 w-3.5 text-[var(--accent-rust)]" />
+                    <ClockHistoryIcon className="h-3.5 w-3.5 text-mds-primary" />
                     webtools_recents
                   </span>
                 </td>
                 <td className="py-3 px-4">localStorage</td>
                 <td className="py-3 px-4">
-                  Array of up to 10 objects (<code className="rounded bg-black/5 px-1 py-0.5 font-mono text-[11px]">&#123; href, title, category, visitedAt, count &#125;</code>)
+                  Array of up to 10 objects (<code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-[11px]">&#123; href, title, category, visitedAt, count &#125;</code>)
                 </td>
                 <td className="py-3 px-4">Persistent until cleared</td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 font-semibold text-mds-success-text">
                     <CheckCircleIcon className="h-3.5 w-3.5" />
                     No (Local Only)
                   </span>
                 </td>
               </tr>
               <tr>
-                <td className="wrap-anywhere py-3 px-4 font-mono font-bold text-[var(--ink-900)]">
+                <td className="wrap-anywhere py-3 px-4 font-mono font-bold text-mds-foreground">
                   webtools_character_shortcuts
                 </td>
                 <td className="py-3 px-4">localStorage</td>
@@ -219,71 +219,71 @@ const sections = [
     navigationTitle: "Third-Party Advertising & Google AdSense",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           To support the ongoing hosting, maintenance, and development of our free in-browser utility suite, we may
           partner with third-party advertising networks, primarily <strong>Google AdSense</strong>. When advertising
           is enabled, the following cookie practices apply:
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-mds-accent text-mds-primary">
                 <CookieIcon className="h-3.5 w-3.5" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Google Advertising Cookies
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Third-party vendors, including Google, use cookies (such as <code className="font-mono text-xs">__gads</code>, <code className="font-mono text-xs">__gpi</code>, or IDE cookies) to serve ads based on prior visits to {SITE_DOMAIN} or other websites.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-mds-success-subtle text-mds-success-text">
                 <ShieldCheckIcon className="h-3.5 w-3.5" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Frequency Capping & Fraud Prevention
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Cookies help ensure you do not see the same advertisement repeatedly and assist in combating invalid traffic and click-fraud.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-mds-warning-subtle text-mds-warning-text">
                 <SlidersIcon className="h-3.5 w-3.5" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Personalized vs. Non-Personalized Ads
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Depending on jurisdiction and consent, ads may be personalized based on general interests or non-personalized (contextual to the active tool).
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-md bg-sky-500/10 text-sky-700">
                 <ExternalLinkIcon className="h-3.5 w-3.5" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Opt-Out Options & Controls
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Manage personalized advertising directly via{" "}
               <a
                 href="https://www.google.com/settings/ads"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+                className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
               >
                 Google Ads Settings
               </a>
@@ -292,7 +292,7 @@ const sections = [
                 href="https://www.aboutads.info"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+                className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
               >
                 aboutads.info
               </a>
@@ -301,7 +301,7 @@ const sections = [
                 href="https://www.youronlinechoices.eu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+                className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
               >
                 Your Online Choices
               </a>
@@ -317,25 +317,25 @@ const sections = [
     title: "Cookieless Performance Telemetry",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           We use Vercel Web Analytics to monitor aggregate traffic patterns (such as popular tools and page load latency).
           This telemetry is completely <strong>cookieless</strong>:
         </p>
-        <div className="space-y-2 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-5 shadow-xs">
-          <div className="flex items-start gap-2.5 text-xs leading-6 text-[var(--ink-700)]">
-            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="space-y-2 rounded-2xl border border-mds-border bg-mds-surface p-5 shadow-xs">
+          <div className="flex items-start gap-2.5 text-xs leading-6 text-mds-muted-foreground">
+            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-mds-success-text" />
             <span>It does not create, read, or write any cookie files to your machine.</span>
           </div>
-          <div className="flex items-start gap-2.5 text-xs leading-6 text-[var(--ink-700)]">
-            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-start gap-2.5 text-xs leading-6 text-mds-muted-foreground">
+            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-mds-success-text" />
             <span>It does not track individual user paths across sessions or across multiple browser tabs.</span>
           </div>
-          <div className="flex items-start gap-2.5 text-xs leading-6 text-[var(--ink-700)]">
-            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-start gap-2.5 text-xs leading-6 text-mds-muted-foreground">
+            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-mds-success-text" />
             <span>Visitor counts are aggregated using temporary cryptographic hashes that cycle daily to prevent cross-day profiling.</span>
           </div>
-          <div className="flex items-start gap-2.5 text-xs leading-6 text-[var(--ink-700)]">
-            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-start gap-2.5 text-xs leading-6 text-mds-muted-foreground">
+            <CheckCircleIcon className="mt-1 h-4 w-4 shrink-0 text-mds-success-text" />
             <span>If Google Analytics 4 (GA4) is enabled, standard measurement cookies (_ga) are utilized to measure overall site traffic trends with IP anonymization enabled.</span>
           </div>
         </div>
@@ -348,65 +348,65 @@ const sections = [
     navigationTitle: "How to Inspect, Clear & Disable Storage",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           You maintain absolute control over the data saved in your browser:
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mds-accent text-mds-primary">
                 <TrashIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-rust)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-primary">
                 Method 1: Instant In-App Reset
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-              Navigate to the <Link href="/" className="font-semibold underline text-[var(--accent-rust)]">Homepage</Link>{" "}
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
+              Navigate to the <Link href="/" className="font-semibold underline text-mds-primary">Homepage</Link>{" "}
               and locate the &quot;Recently Visited&quot; section. Clicking the &quot;Clear history&quot; button immediately
               wipes your recent tools log.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
                 <BrowserChromeIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Method 2: Google Chrome & Microsoft Edge
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
-              Press <kbd className="rounded border bg-black/5 px-1 py-0.5 font-mono text-[11px]">F12</kbd> &rarr; Application tab &rarr; Storage &rarr; Local Storage &rarr; Click <code className="font-mono">Clear Site Data</code>.
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
+              Press <kbd className="rounded border border-mds-border bg-mds-muted px-1 py-0.5 font-mono text-[11px]">F12</kbd> &rarr; Application tab &rarr; Storage &rarr; Local Storage &rarr; Click <code className="font-mono">Clear Site Data</code>.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mds-warning-subtle text-mds-warning-text">
                 <BrowserFirefoxIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Method 3: Mozilla Firefox
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Settings &rarr; Privacy & Security &rarr; Cookies and Site Data &rarr; Manage Data &rarr; Search &quot;{SITE_DOMAIN}&quot; &rarr; Remove Selected.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--ink-900)]/8 bg-white p-4">
+          <div className="rounded-xl border border-mds-border bg-mds-surface p-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mds-information-subtle text-mds-information-text">
                 <BrowserSafariIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-900)]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-mds-foreground">
                 Method 4: Apple Safari (macOS & iOS)
               </h3>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--ink-700)]">
+            <p className="mt-2 text-xs leading-5 text-mds-muted-foreground">
               Safari Settings &rarr; Privacy &rarr; Manage Website Data &rarr; Remove data for &quot;{SITE_DOMAIN}&quot;.
             </p>
           </div>
@@ -420,13 +420,13 @@ const sections = [
     navigationTitle: "Do Not Track (DNT) & GPC Signals",
     content: (
       <>
-        <div className="flex items-start gap-4 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-5 shadow-xs">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
+        <div className="flex items-start gap-4 rounded-2xl border border-mds-border bg-mds-surface p-5 shadow-xs">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mds-success-subtle text-mds-success-text">
             <ShieldLockIcon className="h-5 w-5" />
           </span>
           <div className="space-y-2">
-            <h3 className="text-sm font-bold text-[var(--ink-900)]">Browser analytics preferences</h3>
-            <p className="text-sm leading-7 text-[var(--ink-700)]">
+            <h3 className="text-sm font-bold text-mds-foreground">Browser analytics preferences</h3>
+            <p className="text-sm leading-7 text-mds-muted-foreground">
               When your browser reports Do Not Track (DNT) or Global Privacy Control (GPC), the site skips Vercel Web
               Analytics and Google Analytics. You can set these preferences in browsers that support them.
             </p>
@@ -440,19 +440,19 @@ const sections = [
     title: "Policy Revisions & Inquiries",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Should we ever introduce new client-side features that utilize additional web storage keys, this document
           will be updated with exact key names, data schemas, and clearing procedures.
         </p>
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--accent-rust)]/20 bg-[var(--accent-rust)]/5 p-4 text-xs leading-6 text-[var(--ink-800)]">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
+        <div className="flex items-center gap-3 rounded-2xl border border-mds-border bg-mds-secondary p-4 text-xs leading-6 text-mds-foreground">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mds-accent text-mds-primary">
             <MailIcon className="h-4 w-4" />
           </span>
           <p>
             For questions regarding browser storage or cookie policies, contact us at{" "}
             <a
               href={`mailto:${SITE_CONTACT_EMAIL}`}
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+              className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
             >
               {SITE_CONTACT_EMAIL}
             </a>

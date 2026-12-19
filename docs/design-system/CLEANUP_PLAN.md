@@ -134,3 +134,7 @@ Phase 17 is complete for the verified and approved batches. Carry the active rou
 ### Post-release tool palette correction
 
 All registered tool routes now use semantic MDS backgrounds, foregrounds, control colors, and theme inheritance from the homepage. The tool-route references to the five legacy aliases listed above have been replaced. Existing secondary-page references remain in the inventory, and explicitly chosen image and document preview colors are part of their functional contracts. The maintenance validation is recorded in [Implementation status](IMPLEMENTATION_STATUS.md).
+
+### Post-release secondary-page palette correction
+
+The content, legal and recovery templates and the five policy and support pages now use the selected site theme. Article panels, table headers and borders, code examples, links, icons, and status notices use semantic roles. The seven secondary routes share the homepage background in light and dark modes. The five legacy alias declarations remain in `globals.css` with no source `var()` references. The directly addressable public assets remain pending deployed usage evidence. See the [secondary-page validation](IMPLEMENTATION_STATUS.md#post-release-maintenance-secondary-page-theme-consistency).

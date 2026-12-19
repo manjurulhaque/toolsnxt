@@ -10,7 +10,7 @@ Templates compose landmarks and content slots. App Router page modules retain ro
 | ToolPageTemplate | Percentage Calculator. Compose breadcrumb, tool title, description, workspace, related tools, instructions, reference content, and FAQ when available. |
 | SearchPageTemplate | The filtered results on `/`. Render a named result section, reset, and populated or empty content. |
 | ContentPageTemplate | About. Compose page heading, optional introductory details, article sections, in-page navigation, and a supporting footer. |
-| LegalPageTemplate | Privacy, Terms, Cookies, and Disclaimer. Reuse the article layout with publication dates, document highlights, section links, and legal navigation. |
+| LegalPageTemplate | Privacy, Terms, Cookies, Disclaimer, and Contact. Reuse the article layout with publication dates, document highlights, section links, and legal navigation. |
 | ErrorPageTemplate | `/offline`. Compose a recovery heading, description, actions, and optional recovery resources. Framework error and not-found pages can use the template when approved. |
 | AccountPageTemplate and AdminPageTemplate | Defer until an approved feature supplies a consumer. |
 
@@ -32,6 +32,8 @@ The [production browser tests](../../tests/app/percentage-calculator.spec.ts) ex
 
 [ContentPageTemplate](../../src/templates/content-page-template.tsx) renders one main landmark, one page H1, and a labeled article. A page supplies its intro, optional breadcrumbs and details, and sections with stable IDs, headings, and content. Pages with multiple sections get an ordered contents navigation from the same data. It appears above the article on narrow screens and beside it on desktop. Fragment links focus their target so keyboard navigation continues from the selected section.
 
+The content template uses the shared site theme and semantic background, foreground, and type roles. Its content typography scope also applies to the recovery template, retaining the MDS heading hierarchy and monospace treatment for code and keyboard examples in either theme.
+
 [About](../../src/app/about/page.tsx) supplies the existing publication dates, highlights, six article sections, and shared contact and legal links. Its App Router page still owns metadata and structured data. The repeated desktop legal navigation is represented by a single labeled navigation in the article footer at every width.
 
 The [production browser tests](../../tests/app/about.spec.ts) exercise metadata, fragment links, contact navigation, headings, skip-link focus, and reflow.
@@ -40,13 +42,13 @@ The [production browser tests](../../tests/app/about.spec.ts) exercise metadata,
 
 [LegalPageTemplate](../../src/templates/legal-page-template.tsx) uses the shared content template for the heading, article, and responsive contents navigation. It adds publication details, document highlights, and a footer with contact links and the current document identified in the legal navigation. Each route supplies its own publication dates, document text, section IDs, metadata, and structured data.
 
-Privacy, Terms, Cookies, and Disclaimer retain their existing section URLs and contents labels. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies keep their native storage tables in labeled, keyboard-scrollable regions.
+Privacy, Terms, Cookies, Disclaimer, and Contact retain their existing section URLs and contents labels. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies keep their native storage tables in labeled, keyboard-scrollable regions. Document highlights, policy panels, code and keyboard samples, links, notice colors, and the legal footer use the inherited MDS site palette.
 
-The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all four documents, including dates, fragment focus, responsive layout, native table headers, and keyboard scrolling.
+The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all five documents, including dates, fragment focus, responsive layout, native table headers, keyboard scrolling, and support links.
 
 ## Recovery page pilot
 
-[ErrorPageTemplate](../../src/templates/error-page-template.tsx) supplies one main landmark and one H1. A route provides the recovery message, optional icon and actions, and any resources that help users continue. Recovery actions precede supporting links in keyboard order.
+[ErrorPageTemplate](../../src/templates/error-page-template.tsx) supplies one main landmark and one H1. A route provides the recovery message, optional icon and actions, and any resources that help users continue. Recovery actions precede supporting links in keyboard order. The recovery page follows the selected site theme, including the primary and retry actions and all cached-tool cards. The [theme browser tests](../../tests/app/tool-theme.spec.ts) verify all seven secondary routes against the homepage for explicit light, dark, and system preferences.
 
 The [offline route](../../src/app/offline/page.tsx) retains its indexing rules and the same 12 tool destinations in registry order. The directory and tool links request complete documents so the service worker can serve cached pages directly. Retry reloads the current browser URL. For an uncached navigation, the service worker still serves the offline document with a 503 at the requested URL.
 

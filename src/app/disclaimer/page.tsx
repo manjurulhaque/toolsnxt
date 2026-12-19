@@ -47,12 +47,12 @@ const sections = [
     navigationTitle: "General Informational Use & Convenience",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           The calculators, converters, minifiers, generators, simulators, and informational guides published on{" "}
           {SITE_NAME} (&quot;the Service&quot;) are provided strictly for general educational, productivity, and
           convenience purposes.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           While we strive for technical excellence, computational fidelity, and mathematical accuracy, the software
           operates without human intervention or personalized review. Outputs may reflect rounding variations,
           edge-case behavior, or limitations inherent to browser-based JavaScript execution.
@@ -67,11 +67,11 @@ const sections = [
     content: (
       <>
 
-        <div className="rounded-2xl border border-red-500/30 bg-red-50/60 p-5 text-red-950">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-red-700">
+        <div className="rounded-2xl border border-mds-destructive-border bg-mds-destructive-subtle p-5 text-mds-destructive-text">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-mds-destructive-text">
             Important Medical Disclosure
           </h3>
-          <p className="mt-2 text-xs leading-6 text-red-900">
+          <p className="mt-2 text-xs leading-6 text-mds-destructive-text">
             The health utilities on this website—including the <strong>BMI Calculator</strong>,{" "}
             <strong>Body Weight Calculator</strong>, <strong>Creatinine Clearance Calculator</strong>, and{" "}
             <strong>Sleep Time Calculator</strong>—are NOT medical diagnostic instruments, clinical treatment plans,
@@ -79,12 +79,12 @@ const sections = [
           </p>
         </div>
 
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           These tools implement recognized population-level statistical equations (such as the Cockcroft-Gault
           formula for estimated renal clearance, the Mifflin-St Jeor equation for basal metabolic rate, and the
           Quetelet index for BMI). However:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             Formulas do not account for individual clinical factors such as muscle mass, fluid overload, severe obesity,
             amputations, renal transplant history, pregnancy, or metabolic disorders.
@@ -108,11 +108,11 @@ const sections = [
     navigationTitle: "Financial & Loan Calculators Disclaimer",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           The <strong>Loan Calculator</strong> and <strong>Percentage Calculator</strong> provide mathematical
           simulations based on standard amortization formulas and algebraic ratios.
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             Calculations do NOT constitute an offer of credit, loan pre-approval, commitment to lend, or certified
             financial or tax advice.
@@ -136,11 +136,11 @@ const sections = [
     navigationTitle: "Cryptographic & Security Utilities",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Our security utilities (including the <strong>Password Generator</strong>, <strong>UUID Generator</strong>,{" "}
           <strong>Hash Generator</strong>, and <strong>JWT Decoder</strong>) are engineered using standard web cryptographic APIs:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             <strong>JWT Decoder Notice:</strong> The JWT Decoder tool parses and reveals the Base64URL-encoded JSON
             header and claims payload for debugging and development. It does <em>NOT</em> cryptographically verify the
@@ -149,7 +149,7 @@ const sections = [
           </li>
           <li>
             <strong>Cryptographic Randomness:</strong> Random string and UUID generation utilize the host browser&apos;s
-            <code className="rounded bg-black/5 px-1 py-0.5 font-mono text-xs">crypto.getRandomValues()</code> CSPRNG.
+            <code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-xs">crypto.getRandomValues()</code> CSPRNG.
             While cryptographically strong, browser-generated keys do not offer Hardware Security Module (HSM) tamper protection.
           </li>
           <li>
@@ -166,12 +166,12 @@ const sections = [
     title: "Code Minifiers, Parsers & Transformers",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Utilities such as the <strong>HTML/CSS/JS Minifier</strong>, <strong>SVG Optimizer</strong>,{" "}
           <strong>Text Diff Checker</strong>, <strong>Regex Tester</strong>, and <strong>JSON/YAML Converters</strong>{" "}
           perform aggressive lexical parsing and AST dead-code elimination:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
             While based on industry-standard engines (Terser, CSSO, SVGO), minification can occasionally introduce subtle
             semantic bugs if source code relies on non-standard JavaScript quirks, dynamic <code className="font-mono text-xs">eval()</code>,
@@ -190,7 +190,7 @@ const sections = [
     title: "Unit, Measurement & Timezone Conversions",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           The <strong>Unit Converter</strong> and <strong>Timezone Converter</strong> rely on standard international
           conversion constants and the IANA Time Zone Database available in the host browser. Due to geopolitical daylight
           saving adjustments, leap seconds, and precision limits, critical scientific, navigational, or astronomical
@@ -204,7 +204,7 @@ const sections = [
     title: "Absence of Professional Relationship",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           Your use of {SITE_NAME}, its calculators, or email communication with its maintainers does not create an
           attorney-client, doctor-patient, accountant-client, fiduciary, or any other professional advisory relationship.
           The site operator is not your physician, attorney, broker, or financial advisor.
@@ -217,23 +217,23 @@ const sections = [
     title: "User Verification & Assumption of Risk",
     content: (
       <>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           You expressly acknowledge and agree that your use of the Service is at your sole risk. You assume full
           responsibility for verifying the accuracy, completeness, and appropriateness of any calculations, code,
           images, or files generated through {SITE_NAME} before publishing, deploying, signing, or relying upon them.
         </p>
-        <p className="text-sm leading-7 text-[var(--ink-700)]">
+        <p className="text-sm leading-7 text-mds-muted-foreground">
           If you identify a calculation inaccuracy or bug in any of our tools, please notify us immediately at{" "}
           <a
             href={`mailto:${SITE_CONTACT_EMAIL}`}
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
           >
             {SITE_CONTACT_EMAIL}
           </a>{" "}
           or via our{" "}
           <Link
             href="/contact"
-            className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
+            className="font-semibold text-mds-primary underline hover:text-mds-primary-hover"
           >
             Contact page
           </Link>
