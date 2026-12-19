@@ -4,10 +4,8 @@ import { fileURLToPath } from "node:url"
 import ts from "typescript"
 
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url))
-const baselinePath = new URL("../docs/design-system/DRIFT_BASELINE.json", import.meta.url)
 const sourceExtension = /\.(?:[cm]?[jt]s|[jt]sx|css)$/i
-const legacyToken = /--(?:page-cream|ink-900|ink-800|ink-700|accent-rust)(?![\w-])/g
-const removedToken = /--(?:accent-sand|accent-gold|color-background|color-foreground)(?![\w-])/g
+const removedToken = /--(?:page-cream|ink-900|ink-800|ink-700|accent-rust|accent-sand|accent-gold|color-background|color-foreground)(?![\w-])/g
 const sharedPresentation = /^src\/(?:components\/(?:ui|layout|tools)\/|templates\/)/
 
 const colorRole = /(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|shadow)/.source
@@ -17,14 +15,6 @@ const literalColorUtility = new RegExp(
   String.raw`(?:^|:)!?${colorRole}-(?:${paletteColor}|${arbitraryColor})(?:\/(?:[\d.]+|\[[^\]]+\]))?!?$`,
   "i",
 )
-
-export function legacyTokenCounts(source) {
-  const counts = {}
-  for (const token of source.match(legacyToken) ?? []) {
-    counts[token] = (counts[token] ?? 0) + 1
-  }
-  return counts
-}
 
 export function readDesignSources(root = sourceRoot) {
   const sources = []
@@ -75,17 +65,10 @@ function paletteUtilities(file, source) {
   return findings
 }
 
-export function inspectDesignSource(file, source, baseline = {}) {
+export function inspectDesignSource(file, source) {
   const findings = []
-  for (const [token, count] of Object.entries(legacyTokenCounts(source))) {
-    const permitted = baseline[file]?.[token] ?? 0
-    if (count > permitted) {
-      findings.push({ file, code: "legacy-token-growth", message: `${token}: ${count} occurrences, baseline ${permitted}` })
-    }
-  }
-
   for (const token of new Set(source.match(removedToken) ?? [])) {
-    findings.push({ file, code: "removed-token", message: `${token} was removed in Phase 17` })
+    findings.push({ file, code: "removed-token", message: `${token} has been retired. Use an MDS semantic color role.` })
   }
 
   if (sharedPresentation.test(file)) {
@@ -98,16 +81,15 @@ export function inspectDesignSource(file, source, baseline = {}) {
 }
 
 function run() {
-  const baseline = JSON.parse(readFileSync(baselinePath, "utf8")).files
   const sources = readDesignSources()
-  const findings = sources.flatMap(({ file, source }) => inspectDesignSource(file, source, baseline))
+  const findings = sources.flatMap(({ file, source }) => inspectDesignSource(file, source))
 
   for (const { file, line, code, message } of findings) {
     console.error(`${file}${line ? `:${line}` : ""} [${code}] ${message}`)
   }
 
   if (findings.length) {
-    console.error(`${findings.length} MDS drift findings. Review GOVERNANCE.md and the migration baseline.`)
+    console.error(`${findings.length} MDS drift findings. Review GOVERNANCE.md and DESIGN_TOKENS.md.`)
     process.exitCode = 1
   } else {
     console.log(`MDS drift checks passed for ${sources.length} source files.`)

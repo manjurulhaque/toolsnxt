@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Retired the five remaining unused legacy cream, ink, and rust color declarations. Updated design drift enforcement to reject all nine retired color tokens in source, including former consumers and new files, and retained the Phase 17 inventory as historical evidence.
 - Unified About, Privacy, Terms, Cookies, Disclaimer, Contact, and Offline with the homepage light, dark, and system themes. Replaced remaining secondary-page cream, ink, rust, and literal feedback colors with semantic MDS surfaces, borders, foregrounds, and status roles. Preserved article and recovery typography, content, navigation, and offline behavior.
 - Expanded the Batch Image Compressor guide with encoding and original-file retention behavior, quality-setting guidance, a four-image savings example, format and metadata review, ZIP naming, recovery, local processing and offline sessions, and eleven FAQs. Completed the six recently added tool guide expansions.
 - Expanded the Color Contrast Checker guide with nine calculated color combinations, sRGB and contrast formulas, unrounded threshold interpretation, CSS copying, real-interface and non-text contrast guidance, WCAG references, and ten FAQs.

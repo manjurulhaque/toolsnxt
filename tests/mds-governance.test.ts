@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { ESLint } from "eslint"
-import { inspectDesignSource, legacyTokenCounts, readDesignSources } from "../scripts/check-design-drift.mjs"
+import { inspectDesignSource, readDesignSources } from "../scripts/check-design-drift.mjs"
 
 const eslint = new ESLint()
 
@@ -47,22 +47,22 @@ test("dependency checks allow approved presentation and feature imports", async 
   }
 })
 
-test("legacy color drift permits reductions and detects growth and removed tokens", () => {
-  const file = "src/app/example/page.tsx"
-  const original = '"bg-[var(--page-cream)] text-[var(--ink-900)]"'
-  const baseline = { [file]: legacyTokenCounts(original) }
-  assert.deepEqual(inspectDesignSource(file, original, baseline), [])
-  assert.deepEqual(inspectDesignSource(file, '"text-mds-foreground"', baseline), [])
-
-  const grown = `${original}\n"text-[var(--ink-900)]"`
-  assert.equal(inspectDesignSource(file, grown, baseline)[0].code, "legacy-token-growth")
-  assert.equal(inspectDesignSource("src/app/new/page.tsx", original, baseline).length, 2)
-
-  for (const removed of ["--accent-gold", "--accent-sand", "--color-background", "--color-foreground"]) {
-    assert.equal(inspectDesignSource(file, `var(${removed})`, baseline)[0].code, "removed-token")
+test("retired color tokens are rejected in declarations and references regardless of former allowances", () => {
+  const removedTokens = [
+    "--page-cream", "--ink-900", "--ink-800", "--ink-700", "--accent-rust",
+    "--accent-gold", "--accent-sand", "--color-background", "--color-foreground",
+  ]
+  const formerConsumer = "src/app/age-calculator/page.tsx"
+  for (const token of removedTokens) {
+    const usage = `"text-[var(${token})]"`
+    const definition = `:root { ${token}: #ffffff; }`
+    assert.equal(inspectDesignSource(formerConsumer, usage)[0].code, "removed-token")
+    assert.equal(inspectDesignSource("src/app/globals.css", definition)[0].code, "removed-token")
+    assert.equal(inspectDesignSource("src/app/new/page.tsx", usage)[0].code, "removed-token")
   }
-  assert.deepEqual(legacyTokenCounts("var(--ink-900-muted)"), {})
-  assert.deepEqual(inspectDesignSource(file, "var(--color-background-extra)", baseline), [])
+  assert.equal(inspectDesignSource(formerConsumer, "var(--page-cream) var(--ink-900) var(--ink-900)").length, 2)
+  assert.deepEqual(inspectDesignSource(formerConsumer, '"text-mds-foreground" var(--mds-color-background)'), [])
+  assert.deepEqual(inspectDesignSource(formerConsumer, "var(--ink-900-muted) var(--color-background-extra)"), [])
 })
 
 test("shared palette checks detect literal colors and allow semantic and functional values", () => {
@@ -83,11 +83,12 @@ test("drift discovery includes new source files without Git staging", () => {
   const newSource = join(newDirectory, "tool.tsx")
   const ignored = join(newDirectory, "image.svg")
   try {
-    writeFileSync(newSource, '"text-[var(--ink-900)]"')
+    const token = "--ink-900"
+    writeFileSync(newSource, `"text-[var(${token})]"`)
     writeFileSync(ignored, "<svg/>")
     const sources = readDesignSources(root)
     assert.deepEqual(sources.map(({ file }) => file), ["src/new/tool.tsx"])
-    assert.equal(inspectDesignSource(sources[0].file, sources[0].source)[0].code, "legacy-token-growth")
+    assert.equal(inspectDesignSource(sources[0].file, sources[0].source)[0].code, "removed-token")
   } finally {
     unlinkSync(newSource)
     unlinkSync(ignored)

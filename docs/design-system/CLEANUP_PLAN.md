@@ -138,3 +138,7 @@ All registered tool routes now use semantic MDS backgrounds, foregrounds, contro
 ### Post-release secondary-page palette correction
 
 The content, legal and recovery templates and the five policy and support pages now use the selected site theme. Article panels, table headers and borders, code examples, links, icons, and status notices use semantic roles. The seven secondary routes share the homepage background in light and dark modes. The five legacy alias declarations remain in `globals.css` with no source `var()` references. The directly addressable public assets remain pending deployed usage evidence. See the [secondary-page validation](IMPLEMENTATION_STATUS.md#post-release-maintenance-secondary-page-theme-consistency).
+
+### Post-release legacy color token retirement
+
+After the tool and secondary-page palette corrections, the remaining cream, ink and rust aliases had no application consumers. The five declarations have been removed from `globals.css`. Tailwind had also generated two unused utilities from literal governance test fixtures, which now construct their test inputs without emitting those utilities. The production CSS is identical to the baseline after removing the five declarations and two unused rules, reducing total CSS by 208 bytes. The drift checker rejects all nine retired color tokens across existing and new source files. The Phase 17 baseline is retained as the historical inventory. See the [retirement validation](IMPLEMENTATION_STATUS.md#post-release-maintenance-legacy-color-token-retirement).

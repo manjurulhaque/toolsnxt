@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Post-release maintenance, secondary-page theme consistency |
-| Current gate | Review the secondary-page palette correction and completed theme verification. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
+| Last completed batch | Post-release maintenance, legacy color token retirement |
+| Current gate | Review the completed legacy color retirement and strict drift enforcement. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
@@ -14,7 +14,7 @@
 
 ## Known issues and technical debt
 
-- The homepage, all registered tool routes, and all seven secondary pages use the MDS semantic palette in both themes. The five legacy color alias declarations remain in global CSS with no source `var()` references. Directly addressable asset candidates remain recorded in the [cleanup plan](CLEANUP_PLAN.md).
+- The homepage, all registered tool routes, and all seven secondary pages use the MDS semantic palette in both themes. All nine retired color tokens are prohibited in source and absent from production and Storybook CSS. Directly addressable asset candidates remain recorded in the [cleanup plan](CLEANUP_PLAN.md).
 - Representative overlays, including textarea focus mode, have been checked for keyboard operation, focus return, and reflow. Complete native high-contrast and assistive-technology verification remains pending.
 - Manual screen-reader and physical-device touch and PWA checks remain open. Phase 19 completed representative WebKit checks. Real-user performance data and live crawl/indexing evidence for the deployed origin remain unavailable.
 
@@ -1142,6 +1142,22 @@ Baseline `2ee6c7c`. The content and recovery templates previously forced light m
 
 Browser reports, parity records, reflow and contrast measurements, and screenshots are retained locally under `node_modules/.cache/mds-secondary-theme-evidence/` and the associated secondary-theme Playwright reports.
 
+### Post-release maintenance, legacy color token retirement
+
+Baseline `3dd97fb`. The five remaining unused cream, ink and rust aliases have been removed from global CSS. The drift checker rejects all nine retired color tokens in declarations or references across existing and new source files. The historical Phase 17 per-file inventory is preserved and the obsolete runtime allowance mechanism has been removed. The first production comparison identified two unused Tailwind rules emitted from literal test fixtures. The fixtures now construct their retired-token examples without emitting those rules or any new CSS utilities.
+
+| Check | Result |
+| --- | --- |
+| Source and enforcement | Passed. Lint, MDS drift across 218 source files, TypeScript, and all 30 unit tests. The updated governance regression covers all nine retired names in declarations and references, formerly permitted route files, newly discovered unstaged source, repeated tokens, and valid semantic and longer token names. A temporary CSS probe caused the CLI to exit with two `removed-token` findings. The probe was removed and the check passed again. |
+| Production and compiled CSS | Passed. The normal production build generated all 266 static outputs. The three emitted CSS files matched the baseline exactly after removing five declarations and two unused utility rules. Total uncompressed CSS decreased from 127,464 to 127,256 bytes. No retired color token appeared in the production or Storybook CSS. |
+| App functionality and site theme | Passed. All 18 homepage, theme, Offline and site-indexing tests passed, including both explicit themes and system preferences across all 58 tool routes and seven secondary routes, keyboard and search interactions, offline routing, and indexing. |
+| Component and visual regression | Passed. Storybook built with its existing Vite directive warnings. All 14 component tests passed, including four Windows Chromium visual baselines, light and dark accessibility, keyboard interactions, and feedback. |
+| Browser layout, accessibility, and parity | Passed. All 224 reflow checks across seven representative routes, eight widths, both text sizes, and both themes. All 14 main-landmark Axe scans at 320px with extra-large text reported zero violations. All 28 screenshot pairs at 390px and 1280px matched exactly, and the seven routes in both themes matched the baseline semantic main markup. |
+| Route, metadata and offline asset parity | Passed. All 76 route paths, 65 sitemap URLs, 66 page metadata and structured data records, robots and manifest matched the release baseline. All 66 pages and 307 offline assets returned HTTP 200. |
+| Manual and deployed follow-up | Native high contrast, live screen-reader verification, physical-device PWA and touch checks, and deployed field performance and indexing evidence remain open. |
+
+The CSS comparison, screenshots, browser and component reports, and layout evidence are retained locally in `node_modules/.cache/mds-retired-colors-evidence/` and the associated retired-color Playwright reports.
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The tool and secondary-page palette corrections and all six recent-tool guide expansions are recorded under Unreleased. The homepage, tools, and secondary pages use the unified site theme. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The tool and secondary-page palette corrections, all six recent-tool guide expansions, and the legacy color token retirement are recorded under Unreleased. The homepage, tools, and secondary pages use the unified site theme and the drift checker prohibits all retired color aliases. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.

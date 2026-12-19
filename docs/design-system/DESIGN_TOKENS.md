@@ -1,6 +1,6 @@
 # Design tokens
 
-The Phase 2 foundation is implemented in [primitives.css](../../src/design-system/primitives.css), [theme.css](../../src/design-system/theme.css), and [tailwind.css](../../src/design-system/tailwind.css). The app loads them through [globals.css](../../src/app/globals.css). Legacy routes retain their current styling until they opt in.
+The Phase 2 foundation is implemented in [primitives.css](../../src/design-system/primitives.css), [theme.css](../../src/design-system/theme.css), and [tailwind.css](../../src/design-system/tailwind.css). The app loads them through [globals.css](../../src/app/globals.css). All published tool, article, recovery, and homepage surfaces use semantic MDS colors. The former cream, ink, rust, sand, gold, and generic background and foreground aliases are retired, with definitions and references prohibited by the [design drift checker](GOVERNANCE.md#dependency-boundaries-and-drift-checks).
 
 ## Tiers and names
 
