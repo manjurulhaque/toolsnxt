@@ -1,17 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { TextAreaField } from "@/components/form-controls"
-import {
-  ActionButton,
-  InfoBox,
-  PanelHeader,
-  PanelHeaderActions,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { useId, useMemo, useState, useSyncExternalStore } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { TextEditor } from "@/components/tools/text-processing"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 
 type JwtPart = Record<string, unknown>
 
@@ -25,27 +20,40 @@ type DecodeResult = {
 const sampleJwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkphbmUgRG9lIiwiaWF0IjoxNzE0NTI5NjAwLCJleHAiOjQxMDI0NDQ4MDB9.J9dGt1B3Ova9kNjr8qC4CnVMHzd0pHvHnLSG-u4mGdA"
 
+const timingTones = {
+  expired: "destructive",
+  pending: "warning",
+  active: "success",
+  unknown: "neutral",
+} as const
+
+function subscribeToClock(notify: () => void) {
+  const timer = window.setInterval(notify, 30_000)
+  window.addEventListener("focus", notify)
+  return () => {
+    window.clearInterval(timer)
+    window.removeEventListener("focus", notify)
+  }
+}
+
+function getClock() {
+  return Math.floor(Date.now() / 1000)
+}
+
+function getServerClock() {
+  return null
+}
+
 export function JwtDecoderTool() {
   const [token, setToken] = useState(sampleJwt)
   const [message, setMessage] = useState("Paste a JWT to decode its header and payload locally.")
-
+  const feedbackId = useId()
+  const now = useSyncExternalStore(subscribeToClock, getClock, getServerClock)
   const decoded = useMemo(() => decodeJwt(token), [token])
-  const timing = useMemo(() => getTimingClaims(decoded.payload), [decoded.payload])
-  const tokenParts = useMemo(() => token.trim().split("."), [token])
-
-  async function copyValue(value: string, label: string) {
-    if (!value.trim()) {
-      setMessage(`No ${label} to copy.`)
-      return
-    }
-
-    try {
-      await copyToClipboard(value)
-      setMessage(`${label} copied.`)
-    } catch {
-      setMessage("Copy failed. Select the text and copy it manually.")
-    }
-  }
+  const timing = now === null ? null : getTimingClaims(decoded.payload, now)
+  const partCount = token.trim() ? token.trim().split(".").length : 0
+  const headerJson = decoded.header ? stringifyJson(decoded.header) : ""
+  const payloadJson = decoded.payload ? stringifyJson(decoded.payload) : ""
 
   function clearAll() {
     setToken("")
@@ -57,20 +65,11 @@ export function JwtDecoderTool() {
     setMessage("Sample JWT loaded.")
   }
 
-  const headerJson = decoded.header ? stringifyJson(decoded.header) : ""
-  const payloadJson = decoded.payload ? stringifyJson(decoded.payload) : ""
-
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="JWT Decoder">
-          Decode a compact JSON Web Token header and payload in your browser. Inspect common claims,
-          expiry information, and the encoded signature segment for development and troubleshooting,
-          while keeping in mind that decoding is not signature verification.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
+    <ToolWorkspace
+      settings={
+        <ToolSettings title="Source">
+          <TextEditor
             id="jwt-input"
             label="Token"
             value={token}
@@ -79,65 +78,72 @@ export function JwtDecoderTool() {
               setMessage("Token updated.")
             }}
             rows={12}
+            mono
+            invalid={Boolean(decoded.error)}
+            describedBy={decoded.error ? feedbackId : undefined}
             placeholder="Paste header.payload.signature..."
           />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Parts" value={token.trim() ? tokenParts.length : 0} />
-          <SummaryTile label="Characters" value={token.length} />
-          <SummaryTile label="Signature" value={decoded.signature ? "Yes" : "No"} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">Clear</ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">Load Sample</ActionButton>
-        </div>
-
-        <div className="mt-6" role="status" aria-live="polite">
-          <InfoBox className={decoded.error ? "border-red-100 bg-red-50 text-red-700" : "leading-normal"}>
+          <ToolDetails details={[
+            { label: "Parts", value: String(partCount) },
+            { label: "Characters", value: String(token.length) },
+            { label: "Signature", value: decoded.signature ? "Yes" : "No" },
+          ]} />
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+          <p id={feedbackId} role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
             {decoded.error ?? message}
-          </InfoBox>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Claims" title="Token Summary" badge={timing.label} badgeClassName={getStatusClass(timing.status)} />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Claim label="Algorithm" value={getClaim(decoded.header, "alg")} />
-            <Claim label="Type" value={getClaim(decoded.header, "typ")} />
-            <Claim label="Issuer" value={getClaim(decoded.payload, "iss")} />
-            <Claim label="Subject" value={getClaim(decoded.payload, "sub")} />
-            <Claim label="Audience" value={getClaim(decoded.payload, "aud")} />
-            <Claim label="Issued At" value={formatJwtDate(getNumericClaim(decoded.payload, "iat"))} />
-            <Claim label="Not Before" value={formatJwtDate(getNumericClaim(decoded.payload, "nbf"))} />
-            <Claim label="Expires" value={formatJwtDate(getNumericClaim(decoded.payload, "exp"))} />
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeaderActions>
-            <PanelHeader eyebrow="Decoded JSON" title="Header" />
-            <ActionButton onClick={() => copyValue(headerJson, "Header JSON")} className="px-4 py-2">Copy</ActionButton>
-          </PanelHeaderActions>
-          <pre aria-label="Decoded JWT header" className="mt-4 max-h-72 overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-4 text-sm leading-7">
-            <code>{headerJson || "Header JSON will appear here."}</code>
-          </pre>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeaderActions>
-            <PanelHeader eyebrow="Decoded JSON" title="Payload" />
-            <ActionButton onClick={() => copyValue(payloadJson, "Payload JSON")} className="px-4 py-2">Copy</ActionButton>
-          </PanelHeaderActions>
-          <pre aria-label="Decoded JWT payload" className="mt-4 max-h-96 overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-4 text-sm leading-7">
-            <code>{payloadJson || "Payload JSON will appear here."}</code>
-          </pre>
-        </ToolPanel>
-      </div>
-    </>
+          </p>
+        </ToolSettings>
+      }
+    >
+      <Stack>
+        <ToolResult
+          title="Token Summary"
+          actions={timing ? <Badge tone={timingTones[timing.status]}>{timing.label}</Badge> : null}
+        >
+          <ToolDetails details={[
+            { label: "Algorithm", value: getClaim(decoded.header, "alg") },
+            { label: "Type", value: getClaim(decoded.header, "typ") },
+            { label: "Issuer", value: getClaim(decoded.payload, "iss") },
+            { label: "Subject", value: getClaim(decoded.payload, "sub") },
+            { label: "Audience", value: getClaim(decoded.payload, "aud") },
+            { label: "Issued At", value: formatJwtDate(now === null ? null : getNumericClaim(decoded.payload, "iat")) },
+            { label: "Not Before", value: formatJwtDate(now === null ? null : getNumericClaim(decoded.payload, "nbf")) },
+            { label: "Expires", value: formatJwtDate(now === null ? null : getNumericClaim(decoded.payload, "exp")) },
+          ]} />
+        </ToolResult>
+        <ToolResult
+          title="Header"
+          actions={
+            <CopyButton
+              label="Copy Header JSON"
+              value={headerJson}
+              announce={false}
+              onEmpty={() => setMessage("No Header JSON to copy.")}
+              onResult={(copied) => setMessage(copied ? "Header JSON copied." : "Copy failed. Select the text and copy it manually.")}
+            />
+          }
+        >
+          <TextEditor id="jwt-header" label="Decoded JWT header" value={headerJson} rows={7} mono placeholder="Header JSON will appear here." />
+        </ToolResult>
+        <ToolResult
+          title="Payload"
+          actions={
+            <CopyButton
+              label="Copy Payload JSON"
+              value={payloadJson}
+              announce={false}
+              onEmpty={() => setMessage("No Payload JSON to copy.")}
+              onResult={(copied) => setMessage(copied ? "Payload JSON copied." : "Copy failed. Select the text and copy it manually.")}
+            />
+          }
+        >
+          <TextEditor id="jwt-payload" label="Decoded JWT payload" value={payloadJson} rows={10} mono placeholder="Payload JSON will appear here." />
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
@@ -153,9 +159,14 @@ function decodeJwt(value: string): DecodeResult {
   }
 
   try {
+    const header: unknown = JSON.parse(decodeBase64Url(parts[0]))
+    const payload: unknown = JSON.parse(decodeBase64Url(parts[1]))
+    if (!isJwtPart(header) || !isJwtPart(payload)) {
+      return { header: null, payload: null, signature: parts[2], error: "The JWT header and payload must be JSON objects." }
+    }
     return {
-      header: JSON.parse(decodeBase64Url(parts[0])) as JwtPart,
-      payload: JSON.parse(decodeBase64Url(parts[1])) as JwtPart,
+      header,
+      payload,
       signature: parts[2],
       error: null,
     }
@@ -167,6 +178,10 @@ function decodeJwt(value: string): DecodeResult {
       error: error instanceof Error ? error.message : "Could not decode this JWT.",
     }
   }
+}
+
+function isJwtPart(value: unknown): value is JwtPart {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
 function decodeBase64Url(value: string) {
@@ -182,8 +197,7 @@ function decodeBase64Url(value: string) {
   return new TextDecoder().decode(bytes)
 }
 
-function getTimingClaims(payload: JwtPart | null) {
-  const now = Date.now() / 1000
+function getTimingClaims(payload: JwtPart | null, now: number): { status: keyof typeof timingTones; label: string } {
   const exp = getNumericClaim(payload, "exp")
   const nbf = getNumericClaim(payload, "nbf")
 
@@ -200,7 +214,7 @@ function getTimingClaims(payload: JwtPart | null) {
 }
 
 function getClaim(source: JwtPart | null, key: string) {
-  if (!source || !(key in source)) {
+  if (!source || !Object.hasOwn(source, key)) {
     return "-"
   }
   const value = source[key]
@@ -214,30 +228,19 @@ function getClaim(source: JwtPart | null, key: string) {
 }
 
 function getNumericClaim(source: JwtPart | null, key: string) {
-  if (!source || typeof source[key] !== "number") {
-    return null
-  }
-  return source[key]
+  const value = source?.[key]
+  return typeof value === "number" && Number.isFinite(value) ? value : null
 }
 
 function formatJwtDate(value: number | null) {
   if (value === null) {
     return "-"
   }
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" }).format(new Date(value * 1000))
+  const date = new Date(value * 1000)
+  if (Number.isNaN(date.getTime())) return "-"
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" }).format(date)
 }
 
 function stringifyJson(value: JwtPart) {
   return JSON.stringify(value, null, 2)
-}
-
-function getStatusClass(status: string) {
-  if (status === "expired") return "bg-red-50 text-red-700"
-  if (status === "pending") return "bg-amber-50 text-amber-700"
-  if (status === "active") return "bg-emerald-50 text-emerald-700"
-  return "bg-[var(--page-cream)] text-[var(--ink-700)]"
-}
-
-function Claim({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"><p className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-700)]/72">{label}</p><p className="mt-2 break-words text-sm font-semibold leading-6">{value}</p></div>
 }

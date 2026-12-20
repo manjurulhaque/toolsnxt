@@ -14,7 +14,9 @@ export type PregnancyEstimate = {
   gestationalAge: { weeks: number; days: number } | null
 }
 
-type Calculation = { estimate: PregnancyEstimate; error?: never } | { estimate?: never; error: string }
+type Calculation =
+  | { estimate: PregnancyEstimate; error?: never; invalidField?: never }
+  | { estimate?: never; error: string; invalidField: "lastPeriod" | "cycleLength" }
 
 function parseCalendarDay(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-")) return null
@@ -26,12 +28,19 @@ function parseCalendarDay(value: string) {
 export function calculatePregnancyDates(lastPeriod: string, cycleInput: string, today: string): Calculation {
   const start = parseCalendarDay(lastPeriod)
   const asOf = parseCalendarDay(today)
-  if (start === null || asOf === null) return { error: "Enter a valid first day of your last period." }
-  if (start > asOf) return { error: "The first day of your last period must be today or earlier." }
+  if (start === null || asOf === null) {
+    return { error: "Enter a valid first day of your last period.", invalidField: "lastPeriod" }
+  }
+  if (start > asOf) {
+    return { error: "The first day of your last period must be today or earlier.", invalidField: "lastPeriod" }
+  }
 
   const cycleLength = cycleInput.trim() === "" ? defaultCycleLength : Number(cycleInput)
   if (!Number.isInteger(cycleLength) || cycleLength < minCycleLength || cycleLength > maxCycleLength) {
-    return { error: `Enter a regular cycle length from ${minCycleLength} to ${maxCycleLength} days, or leave the field blank to use ${defaultCycleLength} days.` }
+    return {
+      error: `Enter a regular cycle length from ${minCycleLength} to ${maxCycleLength} days, or leave the field blank to use ${defaultCycleLength} days.`,
+      invalidField: "cycleLength",
+    }
   }
 
   const dueDay = start + daysAtDueDate + (cycleLength - defaultCycleLength)

@@ -1,7 +1,11 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ToolIntro, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { TimerDisplay } from "@/components/tools/timer-display"
+import { ToolActions, ToolDetails, ToolResult, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 import { SITE_TITLE } from "@/lib/site"
 
 type Lap = {
@@ -16,6 +20,7 @@ export function StopwatchTool() {
   const [laps, setLaps] = useState<Lap[]>([])
   const startedAtRef = useRef<number | null>(null)
   const savedElapsedRef = useRef(0)
+  const startButtonRef = useRef<HTMLButtonElement>(null)
 
   const fastestLapId = useMemo(() => {
     if (laps.length < 2) {
@@ -76,6 +81,7 @@ export function StopwatchTool() {
     setLaps([])
     startedAtRef.current = null
     savedElapsedRef.current = 0
+    startButtonRef.current?.focus()
   }
 
   function recordLap() {
@@ -98,114 +104,68 @@ export function StopwatchTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Time tool" title="Stopwatch">
-          Track elapsed time with start, pause, resume, reset, and lap controls. The stopwatch uses
-          a browser timing source to calculate elapsed duration, displays centiseconds, and keeps
-          lap records in the current tab for workouts, practice rounds, experiments, and everyday
-          timing.
-        </ToolIntro>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Status" value={isRunning ? "Running" : elapsedMs > 0 ? "Paused" : "Ready"} />
-          <SummaryTile label="Laps" value={laps.length} />
-          <SummaryTile label="Best Split" value={fastestLapId ? `#${fastestLapId}` : "--"} />
-        </div>
-
-        <div className="mt-6 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 text-sm leading-6 text-[var(--ink-700)]">
-          Lap records are kept in this tab only. The newest lap appears first, with fastest and
-          slowest splits marked once you have at least two laps.
-        </div>
-      </ToolPanel>
-
-      <ToolPanel className="text-center">
-        <div className="mx-auto flex max-w-md flex-col items-center">
-          <div
-            className="relative grid aspect-square w-full max-w-[22rem] place-items-center rounded-full"
-            style={{
-              background: `conic-gradient(var(--accent-rust) ${
-                (elapsedMs % 60000) * 0.006
-              }deg, rgba(33,37,41,0.08) 0deg)`,
-            }}
-            aria-label={`Elapsed time ${formatStopwatch(elapsedMs)}`}
-          >
-            <div className="absolute inset-4 rounded-full bg-[var(--page-cream)]" />
-            <div className="relative px-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--ink-700)]">
-                {isRunning ? "Running" : "Stopwatch"}
-              </p>
-              <p className="mt-3 text-5xl font-semibold tabular-nums sm:text-6xl">
-                {formatStopwatch(elapsedMs)}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-7 grid w-full gap-3 sm:grid-cols-4">
-            <button
-              type="button"
-              onClick={toggleStopwatch}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] sm:col-span-2"
-            >
+    <ToolWorkspace settings={(
+      <ToolResult title="Elapsed time">
+        <Stack>
+          <TimerDisplay
+            label="Elapsed time"
+            value={formatStopwatch(elapsedMs)}
+            status={isRunning ? "Running" : elapsedMs > 0 ? "Paused" : "Ready"}
+            sweep={(elapsedMs % 60000) * 0.006}
+          />
+          <ToolActions>
+            <Button ref={startButtonRef} onClick={toggleStopwatch}>
               {isRunning ? "Pause" : elapsedMs > 0 ? "Resume" : "Start"}
-            </button>
-            <button
-              type="button"
-              onClick={recordLap}
-              disabled={elapsedMs <= 0}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Lap
-            </button>
-            <button
-              type="button"
-              onClick={resetStopwatch}
-              disabled={elapsedMs <= 0 && laps.length === 0}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Reset
-            </button>
-          </div>
-
-          <div className="mt-5 w-full overflow-hidden rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] text-left">
-            <div className="grid grid-cols-[0.7fr_1fr_1fr] gap-3 border-b border-[var(--ink-900)]/8 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-700)]/72">
-              <span>Lap</span>
-              <span>Split</span>
-              <span>Total</span>
+            </Button>
+            <Button variant="secondary" onClick={recordLap} disabled={elapsedMs <= 0}>Lap</Button>
+            <Button variant="secondary" onClick={resetStopwatch} disabled={elapsedMs <= 0 && laps.length === 0}>Reset</Button>
+          </ToolActions>
+        </Stack>
+      </ToolResult>
+    )}>
+      <ToolResult title="Lap records" description="Laps stay in this tab. The newest lap appears first.">
+        <Stack>
+          <ToolDetails details={[
+            { label: "Laps", value: String(laps.length) },
+            { label: "Best Split", value: fastestLapId ? "#" + fastestLapId : "--" },
+          ]} />
+          {laps.length === 0 ? (
+            <p className="rounded-mds-md border border-dashed border-mds-border p-mds-3 text-mds-body-sm text-mds-muted-foreground">
+              No laps recorded yet.
+            </p>
+          ) : (
+            <div role="region" aria-label="Lap times" tabIndex={0} className="max-h-72 overflow-auto rounded-mds-md border border-mds-border">
+              <table className="w-full table-fixed text-left text-mds-body-sm tabular-nums">
+                <caption className="sr-only">Stopwatch laps</caption>
+                <thead className="sticky top-0 bg-mds-muted text-mds-muted-foreground">
+                  <tr>
+                    <th scope="col" className="w-1/5 px-mds-2 py-mds-2">Lap</th>
+                    <th scope="col" className="w-2/5 px-mds-2 py-mds-2">Split</th>
+                    <th scope="col" className="px-mds-2 py-mds-2">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {laps.map((lap) => (
+                    <tr key={lap.id} className="border-t border-mds-border align-top">
+                      <th scope="row" className="wrap-anywhere px-mds-2 py-mds-2">#{lap.id}</th>
+                      <td className="wrap-anywhere px-mds-2 py-mds-2">
+                        <span>{formatStopwatch(lap.splitMs)}</span>
+                        {lap.id === fastestLapId ? (
+                          <div className="mt-mds-1"><Badge tone="success">Fastest</Badge></div>
+                        ) : lap.id === slowestLapId ? (
+                          <div className="mt-mds-1"><Badge tone="warning">Slowest</Badge></div>
+                        ) : null}
+                      </td>
+                      <td className="wrap-anywhere px-mds-2 py-mds-2">{formatStopwatch(lap.elapsedMs)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            {laps.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-[var(--ink-700)]">No laps recorded yet.</p>
-            ) : (
-              <ol className="max-h-72 overflow-y-auto">
-                {laps.map((lap) => (
-                  <li
-                    key={lap.id}
-                    className="grid grid-cols-[0.7fr_1fr_1fr] gap-3 border-b border-[var(--ink-900)]/6 px-4 py-3 text-sm last:border-b-0"
-                  >
-                    <span className="font-semibold">#{lap.id}</span>
-                    <span
-                      className={`tabular-nums ${
-                        lap.id === fastestLapId
-                          ? "text-emerald-700"
-                          : lap.id === slowestLapId
-                            ? "text-[var(--accent-rust)]"
-                            : "text-[var(--ink-700)]"
-                      }`}
-                    >
-                      {formatStopwatch(lap.splitMs)}
-                    </span>
-                    <span className="tabular-nums text-[var(--ink-700)]">
-                      {formatStopwatch(lap.elapsedMs)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </div>
-      </ToolPanel>
-    </>
+          )}
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 

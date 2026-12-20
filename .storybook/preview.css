@@ -1,0 +1,8 @@
+@import "../src/app/globals.css";
+@source "./stories";
+
+/* Keep the local preview independent of the Next.js font loader. */
+:root {
+  --font-geist-sans: Arial, sans-serif;
+  --font-geist-mono: "Courier New", monospace;
+}

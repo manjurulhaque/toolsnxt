@@ -1,9 +1,19 @@
 "use client"
 
-import { FilePicker, NumberField } from "@/components/form-controls"
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import JSZip from "jszip"
+import { XIcon } from "@/components/icons"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ResetButton } from "@/components/tools/actions"
+import { FilePicker } from "@/components/tools/files"
+import { ImageEditorGallery, ImageEditorWorkspace } from "@/components/tools/image-editor"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { Button, IconButton } from "@/components/ui/button"
+import { Dialog } from "@/components/ui/dialog"
+import { Progress } from "@/components/ui/feedback"
+import { Select } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
 
 type OutputFormat = "image/png" | "image/jpeg" | "image/webp" | "image/avif"
 type ResizeMode = "contain" | "cover" | "stretch"
@@ -284,8 +294,8 @@ export function ImageResizerTool() {
     }
   }, [currentModalIndex, resizedImages])
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
+  function handleFiles(files: File[]) {
+    const selectedFiles = files.filter((file) =>
       file.type.startsWith("image/"),
     )
 
@@ -303,7 +313,6 @@ export function ImageResizerTool() {
     setImages((currentImages) => [...currentImages, ...nextImages])
     clearResizedImages()
     setMessage(`${selectedFiles.length} image${selectedFiles.length === 1 ? "" : "s"} added.`)
-    event.target.value = ""
   }
 
   function removeImage(id: string) {
@@ -586,27 +595,24 @@ export function ImageResizerTool() {
 
   return (
     <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Local tool" title="Image Resizer">
-            Resize one or more images in your browser with aspect-ratio, crop, fit, quality, and
-            format controls.
-          </ToolIntro>
-
-          <FilePicker
-            className="mt-6"
-            label="Choose images"
-            description="Select or drag & drop JPG, PNG, WebP, GIF, or BMP images"
-            accept="image/*"
-            multiple
-            onChange={handleFiles}
-          />
+      <ImageEditorWorkspace
+        settings={
+          <>
+            <FilePicker
+              label="Choose images"
+              description="Select or drag and drop JPG, PNG, WebP, GIF, or BMP images"
+              accept="image/*"
+              multiple
+              disabled={isResizing}
+              onFiles={handleFiles}
+            />
 
           {/* Mode Switcher: Exact Dimensions vs Percentage Scaling */}
           <div className="mt-6">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
               Resize Mode
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--ink-900)]/5 p-1.5 border border-[var(--ink-900)]/10">
+            <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-mds-secondary p-1.5 border border-mds-border">
               <button
                 type="button"
                 onClick={() => {
@@ -616,8 +622,8 @@ export function ImageResizerTool() {
                 disabled={isResizing}
                 className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                   resizeType === "dimensions"
-                    ? "bg-white text-[var(--ink-900)] shadow-sm"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-surface text-mds-foreground shadow-sm"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -634,8 +640,8 @@ export function ImageResizerTool() {
                 disabled={isResizing}
                 className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                   resizeType === "percentage"
-                    ? "bg-white text-[var(--ink-900)] shadow-sm"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                    ? "bg-mds-surface text-mds-foreground shadow-sm"
+                    : "text-mds-muted-foreground hover:text-mds-foreground"
                 }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -651,11 +657,11 @@ export function ImageResizerTool() {
               {/* Smart Aspect Ratio Presets */}
               <div className="mt-5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--ink-700)]">
+                  <span className="text-xs font-semibold text-mds-muted-foreground">
                     Smart Aspect Ratio
                   </span>
                   {activeRatioId ? (
-                    <span className="rounded-full bg-[var(--accent-rust)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--accent-rust)]">
+                    <span className="rounded-full bg-mds-accent px-2 py-0.5 text-[11px] font-medium text-mds-accent-foreground">
                       Locked to {activeRatioId}
                     </span>
                   ) : null}
@@ -671,8 +677,8 @@ export function ImageResizerTool() {
                         disabled={isResizing}
                         className={`rounded-full border px-3 py-1 text-xs transition ${
                           isSelected
-                            ? "border-[var(--accent-rust)] bg-[var(--accent-rust)] text-white shadow-sm font-semibold"
-                            : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white hover:border-[var(--ink-900)]/20"
+                            ? "border-mds-primary bg-mds-primary text-mds-primary-foreground shadow-sm font-semibold"
+                            : "border-mds-border bg-mds-background text-mds-muted-foreground hover:bg-mds-surface hover:border-mds-input"
                         }`}
                         title={preset.description}
                       >
@@ -684,20 +690,20 @@ export function ImageResizerTool() {
               </div>
 
               {/* Categorized Platform Templates */}
-              <div className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/40 p-3.5 space-y-3">
+              <div className="mt-5 rounded-2xl border border-mds-border bg-mds-background/40 p-3.5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--ink-800)]">
+                  <span className="text-xs font-semibold text-mds-muted-foreground">
                     Platform Templates
                   </span>
                   {activeTemplateName ? (
-                    <span className="truncate max-w-[180px] rounded-full bg-[var(--ink-900)] px-2 py-0.5 text-[10px] font-medium text-white shadow-xs">
+                    <span className="truncate max-w-[180px] rounded-full bg-mds-primary px-2 py-0.5 text-[10px] font-medium text-mds-primary-foreground shadow-xs">
                       {activeTemplateName}
                     </span>
                   ) : null}
                 </div>
 
                 {/* Category Navigation Pills */}
-                <div className="flex flex-wrap gap-1 border-b border-[var(--ink-900)]/8 pb-2">
+                <div className="flex flex-wrap gap-1 border-b border-mds-border pb-2">
                   {PLATFORM_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -706,8 +712,8 @@ export function ImageResizerTool() {
                       disabled={isResizing}
                       className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
                         selectedCategory === cat.id
-                          ? "bg-[var(--ink-900)] text-white shadow-xs font-semibold"
-                          : "bg-white/80 text-[var(--ink-700)] hover:bg-white hover:text-[var(--ink-900)] border border-[var(--ink-900)]/5"
+                          ? "bg-mds-primary text-mds-primary-foreground shadow-xs font-semibold"
+                          : "bg-mds-surface/80 text-mds-muted-foreground hover:bg-mds-surface hover:text-mds-foreground border border-mds-border"
                       }`}
                     >
                       {cat.label}
@@ -727,16 +733,16 @@ export function ImageResizerTool() {
                         disabled={isResizing}
                         className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
                           isSelected
-                            ? "border-[var(--accent-rust)] bg-white ring-1.5 ring-[var(--accent-rust)] shadow-xs"
-                            : "border-[var(--ink-900)]/8 bg-white/90 hover:bg-white hover:border-[var(--ink-900)]/20 shadow-xs"
+                            ? "border-mds-primary bg-mds-surface ring-1.5 ring-mds-focus-ring shadow-xs"
+                            : "border-mds-border bg-mds-surface/90 hover:bg-mds-surface hover:border-mds-input shadow-xs"
                         }`}
                       >
-                        <span className="truncate text-[11px] font-semibold text-[var(--ink-900)] w-full">
+                        <span className="truncate text-[11px] font-semibold text-mds-foreground w-full">
                           {template.name}
                         </span>
-                        <div className="mt-1 flex items-center justify-between w-full text-[10px] text-[var(--ink-700)]/80">
+                        <div className="mt-1 flex items-center justify-between w-full text-[10px] text-mds-muted-foreground">
                           <span className="font-mono">{template.badge}</span>
-                          <span className="font-semibold text-[var(--accent-rust)]">{template.aspectRatio}</span>
+                          <span className="font-semibold text-mds-accent-foreground">{template.aspectRatio}</span>
                         </div>
                       </button>
                     )
@@ -745,43 +751,40 @@ export function ImageResizerTool() {
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <NumberField min="1" id="resize-width" label="Width (px)" value={width} onChange={updateWidth} />
-                <NumberField min="1" id="resize-height" label="Height (px)" value={height} onChange={updateHeight} />
+                <ToolNumberField min="1" id="resize-width" label="Width (px)" value={width} onChange={updateWidth} />
+                <ToolNumberField min="1" id="resize-height" label="Height (px)" value={height} onChange={updateHeight} />
               </div>
 
-              <label className="mt-4 flex items-center gap-3 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={lockAspectRatio}
-                  onChange={(event) => setLockAspectRatio(event.target.checked)}
-                  className="h-4 w-4 accent-[var(--accent-rust)]"
-                />
-                Lock aspect ratio while editing dimensions
-              </label>
+              <Checkbox
+                className="mt-mds-3"
+                label="Lock aspect ratio while editing dimensions"
+                checked={lockAspectRatio}
+                onChange={(event) => setLockAspectRatio(event.currentTarget.checked)}
+              />
 
               <div className="mt-5">
                 <label htmlFor="resize-mode" className="block text-sm font-medium">
                   Fit & Crop Behavior
                 </label>
-                <select
+                <Select
                   id="resize-mode"
                   value={resizeMode}
                   onChange={(event) => {
                     setResizeMode(event.target.value as ResizeMode)
                     clearResizedImages()
                   }}
-                  className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
+                  className="mt-mds-2"
                 >
                   <option value="contain">Fit inside canvas (preserve all)</option>
                   <option value="cover">Fill canvas and crop overflow</option>
                   <option value="stretch">Stretch to exact dimensions</option>
-                </select>
+                </Select>
               </div>
             </>
           ) : (
             <div className="mt-5 space-y-4">
               <div>
-                <span className="block text-xs font-semibold text-[var(--ink-700)]">
+                <span className="block text-xs font-semibold text-mds-muted-foreground">
                   Quick Percentage Presets
                 </span>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -795,8 +798,8 @@ export function ImageResizerTool() {
                       }}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                         scalePercent === preset.value
-                          ? "border-[var(--accent-rust)] bg-[var(--accent-rust)] text-white shadow-sm"
-                          : "border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
+                          ? "border-mds-primary bg-mds-primary text-mds-primary-foreground shadow-sm"
+                          : "border-mds-border bg-mds-background text-mds-muted-foreground hover:bg-mds-surface"
                       }`}
                     >
                       {preset.label}
@@ -805,9 +808,9 @@ export function ImageResizerTool() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)]/50 p-4 space-y-3">
+              <div className="rounded-2xl border border-mds-border bg-mds-background/50 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="scale-percent-input" className="text-xs font-semibold text-[var(--ink-800)]">
+                  <label htmlFor="scale-percent-input" className="text-xs font-semibold text-mds-muted-foreground">
                     Scale Factor
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -824,14 +827,15 @@ export function ImageResizerTool() {
                           clearResizedImages()
                         }
                       }}
-                      className="w-20 rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-1.5 text-right font-mono text-sm font-semibold outline-none focus:border-[var(--accent-rust)]"
+                      className="w-20 rounded-xl border border-mds-input bg-mds-surface px-3 py-1.5 text-right font-mono text-sm font-semibold outline-none focus:border-mds-primary"
                     />
-                    <span className="font-semibold text-sm text-[var(--ink-900)]">%</span>
+                    <span className="font-semibold text-sm text-mds-foreground">%</span>
                   </div>
                 </div>
 
                 <input
                   type="range"
+                  aria-label="Scale percentage"
                   min="5"
                   max="200"
                   step="1"
@@ -840,10 +844,10 @@ export function ImageResizerTool() {
                     setScalePercent(Number(e.target.value))
                     clearResizedImages()
                   }}
-                  className="w-full accent-[var(--accent-rust)]"
+                  className="w-full accent-mds-primary"
                 />
 
-                <div className="flex justify-between text-[11px] font-mono text-[var(--ink-700)]/70">
+                <div className="flex justify-between text-[11px] font-mono text-mds-muted-foreground">
                   <span>5% (Tiny)</span>
                   <span>50% (Half)</span>
                   <span>100% (Original)</span>
@@ -851,7 +855,7 @@ export function ImageResizerTool() {
                   <span>200% (2x)</span>
                 </div>
 
-                <p className="text-xs text-[var(--ink-700)]/80">
+                <p className="text-xs text-mds-muted-foreground">
                   {scalePercent < 100
                     ? `Scales all images down to ${scalePercent}% of their original resolution while keeping their natural aspect ratios intact.`
                     : scalePercent === 100
@@ -865,10 +869,10 @@ export function ImageResizerTool() {
           {/* Resampling Quality / Scaling Algorithm */}
           <div className="mt-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--ink-700)]">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-mds-muted-foreground">
                 Resampling Algorithm
               </span>
-              <span className="shrink-0 text-[11px] font-medium text-[var(--accent-rust)]">
+              <span className="shrink-0 text-[11px] font-medium text-mds-accent-foreground">
                 {SCALING_ALGORITHMS.find((a) => a.id === scalingAlgorithm)?.badge}
               </span>
             </div>
@@ -887,29 +891,29 @@ export function ImageResizerTool() {
                     disabled={isResizing}
                     className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-[var(--accent-rust)] bg-white ring-2 ring-[var(--accent-rust)]/25 shadow-xs"
-                        : "border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 hover:bg-white hover:border-[var(--ink-900)]/20"
+                        ? "border-mds-primary bg-mds-surface ring-2 ring-mds-focus-ring/25 shadow-xs"
+                        : "border-mds-border bg-mds-background/50 hover:bg-mds-surface hover:border-mds-input"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full min-w-0">
-                      <span className="truncate text-xs font-bold text-[var(--ink-900)]" title={algo.label}>
+                      <span className="truncate text-xs font-bold text-mds-foreground" title={algo.label}>
                         {algo.label}
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           isSelected
-                            ? "bg-[var(--accent-rust)] text-white"
+                            ? "bg-mds-primary text-mds-primary-foreground"
                             : algo.id === "nearest"
-                            ? "bg-purple-100 text-purple-800"
+                            ? "bg-mds-category-image-background text-mds-category-image-foreground"
                             : algo.id === "lanczos"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-[var(--ink-900)]/10 text-[var(--ink-800)]"
+                            ? "bg-mds-information-subtle text-mds-information-text"
+                            : "bg-mds-secondary text-mds-muted-foreground"
                         }`}
                       >
                         {algo.badge}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug text-[var(--ink-700)] break-words">
+                    <p className="mt-1 text-[11px] leading-snug text-mds-muted-foreground break-words">
                       {algo.bestFor}
                     </p>
                   </button>
@@ -918,32 +922,32 @@ export function ImageResizerTool() {
             </div>
 
             {/* Informative Tip based on active algorithm */}
-            <div className="mt-2.5 rounded-xl border border-[var(--ink-900)]/8 bg-white/70 p-3 text-[11px] text-[var(--ink-700)]">
+            <div className="mt-2.5 rounded-xl border border-mds-border bg-mds-surface/70 p-3 text-[11px] text-mds-muted-foreground">
               {scalingAlgorithm === "nearest" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-purple-950">✨ Nearest Neighbor:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-purple-950">
+                  <span className="font-bold shrink-0 text-mds-category-image-foreground">✨ Nearest Neighbor:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-category-image-foreground">
                     Disables interpolation blur completely. Preserves crisp, pixel-perfect boundaries for pixel art, retro sprites, UI screenshots, and favicons.
                   </span>
                 </div>
               ) : scalingAlgorithm === "lanczos" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-blue-950">⚡ Lanczos Stepped:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-blue-950">
+                  <span className="font-bold shrink-0 text-mds-information-text">⚡ Lanczos Stepped:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-information-text">
                     Iterative 50% multi-pass downscaling. Eliminates moiré patterns and texture shimmer when downscaling high-resolution camera photos.
                   </span>
                 </div>
               ) : scalingAlgorithm === "bicubic" ? (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bicubic Smooth:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                  <span className="font-bold shrink-0 text-mds-foreground">✦ Bicubic Smooth:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-muted-foreground">
                     Calculates 4×4 pixel neighborhood curves. Ideal for portraits, natural landscapes, smooth gradients, and general web publishing.
                   </span>
                 </div>
               ) : (
                 <div className="flex items-start gap-2 min-w-0">
-                  <span className="font-bold shrink-0 text-[var(--ink-900)]">✦ Bilinear Medium:</span>
-                  <span className="min-w-0 break-words leading-relaxed text-[var(--ink-800)]">
+                  <span className="font-bold shrink-0 text-mds-foreground">✦ Bilinear Medium:</span>
+                  <span className="min-w-0 break-words leading-relaxed text-mds-muted-foreground">
                     Standard 2×2 bilinear smoothing. Fast, lightweight, and balanced for simple illustrations and diagrams.
                   </span>
                 </div>
@@ -957,19 +961,19 @@ export function ImageResizerTool() {
                 Output format
               </label>
               {hasAvifSupport ? (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="rounded-full bg-mds-success-subtle px-2.5 py-0.5 text-[11px] font-semibold text-mds-success-text">
                   AVIF Supported
                 </span>
               ) : null}
             </div>
-            <select
+            <Select
               id="format"
               value={outputFormat}
               onChange={(event) => {
                 setOutputFormat(event.target.value as OutputFormat)
                 clearResizedImages()
               }}
-              className="mt-2 w-full rounded-2xl border border-[var(--ink-900)]/10 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
+              className="mt-mds-2"
             >
               {formatOptions.map((format) => {
                 const isSupported = format.value === "image/avif" ? hasAvifSupport : true
@@ -979,23 +983,23 @@ export function ImageResizerTool() {
                   </option>
                 )
               })}
-            </select>
+            </Select>
           </div>
 
           {outputFormat === "image/webp" ? (
-            <div className="mt-4 rounded-2xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 p-3.5">
-              <div className="flex items-center justify-between gap-2">
+            <div className="mt-4 rounded-2xl border border-mds-border bg-mds-background/70 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="block text-xs font-semibold text-[var(--ink-900)]">
+                  <span className="block text-xs font-semibold text-mds-foreground">
                     WebP Compression Mode
                   </span>
-                  <span className="text-[11px] text-[var(--ink-700)]/80">
+                  <span className="text-[11px] text-mds-muted-foreground">
                     {webpLossless
                       ? "Lossless: 100% pixel fidelity, ~26% smaller than PNG"
                       : "Lossy: Adjustable quality slider for smaller size"}
                   </span>
                 </div>
-                <div className="flex shrink-0 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-sm">
+                <div className="flex min-w-0 flex-wrap rounded-xl border border-mds-border bg-mds-surface p-0.5 shadow-sm">
                   <button
                     type="button"
                     onClick={() => {
@@ -1004,8 +1008,8 @@ export function ImageResizerTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       !webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossy
@@ -1018,8 +1022,8 @@ export function ImageResizerTool() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       webpLossless
-                        ? "bg-[var(--ink-900)] text-white shadow"
-                        : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
+                        ? "bg-mds-primary text-mds-primary-foreground shadow"
+                        : "text-mds-muted-foreground hover:text-mds-foreground"
                     }`}
                   >
                     Lossless
@@ -1035,7 +1039,7 @@ export function ImageResizerTool() {
                 Quality: {Math.round(quality * 100)}%
               </label>
               {outputFormat === "image/avif" ? (
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                <span className="rounded-full bg-mds-success-subtle border border-mds-success-border px-2 py-0.5 text-[10px] font-semibold text-mds-success-text">
                   Next-Gen Ultra Compression
                 </span>
               ) : null}
@@ -1052,16 +1056,16 @@ export function ImageResizerTool() {
                 setQuality(Number(event.target.value))
                 clearResizedImages()
               }}
-              className="w-full accent-[var(--accent-rust)] disabled:opacity-40"
+              className="w-full accent-mds-primary disabled:opacity-40"
             />
             {outputFormat === "image/png" ? (
-              <p className="text-xs text-[var(--ink-700)]/72">PNG output ignores quality because it is naturally lossless.</p>
+              <p className="text-xs text-mds-muted-foreground">PNG output ignores quality because it is naturally lossless.</p>
             ) : outputFormat === "image/webp" && webpLossless ? (
-              <p className="text-xs text-[var(--ink-700)]/72">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
+              <p className="text-xs text-mds-muted-foreground">Lossless WebP preserves 100% pixel fidelity with alpha transparency.</p>
             ) : outputFormat === "image/avif" ? (
-              <p className="text-xs text-emerald-700">Next-gen AVIF delivers up to 50% smaller files than JPG at equivalent visual quality.</p>
+              <p className="text-xs text-mds-success-text">Next-gen AVIF delivers up to 50% smaller files than JPG at equivalent visual quality.</p>
             ) : (
-              <p className="text-xs text-[var(--ink-700)]/72">Lower values reduce file size; higher values preserve fine detail.</p>
+              <p className="text-xs text-mds-muted-foreground">Lower values reduce file size; higher values preserve fine detail.</p>
             )}
           </div>
 
@@ -1076,75 +1080,35 @@ export function ImageResizerTool() {
                   setBackground(event.target.value)
                   clearResizedImages()
                 }}
-                className="mt-2 h-11 w-full rounded-xl border border-[var(--ink-900)]/10 bg-white p-1"
+                className="mt-2 h-11 w-full rounded-xl border border-mds-border bg-mds-surface p-1"
               />
             </label>
           ) : null}
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-mds-5 grid gap-mds-3 sm:grid-cols-2">
             {isResizing ? (
-              <button
-                type="button"
-                onClick={cancelResizing}
-                className="rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
-              >
+              <Button variant="destructive" onClick={cancelResizing}>
                 Cancel Resizing ({progress?.percent ?? 0}%)
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                onClick={resizeImages}
-                disabled={images.length === 0}
-                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                Resize Images
-              </button>
+              <Button onClick={resizeImages} disabled={images.length === 0}>Resize Images</Button>
             )}
-            <button
-              type="button"
-              onClick={clearImages}
-              disabled={images.length === 0 || isResizing}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Clear
-            </button>
+            <ResetButton type="button" label="Clear" onClick={clearImages} disabled={images.length === 0 || isResizing} />
           </div>
-
           {isResizing && progress ? (
-            <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm animate-in fade-in duration-200">
-              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-900)]">
-                <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-[var(--accent-rust)] animate-ping" />
-                  Resizing {progress.current} of {progress.total}
-                </span>
-                <span className="font-mono text-[var(--accent-rust)]">{progress.percent}%</span>
-              </div>
-              <p className="mt-1.5 truncate text-xs text-[var(--ink-700)]/75">
-                {progress.activeName}
-              </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--ink-900)]/8">
-                <div
-                  className="h-full rounded-full bg-[var(--accent-rust)] transition-all duration-300 ease-out"
-                  style={{ width: `${progress.percent}%` }}
-                />
-              </div>
+            <div className="mt-mds-4 space-y-mds-2 rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+              <p className="text-mds-label">Resizing {progress.current} of {progress.total}, {progress.percent}%</p>
+              <p className="wrap-anywhere text-mds-caption text-mds-muted-foreground">{progress.activeName}</p>
+              <Progress aria-label="Image resizing progress" max={100} value={progress.percent} />
             </div>
           ) : null}
+          <p role="status" className="mt-mds-4 wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">{message}</p>
+          </>
+        }
 
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">{message}</InfoBox>
-          </div>
-        </ToolPanel>
-
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Input" title="Selected Images" badge={`${images.length} files / ${formatBytes(selectedSize)}`} />
-
-            {images.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-                Your selected images will appear here before resizing.
-              </div>
-            ) : (
+        originals={
+          <ImageEditorGallery title="Selected Images" summary={`${images.length} files / ${formatBytes(selectedSize)}`} emptyMessage="Your selected images will appear here before resizing.">
+            {images.length > 0 ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {images.map((image) => (
                   <ImageCard
@@ -1158,14 +1122,13 @@ export function ImageResizerTool() {
                   />
                 ))}
               </div>
-            )}
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader
-              eyebrow="Output"
-              title="Resized Images"
-              badge={`${resizedImages.length} files / ${formatBytes(outputSize)}${
+            ) : null}
+          </ImageEditorGallery>
+        }
+        output={
+          <ImageEditorGallery
+            title="Resized Images"
+            summary={`${resizedImages.length} files / ${formatBytes(outputSize)}${
                 resizedImages.length > 0
                   ? netSavingsBytes > 0
                     ? ` (-${netSavingsPercent}%)`
@@ -1174,167 +1137,160 @@ export function ImageResizerTool() {
                     : ""
                   : ""
               }`}
-            />
-
+            emptyMessage="Resized files will appear here with dimension badges, file size savings, and instant download."
+          >
             {resizedImages.length > 0 ? (
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-[var(--ink-900)]/8 bg-white p-3 shadow-sm sm:gap-3 sm:p-4">
-                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Original Total</span>
-                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
-                    {formatBytes(totalOriginalSize)}
-                  </span>
-                </div>
-                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Resized Total</span>
-                  <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
-                    {formatBytes(outputSize)}
-                  </span>
-                </div>
-                <div
-                  className={`rounded-xl p-2.5 sm:p-3 border ${
-                    netSavingsBytes > 0
-                      ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
-                      : netSavingsBytes < 0
-                      ? "bg-amber-50/90 border-amber-200 text-amber-950"
-                      : "bg-[var(--page-cream)]/70 border-[var(--ink-900)]/8 text-[var(--ink-900)]"
-                  }`}
-                >
-                  <span
-                    className={`block text-[11px] font-semibold ${
-                      netSavingsBytes >= 0 ? "text-emerald-800" : "text-amber-800"
-                    }`}
-                  >
-                    {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
-                  </span>
-                  <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
-                    <span className={netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"}>
-                      {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
-                    </span>
-                    <span
-                      className={`text-[10px] sm:text-[11px] font-medium ${
-                        netSavingsBytes >= 0 ? "text-emerald-700" : "text-amber-700"
-                      }`}
-                    >
-                      ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
+              <Stack>
+                <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-mds-border bg-mds-surface p-3 shadow-sm sm:gap-3 sm:p-4">
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
+                    <span className="block text-[11px] font-medium text-mds-muted-foreground">Original Total</span>
+                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
+                      {formatBytes(totalOriginalSize)}
                     </span>
                   </div>
-                </div>
-                <div className="rounded-xl bg-[var(--page-cream)]/70 p-2.5 sm:p-3">
-                  <span className="block text-[11px] font-medium text-[var(--ink-700)]/75">Pixel Delta</span>
-                  <span className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-semibold text-[var(--ink-900)]">
-                    <span
-                      className={
-                        totalOutputPixels < totalInputPixels
-                          ? "text-emerald-700 font-bold"
-                          : totalOutputPixels > totalInputPixels
-                          ? "text-amber-700 font-bold"
-                          : ""
-                      }
-                    >
-                      {totalOutputPixels < totalInputPixels
-                        ? `↓ -${netPixelChangePercent}%`
-                        : totalOutputPixels > totalInputPixels
-                        ? `↑ +${netPixelChangePercent}%`
-                        : "0%"}
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
+                    <span className="block text-[11px] font-medium text-mds-muted-foreground">Resized Total</span>
+                    <span className="mt-0.5 block font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
+                      {formatBytes(outputSize)}
                     </span>
-                    <span className="text-[10px] text-[var(--ink-700)]/70 font-normal">pixels</span>
-                  </span>
-                </div>
-              </div>
-            ) : null}
-
-            {resizedImages.length > 0 ? (
-              <div className="mt-6 rounded-2xl border border-[var(--ink-900)]/10 bg-white p-4 shadow-sm">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex-1">
-                    <label htmlFor="zip-name" className="block text-xs font-semibold text-[var(--ink-800)] mb-1">
-                      Archive File Name
-                    </label>
-                    <div className="relative flex items-center max-w-xs">
-                      <input
-                        id="zip-name"
-                        type="text"
-                        value={zipFileName}
-                        onChange={(e) => setZipFileName(e.target.value)}
-                        placeholder="resized-images"
-                        disabled={isZipping || isResizing}
-                        className="w-full rounded-xl border border-[var(--ink-900)]/12 bg-[var(--page-cream)]/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-[var(--accent-rust)]"
-                      />
-                      <span className="pointer-events-none absolute right-3 rounded bg-[var(--ink-900)]/8 px-1.5 py-0.5 text-xs font-mono font-medium text-[var(--ink-700)]">
-                        .zip
+                  </div>
+                  <div
+                    className={`rounded-xl p-2.5 sm:p-3 border ${
+                      netSavingsBytes > 0
+                        ? "bg-mds-success-subtle border-mds-success-border text-mds-success-text"
+                        : netSavingsBytes < 0
+                        ? "bg-mds-warning-subtle border-mds-warning-border text-mds-warning-text"
+                        : "bg-mds-background/70 border-mds-border text-mds-foreground"
+                    }`}
+                  >
+                    <span
+                      className={`block text-[11px] font-semibold ${
+                        netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
+                      }`}
+                    >
+                      {netSavingsBytes >= 0 ? "Net Space Saved" : "Size Increase"}
+                    </span>
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-bold">
+                      <span className={netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"}>
+                        {netSavingsBytes >= 0 ? `-${formatBytes(netSavingsBytes)}` : `+${formatBytes(Math.abs(netSavingsBytes))}`}
+                      </span>
+                      <span
+                        className={`text-[10px] sm:text-[11px] font-medium ${
+                          netSavingsBytes >= 0 ? "text-mds-success-text" : "text-mds-warning-text"
+                        }`}
+                      >
+                        ({netSavingsBytes >= 0 ? `-${netSavingsPercent}%` : `+${netSavingsPercent}%`})
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={downloadAllAsZip}
-                      disabled={isZipping || isResizing}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ink-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <DownloadIcon className="h-4 w-4" />
-                      {isZipping ? "Creating ZIP..." : "Download All (ZIP)"}
-                    </button>
-                    {resizedImages.length > 1 ? (
-                      <button
-                        type="button"
-                        onClick={downloadAll}
-                        disabled={isZipping || isResizing}
-                        title="Download each resized image as a separate file"
-                        className="inline-flex items-center justify-center rounded-xl border border-[var(--ink-900)]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-[var(--page-cream)] disabled:opacity-50"
+                  <div className="rounded-xl bg-mds-background/70 p-2.5 sm:p-3">
+                    <span className="block text-[11px] font-medium text-mds-muted-foreground">Pixel Delta</span>
+                    <span className="mt-0.5 flex flex-wrap items-baseline gap-1 font-mono text-xs sm:text-sm font-semibold text-mds-foreground">
+                      <span
+                        className={
+                          totalOutputPixels < totalInputPixels
+                            ? "text-mds-success-text font-bold"
+                            : totalOutputPixels > totalInputPixels
+                            ? "text-mds-warning-text font-bold"
+                            : ""
+                        }
                       >
-                        Single Files
-                      </button>
-                    ) : null}
+                        {totalOutputPixels < totalInputPixels
+                          ? `↓ -${netPixelChangePercent}%`
+                          : totalOutputPixels > totalInputPixels
+                          ? `↑ +${netPixelChangePercent}%`
+                          : "0%"}
+                      </span>
+                      <span className="text-[10px] text-mds-muted-foreground font-normal">pixels</span>
+                    </span>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[var(--ink-700)]/70">
-                  Downloading as ZIP bundles all {resizedImages.length} files at once and prevents multiple browser download security popups.
-                </p>
-              </div>
+                <div className="mt-6 rounded-2xl border border-mds-border bg-mds-surface p-4 shadow-sm">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex-1">
+                      <label htmlFor="zip-name" className="block text-xs font-semibold text-mds-muted-foreground mb-1">
+                        Archive File Name
+                      </label>
+                      <div className="relative flex items-center max-w-xs">
+                        <input
+                          id="zip-name"
+                          type="text"
+                          value={zipFileName}
+                          onChange={(e) => setZipFileName(e.target.value)}
+                          placeholder="resized-images"
+                          disabled={isZipping || isResizing}
+                          className="w-full rounded-xl border border-mds-input bg-mds-background/50 px-3.5 py-2 pr-14 text-sm font-medium outline-none transition focus:border-mds-primary"
+                        />
+                        <span className="pointer-events-none absolute right-3 rounded bg-mds-secondary px-1.5 py-0.5 text-xs font-mono font-medium text-mds-muted-foreground">
+                          .zip
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={downloadAllAsZip}
+                        disabled={isZipping || isResizing}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-mds-primary px-4 py-2.5 text-sm font-semibold text-mds-primary-foreground shadow-sm transition hover:bg-mds-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <DownloadIcon className="h-4 w-4" />
+                        {isZipping ? "Creating ZIP..." : "Download All (ZIP)"}
+                      </button>
+                      {resizedImages.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={downloadAll}
+                          disabled={isZipping || isResizing}
+                          title="Download each resized image as a separate file"
+                          className="inline-flex items-center justify-center rounded-xl border border-mds-input bg-mds-surface px-3 py-2.5 text-xs font-semibold text-mds-muted-foreground transition hover:bg-mds-background disabled:opacity-50"
+                        >
+                          Single Files
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-mds-muted-foreground">
+                    Downloading as ZIP bundles all {resizedImages.length} files at once and prevents multiple browser download security popups.
+                  </p>
+                </div>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {resizedImages.map((image) => {
+                    const origPixels = image.originalWidth * image.originalHeight
+                    const newPixels = image.width * image.height
+                    const pixelDiff = newPixels - origPixels
+                    const pixelPercent = origPixels > 0 ? Math.round((Math.abs(pixelDiff) / origPixels) * 100) : 0
+                    const dimensionBadge =
+                      newPixels < origPixels
+                        ? `↓ -${pixelPercent}% px`
+                        : newPixels > origPixels
+                        ? `↑ +${pixelPercent}% px`
+                        : "1:1 px"
+
+                    return (
+                      <ImageCard
+                        key={image.id}
+                        imageUrl={image.url}
+                        title={image.fileName}
+                        badge={image.scalePercent ? `${image.scalePercent}%` : `${image.width}×${image.height}`}
+                        dimensionBadge={dimensionBadge}
+                        originalDimensions={{ width: image.originalWidth, height: image.originalHeight }}
+                        resizedDimensions={{ width: image.width, height: image.height }}
+                        originalSize={image.originalSize}
+                        resizedSize={image.size}
+                        scalingAlgorithm={image.scalingAlgorithm}
+                        actionLabel="Download"
+                        onAction={() => downloadImage(image)}
+                        onCompare={() => setCompareModalImage(image)}
+                        disabled={isResizing}
+                      />
+                    )
+                  })}
+                </div>
+              </Stack>
             ) : null}
-
-            {resizedImages.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-                Resized files will appear here with dimension badges, file size savings, and instant download.
-              </div>
-            ) : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {resizedImages.map((image) => {
-                  const origPixels = image.originalWidth * image.originalHeight
-                  const newPixels = image.width * image.height
-                  const pixelDiff = newPixels - origPixels
-                  const pixelPercent = origPixels > 0 ? Math.round((Math.abs(pixelDiff) / origPixels) * 100) : 0
-                  const dimensionBadge =
-                    newPixels < origPixels
-                      ? `↓ -${pixelPercent}% px`
-                      : newPixels > origPixels
-                      ? `↑ +${pixelPercent}% px`
-                      : "1:1 px"
-
-                  return (
-                    <ImageCard
-                      key={image.id}
-                      imageUrl={image.url}
-                      title={image.fileName}
-                      badge={image.scalePercent ? `${image.scalePercent}%` : `${image.width}×${image.height}`}
-                      dimensionBadge={dimensionBadge}
-                      originalDimensions={{ width: image.originalWidth, height: image.originalHeight }}
-                      resizedDimensions={{ width: image.width, height: image.height }}
-                      originalSize={image.originalSize}
-                      resizedSize={image.size}
-                      scalingAlgorithm={image.scalingAlgorithm}
-                      actionLabel="Download"
-                      onAction={() => downloadImage(image)}
-                      onCompare={() => setCompareModalImage(image)}
-                      disabled={isResizing}
-                    />
-                  )
-                })}
-              </div>
-            )}
-          </ToolPanel>
-        </div>
+          </ImageEditorGallery>
+        }
+      />
 
       {compareModalImage ? (
         <ComparisonModal
@@ -1390,21 +1346,21 @@ function ImageCard({
     const percent = Math.round((Math.abs(diff) / originalSize) * 100)
     if (diff < 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-success-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-success-text border border-mds-success-border">
           <span>↓ -{percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(-{formatBytes(Math.abs(diff))})</span>
+          <span className="text-[10px] font-normal">(-{formatBytes(Math.abs(diff))})</span>
         </span>
       )
     } else if (diff > 0) {
       statsBadge = (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-mds-warning-subtle px-2 py-0.5 text-[11px] font-semibold text-mds-warning-text border border-mds-warning-border">
           <span>↑ +{percent}%</span>
-          <span className="text-[10px] font-normal opacity-80">(+{formatBytes(diff)})</span>
+          <span className="text-[10px] font-normal">(+{formatBytes(diff)})</span>
         </span>
       )
     } else {
       statsBadge = (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+        <span className="inline-flex items-center rounded-full bg-mds-secondary px-2 py-0.5 text-[11px] font-semibold text-mds-muted-foreground">
           0% size change
         </span>
       )
@@ -1412,7 +1368,7 @@ function ImageCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[1.4rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] shadow-sm">
+    <article className="overflow-hidden rounded-[1.4rem] border border-mds-border bg-mds-background shadow-sm">
       <div
         className={`relative aspect-[4/3] bg-white ${onCompare ? "cursor-pointer group" : ""}`}
         onClick={onCompare}
@@ -1430,13 +1386,13 @@ function ImageCard({
           </span>
         ) : null}
         {badge ? (
-          <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--ink-900)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
+          <span className="absolute top-2.5 right-2.5 rounded-full bg-[var(--mds-slate-950)]/85 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white shadow-sm backdrop-blur-sm">
             {badge}
           </span>
         ) : null}
         {onCompare ? (
           <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100 backdrop-blur-[1px]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-mds-surface/95 px-3 py-1 text-xs font-semibold text-mds-foreground shadow-md">
               <CompareIcon className="h-3.5 w-3.5" />
               Compare Before / After
             </span>
@@ -1445,25 +1401,25 @@ function ImageCard({
       </div>
       <div className="space-y-3 p-4">
         <div>
-          <p className="truncate text-sm font-semibold text-[var(--ink-900)]" title={title}>
+          <p className="truncate text-sm font-semibold text-mds-foreground" title={title}>
             {title}
           </p>
 
           {originalDimensions && resizedDimensions ? (
-            <div className="mt-2 space-y-1.5 border-t border-[var(--ink-900)]/6 pt-2">
+            <div className="mt-2 space-y-1.5 border-t border-mds-border pt-2">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[var(--ink-700)]/75">
+                <span className="text-mds-muted-foreground">
                   {originalDimensions.width}×{originalDimensions.height}
                 </span>
-                <span className="text-[var(--accent-rust)] font-bold">→</span>
-                <span className="font-semibold text-[var(--ink-900)]">
+                <span className="text-mds-accent-foreground font-bold">→</span>
+                <span className="font-semibold text-mds-foreground">
                   {resizedDimensions.width}×{resizedDimensions.height}
                 </span>
               </div>
               {originalSize !== undefined && resizedSize !== undefined ? (
-                <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-700)]/85 pt-0.5">
-                  <span className="line-through opacity-65">{formatBytes(originalSize)}</span>
-                  <span className="font-semibold text-[var(--ink-900)]">→ {formatBytes(resizedSize)}</span>
+                <div className="flex items-center justify-between text-xs font-mono text-mds-muted-foreground pt-0.5">
+                  <span className="text-mds-muted-foreground line-through">{formatBytes(originalSize)}</span>
+                  <span className="font-semibold text-mds-foreground">→ {formatBytes(resizedSize)}</span>
                 </div>
               ) : null}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -1472,10 +1428,10 @@ function ImageCard({
                   <span
                     className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                       scalingAlgorithm === "nearest"
-                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                        ? "bg-mds-category-image-background text-mds-category-image-foreground border-mds-border"
                         : scalingAlgorithm === "lanczos"
-                        ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-slate-100 text-slate-700 border-slate-200"
+                        ? "bg-mds-information-subtle text-mds-information-text border-mds-information-border"
+                        : "bg-mds-secondary text-mds-muted-foreground border-mds-border"
                     }`}
                   >
                     {scalingAlgorithm === "nearest"
@@ -1490,7 +1446,7 @@ function ImageCard({
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-xs text-[var(--ink-700)]/75">{subtitle}</p>
+            <p className="mt-1 text-xs text-mds-muted-foreground">{subtitle}</p>
           )}
         </div>
         {onCompare ? (
@@ -1499,7 +1455,7 @@ function ImageCard({
               type="button"
               onClick={onAction}
               disabled={disabled}
-              className="w-full rounded-full bg-[var(--ink-900)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:opacity-40"
+              className="w-full rounded-full bg-mds-primary px-3 py-2 text-xs font-semibold text-mds-primary-foreground transition hover:bg-mds-primary-hover disabled:opacity-40"
             >
               {actionLabel}
             </button>
@@ -1507,7 +1463,7 @@ function ImageCard({
               type="button"
               onClick={onCompare}
               disabled={disabled}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--ink-900)]/12 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/30 hover:bg-[var(--page-cream)]/50 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-mds-input bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-muted-foreground transition hover:border-mds-input hover:bg-mds-background/50 disabled:opacity-40"
             >
               <CompareIcon className="h-3.5 w-3.5" />
               Compare
@@ -1518,7 +1474,7 @@ function ImageCard({
             type="button"
             onClick={onAction}
             disabled={disabled}
-            className="w-full rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:opacity-40"
+            className="w-full rounded-full border border-mds-border bg-mds-surface px-3 py-2 text-xs font-semibold text-mds-muted-foreground transition hover:border-mds-input disabled:opacity-40"
           >
             {actionLabel}
           </button>
@@ -1856,6 +1812,17 @@ function CompareIcon({ className = "h-4 w-4" }: { className?: string }) {
   )
 }
 
+const comparisonViews = [
+  { id: "slider", label: "Split Slider" },
+  { id: "sideBySide", label: "Side by Side" },
+  { id: "peek", label: "Toggle / Peek" },
+] as const
+
+const comparisonCheckerboard = {
+  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
+  backgroundSize: "16px 16px",
+}
+
 function ComparisonModal({
   image,
   index,
@@ -1877,7 +1844,7 @@ function ComparisonModal({
   onClose: () => void
   onDownload: () => void
 }) {
-  const [viewMode, setViewMode] = useState<"slider" | "sideBySide" | "peek">("slider")
+  const [viewMode, setViewMode] = useState<(typeof comparisonViews)[number]["id"]>("slider")
   const [sliderPos, setSliderPos] = useState(50)
   const [isHoldingOriginal, setIsHoldingOriginal] = useState(false)
   const sliderContainerRef = useRef<HTMLDivElement>(null)
@@ -1886,17 +1853,17 @@ function ComparisonModal({
   // Keyboard navigation & escape listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose()
-      } else if (e.key === "ArrowLeft" && hasPrev && e.altKey) {
+      if (e.key === "ArrowLeft" && hasPrev && e.altKey) {
+        e.preventDefault()
         onPrev()
       } else if (e.key === "ArrowRight" && hasNext && e.altKey) {
+        e.preventDefault()
         onNext()
       }
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [hasPrev, hasNext, onPrev, onNext, onClose])
+  }, [hasPrev, hasNext, onPrev, onNext])
 
   const updateSliderFromClientX = useCallback((clientX: number) => {
     if (!sliderContainerRef.current) return
@@ -1936,184 +1903,123 @@ function ComparisonModal({
     image.originalSize > 0
       ? Math.round((Math.abs(diffBytes) / image.originalSize) * 100)
       : 0
+  const algorithmLabel = SCALING_ALGORITHMS.find((algorithm) => algorithm.id === image.scalingAlgorithm)?.label
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/75 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="compare-modal-title"
-      onClick={onClose}
+    <Dialog
+      labelledBy="compare-modal-title"
+      onClose={onClose}
+      closeOnBackdrop
+      className="max-w-5xl!"
+      contentClassName="p-0!"
     >
-      <div
-        className="flex flex-col w-full max-w-5xl h-[92vh] max-h-[900px] overflow-hidden rounded-[1.6rem] border border-[var(--ink-900)]/12 bg-[var(--page-cream)] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-white/90 px-4 py-3 sm:px-6 backdrop-blur-md">
-          <div className="min-w-0 flex items-center gap-3">
-            <h2 id="compare-modal-title" className="truncate text-sm sm:text-base font-semibold text-[var(--ink-900)]">
+      <div className="flex h-[min(92dvh,calc(100dvh-2rem))] max-h-[900px] min-w-0 flex-col bg-mds-background text-mds-foreground">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-mds-2 border-b border-mds-border bg-mds-surface px-mds-3 py-mds-2 sm:px-mds-6">
+          <div className="flex min-w-0 items-center gap-mds-2">
+            <h2 id="compare-modal-title" className="truncate text-mds-label sm:text-mds-body">
               {image.originalName} → {image.fileName}
             </h2>
             {total > 1 ? (
-              <span className="shrink-0 rounded-full bg-[var(--ink-900)]/8 px-2 py-0.5 text-xs font-semibold text-[var(--ink-800)]">
+              <Badge className="shrink-0">
                 {index + 1} of {total}
-              </span>
+              </Badge>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* View Mode Tabs */}
-            <div className="flex rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setViewMode("slider")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewMode === "slider"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                Split Slider
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("sideBySide")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewMode === "sideBySide"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                Side by Side
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("peek")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  viewMode === "peek"
-                    ? "bg-[var(--ink-900)] text-white shadow-xs"
-                    : "text-[var(--ink-700)] hover:text-[var(--ink-900)]"
-                }`}
-              >
-                Toggle / Peek
-              </button>
+          <div className="flex min-w-0 flex-wrap items-center gap-mds-2">
+            <div role="group" aria-label="Comparison view" className="flex min-w-0 flex-wrap gap-mds-1">
+              {comparisonViews.map(({ id, label }) => (
+                <Button
+                  key={id}
+                  size="small"
+                  variant={viewMode === id ? "primary" : "secondary"}
+                  aria-pressed={viewMode === id}
+                  onClick={() => setViewMode(id)}
+                >
+                  {label}
+                </Button>
+              ))}
             </div>
 
-            {/* Prev / Next */}
             {total > 1 ? (
-              <div className="flex items-center gap-1 rounded-xl border border-[var(--ink-900)]/10 bg-white p-0.5">
-                <button
-                  type="button"
+              <div className="flex items-center gap-mds-1">
+                <IconButton
                   onClick={onPrev}
                   disabled={!hasPrev}
+                  aria-label="Previous image"
                   title="Previous image (Alt + Left Arrow)"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
+                  icon={<span className="text-mds-body">‹</span>}
+                />
+                <IconButton
                   onClick={onNext}
                   disabled={!hasNext}
+                  aria-label="Next image"
                   title="Next image (Alt + Right Arrow)"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[var(--ink-800)] transition hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent"
-                >
-                  ›
-                </button>
+                  icon={<span className="text-mds-body">›</span>}
+                />
               </div>
             ) : null}
 
-            {/* Close Button */}
-            <button
-              type="button"
+            <IconButton
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-[var(--ink-700)] transition hover:bg-slate-200/80 hover:text-[var(--ink-900)]"
               aria-label="Close comparison preview"
-            >
-              ✕
-            </button>
+              icon={<XIcon />}
+            />
           </div>
         </div>
 
-        {/* Comparison Stats Subheader */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/80 px-4 py-2 sm:px-6 text-xs">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-mono">
-            <span className="text-[var(--ink-700)]">
-              Dimensions: <strong className="text-[var(--ink-900)]">{image.originalWidth}×{image.originalHeight}</strong> → <strong className="text-[var(--ink-900)]">{image.width}×{image.height}</strong>
-            </span>
-            {newPixels < origPixels ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
-                ↓ -{pixelPercent}% px
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-mds-2 border-b border-mds-border px-mds-3 py-mds-2 sm:px-mds-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-mds-4 gap-y-mds-1 text-mds-caption text-mds-muted-foreground">
+            <div className="flex flex-wrap items-center gap-mds-1">
+              <span>
+                Dimensions: <strong className="text-mds-foreground">{image.originalWidth}×{image.originalHeight}</strong> → <strong className="text-mds-foreground">{image.width}×{image.height}</strong>
               </span>
-            ) : newPixels > origPixels ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
-                ↑ +{pixelPercent}% px
+              {pixelDiff < 0 ? (
+                <Badge tone="success">↓ -{pixelPercent}% px</Badge>
+              ) : pixelDiff > 0 ? (
+                <Badge tone="warning">↑ +{pixelPercent}% px</Badge>
+              ) : (
+                <Badge>1:1 px</Badge>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-mds-1">
+              <span>
+                Size: <span className="line-through">{formatBytes(image.originalSize)}</span> → <strong className="text-mds-foreground">{formatBytes(image.size)}</strong>
               </span>
-            ) : (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">1:1 px</span>
-            )}
-            <span className="text-[var(--ink-700)]/40 hidden sm:inline">|</span>
-            <span className="text-[var(--ink-700)]">
-              Size: <span className="line-through opacity-70">{formatBytes(image.originalSize)}</span> → <strong className="text-[var(--ink-900)]">{formatBytes(image.size)}</strong>
-            </span>
-            {diffBytes < 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
-                ↓ -{diffPercent}% (-{formatBytes(Math.abs(diffBytes))})
-              </span>
-            ) : diffBytes > 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
-                ↑ +{diffPercent}% (+{formatBytes(diffBytes)})
-              </span>
-            ) : (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-700">0%</span>
-            )}
-            <span className="text-[var(--ink-700)]/40 hidden sm:inline">|</span>
-            <span
-              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-semibold text-[11px] border ${
-                image.scalingAlgorithm === "nearest"
-                  ? "bg-purple-100 text-purple-900 border-purple-300"
-                  : image.scalingAlgorithm === "lanczos"
-                  ? "bg-blue-100 text-blue-900 border-blue-300"
-                  : "bg-slate-100 text-slate-800 border-slate-300"
-              }`}
-            >
-              {image.scalingAlgorithm === "nearest"
-                ? "Nearest Neighbor"
-                : image.scalingAlgorithm === "lanczos"
-                ? "Lanczos Stepped"
-                : image.scalingAlgorithm === "bilinear"
-                ? "Bilinear"
-                : "Bicubic Smooth"}
-            </span>
+              {diffBytes < 0 ? (
+                <Badge tone="success">↓ -{diffPercent}% (-{formatBytes(Math.abs(diffBytes))})</Badge>
+              ) : diffBytes > 0 ? (
+                <Badge tone="warning">↑ +{diffPercent}% (+{formatBytes(diffBytes)})</Badge>
+              ) : (
+                <Badge>0%</Badge>
+              )}
+            </div>
+            <Badge tone="information">{algorithmLabel}</Badge>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onDownload}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-900)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ink-800)]"
-            >
-              <DownloadIcon className="h-3.5 w-3.5" />
-              Download Resized
-            </button>
-          </div>
+          <Button size="small" onClick={onDownload} icon={<DownloadIcon />}>
+            Download Resized
+          </Button>
         </div>
 
-        {/* Main Canvas / Viewer Area */}
-        <div className="relative flex-1 overflow-auto bg-slate-900/5 p-3 sm:p-5 flex items-center justify-center">
+        <div className={`flex flex-1 flex-col items-center overflow-auto bg-mds-secondary p-mds-3 sm:p-mds-5 ${viewMode === "peek" ? "min-h-60" : "min-h-40"}`}>
           {viewMode === "slider" ? (
-            <div className="relative flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
+            <div className="my-auto flex h-full min-h-48 w-full max-w-4xl shrink-0 flex-col items-center gap-mds-2">
+              <div className="grid w-full shrink-0 grid-cols-2 items-start gap-mds-2">
+                <Badge className="justify-self-start bg-mds-surface!">
+                  Before ({image.originalWidth}×{image.originalHeight})
+                </Badge>
+                <Badge className="justify-self-end bg-mds-surface!">
+                  After ({image.width}×{image.height})
+                </Badge>
+              </div>
               <div
                 ref={sliderContainerRef}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                className="relative h-full max-h-[62vh] w-full max-w-4xl cursor-ew-resize select-none overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
-                style={{
-                  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
-                  backgroundSize: "16px 16px",
-                }}
+                onPointerCancel={handlePointerUp}
+                className="relative min-h-24 max-h-[62vh] w-full flex-1 cursor-ew-resize touch-pan-y overflow-hidden rounded-mds-lg border border-mds-border shadow-mds-card select-none"
+                style={comparisonCheckerboard}
               >
                 {/* Resized Image (Base Layer - Right / Behind) */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2139,28 +2045,19 @@ function ComparisonModal({
                   />
                 </div>
 
-                {/* Floating Badges */}
-                <span className="pointer-events-none absolute top-3 left-3 z-20 rounded-md bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
-                  Before ({image.originalWidth}×{image.originalHeight})
-                </span>
-                <span className="pointer-events-none absolute top-3 right-3 z-20 rounded-md bg-[var(--ink-900)]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm shadow">
-                  After ({image.width}×{image.height})
-                </span>
-
                 {/* Divider Line & Handle */}
                 <div
-                  className="pointer-events-none absolute top-0 bottom-0 z-30 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.4)]"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 w-0.5 bg-mds-surface ring-1 ring-mds-muted-foreground/60"
                   style={{ left: `${sliderPos}%` }}
                 >
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[var(--ink-900)] shadow-lg border border-black/10 text-xs font-bold">
+                  <div className="absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-mds-full border border-mds-input bg-mds-surface text-mds-label shadow-mds-card">
                     ‹›
                   </div>
                 </div>
               </div>
 
-              {/* Slider Range Bar */}
-              <div className="mt-3 flex w-full max-w-md items-center gap-3 px-2">
-                <span className="text-[11px] font-semibold text-[var(--ink-700)]">Before</span>
+              <div className="flex w-full max-w-md shrink-0 items-center gap-mds-2 px-mds-2">
                 <input
                   type="range"
                   min="0"
@@ -2168,30 +2065,25 @@ function ComparisonModal({
                   value={sliderPos}
                   onChange={(e) => setSliderPos(Number(e.target.value))}
                   aria-label="Split slider percentage"
-                  className="w-full accent-[var(--accent-rust)] cursor-pointer"
+                  className="min-w-0 flex-1 cursor-pointer accent-mds-primary"
                 />
-                <span className="text-[11px] font-semibold text-[var(--ink-700)]">After</span>
-                <span className="font-mono text-xs text-[var(--ink-900)] font-semibold w-9 text-right">
+                <span className="min-w-[4ch] text-right text-mds-label tabular-nums">
                   {sliderPos}%
                 </span>
               </div>
             </div>
           ) : viewMode === "sideBySide" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full h-full max-h-[70vh] max-w-5xl">
-              {/* Left: Original */}
-              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
-                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--ink-900)]">Before (Original)</span>
-                  <span className="font-mono text-[var(--ink-700)]">
+            <div className="my-auto grid min-h-full w-full max-w-5xl shrink-0 grid-cols-1 gap-mds-4 md:grid-cols-2">
+              <div className="flex min-w-0 flex-col overflow-hidden rounded-mds-lg border border-mds-border bg-mds-surface shadow-mds-card">
+                <div className="flex flex-wrap items-center justify-between gap-mds-1 border-b border-mds-border px-mds-3 py-mds-2">
+                  <span className="text-mds-label">Before (Original)</span>
+                  <span className="text-mds-caption text-mds-muted-foreground tabular-nums">
                     {image.originalWidth}×{image.originalHeight} / {formatBytes(image.originalSize)}
                   </span>
                 </div>
                 <div
-                  className="relative flex-1 flex items-center justify-center p-2 min-h-[220px]"
-                  style={{
-                    backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
-                    backgroundSize: "16px 16px",
-                  }}
+                  className="relative flex min-h-[220px] flex-1 items-center justify-center p-mds-2"
+                  style={comparisonCheckerboard}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -2202,27 +2094,21 @@ function ComparisonModal({
                 </div>
               </div>
 
-              {/* Right: Resized */}
-              <div className="flex flex-col rounded-2xl border border-[var(--ink-900)]/12 bg-white overflow-hidden shadow-sm">
-                <div className="border-b border-[var(--ink-900)]/8 bg-[var(--page-cream)]/70 px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--ink-900)]">After (Resized)</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[var(--ink-700)]">
+              <div className="flex min-w-0 flex-col overflow-hidden rounded-mds-lg border border-mds-border bg-mds-surface shadow-mds-card">
+                <div className="flex flex-wrap items-center justify-between gap-mds-1 border-b border-mds-border px-mds-3 py-mds-2">
+                  <span className="text-mds-label">After (Resized)</span>
+                  <div className="flex flex-wrap items-center gap-mds-1">
+                    <span className="text-mds-caption text-mds-muted-foreground tabular-nums">
                       {image.width}×{image.height} / {formatBytes(image.size)}
                     </span>
                     {diffBytes < 0 ? (
-                      <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-800">
-                        -{diffPercent}%
-                      </span>
+                      <Badge tone="success">-{diffPercent}%</Badge>
                     ) : null}
                   </div>
                 </div>
                 <div
-                  className="relative flex-1 flex items-center justify-center p-2 min-h-[220px]"
-                  style={{
-                    backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
-                    backgroundSize: "16px 16px",
-                  }}
+                  className="relative flex min-h-[220px] flex-1 items-center justify-center p-mds-2"
+                  style={comparisonCheckerboard}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -2235,53 +2121,49 @@ function ComparisonModal({
               </div>
             </div>
           ) : (
-            /* Peek / Toggle Mode */
-            <div className="flex flex-col items-center justify-center w-full h-full max-h-[70vh]">
+            <div className="my-auto flex h-full min-h-52 w-full max-w-3xl shrink-0 flex-col items-center gap-mds-2">
+              <Badge className="self-start bg-mds-surface!">
+                Showing: {isHoldingOriginal ? `Original (${image.originalWidth}×${image.originalHeight})` : `Resized (${image.width}×${image.height})`}
+              </Badge>
               <div
-                className="relative h-full max-h-[60vh] w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--ink-900)]/15 shadow-md flex items-center justify-center"
-                style={{
-                  backgroundImage: "repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%)",
-                  backgroundSize: "16px 16px",
-                }}
+                className="relative flex min-h-24 max-h-[60vh] w-full flex-1 items-center justify-center overflow-hidden rounded-mds-lg border border-mds-border shadow-mds-card"
+                style={comparisonCheckerboard}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={isHoldingOriginal ? image.originalUrl : image.url}
                   alt={isHoldingOriginal ? "Original" : "Resized"}
-                  className="max-h-full max-w-full object-contain transition-opacity duration-75"
+                  className="max-h-full max-w-full object-contain"
                   style={!isHoldingOriginal && image.scalingAlgorithm === "nearest" ? { imageRendering: "pixelated" } : undefined}
                 />
-
-                <span className="absolute top-3 left-3 rounded-md bg-black/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm shadow">
-                  Showing: {isHoldingOriginal ? `Original (${image.originalWidth}×${image.originalHeight})` : `Resized (${image.width}×${image.height})`}
-                </span>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
+              <div className="flex shrink-0 flex-wrap items-center justify-center gap-mds-2">
+                <Button
+                  size="small"
+                  variant="secondary"
                   onMouseDown={() => setIsHoldingOriginal(true)}
                   onMouseUp={() => setIsHoldingOriginal(false)}
                   onMouseLeave={() => setIsHoldingOriginal(false)}
                   onTouchStart={() => setIsHoldingOriginal(true)}
                   onTouchEnd={() => setIsHoldingOriginal(false)}
-                  className="rounded-xl border border-[var(--ink-900)]/15 bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-900)] shadow-xs transition active:bg-[var(--accent-rust)] active:text-white select-none cursor-pointer"
+                  onTouchCancel={() => setIsHoldingOriginal(false)}
+                  className="select-none"
                 >
                   Press &amp; Hold to Peek Original
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  size="small"
+                  variant="secondary"
                   onClick={() => setIsHoldingOriginal((v) => !v)}
-                  className="rounded-xl bg-[var(--page-cream)] px-4 py-2 text-xs font-semibold text-[var(--ink-800)] border border-[var(--ink-900)]/10 hover:bg-white"
                 >
                   Toggle View ({isHoldingOriginal ? "Switch to Resized" : "Switch to Original"})
-                </button>
+                </Button>
               </div>
             </div>
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   )
 }
-

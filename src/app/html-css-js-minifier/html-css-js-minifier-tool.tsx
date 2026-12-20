@@ -1,11 +1,13 @@
 "use client"
 
 import { minify as minifyCss } from "csso"
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { minify as minifyJs } from "terser"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile, getTextStats } from "@/lib/browser-actions"
+import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME } from "@/lib/site"
 
 type Mode = "html" | "css" | "js"
@@ -15,6 +17,8 @@ type MinifyResult = {
   error: string | null
   warnings: string[]
 }
+
+const emptyResult: MinifyResult = { output: "", error: null, warnings: [] }
 
 const samples: Record<Mode, string> = {
   html: `<main class="page">
@@ -54,9 +58,10 @@ const modeOptions: Array<{ key: Mode; label: string }> = [
 export function HtmlCssJsMinifierTool() {
   const [mode, setMode] = useState<Mode>("html")
   const [inputText, setInputText] = useState(samples.html)
-  const [result, setResult] = useState<MinifyResult>({ output: "", error: null, warnings: [] })
+  const [result, setResult] = useState(emptyResult)
   const [message, setMessage] = useState("Paste HTML, CSS, or JavaScript to minify it locally.")
   const [isWorking, setIsWorking] = useState(false)
+  const activeRun = useRef<symbol | null>(null)
 
   const inputStats = useMemo(() => getTextStats(inputText), [inputText])
   const outputStats = useMemo(() => getTextStats(result.output), [result.output])
@@ -68,182 +73,151 @@ export function HtmlCssJsMinifierTool() {
     return Math.max(0, ((inputStats.bytes - outputStats.bytes) / inputStats.bytes) * 100)
   }, [inputStats.bytes, outputStats.bytes, result.output])
 
+  const modeLabel = getModeLabel(mode)
+  const fileName = "minified." + mode
+  const mimeType = mode === "js" ? "text/javascript" : "text/" + mode
+  const downloadFile = useMemo(() => result.output.trim()
+    ? { blob: new Blob([result.output], { type: mimeType + ";charset=utf-8" }), name: fileName }
+    : null, [fileName, mimeType, result.output])
+
+  function updateSource(value: string, status: string) {
+    activeRun.current = null
+    setIsWorking(false)
+    setInputText(value)
+    setResult(emptyResult)
+    setMessage(status)
+  }
+
   function switchMode(nextMode: Mode) {
     setMode(nextMode)
-    setInputText(samples[nextMode])
-    setResult({ output: "", error: null, warnings: [] })
-    setMessage(`${getModeLabel(nextMode)} sample loaded.`)
+    updateSource(samples[nextMode], getModeLabel(nextMode) + " sample loaded.")
   }
 
   async function minifyInput() {
+    if (activeRun.current) return
     if (!inputText.trim()) {
-      setResult({ output: "", error: "Paste code before minifying.", warnings: [] })
-      setMessage("Paste code before minifying.")
+      setResult({ ...emptyResult, error: "Paste code before minifying." })
       return
     }
 
+    const run = Symbol()
+    activeRun.current = run
     setIsWorking(true)
+    setResult(emptyResult)
     setMessage("Minifying...")
-
     try {
       const nextResult = await minifyCode(inputText, mode)
+      if (activeRun.current !== run) return
       setResult(nextResult)
       const nextOutputBytes = getTextStats(nextResult.output).bytes
       const nextSavings =
         nextResult.output && inputStats.bytes > 0
           ? Math.max(0, ((inputStats.bytes - nextOutputBytes) / inputStats.bytes) * 100)
           : 0
-      setMessage(
-        nextResult.error
-          ? "Minification failed."
-          : `Minified ${getModeLabel(mode)} with ${nextSavings.toFixed(1)}% estimated savings.`,
-      )
+      setMessage(nextResult.error
+        ? "Minification failed."
+        : "Minified " + modeLabel + " with " + nextSavings.toFixed(1) + "% estimated savings.")
     } catch (error) {
-      setResult({
-        output: "",
-        error: error instanceof Error ? error.message : "Could not minify this input.",
-        warnings: [],
-      })
-      setMessage("Minification failed.")
+      if (activeRun.current === run) {
+        setResult({ ...emptyResult, error: error instanceof Error ? error.message : "Could not minify this input." })
+      }
     } finally {
-      setIsWorking(false)
+      if (activeRun.current === run) {
+        activeRun.current = null
+        setIsWorking(false)
+      }
     }
-  }
-
-  async function copyOutput() {
-    if (!result.output.trim()) {
-      setMessage("Minify valid code before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Minified output copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
-  function downloadOutput() {
-    if (!result.output.trim()) {
-      setMessage("Minify valid code before downloading.")
-      return
-    }
-
-    const extension = mode === "html" ? "html" : mode
-    const mimeType =
-      mode === "html" ? "text/html" : mode === "css" ? "text/css" : "text/javascript"
-    downloadTextFile(result.output, `minified.${extension}`, `${mimeType};charset=utf-8`)
-    setMessage(`Downloaded minified.${extension}.`)
-  }
-
-  function clearAll() {
-    setInputText("")
-    setResult({ output: "", error: null, warnings: [] })
-    setMessage("Workspace cleared.")
-  }
-
-  function loadSample() {
-    setInputText(samples[mode])
-    setResult({ output: "", error: null, warnings: [] })
-    setMessage(`${getModeLabel(mode)} sample loaded.`)
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="HTML CSS JS Minifier">
-            Minify HTML, CSS, or JavaScript locally before pasting into pages, snippets, or build
-            configs. Frontend developers, web designers, agencies, students, DevOps engineers, and
-            website owners can reduce deployable code size, inspect byte savings, copy optimized
-            output, and download minified files without intentionally uploading code to this tool.
-        </ToolIntro>
-
-          <div className="mt-6">
-            <SegmentedControl
-              value={mode}
-              options={modeOptions}
-              onChange={switchMode}
-              columns="grid-cols-3"
-            />
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="minifier-input"
-              label={`${getModeLabel(mode)} input`}
-              value={inputText}
-              onChange={(value) => {
-                setInputText(value)
-                setMessage("Input updated.")
-              }}
-              rows={16}
-              onSubmit={minifyInput}
-              placeholder={`Paste ${getModeLabel(mode)} here...`}
-            />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={inputStats.characters} />
-            <SummaryTile label="Lines" value={inputStats.lines} />
-            <SummaryTile label="Bytes" value={inputStats.bytes} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={clearAll} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
+    <CodeEditorWorkspace
+      header={
+        <ToolActions gap={2} role="group" aria-label="Code language">
+          {modeOptions.map(({ key, label }) => (
+            <Button
+              key={key}
+              aria-pressed={mode === key}
+              variant={mode === key ? "primary" : "secondary"}
+              onClick={() => switchMode(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </ToolActions>
+      }
+      source={{
+        field: {
+          id: "minifier-input",
+          label: modeLabel + " input",
+          value: inputText,
+          onChange: (value) => updateSource(value, "Input updated."),
+          run: { onSubmit: minifyInput, pending: isWorking },
+          rows: 16,
+          placeholder: "Paste " + modeLabel + " here...",
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Lines", value: inputStats.lines },
+          { label: "Bytes", value: inputStats.bytes },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={() => updateSource("", "Workspace cleared.")} />
+            <Button variant="secondary" onClick={() => updateSource(samples[mode], modeLabel + " sample loaded.")}>
               Load Sample
-            </ActionButton>
-          </div>
-      </ToolPanel>
-
-      <ToolPanel>
-          <PanelHeader
-            eyebrow="Compression"
-            title="Minified Output"
-            badge={result.error ? "Check input" : `${savings.toFixed(1)}% saved`}
-          />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
-            <div role="status" aria-live="polite">
-              <InfoBox className="leading-normal">
-                {result.error ?? (result.warnings.join(" ") || message)}
-              </InfoBox>
-            </div>
-            <ActionButton onClick={minifyInput} disabled={isWorking}>
-              {isWorking ? "Minifying..." : "Minify"}
-            </ActionButton>
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="minifier-output"
-              label="Result"
+            </Button>
+          </ToolActions>
+        ),
+      }}
+      validation={{
+        state: result.error ? "invalid" : result.output ? "valid" : "empty",
+        label: result.error ? "Check input" : savings.toFixed(1) + "% saved",
+        message: result.error ?? (result.warnings.join(" ") || message),
+      }}
+      result={{
+        title: "Minified Output",
+        controls: (
+          <ToolActions>
+            <Button onClick={minifyInput} loading={isWorking}>{isWorking ? "Minifying..." : "Minify"}</Button>
+          </ToolActions>
+        ),
+        field: {
+          id: "minifier-output",
+          label: "Result",
+          value: result.output,
+          rows: 13,
+          placeholder: "Minified output will appear here...",
+        },
+        stats: [
+          { label: "Characters", value: outputStats.characters },
+          { label: "Lines", value: outputStats.lines },
+          { label: "Bytes", value: outputStats.bytes },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <CopyButton
+              label="Copy Output"
               value={result.output}
-              readOnly
-              rows={13}
-              placeholder="Minified output will appear here..."
+              announce={false}
+              disabled={isWorking}
+              onEmpty={() => setMessage("Minify valid code before copying.")}
+              onResult={(copied) => setMessage(copied
+                ? "Minified output copied."
+                : "Copy failed. Select the result and copy it manually.")}
             />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={outputStats.characters} />
-            <SummaryTile label="Lines" value={outputStats.lines} />
-            <SummaryTile label="Bytes" value={outputStats.bytes} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={copyOutput}>
-              Copy Output
-            </ActionButton>
-            <ActionButton onClick={downloadOutput} variant="secondary">
-              Download
-            </ActionButton>
-          </div>
-      </ToolPanel>
-    </>
+            <DownloadButton
+              file={downloadFile}
+              announce={false}
+              disabled={isWorking}
+              onEmpty={() => setMessage("Minify valid code before downloading.")}
+              onResult={(started) => setMessage(started
+                ? "Downloaded " + fileName + "."
+                : "Could not start the download. Try again.")}
+            />
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

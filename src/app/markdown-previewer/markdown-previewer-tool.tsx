@@ -1,8 +1,14 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ResetButton } from "@/components/tools/actions"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu } from "@/components/ui/popup"
+import { Tabs } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/surface"
 import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 
@@ -36,12 +42,14 @@ export function MarkdownPreviewerTool() {
 
   async function copyMarkdown() {
     if (!markdown.trim()) { setMessage("Add Markdown before copying."); return }
-    try { await copyToClipboard(markdown); setMessage("Markdown copied.") } catch { setMessage("Copy failed. Select the Markdown and copy it manually.") }
+    const copied = await copyToClipboard(markdown)
+    setMessage(copied ? "Markdown copied." : "Copy failed. Select the Markdown and copy it manually.")
   }
 
   async function copyHtml() {
     if (!html.trim()) { setMessage("Add Markdown before copying HTML."); return }
-    try { await copyToClipboard(html); setMessage("HTML copied.") } catch { setMessage("Copy failed. Select the HTML and copy it manually.") }
+    const copied = await copyToClipboard(html)
+    setMessage(copied ? "HTML copied." : "Copy failed. Select the HTML and copy it manually.")
   }
 
   function updateMarkdown(value: string, status: string) {
@@ -51,35 +59,105 @@ export function MarkdownPreviewerTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Text tool" title="Markdown Previewer">
-          Draft supported Markdown and inspect the rendered HTML instantly. Use it for notes,
-          documentation, README snippets, and layout checks, then copy either the Markdown source
-          or the generated HTML for your workflow.
-        </ToolIntro>
-        <div className="mt-6"><TextAreaField id="markdown-input" label="Markdown input" value={markdown} onChange={(value) => updateMarkdown(value, "Markdown updated.")} rows={18} placeholder="# Heading&#10;&#10;Write Markdown here..." /></div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3"><SummaryTile label="Characters" value={stats.characters} /><SummaryTile label="Words" value={stats.words} /><SummaryTile label="Lines" value={stats.lines} /></div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2"><ActionButton onClick={() => updateMarkdown("", "Workspace cleared.")} variant="secondary">Clear</ActionButton><ActionButton onClick={() => updateMarkdown(sampleMarkdown, "Sample Markdown loaded.")} variant="secondary">Load Sample</ActionButton></div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Preview" title="Rendered Output" badge={`${stats.blocks} blocks`} />
-        {html !== blockedPreview ? (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <ActionButton onClick={() => setShowRemoteImages(!showRemoteImages)} variant="secondary">
-              {showRemoteImages ? "Hide remote images" : "Load remote images"}
-            </ActionButton>
-            {!showRemoteImages ? (
-              <p className="text-sm text-[var(--ink-700)]">Loading images connects your browser to their hosts.</p>
-            ) : null}
+    <ToolWorkspace
+      settings={(
+        <ToolSettings title="Source">
+          <TextEditor
+            id="markdown-input"
+            label="Markdown input"
+            value={markdown}
+            onChange={(value) => updateMarkdown(value, "Markdown updated.")}
+            rows={18}
+            mono
+            placeholder="# Heading&#10;&#10;Write Markdown here..."
+          />
+          <TextStats stats={[
+            { label: "Characters", value: stats.characters },
+            { label: "Words", value: stats.words },
+            { label: "Lines", value: stats.lines },
+          ]} />
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={() => updateMarkdown("", "Workspace cleared.")} />
+            <Button variant="secondary" onClick={() => updateMarkdown(sampleMarkdown, "Sample Markdown loaded.")}>
+              Load Sample
+            </Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+    >
+      <ToolResult title="Rendered Output" actions={<Badge>{stats.blocks} blocks</Badge>}>
+        <Stack>
+          {html !== blockedPreview ? (
+            <ToolActions>
+              <Button
+                variant="secondary"
+                aria-describedby={showRemoteImages ? undefined : "markdown-remote-image-note"}
+                onClick={() => setShowRemoteImages(!showRemoteImages)}
+              >
+                {showRemoteImages ? "Hide remote images" : "Load remote images"}
+              </Button>
+              {!showRemoteImages ? (
+                <p id="markdown-remote-image-note" className="text-mds-body-sm text-mds-muted-foreground">
+                  Loading images connects your browser to their hosts.
+                </p>
+              ) : null}
+            </ToolActions>
+          ) : null}
+          <Tabs
+            label="Output view"
+            tabs={[
+              { id: "preview", label: "Preview", panel: <MarkdownPreview html={preview} /> },
+              {
+                id: "html",
+                label: "Generated HTML",
+                panelTabStop: false,
+                panel: (
+                  <TextEditor
+                    id="html-output"
+                    label="Generated HTML"
+                    value={html}
+                    rows={7}
+                    mono
+                    placeholder="Generated HTML will appear here..."
+                  />
+                ),
+              },
+            ]}
+          />
+          <div className="grid min-w-0 items-center gap-mds-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <p role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
+              {message}
+            </p>
+            <DropdownMenu
+              label="Copy"
+              items={[
+                { id: "markdown", label: "Copy Markdown", onSelect: copyMarkdown },
+                { id: "html", label: "Copy HTML", onSelect: copyHtml },
+              ]}
+            />
           </div>
-        ) : null}
-        <div role="region" aria-label="Rendered Markdown preview" className="mt-6 min-h-[30rem] overflow-auto rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-5 py-4 text-sm leading-7 text-[var(--ink-800)] [&_a]:font-semibold [&_a]:text-[var(--accent-rust)] [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--accent-rust)]/45 [&_blockquote]:pl-4 [&_blockquote]:text-[var(--ink-700)] [&_code]:rounded-md [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_hr]:my-5 [&_hr]:border-[var(--ink-900)]/10 [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_pre]:mb-4 [&_pre]:overflow-auto [&_pre]:rounded-[1rem] [&_pre]:bg-white [&_pre]:p-4 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc" dangerouslySetInnerHTML={{ __html: preview || "<p>Preview will appear here...</p>" }} />
-        <div className="mt-6"><TextAreaField id="html-output" label="Generated HTML" value={html} readOnly rows={7} placeholder="Generated HTML will appear here..." /></div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]"><div role="status" aria-live="polite"><InfoBox className="leading-normal">{message}</InfoBox></div><ActionButton onClick={copyMarkdown} variant="secondary">Copy MD</ActionButton><ActionButton onClick={copyHtml}>Copy HTML</ActionButton></div>
-      </ToolPanel>
-    </>
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
+  )
+}
+
+function MarkdownPreview({ html }: { html: string }) {
+  return (
+    <div
+      role="region"
+      aria-label="Rendered Markdown preview"
+      className="min-h-[30rem] min-w-0 wrap-anywhere rounded-mds-md border border-mds-border bg-mds-background p-mds-4 text-mds-body-sm
+        [&_a]:font-semibold [&_a]:text-mds-primary [&_a]:underline
+        [&_blockquote]:border-s-4 [&_blockquote]:border-mds-input [&_blockquote]:ps-mds-4 [&_blockquote]:text-mds-muted-foreground
+        [&_code]:rounded-mds-sm [&_code]:bg-mds-secondary [&_code]:px-mds-1
+        [&_h1]:mb-mds-4 [&_h1]:text-mds-h2 [&_h2]:my-mds-3 [&_h2]:text-mds-h3 [&_h3]:my-mds-2 [&_h3]:text-mds-h4
+        [&_hr]:my-mds-4 [&_hr]:border-mds-border [&_img]:h-auto [&_img]:max-w-full
+        [&_li]:ms-mds-5 [&_ol]:list-decimal [&_p]:mb-mds-4 [&_ul]:list-disc
+        [&_pre]:mb-mds-4 [&_pre]:whitespace-pre-wrap [&_pre]:rounded-mds-md [&_pre]:bg-mds-secondary [&_pre]:p-mds-4
+        [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold"
+      dangerouslySetInnerHTML={{ __html: html || "<p>Preview will appear here...</p>" }}
+    />
   )
 }
 

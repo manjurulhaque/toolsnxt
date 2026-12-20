@@ -8,11 +8,13 @@ import {
   ShieldLockIcon,
   WrenchIcon,
 } from "@/components/icons"
+import { Badge, Card } from "@/components/ui/surface"
 
 export interface EducationalDisclaimerCardProps {
   type?: "educational" | "medical" | "financial" | "security" | "technical"
   eyebrow?: string
   title?: string
+  headingLevel?: 2 | 3
   badge?: string
   children: ReactNode
   className?: string
@@ -22,6 +24,7 @@ export function EducationalDisclaimerCard({
   type = "educational",
   eyebrow,
   title,
+  headingLevel = 3,
   badge,
   children,
   className = "",
@@ -63,47 +66,46 @@ export function EducationalDisclaimerCard({
   const displayTitle = title ?? config.defaultTitle
   const displayBadge = badge ?? config.defaultBadge
   const IconComponent = config.icon
+  const Heading = headingLevel === 2 ? "h2" : "h3"
 
   return (
-    <div
-      className={`rounded-[1.75rem] border border-[var(--ink-900)]/10 bg-white p-6 shadow-[0_18px_50px_rgba(33,37,41,0.06)] sm:p-8 ${className}`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ink-900)]/8 pb-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-rust)]/10 text-[var(--accent-rust)]">
-            <IconComponent className="h-5 w-5" />
+    <Card className={`wrap-anywhere ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-mds-3 border-b border-mds-border pb-mds-4">
+        <div className="flex min-w-0 items-start gap-mds-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-mds-md bg-mds-accent text-mds-accent-foreground">
+            <IconComponent className="size-5" />
           </span>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-rust)]">
+          <div className="min-w-0">
+            <p className="text-mds-label text-mds-primary">
               {displayEyebrow}
             </p>
-            <h3 className="text-lg font-bold text-[var(--ink-900)] sm:text-xl">
+            <Heading className="text-mds-h3">
               {displayTitle}
-            </h3>
+            </Heading>
           </div>
         </div>
 
-        <span className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-1 text-xs font-medium text-[var(--ink-700)]">
+        <Badge>
           {displayBadge}
-        </span>
+        </Badge>
       </div>
 
-      <div className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
+      <div className="mt-mds-5 text-mds-body text-mds-muted-foreground">
         {children}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ink-900)]/8 pt-4 text-xs text-[var(--ink-700)]/80">
+      <div className="mt-mds-6 flex flex-wrap items-center justify-between gap-mds-3 border-t border-mds-border pt-mds-4 text-mds-caption text-mds-muted-foreground">
         <p>
           Calculations and transformations execute locally on your machine with full offline support. Always verify critical results.
         </p>
         <Link
           href="/disclaimer"
-          className="inline-flex items-center gap-1 font-semibold text-[var(--accent-rust)] underline transition hover:text-[var(--ink-900)]"
+          className="inline-flex min-h-[var(--mds-target-size)] min-w-0 items-center gap-mds-1 rounded-mds-sm font-semibold text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover"
         >
           <span>View full legal disclaimer</span>
-          <ArrowRightIcon className="h-3 w-3" />
+          <ArrowRightIcon className="size-3 shrink-0" />
         </Link>
       </div>
-    </div>
+    </Card>
   )
 }

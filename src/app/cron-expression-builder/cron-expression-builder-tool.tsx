@@ -1,10 +1,17 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { InfoBox, PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { useMemo, useState, useSyncExternalStore } from "react"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton } from "@/components/tools/actions"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { EmptyState } from "@/components/tools/states"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Select } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
 
-type ScheduleMode = "every-minute" | "hourly" | "daily" | "weekly" | "monthly" | "custom"
+const modes = ["every-minute", "hourly", "daily", "weekly", "monthly", "custom"] as const
+type ScheduleMode = (typeof modes)[number]
 type Weekday = "0" | "1" | "2" | "3" | "4" | "5" | "6"
 
 const weekdays: Array<{ value: Weekday; label: string }> = [
@@ -16,6 +23,8 @@ const weekdays: Array<{ value: Weekday; label: string }> = [
   { value: "5", label: "Fri" },
   { value: "6", label: "Sat" },
 ]
+
+const subscribeToBrowser = () => () => {}
 
 export function CronExpressionBuilderTool() {
   const [mode, setMode] = useState<ScheduleMode>("daily")
@@ -31,21 +40,9 @@ export function CronExpressionBuilderTool() {
     [customExpression, dayOfMonth, hour, minute, mode, weekday],
   )
   const description = useMemo(() => describeCron(cron), [cron])
-  const nextRuns = useMemo(() => getNextRuns(cron, 5), [cron])
-
-  async function copyCron() {
-    if (!cron.isValid) {
-      setMessage("Fix the cron expression before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(cron.expression)
-      setMessage("Cron expression copied.")
-    } catch {
-      setMessage("Copy failed. Select the expression and copy it manually.")
-    }
-  }
+  // The preview depends on the browser's clock, locale, and time zone.
+  const browserReady = useSyncExternalStore(subscribeToBrowser, () => true, () => false)
+  const nextRuns = useMemo(() => browserReady ? getNextRuns(cron, 5) : [], [browserReady, cron])
 
   function loadSample() {
     setMode("daily")
@@ -58,191 +55,111 @@ export function CronExpressionBuilderTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="Cron Expression Builder">
-          Create numeric five-field cron expressions for recurring jobs, automations, and scheduled
-          scripts. Choose a common schedule, edit simple fields, or paste a supported custom
-          expression, then review the generated expression, description, validation status, and
-          simple next-run preview.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Schedule presets">
-          {(["every-minute", "hourly", "daily", "weekly", "monthly", "custom"] as ScheduleMode[]).map(
-            (option) => (
-              <button
+    <ToolWorkspace
+      settings={(
+        <ToolSettings title="Schedule settings">
+          <ToolActions role="group" aria-label="Schedule presets" gap={2}>
+            {modes.map((option) => (
+              <Button
                 key={option}
-                type="button"
+                variant={mode === option ? "primary" : "secondary"}
+                aria-pressed={mode === option}
                 onClick={() => {
                   setMode(option)
                   setMessage(`${formatMode(option)} selected.`)
                 }}
-                className={`rounded-full px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                  mode === option
-                    ? "bg-[var(--ink-900)] text-white"
-                    : "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-700)] hover:bg-white"
-                }`}
-                aria-pressed={mode === option}
               >
                 {formatMode(option)}
-              </button>
-            ),
-          )}
-        </div>
-
-        {mode === "custom" ? (
-          <label htmlFor="custom-cron" className="mt-6 block">
-            <span className="text-sm font-medium">Custom expression</span>
-            <input
-              id="custom-cron"
-              value={customExpression}
-              onChange={(event) => {
-                setCustomExpression(event.target.value)
-                setMessage("Custom expression updated.")
-              }}
-              spellCheck={false}
-              className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm outline-none transition focus:border-[var(--accent-rust)]"
-              placeholder="*/15 9-17 * * 1-5"
-            />
-          </label>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {mode !== "every-minute" ? (
-              <NumberInput
-                id="cron-minute"
-                label="Minute"
-                min="0"
-                max="59"
-                value={minute}
-                onChange={setMinute}
-              />
-            ) : null}
-            {mode === "daily" || mode === "weekly" || mode === "monthly" ? (
-              <NumberInput id="cron-hour" label="Hour" min="0" max="23" value={hour} onChange={setHour} />
-            ) : null}
-            {mode === "monthly" ? (
-              <NumberInput
-                id="cron-day"
-                label="Day of month"
-                min="1"
-                max="31"
-                value={dayOfMonth}
-                onChange={setDayOfMonth}
-              />
-            ) : null}
-            {mode === "weekly" ? (
-              <label htmlFor="cron-weekday" className="block">
-                <span className="text-sm font-medium">Weekday</span>
-                <select
-                  id="cron-weekday"
-                  value={weekday}
-                  onChange={(event) => {
-                    setWeekday(event.target.value as Weekday)
-                    setMessage("Weekday updated.")
-                  }}
-                  className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-                >
-                  {weekdays.map((day) => (
-                    <option key={day.value} value={day.value}>
-                      {day.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-          </div>
-        )}
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={loadSample}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-          >
-            Load Sample
-          </button>
-          <button
-            type="button"
-            onClick={copyCron}
-            className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-          >
-            Copy Cron
-          </button>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="Schedule"
-          title="Generated Expression"
-          badge={cron.isValid ? "Valid cron" : "Check fields"}
-          badgeClassName={cron.isValid ? "" : "bg-red-50 text-red-700"}
-        />
-
-        <div className="mt-6 rounded-[1.3rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <code className="block break-all font-mono text-3xl font-semibold" aria-label="Generated cron expression">
-            {cron.expression}
-          </code>
-          <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{description}</p>
-        </div>
-
-        <div className="mt-6">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            Next Runs
-          </h3>
-          <div className="mt-3 grid gap-2">
-            {nextRuns.map((run) => (
-              <div
-                key={run}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 font-mono text-sm text-[var(--ink-800)]"
-              >
-                {run}
-              </div>
+              </Button>
             ))}
-            {nextRuns.length === 0 ? (
-              <div className="rounded-[1.1rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-5 text-sm text-[var(--ink-700)]">
-                Upcoming run preview appears for supported simple expressions.
-              </div>
-            ) : null}
+          </ToolActions>
+          {mode === "custom" ? (
+            <FormField
+              id="custom-cron"
+              label="Custom expression"
+              error={cron.error ?? undefined}
+              renderControl={(attributes) => (
+                <Input
+                  {...attributes}
+                  value={customExpression}
+                  onChange={(event) => {
+                    setCustomExpression(event.currentTarget.value)
+                    setMessage("Custom expression updated.")
+                  }}
+                  spellCheck={false}
+                  className="font-mds-mono"
+                  placeholder="*/15 9-17 * * 1-5"
+                />
+              )}
+            />
+          ) : mode !== "every-minute" ? (
+            <Grid gap={3} tabletColumns={2}>
+              <ToolNumberField id="cron-minute" label="Minute" min={0} max={59} step={1} value={minute} onChange={setMinute} />
+              {mode !== "hourly" ? (
+                <ToolNumberField id="cron-hour" label="Hour" min={0} max={23} step={1} value={hour} onChange={setHour} />
+              ) : null}
+              {mode === "monthly" ? (
+                <ToolNumberField id="cron-day" label="Day of month" min={1} max={31} step={1} value={dayOfMonth} onChange={setDayOfMonth} />
+              ) : null}
+              {mode === "weekly" ? (
+                <FormField id="cron-weekday" label="Weekday" renderControl={(attributes) => (
+                  <Select
+                    {...attributes}
+                    value={weekday}
+                    onChange={(event) => {
+                      setWeekday(event.currentTarget.value as Weekday)
+                      setMessage("Weekday updated.")
+                    }}
+                  >
+                    {weekdays.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </Select>
+                )} />
+              ) : null}
+            </Grid>
+          ) : null}
+          <ToolActions>
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+    >
+      <ToolResult
+        title="Generated Expression"
+        actions={<Badge tone={cron.isValid ? "success" : "destructive"}>{cron.isValid ? "Valid cron" : "Check fields"}</Badge>}
+      >
+        <Stack>
+          <div className="space-y-mds-2 rounded-mds-md bg-mds-secondary p-mds-4 text-mds-secondary-foreground">
+            <code className="block wrap-anywhere font-mds-mono text-mds-h3" aria-label="Generated cron expression">
+              {cron.expression}
+            </code>
+            <p className="wrap-anywhere text-mds-body-sm">{description}</p>
           </div>
-        </div>
-
-        <div role="status" aria-live="polite">
-          <InfoBox className="mt-5">{cron.error ?? message}</InfoBox>
-        </div>
-      </ToolPanel>
-    </>
-  )
-}
-
-function NumberInput({
-  id,
-  label,
-  min,
-  max,
-  value,
-  onChange,
-}: {
-  id: string
-  label: string
-  min: string
-  max: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <label htmlFor={id} className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        id={id}
-        type="number"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-      />
-    </label>
+          <Stack gap={2}>
+            <h3 className="text-mds-h4">Next Runs</h3>
+            {nextRuns.length ? (
+              <ol className="grid gap-mds-2">
+                {nextRuns.map((run, index) => (
+                  <li key={index} className="wrap-anywhere rounded-mds-md border border-mds-border p-mds-3 text-mds-body-sm tabular-nums">
+                    {run}
+                  </li>
+                ))}
+              </ol>
+            ) : <EmptyState title="Upcoming run preview appears for supported simple expressions." />}
+          </Stack>
+          <ToolActions>
+            <CopyButton
+              label="Copy Cron"
+              variant="primary"
+              value={cron.isValid ? cron.expression : ""}
+              announce={false}
+              onEmpty={() => setMessage("Fix the cron expression before copying.")}
+              onResult={(copied) => setMessage(copied ? "Cron expression copied." : "Copy failed. Select the expression and copy it manually.")}
+            />
+          </ToolActions>
+          <p role="status" className="wrap-anywhere text-mds-body-sm text-mds-muted-foreground">{cron.error ?? message}</p>
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 

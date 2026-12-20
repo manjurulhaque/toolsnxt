@@ -1,8 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { NumberField } from "@/components/form-controls"
-import { PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Grid } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
 
 type Mode = "of" | "change" | "ratio" | "adjust"
 type AdjustDirection = "increase" | "decrease"
@@ -74,95 +77,70 @@ export function PercentageTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Math tool" title="Percentage Calculator">
-          Calculate percentages, percent change, ratios, and price-style increases or decreases.
-          Use it for classwork, discounts, tips, tax checks, business comparisons, and quick data
-          analysis without moving the calculator below the page guide.
-        </ToolIntro>
-
-        <div className="mt-6 grid gap-2 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2 sm:grid-cols-2">
-          {(Object.keys(modeLabels) as Mode[]).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={mode === option}
-              onClick={() => loadExample(option)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                mode === option
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "bg-white text-[var(--ink-800)] hover:bg-white/70"
-              }`}
-            >
-              {modeLabels[option]}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">{renderInputs()}</div>
-
-        {mode === "adjust" ? (
-          <div className="mt-4 grid grid-cols-2 gap-2 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-2">
-            {(["increase", "decrease"] as AdjustDirection[]).map((direction) => (
-              <button
-                key={direction}
-                type="button"
-                aria-pressed={adjustDirection === direction}
-                onClick={() => setAdjustDirection(direction)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold capitalize transition ${
-                  adjustDirection === direction
-                    ? "bg-[var(--ink-900)] text-white"
-                    : "bg-white text-[var(--ink-800)] hover:bg-white/70"
-                }`}
+    <CalculatorWorkspace
+      settings={
+        <ToolSettings title="Calculation">
+          <ToolActions role="group" aria-label="Calculation mode" gap={2}>
+            {(Object.keys(modeLabels) as Mode[]).map((option) => (
+              <Button
+                key={option}
+                variant={mode === option ? "primary" : "secondary"}
+                aria-pressed={mode === option}
+                onClick={() => loadExample(option)}
               >
-                {direction}
-              </button>
+                {modeLabels[option]}
+              </Button>
             ))}
-          </div>
-        ) : null}
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Result" title={modeLabels[mode]} badge="Live" />
-
-          <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-            <p className="text-sm text-[var(--ink-700)]">{result.label}</p>
-            <p className="mt-3 break-words text-5xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-6xl">
-              {result.value}
-            </p>
-            <p className="mt-3 text-sm font-medium leading-6 text-[var(--ink-700)]">
-              {result.summary}
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Difference" value={result.difference} />
-            <SummaryTile label="Multiplier" value={result.multiplier} />
-            <SummaryTile label="Formula" value={result.formula} />
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Quick examples" title="Common Uses" />
-          <div className="mt-5 grid gap-3">
-            <ExampleButton label="15% of 200" onClick={() => loadExample("of")} />
-            <ExampleButton label="80 to 100 percent change" onClick={() => loadExample("change")} />
-            <ExampleButton label="25 is what percent of 200" onClick={() => loadExample("ratio")} />
-            <ExampleButton label="Increase 120 by 10%" onClick={() => loadExample("adjust")} />
-          </div>
-        </ToolPanel>
-      </div>
-    </>
+          </ToolActions>
+          <Grid gap={3} tabletColumns={2}>{renderInputs()}</Grid>
+          {mode === "adjust" ? (
+            <ToolActions role="group" aria-label="Adjustment direction" gap={2}>
+              {(["increase", "decrease"] as const).map((direction) => (
+                <Button
+                  key={direction}
+                  variant={adjustDirection === direction ? "primary" : "secondary"}
+                  aria-pressed={adjustDirection === direction}
+                  onClick={() => setAdjustDirection(direction)}
+                  className="capitalize"
+                >
+                  {direction}
+                </Button>
+              ))}
+            </ToolActions>
+          ) : null}
+        </ToolSettings>
+      }
+      title={modeLabels[mode]}
+      result={{
+        label: result.label,
+        value: result.value,
+        summary: result.summary,
+        details: [
+          { label: "Difference", value: result.difference },
+          { label: "Multiplier", value: result.multiplier },
+          { label: "Formula", value: result.formula },
+        ],
+      }}
+      examples={
+        <ToolSettings title="Common Uses">
+          <ToolActions gap={2}>
+            <Button variant="secondary" onClick={() => loadExample("of")}>15% of 200</Button>
+            <Button variant="secondary" onClick={() => loadExample("change")}>80 to 100 percent change</Button>
+            <Button variant="secondary" onClick={() => loadExample("ratio")}>25 is what percent of 200</Button>
+            <Button variant="secondary" onClick={() => loadExample("adjust")}>Increase 120 by 10%</Button>
+          </ToolActions>
+        </ToolSettings>
+      }
+    />
   )
+
 
   function renderInputs() {
     if (mode === "of") {
       return (
         <>
-          <NumberField id="percent" label="Percent" suffix="%" value={percent} onChange={setPercent} />
-          <NumberField id="value" label="Of value" value={value} onChange={setValue} />
+          <ToolNumberField id="percent" label="Percent" suffix="%" value={percent} onChange={setPercent} />
+          <ToolNumberField id="value" label="Of value" value={value} onChange={setValue} />
         </>
       )
     }
@@ -170,8 +148,8 @@ export function PercentageTool() {
     if (mode === "change") {
       return (
         <>
-          <NumberField id="start-value" label="Starting value" value={startValue} onChange={setStartValue} />
-          <NumberField id="end-value" label="Ending value" value={endValue} onChange={setEndValue} />
+          <ToolNumberField id="start-value" label="Starting value" value={startValue} onChange={setStartValue} />
+          <ToolNumberField id="end-value" label="Ending value" value={endValue} onChange={setEndValue} />
         </>
       )
     }
@@ -179,16 +157,16 @@ export function PercentageTool() {
     if (mode === "ratio") {
       return (
         <>
-          <NumberField id="part-value" label="Part value" value={partValue} onChange={setPartValue} />
-          <NumberField id="whole-value" label="Whole value" value={wholeValue} onChange={setWholeValue} />
+          <ToolNumberField id="part-value" label="Part value" value={partValue} onChange={setPartValue} />
+          <ToolNumberField id="whole-value" label="Whole value" value={wholeValue} onChange={setWholeValue} />
         </>
       )
     }
 
     return (
       <>
-        <NumberField id="adjust-base" label="Base value" value={adjustBase} onChange={setAdjustBase} />
-        <NumberField
+        <ToolNumberField id="adjust-base" label="Base value" value={adjustBase} onChange={setAdjustBase} />
+        <ToolNumberField
           id="adjust-percent"
           label="Percent"
           suffix="%"
@@ -198,18 +176,6 @@ export function PercentageTool() {
       </>
     )
   }
-}
-
-function ExampleButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-left text-sm font-semibold text-[var(--ink-800)] transition hover:bg-white"
-    >
-      {label}
-    </button>
-  )
 }
 
 function calculatePercentage(input: {

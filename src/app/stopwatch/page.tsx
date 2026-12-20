@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ClockIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { StopwatchTool } from "./stopwatch-tool"
 
 const pagePath = "/stopwatch"
@@ -121,20 +123,54 @@ export const metadata: Metadata = {
 
 export default function StopwatchPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <StopwatchTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Stopwatch"
+        category="Time tool"
+        description="Track elapsed time to the centisecond and record lap splits. Start, pause, resume, or reset the stopwatch at any time."
+        icon={<ClockIcon />}
+        workspace={<StopwatchTool />}
+        workspaceId="stopwatch-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="stopwatch" labels={{ "timezone-converter": "Time Zone Converter" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the Stopwatch" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+              <li>Press Start to begin measuring elapsed time.</li>
+              <li>Press Lap to record an intermediate total and split duration.</li>
+              <li>Press Pause when you want to stop active timing without clearing the time.</li>
+              <li>Press Resume to continue from the saved elapsed time.</li>
+              <li>Press Reset to return to zero and clear lap records.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Stopwatch?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A stopwatch measures elapsed time from a starting event to a stopping or paused
               state. This online stopwatch provides a browser-based running clock with start,
@@ -151,7 +187,7 @@ export default function StopwatchPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Timing" title="Stopwatch Accuracy and Implementation" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               This implementation uses performance.now() when the stopwatch is running. On start or
               resume, it stores a start timestamp; on pause, it saves the accumulated elapsed time.
@@ -177,23 +213,12 @@ export default function StopwatchPage() {
               ["Lap", "Records the current total elapsed time and a split from the previous recorded lap."],
               ["Laps list", "Shows newest laps first, with fastest and slowest split colors after at least two laps."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the Stopwatch" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Press Start to begin measuring elapsed time.</li>
-            <li>Press Lap to record an intermediate total and split duration.</li>
-            <li>Press Pause when you want to stop active timing without clearing the time.</li>
-            <li>Press Resume to continue from the saved elapsed time.</li>
-            <li>Press Reset to return to zero and clear lap records.</li>
-          </ol>
         </ToolPanel>
 
         <ToolPanel>
@@ -201,20 +226,20 @@ export default function StopwatchPage() {
           <div className="mt-5 grid gap-6 lg:grid-cols-3">
             <div>
               <h3 className="font-semibold">Stopwatch</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 Measures elapsed duration from a starting point. This page is a stopwatch.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">Timer</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 Counts toward or away from a configured duration. A countdown timer is a different
                 timing tool.
               </p>
             </div>
             <div>
               <h3 className="font-semibold">Clock</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">
+              <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">
                 Shows time of day. A stopwatch measures a duration instead of displaying wall-clock
                 time.
               </p>
@@ -224,7 +249,7 @@ export default function StopwatchPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Browser Behavior" title="Timing, Drift, and Background Tabs" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Browser timers such as setInterval request callbacks after a delay, but callbacks can
               run later than requested because of the JavaScript event loop, main-thread work,
@@ -249,9 +274,9 @@ export default function StopwatchPage() {
               ["Development and testing", "Time manual workflows, demos, QA checks, or rough debugging steps."],
               ["Everyday tasks", "Measure cooking prep, chores, meetings, games, or personal routines."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -260,7 +285,7 @@ export default function StopwatchPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Immediate browser access with no physical stopwatch required.</li>
               <li>Simple start, pause, resume, reset, and lap workflow.</li>
               <li>Centisecond display for everyday timing readability.</li>
@@ -271,7 +296,7 @@ export default function StopwatchPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Browser scheduling is not hard real-time timing.</li>
               <li>Background tabs may update less frequently because browsers throttle timers.</li>
               <li>Display precision does not guarantee certified centisecond accuracy.</li>
@@ -284,7 +309,7 @@ export default function StopwatchPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Accurate Timing" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Keep the tab active when continuous visual updates matter.</li>
               <li>Avoid heavy browser work during precision-sensitive timing.</li>
               <li>Use Lap for intermediate measurements rather than pausing the stopwatch.</li>
@@ -295,7 +320,7 @@ export default function StopwatchPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Assuming a 33 ms update interval means guaranteed 33 ms accuracy.</li>
               <li>Confusing displayed centiseconds with guaranteed centisecond accuracy.</li>
               <li>Leaving the stopwatch running unintentionally.</li>
@@ -304,40 +329,6 @@ export default function StopwatchPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Countdown Timer", "/countdown-timer"],
-              ["Pomodoro Timer", "/pomodoro-timer"],
-              ["Interval Timer", "/interval-timer"],
-              ["Time Zone Converter", "/timezone-converter"],
-              ["Age Calculator", "/age-calculator"],
-              ["Unit Converter", "/unit-converter"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
@@ -358,7 +349,7 @@ export default function StopwatchPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -366,7 +357,7 @@ export default function StopwatchPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://developer.mozilla.org/en-US/docs/Web/API/Performance/now" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 MDN: performance.now()
@@ -390,7 +381,7 @@ export default function StopwatchPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This stopwatch measures elapsed time using its implemented
             browser-based timing mechanism. Display precision does not guarantee certified
@@ -399,7 +390,7 @@ export default function StopwatchPage() {
             timing behavior. Use certified timing equipment where strict precision is required.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

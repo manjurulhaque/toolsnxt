@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PaletteIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { GradientGeneratorTool } from "./gradient-generator-tool"
 
 const pagePath = "/gradient-generator"
@@ -166,20 +169,54 @@ export const metadata: Metadata = {
 
 export default function GradientGeneratorPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <GradientGeneratorTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Gradient Generator"
+        category="Design tool"
+        icon={<PaletteIcon />}
+        description="Build CSS gradients with editable HEX color stops, a direction control, palette shortcuts, a live preview, and ready-to-copy background CSS. Choose linear, radial, or conic output for web interfaces, banners, decorative backgrounds, and design experiments."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<GradientGeneratorTool />}
+        workspaceId="gradient-workspace"
+        relatedTools={(
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="gradient-generator" />
+          </ToolPanel>
+        )}
+        instructions={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the Gradient Generator" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+              <li>Select Linear, Radial, or Conic.</li>
+              <li>Adjust the angle or rotation value.</li>
+              <li>Edit each HEX color and its percentage position, or load a palette.</li>
+              <li>Add or remove color stops within the available two-to-six range.</li>
+              <li>Review the canvas preview and use Copy CSS when the result is ready.</li>
+            </ol>
+          </ToolPanel>
+        )}
+        faq={(
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        )}
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a CSS Gradient Generator?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A CSS gradient generator builds a background image value from a sequence of colors and
               their positions. It is useful when designing interface surfaces, hero backgrounds,
@@ -206,9 +243,9 @@ export default function GradientGeneratorPage() {
               ["Palettes and randomize", "Load one of four palettes or randomize the current colors and degree value."],
               ["Copy CSS", "Copy the current background declaration to use in a CSS workflow."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -216,17 +253,17 @@ export default function GradientGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Types" title="Linear, Radial, and Conic Gradients" />
-          <div className="mt-6 grid gap-5 md:grid-cols-3 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-6 grid gap-5 md:grid-cols-3 text-sm leading-7 text-mds-muted-foreground">
             <div>
-              <h3 className="font-semibold text-[var(--ink-900)]">Linear</h3>
+              <h3 className="font-semibold text-mds-foreground">Linear</h3>
               <p className="mt-2">Colors transition along a straight line. The angle controls its direction; 0 degrees points upward and increasing angles rotate clockwise.</p>
             </div>
             <div>
-              <h3 className="font-semibold text-[var(--ink-900)]">Radial</h3>
+              <h3 className="font-semibold text-mds-foreground">Radial</h3>
               <p className="mt-2">Colors transition outward from the center. This tool outputs a circular radial gradient centered in the element.</p>
             </div>
             <div>
-              <h3 className="font-semibold text-[var(--ink-900)]">Conic</h3>
+              <h3 className="font-semibold text-mds-foreground">Conic</h3>
               <p className="mt-2">Colors transition around a center point. The rotation control sets the start angle for the generated conic gradient.</p>
             </div>
           </div>
@@ -234,7 +271,7 @@ export default function GradientGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How CSS Gradients Work" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               CSS gradients are image values. A gradient function takes two or more color stops, and
               each stop can have a percentage position. This tool always emits the stop colors as HEX
@@ -249,17 +286,6 @@ export default function GradientGeneratorPage() {
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the Gradient Generator" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Select Linear, Radial, or Conic.</li>
-            <li>Adjust the angle or rotation value.</li>
-            <li>Edit each HEX color and its percentage position, or load a palette.</li>
-            <li>Add or remove color stops within the available two-to-six range.</li>
-            <li>Review the canvas preview and use Copy CSS when the result is ready.</li>
-          </ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Examples" title="Common CSS Gradient Examples" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -269,9 +295,9 @@ export default function GradientGeneratorPage() {
               ["Brand exploration", "Load a palette, adjust the stops, and compare the generated CSS during early visual exploration."],
               ["Button treatment", "Build a concise linear gradient for a component, then test its contrast with its intended text."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -280,7 +306,7 @@ export default function GradientGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Creates a CSS background declaration without manually composing the gradient syntax.</li>
               <li>Shows the result as colors, positions, and direction change.</li>
               <li>Offers three commonly used CSS gradient functions.</li>
@@ -291,7 +317,7 @@ export default function GradientGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Only HEX input colors are supported; alpha/transparency controls are not available.</li>
               <li>The generated CSS includes only the <code>background</code> declaration, not a complete stylesheet.</li>
               <li>Repeating gradients, color hints, and interpolation-method controls are not implemented.</li>
@@ -304,7 +330,7 @@ export default function GradientGeneratorPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use stop positions in ascending order when you want a predictable, smooth transition.</li>
               <li>Use fewer stops for a simpler visual hierarchy and add stops only when they improve the design.</li>
               <li>Test copied CSS in the target component because a gradient has no intrinsic dimensions.</li>
@@ -315,7 +341,7 @@ export default function GradientGeneratorPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Assuming that 0 degrees points right; in CSS linear gradients, 0 degrees points upward.</li>
               <li>Using too many colors without checking whether the result supports the content.</li>
               <li>Forgetting that equal-position stops can create a hard transition.</li>
@@ -324,37 +350,6 @@ export default function GradientGeneratorPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Color Converter", "/color-converter"],
-              ["Color Contrast Checker", "/color-contrast-checker"],
-              ["Image Converter", "/image-converter"],
-              ["Image Resizer", "/image-resizer"],
-              ["SVG Optimizer / Viewer", "/svg-optimizer"],
-              ["QR Code Generator", "/qr-code-generator"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40">
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
@@ -373,7 +368,7 @@ export default function GradientGeneratorPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -381,7 +376,7 @@ export default function GradientGeneratorPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li><a href="https://www.w3.org/TR/css-images-3/" className="font-semibold underline" rel="noopener noreferrer" target="_blank">W3C: CSS Images Module Level 3</a></li>
             <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: linear-gradient()</a></li>
             <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/radial-gradient" className="font-semibold underline" rel="noopener noreferrer" target="_blank">MDN: radial-gradient()</a></li>
@@ -389,7 +384,7 @@ export default function GradientGeneratorPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This tool generates CSS gradients using its implemented HEX color,
             stop-position, and direction controls. Results are intended for design, learning, and web
@@ -397,7 +392,7 @@ export default function GradientGeneratorPage() {
             browser support, and visual requirements before production use.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { GlobeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { TimezoneTool } from "./timezone-tool"
 
 const pagePath = "/timezone-converter"
@@ -213,81 +216,24 @@ export default function TimezoneConverterPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:py-12">
-          <TimezoneTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Time Zone Converter"
+        category="Time tool"
+        icon={<GlobeIcon />}
+        description="Convert a date and time from one time zone to another, compare major city times, and check the UTC offsets used for the selected instant. Daylight saving changes are handled by your browser&apos;s built-in time zone data."
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<TimezoneTool />}
+        workspaceId="timezone-workspace"
+        relatedTools={(
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a Time Zone?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A time zone is a region that keeps the same local civil time. Time zones make local
-                clocks practical by linking them to Coordinated Universal Time, or UTC, with an
-                offset such as UTC+05:30 or UTC-04:00.
-              </p>
-              <p>
-                Different regions use different offsets because of geography, law, daylight saving
-                policy, and local convention. A time zone converter helps coordinate meetings,
-                travel, support schedules, trading hours, and online events across those differences.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
+            <RelatedTools toolId="timezone-converter" labels={{ "sleep-time-calculator": "Sleep Time Calculator" }} />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Converter Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {[
-                ["Source input", "Enter a source date and time, then choose the From time zone."],
-                ["Destination", "Choose the To time zone to format the same instant in another location."],
-                ["Comparison", "Review the converted result, UTC time, offset difference, and common city rows."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Calculation" title="Time Conversion Method" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                The converter treats UTC as the reference instant. It interprets the entered local
-                source time in the selected source zone, converts that moment to an underlying UTC
-                instant, and then formats the same instant in the destination zone.
-              </p>
-              <p>
-                UTC offsets and daylight saving changes come from the browser&apos;s built-in
-                internationalization time zone data. The date can roll forward or backward when the
-                destination time crosses midnight, including conversions near the International Date
-                Line.
-              </p>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Example" title="Example Conversion" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>Input: America/New_York, 3:00 PM, 15 July 2026. Destination: Europe/London.</p>
-              <ol className="list-decimal space-y-2 pl-5">
-                <li>New York is typically UTC-04:00 in mid-July because daylight saving time is active.</li>
-                <li>London is typically UTC+01:00 in mid-July because British Summer Time is active.</li>
-                <li>The offset difference is 5 hours.</li>
-                <li>3:00 PM in New York converts to 8:00 PM in London on the same date.</li>
-              </ol>
-              <InfoBox>
-                Exact offsets are read from the browser time zone data for the selected date and
-                named zones rather than from fixed abbreviations like EST or BST.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
+        )}
+        instructions={(
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Time Zone Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the source date and time.</li>
               <li>Select the source time zone in the From field.</li>
               <li>Select the destination time zone in the To field.</li>
@@ -295,180 +241,233 @@ export default function TimezoneConverterPage() {
               <li>Review the converted time, offset difference, UTC value, and city comparison.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Results" title="Understanding the Results" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Converted time</strong>
-                The same instant shown in the selected destination time zone.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">UTC offsets</strong>
-                Source and target offsets such as UTC+01:00 or UTC-04:00 for the selected instant.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Difference</strong>
-                The hour and minute difference between the destination zone and source zone.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">UTC value</strong>
-                The source instant formatted in UTC for a neutral reference.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">City comparison</strong>
-                A fixed list of common zones showing the same instant in each location.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Day and date</strong>
-                Results include weekday and date when formatting the converted local time.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="DST" title="Daylight Saving Time" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Daylight Saving Time is a seasonal clock change used by some regions. It changes the
-                UTC offset for part of the year, which means the same city can have different offsets
-                in winter and summer.
-              </p>
-              <p>
-                This converter does not ask you to choose DST manually. It relies on the selected
-                IANA-style time zone name and the browser&apos;s time zone database for the selected
-                date. If a government changes DST rules, a browser or operating system update may be
-                needed before future conversions reflect the change.
-              </p>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Uses" title="Common Uses and Accuracy Tips" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Common uses</strong>
-                International meetings, remote work, travel planning, webinars, customer support,
-                trading hours, and calls across countries.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Benefits</strong>
-                Saves time, reduces scheduling mistakes, handles UTC offsets, and shows date changes
-                across midnight.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Tips</strong>
-                Select the correct city-style zone, verify the date, check AM/PM carefully, and
-                confirm critical events with official local sources.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
-            <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              <li>Selecting a nearby city with different daylight saving rules.</li>
-              <li>Mixing AM and PM when entering the source time.</li>
-              <li>Assuming an offset is fixed for the whole year.</li>
-              <li>Confusing UTC with GMT in official or technical contexts.</li>
-              <li>Forgetting that the converted date can change across midnight.</li>
-              <li>Using abbreviations like CST without checking which region they mean.</li>
-            </ul>
-          </ToolPanel>
-
+        )}
+        faq={(
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        )}
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a Time Zone?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              A time zone is a region that keeps the same local civil time. Time zones make local
+              clocks practical by linking them to Coordinated Universal Time, or UTC, with an
+              offset such as UTC+05:30 or UTC-04:00.
+            </p>
+            <p>
+              Different regions use different offsets because of geography, law, daylight saving
+              policy, and local convention. A time zone converter helps coordinate meetings,
+              travel, support schedules, trading hours, and online events across those differences.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
-            <div className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/age-calculator">
-                Age Calculator
-              </Link>
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/sleep-time-calculator">
-                Sleep Time Calculator
-              </Link>
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/countdown-timer">
-                Countdown Timer
-              </Link>
-            </div>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Converter Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              ["Source input", "Enter a source date and time, then choose the From time zone."],
+              ["Destination", "Choose the To time zone to format the same instant in another location."],
+              ["Comparison", "Review the converted result, UTC time, offset difference, and common city rows."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Key Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["UTC", "Coordinated Universal Time, the reference used for civil time offsets."],
-                ["GMT", "Greenwich Mean Time, a historical time term often used informally near UTC."],
-                ["Time Zone", "A named region with local time rules and UTC offset history."],
-                ["UTC Offset", "The difference between local time and UTC, such as UTC+05:30."],
-                ["Daylight Saving Time", "A seasonal change that shifts local clocks in some regions."],
-                ["Local Time", "The clock time observed in a selected time zone."],
-                ["Coordinated Universal Time", "The full name of UTC."],
-                ["International Date Line", "A rough boundary where local calendar dates can differ by a day."],
-                ["Time Difference", "The gap in hours and minutes between two zones at an instant."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Calculation" title="Time Conversion Method" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              The converter treats UTC as the reference instant. It interprets the entered local
+              source time in the selected source zone, converts that moment to an underlying UTC
+              instant, and then formats the same instant in the destination zone.
+            </p>
+            <p>
+              UTC offsets and daylight saving changes come from the browser&apos;s built-in
+              internationalization time zone data. The date can roll forward or backward when the
+              destination time crosses midnight, including conversions near the International Date
+              Line.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iana.org/time-zones"
-                >
-                  Internet Assigned Numbers Authority. Time Zone Database.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.nist.gov/pml/time-and-frequency-division/time-realization/utcnist-time-scale"
-                >
-                  National Institute of Standards and Technology. UTC(NIST) Time Scale.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iso.org/iso-8601-date-and-time-format.html"
-                >
-                  International Organization for Standardization. ISO 8601 Date and time format.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.iers.org/IERS/EN/Science/EarthRotation/UT1LOD.html"
-                >
-                  International Earth Rotation and Reference Systems Service. Earth rotation and UT1.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Example" title="Example Conversion" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>Input: America/New_York, 3:00 PM, 15 July 2026. Destination: Europe/London.</p>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>New York is typically UTC-04:00 in mid-July because daylight saving time is active.</li>
+              <li>London is typically UTC+01:00 in mid-July because British Summer Time is active.</li>
+              <li>The offset difference is 5 hours.</li>
+              <li>3:00 PM in New York converts to 8:00 PM in London on the same date.</li>
+            </ol>
+            <InfoBox>
+              Exact offsets are read from the browser time zone data for the selected date and
+              named zones rather than from fixed abbreviations like EST or BST.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Results" title="Understanding the Results" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <InfoBox>
+              <strong className="block text-mds-foreground">Converted time</strong>
+              The same instant shown in the selected destination time zone.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">UTC offsets</strong>
+              Source and target offsets such as UTC+01:00 or UTC-04:00 for the selected instant.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Difference</strong>
+              The hour and minute difference between the destination zone and source zone.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">UTC value</strong>
+              The source instant formatted in UTC for a neutral reference.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">City comparison</strong>
+              A fixed list of common zones showing the same instant in each location.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Day and date</strong>
+              Results include weekday and date when formatting the converted local time.
+            </InfoBox>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="DST" title="Daylight Saving Time" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Daylight Saving Time is a seasonal clock change used by some regions. It changes the
+              UTC offset for part of the year, which means the same city can have different offsets
+              in winter and summer.
+            </p>
+            <p>
+              This converter does not ask you to choose DST manually. It relies on the selected
+              IANA-style time zone name and the browser&apos;s time zone database for the selected
+              date. If a government changes DST rules, a browser or operating system update may be
+              needed before future conversions reflect the change.
+            </p>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Uses" title="Common Uses and Accuracy Tips" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <InfoBox>
+              <strong className="block text-mds-foreground">Common uses</strong>
+              International meetings, remote work, travel planning, webinars, customer support,
+              trading hours, and calls across countries.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Benefits</strong>
+              Saves time, reduces scheduling mistakes, handles UTC offsets, and shows date changes
+              across midnight.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Tips</strong>
+              Select the correct city-style zone, verify the date, check AM/PM carefully, and
+              confirm critical events with official local sources.
+            </InfoBox>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Mistakes" title="Common Mistakes to Avoid" />
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            <li>Selecting a nearby city with different daylight saving rules.</li>
+            <li>Mixing AM and PM when entering the source time.</li>
+            <li>Assuming an offset is fixed for the whole year.</li>
+            <li>Confusing UTC with GMT in official or technical contexts.</li>
+            <li>Forgetting that the converted date can change across midnight.</li>
+            <li>Using abbreviations like CST without checking which region they mean.</li>
+          </ul>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Key Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["UTC", "Coordinated Universal Time, the reference used for civil time offsets."],
+              ["GMT", "Greenwich Mean Time, a historical time term often used informally near UTC."],
+              ["Time Zone", "A named region with local time rules and UTC offset history."],
+              ["UTC Offset", "The difference between local time and UTC, such as UTC+05:30."],
+              ["Daylight Saving Time", "A seasonal change that shifts local clocks in some regions."],
+              ["Local Time", "The clock time observed in a selected time zone."],
+              ["Coordinated Universal Time", "The full name of UTC."],
+              ["International Date Line", "A rough boundary where local calendar dates can differ by a day."],
+              ["Time Difference", "The gap in hours and minutes between two zones at an instant."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.iana.org/time-zones"
+              >
+                Internet Assigned Numbers Authority. Time Zone Database.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.nist.gov/pml/time-and-frequency-division/time-realization/utcnist-time-scale"
+              >
+                National Institute of Standards and Technology. UTC(NIST) Time Scale.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.iso.org/iso-8601-date-and-time-format.html"
+              >
+                International Organization for Standardization. ISO 8601 Date and time format.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.iers.org/IERS/EN/Science/EarthRotation/UT1LOD.html"
+              >
+                International Earth Rotation and Reference Systems Service. Earth rotation and UT1.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This time zone converter is provided for informational planning. Results depend on the
             browser&apos;s implemented time zone database and date handling. Government changes to
@@ -476,8 +475,7 @@ export default function TimezoneConverterPage() {
             local times for legal, aviation, financial, medical, or governmental applications.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

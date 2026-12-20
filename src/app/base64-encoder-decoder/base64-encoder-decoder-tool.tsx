@@ -1,9 +1,13 @@
 "use client"
 
-import { ChangeEvent, useMemo, useRef, useState } from "react"
-import { FilePicker, SegmentedControl, TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadBlob, getTextStats } from "@/lib/browser-actions"
+import { useMemo, useRef, useState } from "react"
+import { DownloadIcon } from "@/components/icons"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { FilePicker } from "@/components/tools/files"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { getTextStats, requestBlobDownload } from "@/lib/browser-actions"
 
 type Mode = "encode" | "decode"
 type OutputMode = "plain" | "data-url"
@@ -26,6 +30,7 @@ export function Base64EncoderDecoderTool() {
   const [inputText, setInputText] = useState(sampleText)
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null)
   const fileRead = useRef(0)
+  const [fileError, setFileError] = useState("")
   const [outputMode, setOutputMode] = useState<OutputMode>("plain")
   const [message, setMessage] = useState("Encode text, decode Base64, or convert a file locally.")
 
@@ -41,16 +46,9 @@ export function Base64EncoderDecoderTool() {
     setMessage("Input updated.")
   }
 
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-
-    if (!file) {
-      setMessage("Choose a file.")
-      return
-    }
-
+  async function handleFile(file: File) {
     const request = ++fileRead.current
-    event.target.value = ""
+    setFileError("")
     try {
       const base64 = await fileToBase64(file)
       if (request !== fileRead.current) return
@@ -59,31 +57,18 @@ export function Base64EncoderDecoderTool() {
       setUploadedFile({ name: file.name, type: file.type || "application/octet-stream" })
       setOutputMode("plain")
       setMessage(`${file.name} converted to Base64.`)
-    } catch (error) {
+    } catch {
       if (request !== fileRead.current) return
-      console.error("Base64 file conversion failed", error)
+      setFileError("That file could not be converted.")
       setMessage("That file could not be converted.")
     }
   }
 
   function setTextInput(value: string) {
     fileRead.current += 1
+    setFileError("")
     setInputText(value)
     setUploadedFile(null)
-  }
-
-  async function copyOutput() {
-    if (!result.output) {
-      setMessage("Add input before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Result copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
   }
 
   function swapResultToInput() {
@@ -119,120 +104,115 @@ export function Base64EncoderDecoderTool() {
     }
 
     const blob = new Blob([decoded], { type: uploadedFile?.type || "application/octet-stream" })
-    downloadBlob(blob, uploadedFile ? `decoded-${uploadedFile.name}` : "decoded-file")
-    setMessage("Decoded file downloaded.")
+    try {
+      requestBlobDownload(blob, uploadedFile ? "decoded-" + uploadedFile.name : "decoded-file")
+      setMessage("Decoded file downloaded.")
+    } catch {
+      setMessage("Could not start the download. Try again.")
+    }
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="Base64 Encoder / Decoder">
-            Encode UTF-8 text, decode Base64 strings, or convert a file into Base64 text directly
-            in your browser. Developers, API testers, support teams, and web creators can use it
-            for JSON payloads, data URLs, debugging, configuration values, email-compatible text,
-            and interoperability checks without intentionally uploading input to this tool.
-        </ToolIntro>
-
-          <div className="mt-6">
-            <SegmentedControl
-              value={mode}
-              options={modeOptions}
-              onChange={(nextMode) => {
-                setMode(nextMode)
+    <CodeEditorWorkspace
+      header={
+        <ToolActions gap={2} role="group" aria-label="Conversion mode">
+          {modeOptions.map(({ key, label }) => (
+            <Button
+              key={key}
+              aria-pressed={mode === key}
+              variant={mode === key ? "primary" : "secondary"}
+              onClick={() => {
+                setMode(key)
                 setOutputMode("plain")
-                setMessage(`${nextMode === "encode" ? "Encode" : "Decode"} mode selected.`)
+                setMessage(label + " mode selected.")
               }}
-            />
-          </div>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="base64-input"
-              label="Input"
-              value={inputText}
-              onChange={handleTextChange}
-              rows={12}
-              placeholder={mode === "encode" ? "Paste text to encode..." : "Paste Base64 to decode..."}
-            />
-          </div>
-
-          <div className="mt-4">
-            <FilePicker
-              label="Choose file"
-              description="Convert file bytes into Base64 text"
-              onChange={handleFile}
-            />
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <SummaryTile label="Characters" value={inputStats.characters} />
-            <SummaryTile label="Lines" value={inputStats.lines} />
-            <SummaryTile label="Bytes" value={inputStats.bytes} />
-          </div>
-      </ToolPanel>
-
-      <ToolPanel>
-          <PanelHeader
-            eyebrow="Transform"
-            title="Output"
-            badge={result.error ? "Check input" : `${outputStats.characters} chars`}
+            >
+              {label}
+            </Button>
+          ))}
+        </ToolActions>
+      }
+      source={{
+        field: {
+          id: "base64-input",
+          label: "Input",
+          value: inputText,
+          onChange: handleTextChange,
+          rows: 12,
+          placeholder: mode === "encode" ? "Paste text to encode..." : "Paste Base64 to decode...",
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Lines", value: inputStats.lines },
+          { label: "Bytes", value: inputStats.bytes },
+        ],
+        actions: (
+          <FilePicker
+            label="Choose file"
+            description="Convert file bytes into Base64 text"
+            error={fileError}
+            onFiles={([file]) => void handleFile(file)}
           />
-
-          {mode === "encode" ? (
-            <div className="mt-6">
-              <SegmentedControl
-                value={outputMode}
-                options={outputOptions}
-                onChange={(nextMode) => {
-                  setOutputMode(nextMode)
-                  setMessage(`${nextMode === "plain" ? "Plain Base64" : "Data URL"} output selected.`)
+        ),
+      }}
+      validation={{
+        state: result.error ? "invalid" : result.output ? "valid" : "empty",
+        label: result.error ? "Check input" : outputStats.characters + " chars",
+        message: result.error ?? message,
+      }}
+      result={{
+        title: "Output",
+        controls: mode === "encode" ? (
+          <ToolActions gap={2} role="group" aria-label="Output format">
+            {outputOptions.map(({ key, label }) => (
+              <Button
+                key={key}
+                aria-pressed={outputMode === key}
+                variant={outputMode === key ? "primary" : "secondary"}
+                onClick={() => {
+                  setOutputMode(key)
+                  setMessage((key === "plain" ? "Plain Base64" : "Data URL") + " output selected.")
                 }}
-              />
-            </div>
-          ) : null}
-
-          <div className="mt-6">
-            <TextAreaField
-              id="base64-output"
-              label="Result"
+              >
+                {label}
+              </Button>
+            ))}
+          </ToolActions>
+        ) : null,
+        field: {
+          id: "base64-output",
+          label: "Result",
+          value: result.output,
+          rows: 12,
+          placeholder: "Transformed text will appear here...",
+        },
+        actions: (
+          <ToolActions gap={2}>
+            <CopyButton
+              label="Copy Result"
+              variant="primary"
               value={result.output}
-              readOnly
-              rows={12}
-              placeholder="Transformed text will appear here..."
+              announce={false}
+              onEmpty={() => setMessage("Add input before copying.")}
+              onResult={(copied) => setMessage(copied
+                ? "Result copied."
+                : "Copy failed. Select the result and copy it manually.")}
             />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={copyOutput}>
-              Copy Result
-            </ActionButton>
-            <ActionButton onClick={swapResultToInput} variant="secondary">
-              Swap
-            </ActionButton>
-            <ActionButton onClick={clearAll} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
-              Load Sample
-            </ActionButton>
-          </div>
-
-          <ActionButton
-            onClick={downloadDecodedFile}
-            variant="secondary"
-            disabled={mode !== "decode" || !inputText.trim()}
-            className="mt-3 w-full border-[var(--accent-rust)]/25 text-[var(--accent-rust)] hover:border-[var(--accent-rust)]/45"
-          >
-            Download Decoded Bytes
-          </ActionButton>
-
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-5 leading-normal">
-              {result.error ?? message}
-            </InfoBox>
-          </div>
-      </ToolPanel>
-    </>
+            <Button variant="secondary" onClick={swapResultToInput}>Swap</Button>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+            <Button
+              variant="secondary"
+              icon={<DownloadIcon />}
+              disabled={mode !== "decode" || !inputText.trim()}
+              onClick={downloadDecodedFile}
+            >
+              Download Decoded Bytes
+            </Button>
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

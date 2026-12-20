@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ImageIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { Badge } from "@/components/ui/surface"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { ImageConverterTool } from "./image-converter-tool"
@@ -308,163 +311,27 @@ export default function ImageConverterPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:py-12">
-          <ImageConverterTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Image Converter"
+        category="Image tool"
+        description="Convert images to PNG, JPG, WebP, or AVIF where supported. Resize images, adjust quality and transparency, and download the results in your browser."
+        icon={<ImageIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<ImageConverterTool />}
+        workspaceId="image-converter-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is an Image Converter?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                An Image Converter changes image files into another supported format. Different
-                formats exist because photos, screenshots, graphics, web assets, and print files
-                have different needs for compression, transparency, compatibility, and file size.
-              </p>
-              <p>
-                This online image converter is useful for web development, graphic design,
-                photography, printing, social media, e-commerce, mobile apps, email attachments,
-                and digital publishing. It converts selected files locally in your browser to PNG,
-                JPG, or WebP.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="image-converter" labels={{
+              "image-to-pdf": "Image to PDF Converter",
+              "image-to-ascii-art": "Image to ASCII Art",
+            }} />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Image Converter Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Upload images", "Choose one or more browser-readable image files."],
-                ["Select output format", "Convert to WebP, AVIF, PNG, or JPG."],
-                ["Adjust quality", "Use the quality slider for JPG, AVIF, and WebP, or toggle WebP Lossless mode."],
-                ["Transparency & matte", "Preserve alpha channels or flatten transparent areas onto a custom background color."],
-                ["Resize by max width", "Optionally limit width while preserving the original aspect ratio."],
-                ["Sequential queue", "Images are processed one by one to ensure responsive UI and prevent browser OOM crashes."],
-                ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
-                ["Live progress", "An animated progress bar shows the active file, current index, and percentage."],
-                ["Size comparison", "Inspect original vs. converted file sizes with color-coded savings badges."],
-                ["Before vs. after modal", "Open an interactive split-slider or side-by-side comparison modal to verify visual fidelity."],
-                ["Net compression stats", "View aggregate original total, converted total, and net space saved across the entire batch."],
-                ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Output formats are WebP (lossy and lossless), AVIF (where supported by browser engines),
-                PNG (lossless with full alpha transparency), and standard JPG. Input accepts any browser-readable
-                image file through <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>,
-                including JPG, JPEG, PNG, WebP, GIF, and BMP.
-              </p>
-              <InfoBox>
-                Next-gen AVIF encoding is automatically detected using native canvas capabilities. In modern browsers, AVIF yields substantial compression savings over traditional formats.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Conversions" title="Supported Conversions" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Any image to AVIF", "Achieve next-generation web compression with up to 50% smaller file sizes than JPG."],
-                ["Any image to WebP", "Create fast-loading web images with your choice of lossy compression or lossless fidelity."],
-                ["JPG to PNG", "Useful when you need PNG output for editing workflows that require lossless copies."],
-                ["PNG to JPG", "Broad photo compatibility across older devices; transparent areas use your chosen matte color."],
-                ["PNG to Lossless WebP", "Keep 100% pixel fidelity and transparency while shrinking file sizes by 25%–35%."],
-                ["WebP to PNG or JPG", "Convert modern WebP assets into universal PNG or JPG formats."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Image Conversion Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Canvas conversion", "The browser draws the source bitmap to a canvas and exports a new image file."],
-                ["Visual appearance", "The converter preserves appearance as closely as the destination format and browser encoder allow."],
-                ["Transparency & Matte", "PNG, WebP, and AVIF preserve transparency or can be flattened onto a custom color. JPEG outputs are automatically rendered against your chosen matte color."],
-                ["Quality setting", "The quality value applies to lossy-capable exports such as JPG, AVIF, and lossy WebP."],
-                ["Lossless fidelity", "PNG and Lossless WebP preserve 100% pixel detail with zero compression loss."],
-                ["Metadata", "No metadata-retention option is implemented; output is generated from rendered pixel data."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Photos to AVIF", "Slash image file size by up to 50% for fast website loading speeds."],
-                ["PNG to Lossless WebP", "Preserve transparent UI assets with zero quality loss at smaller sizes."],
-                ["JPG photo to PNG", "Create a PNG copy for editing workflows that prefer PNG."],
-                ["WebP to JPG", "Create a broadly compatible image when WebP is not accepted."],
-                ["PNG to JPG", "Convert screenshots or graphics for systems that require JPEG."],
-                ["Batch to WebP / AVIF", "Convert several browser-readable images into modern web assets."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Implemented Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Before vs. After modal", "Interactive comparison dialog with split-slider, side-by-side, and peek modes, batch navigation, and direct downloads."],
-                ["Transparency & Matte control", "Preserve native alpha or flatten transparent images onto custom background colors."],
-                ["JPEG background fill", "Custom color picker and presets (white, black, cream, slate) to fill transparent areas when saving to JPEG."],
-                ["Checkerboard preview", "Live transparency checkerboard pattern on image preview cards to clearly distinguish transparent from solid areas."],
-                ["File size comparison", "Instant before-and-after byte size display on every converted image card."],
-                ["Savings badges", "Color-coded reduction badges showing percentage and exact byte savings (or expansion)."],
-                ["Net compression stats", "Aggregate summary bar showing original total, converted total, and net space saved across all images."],
-                ["Next-Gen AVIF output", "Export to AVIF for ultra-compact file sizes on supported browsers."],
-                ["WebP Lossless mode", "Switch between Lossy compression and Lossless mode for exact pixel fidelity."],
-                ["Sequential queue", "Converts images one by one with micro-task yields to keep the browser responsive."],
-                ["Live progress bar", "Real-time percentage, file count, and active filename indicators."],
-                ["Cancellation support", "Cancel an in-progress batch conversion anytime with one click."],
-                ["Memory safety", "Bitmaps and canvases are actively reclaimed to prevent browser crashes."],
-                ["Batch conversion", "Select and convert multiple images at once."],
-                ["Output format selector", "Choose WebP, AVIF, PNG, or JPG."],
-                ["Quality control", "Set quality from 45% to 100% for JPG, AVIF, and lossy WebP."],
-                ["Max-width resizing", "Resize only when an image is wider than the entered max width."],
-                ["Input and output previews", "See selected files and converted files as image cards."],
-                ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
-                ["Custom ZIP naming", "Specify a custom filename for your downloaded ZIP archive."],
-                ["Individual downloads", "Download specific converted images one by one with a dedicated button."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Image Converter" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one or more image files.</li>
               <li>Select WebP, AVIF, PNG, or JPG as the output format (and toggle WebP Lossless if needed).</li>
               <li>Adjust quality for JPG, AVIF, or WebP if needed.</li>
@@ -476,205 +343,329 @@ export default function ImageConverterPage() {
               <li>Download files individually or click Download All (ZIP) to save everything at once.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Understanding the Output" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Converted image", "The output card shows the converted file preview over a transparency checkerboard."],
-                ["Compare button", "Click Compare or the thumbnail to open the before vs. after comparison modal with split-slider, side-by-side, and peek modes."],
-                ["Output format", "The file extension matches WebP, AVIF, PNG, or JPG."],
-                ["Before & after size", "Each card shows the original size strikethrough next to the new converted size."],
-                ["Savings badge", "Color-coded pill indicates percentage reduction (e.g., ↓ 68%) or expansion."],
-                ["Net compression stats", "Summary bar calculates total original bytes, converted bytes, and overall savings."],
-                ["Resolution", "Resolution remains original unless max width resizes the image."],
-                ["Download option", "Each converted image has an individual Download button."],
-                ["ZIP package", "Download All (ZIP) packages all files into one .zip archive."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Website optimization", "Convert images to WebP for supported web workflows."],
-                ["Photography", "Create JPG copies for sharing or compatibility."],
-                ["Graphic design", "Use PNG when sharp edges or transparency matter."],
-                ["Digital publishing", "Prepare consistent image formats for articles and documents."],
-                ["Social media and email", "Convert files into accepted formats before uploading or attaching."],
-                ["E-commerce and mobile apps", "Create product and app images in practical delivery formats."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Converts images locally in the browser with memory-safe buffer management.</li>
-                  <li>Supports WebP (lossy/lossless), AVIF, PNG, and JPG output formats.</li>
-                  <li>Full transparency preservation and customizable background fill colors for JPEG/alpha flattening.</li>
-                  <li>Real-time file size comparison badges and net space savings statistics.</li>
-                  <li>Sequential queue processing with cancellation and batch ZIP archiving.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>AVIF output availability depends on native browser canvas encoder support.</li>
-                  <li>JPEG output does not support native transparency; transparent areas are composited onto your chosen solid background color.</li>
-                  <li>Lossy output may reduce visual quality at lower compression levels.</li>
-                  <li>Animation, EXIF camera metadata, and vector data are not retained.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Use JPG for photos and broad compatibility.</li>
-                  <li>Use PNG for graphics that need transparency or sharp detail.</li>
-                  <li>Use WebP for web optimization where your target browsers support it.</li>
-                  <li>Preview converted images before publishing or sending them.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Choosing JPG when transparency is required.</li>
-                  <li>Using too much compression for text-heavy images.</li>
-                  <li>Uploading a format the browser cannot decode.</li>
-                  <li>Expecting raster images to become editable vector graphics.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is an Image Converter?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              An Image Converter changes image files into another supported format. Different
+              formats exist because photos, screenshots, graphics, web assets, and print files
+              have different needs for compression, transparency, compatibility, and file size.
+            </p>
+            <p>
+              This online image converter is useful for web development, graphic design,
+              photography, printing, social media, e-commerce, mobile apps, email attachments,
+              and digital publishing. It converts selected files locally in your browser to PNG,
+              JPG, or WebP.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["Image Resizer", "/image-resizer"],
-                ["Batch Image Compressor", "/batch-image-compressor"],
-                ["Image to PDF Converter", "/image-to-pdf"],
-                ["PDF to Images", "/pdf-to-images"],
-                ["Image to Favicon", "/image-to-favicon"],
-                ["Image to ASCII Art", "/image-to-ascii-art"],
-                ["PDF Compress", "/pdf-compress"],
-                ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-                ["QR Code Generator", "/qr-code-generator"],
-                ["Color Converter", "/color-converter"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Image Converter Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Upload images", "Choose one or more browser-readable image files."],
+              ["Select output format", "Convert to WebP, AVIF, PNG, or JPG."],
+              ["Adjust quality", "Use the quality slider for JPG, AVIF, and WebP, or toggle WebP Lossless mode."],
+              ["Transparency & matte", "Preserve alpha channels or flatten transparent areas onto a custom background color."],
+              ["Resize by max width", "Optionally limit width while preserving the original aspect ratio."],
+              ["Sequential queue", "Images are processed one by one to ensure responsive UI and prevent browser OOM crashes."],
+              ["Memory safety", "Bitmaps and canvases are explicitly closed and zeroed immediately after processing."],
+              ["Live progress", "An animated progress bar shows the active file, current index, and percentage."],
+              ["Size comparison", "Inspect original vs. converted file sizes with color-coded savings badges."],
+              ["Before vs. after modal", "Open an interactive split-slider or side-by-side comparison modal to verify visual fidelity."],
+              ["Net compression stats", "View aggregate original total, converted total, and net space saved across the entire batch."],
+              ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Image Format Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Raster Image", "An image made from pixels, such as a photo or screenshot."],
-                ["JPEG", "A widely supported lossy image format often used for photographs."],
-                ["PNG", "A lossless raster format that can support transparency."],
-                ["WebP", "A modern web image format supporting lossy and lossless compression."],
-                ["AVIF", "A modern, highly efficient compressed image format based on AV1 with transparency and wide color gamut support."],
-                ["GIF", "A palette-based image format often associated with simple animation."],
-                ["TIFF", "A flexible image format often used in scanning, publishing, and archives."],
-                ["BMP", "A bitmap image format commonly associated with Windows."],
-                ["Transparency", "Pixels that are fully or partly see-through."],
-                ["Compression", "Encoding image data to reduce file size."],
-                ["Lossy Compression", "Compression that can discard visual information to reduce file size."],
-                ["Lossless Compression", "Compression that preserves the original decoded data."],
-                ["Resolution", "The pixel width and height of an image."],
-                ["Metadata", "Information stored with a file, such as camera or color details."],
-                ["Color Depth", "How much color information is stored per pixel or channel."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Output formats are WebP (lossy and lossless), AVIF (where supported by browser engines),
+              PNG (lossless with full alpha transparency), and standard JPG. Input accepts any browser-readable
+              image file through <code className="mx-1 rounded bg-mds-background px-1">createImageBitmap</code>,
+              including JPG, JPEG, PNG, WebP, GIF, and BMP.
+            </p>
+            <InfoBox>
+              Next-gen AVIF encoding is automatically detected using native canvas capabilities. In modern browsers, AVIF yields substantial compression savings over traditional formats.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. Image file type and format guide.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. HTMLCanvasElement: toBlob() method.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.w3.org/TR/png-3/"
-                  rel="noreferrer"
-                >
-                  W3C. Portable Network Graphics (PNG) Specification.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.w3.org/TR/FileAPI/"
-                  rel="noreferrer"
-                >
-                  W3C. File API.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Conversions" title="Supported Conversions" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Any image to AVIF", "Achieve next-generation web compression with up to 50% smaller file sizes than JPG."],
+              ["Any image to WebP", "Create fast-loading web images with your choice of lossy compression or lossless fidelity."],
+              ["JPG to PNG", "Useful when you need PNG output for editing workflows that require lossless copies."],
+              ["PNG to JPG", "Broad photo compatibility across older devices; transparent areas use your chosen matte color."],
+              ["PNG to Lossless WebP", "Keep 100% pixel fidelity and transparency while shrinking file sizes by 25%–35%."],
+              ["WebP to PNG or JPG", "Convert modern WebP assets into universal PNG or JPG formats."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Image Conversion Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Canvas conversion", "The browser draws the source bitmap to a canvas and exports a new image file."],
+              ["Visual appearance", "The converter preserves appearance as closely as the destination format and browser encoder allow."],
+              ["Transparency & Matte", "PNG, WebP, and AVIF preserve transparency or can be flattened onto a custom color. JPEG outputs are automatically rendered against your chosen matte color."],
+              ["Quality setting", "The quality value applies to lossy-capable exports such as JPG, AVIF, and lossy WebP."],
+              ["Lossless fidelity", "PNG and Lossless WebP preserve 100% pixel detail with zero compression loss."],
+              ["Metadata", "No metadata-retention option is implemented; output is generated from rendered pixel data."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Photos to AVIF", "Slash image file size by up to 50% for fast website loading speeds."],
+              ["PNG to Lossless WebP", "Preserve transparent UI assets with zero quality loss at smaller sizes."],
+              ["JPG photo to PNG", "Create a PNG copy for editing workflows that prefer PNG."],
+              ["WebP to JPG", "Create a broadly compatible image when WebP is not accepted."],
+              ["PNG to JPG", "Convert screenshots or graphics for systems that require JPEG."],
+              ["Batch to WebP / AVIF", "Convert several browser-readable images into modern web assets."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Implemented Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Before vs. After modal", "Interactive comparison dialog with split-slider, side-by-side, and peek modes, batch navigation, and direct downloads."],
+              ["Transparency & Matte control", "Preserve native alpha or flatten transparent images onto custom background colors."],
+              ["JPEG background fill", "Custom color picker and presets (white, black, cream, slate) to fill transparent areas when saving to JPEG."],
+              ["Checkerboard preview", "Live transparency checkerboard pattern on image preview cards to clearly distinguish transparent from solid areas."],
+              ["File size comparison", "Instant before-and-after byte size display on every converted image card."],
+              ["Savings badges", "Color-coded reduction badges showing percentage and exact byte savings (or expansion)."],
+              ["Net compression stats", "Aggregate summary bar showing original total, converted total, and net space saved across all images."],
+              ["Next-Gen AVIF output", "Export to AVIF for ultra-compact file sizes on supported browsers."],
+              ["WebP Lossless mode", "Switch between Lossy compression and Lossless mode for exact pixel fidelity."],
+              ["Sequential queue", "Converts images one by one with micro-task yields to keep the browser responsive."],
+              ["Live progress bar", "Real-time percentage, file count, and active filename indicators."],
+              ["Cancellation support", "Cancel an in-progress batch conversion anytime with one click."],
+              ["Memory safety", "Bitmaps and canvases are actively reclaimed to prevent browser crashes."],
+              ["Batch conversion", "Select and convert multiple images at once."],
+              ["Output format selector", "Choose WebP, AVIF, PNG, or JPG."],
+              ["Quality control", "Set quality from 45% to 100% for JPG, AVIF, and lossy WebP."],
+              ["Max-width resizing", "Resize only when an image is wider than the entered max width."],
+              ["Input and output previews", "See selected files and converted files as image cards."],
+              ["Batch ZIP archive", "Package all converted images into a compressed .zip archive in one click."],
+              ["Custom ZIP naming", "Specify a custom filename for your downloaded ZIP archive."],
+              ["Individual downloads", "Download specific converted images one by one with a dedicated button."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Output" title="Understanding the Output" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Converted image", "The output card shows the converted file preview over a transparency checkerboard."],
+              ["Compare button", "Click Compare or the thumbnail to open the before vs. after comparison modal with split-slider, side-by-side, and peek modes."],
+              ["Output format", "The file extension matches WebP, AVIF, PNG, or JPG."],
+              ["Before & after size", "Each card shows the original size strikethrough next to the new converted size."],
+              ["Savings badge", "Color-coded pill indicates percentage reduction (e.g., ↓ 68%) or expansion."],
+              ["Net compression stats", "Summary bar calculates total original bytes, converted bytes, and overall savings."],
+              ["Resolution", "Resolution remains original unless max width resizes the image."],
+              ["Download option", "Each converted image has an individual Download button."],
+              ["ZIP package", "Download All (ZIP) packages all files into one .zip archive."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Website optimization", "Convert images to WebP for supported web workflows."],
+              ["Photography", "Create JPG copies for sharing or compatibility."],
+              ["Graphic design", "Use PNG when sharp edges or transparency matter."],
+              ["Digital publishing", "Prepare consistent image formats for articles and documents."],
+              ["Social media and email", "Convert files into accepted formats before uploading or attaching."],
+              ["E-commerce and mobile apps", "Create product and app images in practical delivery formats."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Converts images locally in the browser with memory-safe buffer management.</li>
+                <li>Supports WebP (lossy/lossless), AVIF, PNG, and JPG output formats.</li>
+                <li>Full transparency preservation and customizable background fill colors for JPEG/alpha flattening.</li>
+                <li>Real-time file size comparison badges and net space savings statistics.</li>
+                <li>Sequential queue processing with cancellation and batch ZIP archiving.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>AVIF output availability depends on native browser canvas encoder support.</li>
+                <li>JPEG output does not support native transparency; transparent areas are composited onto your chosen solid background color.</li>
+                <li>Lossy output may reduce visual quality at lower compression levels.</li>
+                <li>Animation, EXIF camera metadata, and vector data are not retained.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Use JPG for photos and broad compatibility.</li>
+                <li>Use PNG for graphics that need transparency or sharp detail.</li>
+                <li>Use WebP for web optimization where your target browsers support it.</li>
+                <li>Preview converted images before publishing or sending them.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Choosing JPG when transparency is required.</li>
+                <li>Using too much compression for text-heavy images.</li>
+                <li>Uploading a format the browser cannot decode.</li>
+                <li>Expecting raster images to become editable vector graphics.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Image Format Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["Raster Image", "An image made from pixels, such as a photo or screenshot."],
+              ["JPEG", "A widely supported lossy image format often used for photographs."],
+              ["PNG", "A lossless raster format that can support transparency."],
+              ["WebP", "A modern web image format supporting lossy and lossless compression."],
+              ["AVIF", "A modern, highly efficient compressed image format based on AV1 with transparency and wide color gamut support."],
+              ["GIF", "A palette-based image format often associated with simple animation."],
+              ["TIFF", "A flexible image format often used in scanning, publishing, and archives."],
+              ["BMP", "A bitmap image format commonly associated with Windows."],
+              ["Transparency", "Pixels that are fully or partly see-through."],
+              ["Compression", "Encoding image data to reduce file size."],
+              ["Lossy Compression", "Compression that can discard visual information to reduce file size."],
+              ["Lossless Compression", "Compression that preserves the original decoded data."],
+              ["Resolution", "The pixel width and height of an image."],
+              ["Metadata", "Information stored with a file, such as camera or color details."],
+              ["Color Depth", "How much color information is stored per pixel or channel."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+                rel="noreferrer"
+              >
+                MDN Web Docs. Image file type and format guide.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
+                rel="noreferrer"
+              >
+                MDN Web Docs. HTMLCanvasElement: toBlob() method.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.w3.org/TR/png-3/"
+                rel="noreferrer"
+              >
+                W3C. Portable Network Graphics (PNG) Specification.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.w3.org/TR/FileAPI/"
+                rel="noreferrer"
+              >
+                W3C. File API.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Image Converter converts supported browser-readable images using the implemented
             canvas-based conversion process. Results are intended for educational, informational,
@@ -683,8 +674,7 @@ export default function ImageConverterPage() {
             using them in production, printing, publishing, e-commerce, or archival workflows.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

@@ -1,17 +1,14 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { TextAreaField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { EmptyState } from "@/components/tools/states"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME } from "@/lib/site"
 
 const sampleText = `${SITE_NAME} keeps small browser utilities close at hand.
@@ -25,22 +22,13 @@ export function WordCharacterCounterTool() {
 
   const stats = useMemo(() => analyzeText(text, excludeSpaces), [excludeSpaces, text])
 
-  async function copySummary() {
-    const summary = [
-      `Words: ${stats.words}`,
-      `Characters: ${stats.characters}`,
-      `Sentences: ${stats.sentences}`,
-      `Paragraphs: ${stats.paragraphs}`,
-      `Reading time: ${stats.readingTime} min`,
-    ].join("\n")
-
-    try {
-      await copyToClipboard(summary)
-      setMessage("Summary copied.")
-    } catch {
-      setMessage("Copy failed. Select the stats and copy them manually.")
-    }
-  }
+  const summary = [
+    `Words: ${stats.words}`,
+    `Characters: ${stats.characters}`,
+    `Sentences: ${stats.sentences}`,
+    `Paragraphs: ${stats.paragraphs}`,
+    `Reading time: ${stats.readingTime} min`,
+  ].join("\n")
 
   function clearText() {
     setText("")
@@ -54,97 +42,91 @@ export function WordCharacterCounterTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Text tool" title="Word / Character Counter">
-            Count words, characters, lines, sentences, paragraphs, reading time, and repeated
-            keywords from pasted text. Students, writers, bloggers, journalists, SEO teams, and
-            business communicators can use it to check length targets, platform limits, drafts,
-            assignments, article outlines, captions, and everyday writing without uploading text.
-        </ToolIntro>
-
-          <div className="mt-6">
-            <TextAreaField
-              id="counter-input"
-              label="Text input"
-              value={text}
-              onChange={(value) => {
-                setText(value)
-                setMessage("Text updated.")
-              }}
-              rows={17}
-              mono={false}
-              placeholder="Type or paste text here..."
+    <ToolWorkspace
+      settings={(
+        <ToolSettings title="Source">
+          <TextEditor
+            id="counter-input"
+            label="Text input"
+            value={text}
+            onChange={(value) => {
+              setText(value)
+              setMessage("Text updated.")
+            }}
+            rows={17}
+            placeholder="Type or paste text here..."
+          />
+          <Checkbox
+            label="Exclude spaces from character count"
+            checked={excludeSpaces}
+            onChange={(event) => {
+              setExcludeSpaces(event.currentTarget.checked)
+              setMessage("Character counting updated.")
+            }}
+          />
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearText} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+            <CopyButton
+              label="Copy Stats"
+              variant="primary"
+              value={summary}
+              announce={false}
+              onResult={(copied) => setMessage(copied ? "Summary copied." : "Copy failed. Select the stats and copy them manually.")}
             />
-          </div>
-
-          <div className="mt-4">
-            <CheckboxOption
-              label="Exclude spaces from character count"
-              checked={excludeSpaces}
-              onChange={(checked) => {
-                setExcludeSpaces(checked)
-                setMessage("Character counting updated.")
-              }}
-            />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <ActionButton onClick={clearText} variant="secondary">
-              Clear
-            </ActionButton>
-            <ActionButton onClick={loadSample} variant="secondary">
-              Load Sample
-            </ActionButton>
-            <ActionButton onClick={copySummary}>
-              Copy Stats
-            </ActionButton>
-          </div>
-      </ToolPanel>
-
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Counts" title="Text Stats" badge={`${stats.readingTime} min read`} />
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <SummaryTile label="Words" value={stats.words} />
-              <SummaryTile label="Characters" value={stats.characters} />
-              <SummaryTile label="No Spaces" value={stats.charactersNoSpaces} />
-              <SummaryTile label="Sentences" value={stats.sentences} />
-              <SummaryTile label="Paragraphs" value={stats.paragraphs} />
-              <SummaryTile label="Lines" value={stats.lines} />
+          </ToolActions>
+        </ToolSettings>
+      )}
+    >
+      <Stack>
+        <ToolResult title="Text Stats" actions={<Badge>{stats.readingTime} min read</Badge>}>
+          <Stack>
+            <TextStats stats={[
+              { label: "Words", value: stats.words },
+              { label: "Characters", value: stats.characters },
+              { label: "No Spaces", value: stats.charactersNoSpaces },
+              { label: "Sentences", value: stats.sentences },
+              { label: "Paragraphs", value: stats.paragraphs },
+              { label: "Lines", value: stats.lines },
+            ]} />
+            <p role="status" className="wrap-anywhere rounded-mds-md bg-mds-secondary p-mds-3 text-mds-body-sm text-mds-secondary-foreground">
+              {message}
+              <span className="sr-only"> {stats.words} words. {stats.characters} characters.</span>
+            </p>
+          </Stack>
+        </ToolResult>
+        <ToolResult title="Top Keywords" actions={<Badge>Top 10</Badge>}>
+          {stats.keywords.length ? (
+            <div className="min-w-0 rounded-mds-md border border-mds-border">
+              <table className="w-full table-fixed text-mds-body-sm">
+                <caption className="sr-only">Keyword density</caption>
+                <colgroup>
+                  <col />
+                  <col className="w-1/4" />
+                  <col className="w-1/4" />
+                </colgroup>
+                <thead className="bg-mds-secondary text-mds-caption text-mds-secondary-foreground">
+                  <tr>
+                    <th scope="col" className="wrap-anywhere p-mds-2 text-start">Keyword</th>
+                    <th scope="col" className="wrap-anywhere p-mds-2 text-end">Count</th>
+                    <th scope="col" className="wrap-anywhere p-mds-2 text-end">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.keywords.map(({ word, count, percent }) => (
+                    <tr key={word} className="border-t border-mds-border align-top">
+                      <th scope="row" className="wrap-anywhere p-mds-2 text-start font-medium">{word}</th>
+                      <td className="wrap-anywhere p-mds-2 text-end tabular-nums">{count}</td>
+                      <td className="wrap-anywhere p-mds-2 text-end tabular-nums">{percent}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            <div role="status" aria-live="polite">
-              <InfoBox className="mt-5 leading-normal">
-                {message}
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Density" title="Top Keywords" badge="Top 10" />
-
-            <div className="mt-6 grid gap-2">
-              {stats.keywords.map((keyword) => (
-                <div
-                  key={keyword.word}
-                  className="grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm"
-                >
-                  <span className="break-all font-semibold">{keyword.word}</span>
-                  <span className="font-mono text-[var(--ink-700)]">{keyword.count}</span>
-                  <span className="font-mono text-[var(--ink-700)]">{keyword.percent}%</span>
-                </div>
-              ))}
-              {stats.keywords.length === 0 ? (
-                <div className="rounded-[1.1rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-5 text-sm text-[var(--ink-700)]">
-                  Keyword density appears after you add words.
-                </div>
-              ) : null}
-            </div>
-          </ToolPanel>
-        </div>
-    </>
+          ) : <EmptyState title="Keyword density appears after you add words." />}
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 

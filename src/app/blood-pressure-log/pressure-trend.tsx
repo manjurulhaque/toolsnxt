@@ -27,9 +27,9 @@ export function PressureTrend({ days }: { days: Day[] }) {
   }
 
   return (
-    <figure className="mt-5 rounded-2xl border border-[var(--ink-900)]/10 p-3 sm:p-4">
-      <figcaption className="text-sm font-semibold">Daily blood pressure averages</figcaption>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--ink-700)]">
+    <figure className="rounded-mds-md border border-mds-border p-mds-3 sm:p-mds-4">
+      <figcaption className="text-mds-label">Daily blood pressure averages</figcaption>
+      <ul className="mt-mds-2 flex flex-wrap gap-mds-2 text-mds-caption text-mds-muted-foreground">
         {series.map(({ label, color }) => (
           <li key={label} className="flex items-center gap-2">
             <span className="size-2 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
@@ -39,7 +39,7 @@ export function PressureTrend({ days }: { days: Day[] }) {
       </ul>
       <svg viewBox="0 0 350 170" className="mt-2 w-full" role="img" aria-label="Daily systolic and diastolic averages in millimeters of mercury" aria-describedby="bp-trend-values">
         {ticks.map((value) => (
-          <g key={value} className="text-[var(--ink-700)]">
+          <g key={value} className="text-mds-muted-foreground">
             <line x1={48} x2={339} y1={y(value)} y2={y(value)} stroke="currentColor" opacity={0.17} />
             <text x={41} y={y(value) + 3.5} textAnchor="end" fill="currentColor" fontSize={10}>
               {value > 999 ? value.toExponential(1) : Number(value.toFixed(1))}
@@ -67,7 +67,7 @@ export function PressureTrend({ days }: { days: Day[] }) {
           ? `${dateLabel.format(date)}: systolic ${average.systolic.toFixed(1)}, diastolic ${average.diastolic.toFixed(1)}.`
           : `${dateLabel.format(date)}: no readings.`).join(" ")}
       </p>
-      <p className="text-xs text-[var(--ink-700)]">Values are in mmHg. Days without readings appear as gaps.</p>
+      <p className="text-mds-caption text-mds-muted-foreground">Values are in mmHg. Days without readings appear as gaps.</p>
     </figure>
   )
 }

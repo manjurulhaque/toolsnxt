@@ -1,8 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { FilePicker } from "@/components/form-controls"
-import { ActionButton, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { ResetButton } from "@/components/tools/actions"
+import { FilePicker } from "@/components/tools/files"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Alert, Progress } from "@/components/ui/feedback"
+import { Slider } from "@/components/ui/selection-controls"
 import { downloadBlob } from "@/lib/browser-actions"
 import { formatBytes } from "@/lib/numbers"
 import { compressImage } from "./compress-image"
@@ -24,6 +28,8 @@ export function BatchImageCompressorTool() {
   const nextId = useRef(0)
   const operation = useRef<AbortController | null>(null)
   const previewUrls = useRef(new Set<string>())
+  const pickerRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     const urls = previewUrls.current
@@ -118,35 +124,36 @@ export function BatchImageCompressorTool() {
   }
 
   const failureCount = items.filter(({ error }) => error).length
+  let status = totals.count || failureCount ? `${totals.count} ready to download. ${failureCount} failed.` : ""
+  if (job === "compress") status = "Compressing images"
+  if (job === "zip") status = "Preparing ZIP"
 
   return (
-    <>
-      <ToolPanel>
-        <fieldset disabled={job !== null} className="grid gap-5">
-          <legend className="sr-only">Batch settings</legend>
+    <ToolWorkspace settings={(
+      <ToolSettings title="Batch settings">
+        <fieldset disabled={job !== null} className="grid min-w-0 gap-mds-4">
+          <legend className="sr-only">Image selection and quality</legend>
           <FilePicker
+            inputRef={pickerRef}
             label="Choose images"
             description="Drop JPG, PNG, or WebP files here or browse"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             multiple
-            className="rounded-[1.4rem] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent-rust)] has-disabled:pointer-events-none has-disabled:opacity-50"
-            onChange={(event) => {
+            disabled={job !== null}
+            onFiles={(files) => {
               if (operation.current) return
-              const added = Array.from(event.currentTarget.files ?? [], (file) => ({ id: nextId.current++, file }))
-              event.currentTarget.value = ""
-              if (added.length) {
-                setItems((current) => [...current, ...added])
-                setZipError("")
-              }
+              const added = files.map((file) => ({ id: nextId.current++, file }))
+              setItems((current) => [...current, ...added])
+              setZipError("")
             }}
           />
-          <label className="grid gap-2 rounded-[1.2rem] bg-[var(--page-cream)] p-4">
-            <span className="flex justify-between gap-3 text-sm font-semibold">
-              <span>Image quality</span>
-              <span className="tabular-nums">{quality}%</span>
-            </span>
-            <input
-              type="range"
+          <div className="grid gap-mds-2 rounded-mds-md bg-mds-background p-mds-3">
+            <div className="flex flex-wrap justify-between gap-mds-2 text-mds-label">
+              <label htmlFor="batch-quality">Image quality</label>
+              <span className="tabular-nums" aria-hidden="true">{quality}%</span>
+            </div>
+            <Slider
+              id="batch-quality"
               min={1}
               max={100}
               value={quality}
@@ -156,77 +163,83 @@ export function BatchImageCompressorTool() {
                 setQuality(Number(event.currentTarget.value))
                 if (completed) resetResults()
               }}
-              className="w-full accent-[var(--accent-rust)]"
             />
-            <span id="batch-quality-help" className="text-xs text-[var(--ink-700)]">
+            <p id="batch-quality-help" className="text-mds-caption text-mds-muted-foreground">
               Lower quality can save more space. PNGs become WebP when the result is smaller.
-            </span>
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <ActionButton onClick={compressBatch} disabled={!items.length || job !== null}>
-              {job === "compress" ? "Compressing…" : "Compress images"}
-            </ActionButton>
-            <ActionButton variant="secondary" disabled={!items.length || job !== null} onClick={() => {
-              items.forEach(({ result }) => releasePreview(result))
-              setItems([])
-              setCompleted(0)
-              setZipError("")
-            }}>
-              Clear all
-            </ActionButton>
+            </p>
           </div>
+          <ToolActions gap={2}>
+            <Button onClick={compressBatch} disabled={!items.length || job !== null}>
+              {job === "compress" ? "Compressing…" : "Compress images"}
+            </Button>
+            <ResetButton type="button" label="Clear all" disabled={!items.length || job !== null}
+              onClick={() => {
+                items.forEach(({ result }) => releasePreview(result))
+                setItems([])
+                setCompleted(0)
+                setZipError("")
+                pickerRef.current?.focus()
+              }}
+            />
+          </ToolActions>
         </fieldset>
-        {job === "compress" ? (
-          <div className="mt-4 grid gap-2">
-            <progress className="h-2 w-full accent-[var(--accent-rust)]" max={items.length} value={completed} aria-label="Compression progress" />
-            <p className="text-sm text-[var(--ink-700)]">{completed} of {items.length} processed</p>
+        {job ? (
+          <div className="grid gap-mds-2">
+            {job === "compress" ? (
+              <>
+                <Progress max={items.length} value={completed} aria-label="Compression progress" />
+                <p className="text-mds-body-sm text-mds-muted-foreground">{completed} of {items.length} processed</p>
+              </>
+            ) : (
+              <>
+                <Progress aria-label="ZIP preparation progress" />
+                <p className="text-mds-body-sm text-mds-muted-foreground">Preparing ZIP…</p>
+              </>
+            )}
           </div>
         ) : null}
-        <p role="status" className="sr-only">
-          {job === "compress" ? "Compressing images" : totals.count || failureCount ? `${totals.count} ready to download. ${failureCount} failed.` : ""}
-        </p>
-      </ToolPanel>
-
-      <ToolPanel className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-semibold">Images</h2>
-            <p className="mt-1 text-sm text-[var(--ink-700)]">{items.length} selected{totals.count ? ` · ${totals.count} ready` : ""}</p>
-          </div>
-          {totals.count > 0 ? (
-            <ActionButton onClick={downloadZip} disabled={job !== null}>
-              {job === "zip" ? "Preparing ZIP…" : "Download ZIP"}
-            </ActionButton>
-          ) : null}
-        </div>
-        {zipError ? <p role="alert" className="mt-3 text-sm text-red-700">{zipError}</p> : null}
+        <p role="status" className="sr-only">{status}</p>
+      </ToolSettings>
+    )}>
+      <ToolResult
+        title="Images"
+        description={`${items.length} selected${totals.count ? ` · ${totals.count} ready` : ""}`}
+        actions={totals.count > 0 ? (
+          <Button onClick={downloadZip} disabled={job !== null}>
+            {job === "zip" ? "Preparing ZIP…" : "Download ZIP"}
+          </Button>
+        ) : null}
+        status={zipError ? <Alert tone="error" announce="assertive">{zipError}</Alert> : null}
+        busy={job === "compress"}
+      >
         {totals.count > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <SummaryTile label="Original" value={formatBytes(totals.original)} />
-            <SummaryTile label="Output" value={formatBytes(totals.output)} />
-            <SummaryTile label="Saved" value={percentSaved(totals.original, totals.output)} />
-          </div>
+          <ToolDetails details={[
+            { label: "Original", value: formatBytes(totals.original) },
+            { label: "Output", value: formatBytes(totals.output) },
+            { label: "Saved", value: percentSaved(totals.original, totals.output) },
+          ]} />
         ) : null}
         {items.length ? (
-          <ul className="mt-4 divide-y divide-[var(--ink-900)]/10">
+          <ul ref={listRef} tabIndex={-1} aria-label="Selected images"
+            className="divide-y divide-mds-border focus-visible:outline-2 focus-visible:outline-mds-focus-ring">
             {items.map(({ id, file, result, error }) => (
               <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                 {result ? (
                   // eslint-disable-next-line @next/next/no-img-element -- A local blob preview needs no optimization.
-                  <img src={result.url} alt="" loading="lazy" className="size-12 rounded-lg bg-[var(--page-cream)] object-contain" />
+                  <img src={result.url} alt="" loading="lazy" className="size-12 rounded-lg bg-mds-background object-contain" />
                 ) : null}
                 <div className="min-w-0 flex-1 basis-32">
-                  <p className="wrap-anywhere text-sm font-semibold">{file.name}</p>
-                  <p className="mt-1 text-xs text-[var(--ink-700)]">
+                  <p className="wrap-anywhere text-mds-label">{file.name}</p>
+                  <p className="mt-1 text-mds-caption text-mds-muted-foreground">
                     {formatBytes(file.size)}
                     {result ? ` → ${formatBytes(result.blob.size)} · ${percentSaved(file.size, result.blob.size)} saved` : ""}
                   </p>
-                  {result?.note ? <p className="mt-1 text-xs text-[var(--ink-700)]">{result.note}</p> : null}
-                  {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
+                  {result?.note ? <p className="mt-1 text-mds-caption text-mds-muted-foreground">{result.note}</p> : null}
+                  {error ? <Alert tone="error" className="mt-mds-2">{error}</Alert> : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 text-sm font-semibold">
                   {result ? (
-                    <a href={result.url} download={result.name} aria-label={`Download ${file.name}`} className="text-[var(--accent-rust)] hover:underline">
+                    <a href={result.url} download={result.name} aria-label={`Download ${file.name}`} className="text-mds-primary hover:underline">
                       Download
                     </a>
                   ) : null}
@@ -234,8 +247,12 @@ export function BatchImageCompressorTool() {
                     type="button"
                     disabled={job !== null}
                     aria-label={`Remove ${file.name}`}
-                    className="text-[var(--ink-700)] hover:underline disabled:opacity-45"
-                    onClick={() => {
+                    className="text-mds-muted-foreground hover:underline disabled:opacity-45"
+                    onClick={(event) => {
+                      if (document.activeElement === event.currentTarget) {
+                        if (items.length === 1) pickerRef.current?.focus()
+                        else listRef.current?.focus({ preventScroll: true })
+                      }
                       releasePreview(result)
                       setItems((current) => current.filter((item) => item.id !== id))
                       setZipError("")
@@ -248,11 +265,11 @@ export function BatchImageCompressorTool() {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 rounded-[1.2rem] bg-[var(--page-cream)] p-4 text-sm text-[var(--ink-700)]">
+          <p className="rounded-mds-md bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
             Add images to compare file sizes and download the results.
           </p>
         )}
-      </ToolPanel>
-    </>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }

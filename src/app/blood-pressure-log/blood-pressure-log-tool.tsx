@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
 import { createPortal } from "react-dom"
-import { ActionButton, PanelHeader, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Alert } from "@/components/ui/feedback"
+import { FormField, Input, Textarea } from "@/components/ui/field"
+import { Card } from "@/components/ui/surface"
 import { PressureTrend } from "./pressure-trend"
 import { getReadingSnapshot, getServerReadingSnapshot, subscribeToReadings, withReadingLock, writeReadingSnapshot } from "./reading-storage"
 import { decodeReadings, isPositiveInteger, localDateTime, summarizeWeek, type Reading } from "./readings"
@@ -15,7 +21,6 @@ const displayTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", ti
 const displayDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })
 const printTimeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone
 const averageFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
-const inputClass = "mt-2 block w-full min-w-0 rounded-xl border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-2.5 text-base focus:border-[var(--accent-rust)]"
 
 function freshDraft(): Draft {
   return { time: localDateTime(new Date()), systolic: "", diastolic: "", pulse: "", notes: "" }
@@ -24,7 +29,7 @@ function freshDraft(): Draft {
 export function BloodPressureLogTool() {
   const snapshot = useSyncExternalStore(subscribeToReadings, getReadingSnapshot, getServerReadingSnapshot)
   return snapshot === undefined ? (
-    <ToolPanel className="lg:col-span-2"><p role="status" className="text-sm">Opening your local log…</p></ToolPanel>
+    <Card><p role="status" className="text-mds-body-sm">Opening your local log…</p></Card>
   ) : <LogWorkspace snapshot={snapshot} />
 }
 
@@ -148,94 +153,126 @@ function LogWorkspace({ snapshot }: { snapshot: string | null | false }) {
   }
 
   return (
-    <>
-      <ToolPanel className="min-w-0">
-        <PanelHeader eyebrow="Reading" title={editing ? "Edit reading" : "Add a reading"} />
-        <form className="mt-4" onSubmit={saveReading}>
-          <fieldset disabled={isWriting} className="grid gap-4">
-            <legend className="sr-only">Blood pressure measurements</legend>
-            <label className="min-w-0 text-sm font-semibold">
-              Date and time
-              <input ref={dateInput} type="datetime-local" required value={draft.time} className={inputClass}
-                onChange={(event) => setDraft({ ...draft, time: event.currentTarget.value })} />
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="min-w-0 text-sm font-semibold">
-                Systolic <span className="font-normal">(mmHg)</span>
-                <input type="number" min="1" step="1" inputMode="numeric" required value={draft.systolic} className={inputClass}
-                  onChange={(event) => setDraft({ ...draft, systolic: event.currentTarget.value })} />
-              </label>
-              <label className="min-w-0 text-sm font-semibold">
-                Diastolic <span className="font-normal">(mmHg)</span>
-                <input type="number" min="1" step="1" inputMode="numeric" required value={draft.diastolic} className={inputClass}
-                  onChange={(event) => setDraft({ ...draft, diastolic: event.currentTarget.value })} />
-              </label>
-            </div>
-            <label className="text-sm font-semibold">
-              Pulse <span className="font-normal">(bpm, optional)</span>
-              <input type="number" min="1" step="1" inputMode="numeric" value={draft.pulse} className={inputClass}
-                onChange={(event) => setDraft({ ...draft, pulse: event.currentTarget.value })} />
-            </label>
-            <label className="text-sm font-semibold">
-              Notes <span className="font-normal">(optional)</span>
-              <textarea rows={2} value={draft.notes} className={inputClass}
-                onChange={(event) => setDraft({ ...draft, notes: event.currentTarget.value })} />
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <button type="submit" className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--ink-800)] disabled:opacity-50">
-                {editing ? "Save changes" : "Save reading"}
-              </button>
-              {editing ? <ActionButton variant="secondary" onClick={resetForm}>Cancel edit</ActionButton> : null}
-            </div>
-          </fieldset>
-        </form>
-        {error ? <p role="alert" className="mt-3 text-sm text-red-800">{error}</p> : null}
-        <p role="status" className="mt-3 text-sm text-[var(--ink-700)]">{message}</p>
-        {usingTemporaryLog ? (
-          <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
-            {storageError || "Browser storage is unavailable. Changes will only last in this tab."}
-          </p>
+    <Stack>
+      <ToolWorkspace
+        settings={
+          <ToolSettings title={editing ? "Edit reading" : "Add a reading"}>
+            <form onSubmit={saveReading}>
+              <fieldset disabled={isWriting} className="grid min-w-0 gap-mds-4">
+                <legend className="sr-only">Blood pressure measurements</legend>
+                <FormField
+                  id="bp-reading-time"
+                  label="Date and time"
+                  renderControl={(attributes) => (
+                    <Input
+                      {...attributes}
+                      ref={dateInput}
+                      type="datetime-local"
+                      required
+                      value={draft.time}
+                      onChange={(event) => setDraft({ ...draft, time: event.currentTarget.value })}
+                    />
+                  )}
+                />
+                <Grid gap={3} tabletColumns={2}>
+                  <ToolNumberField
+                    id="bp-systolic"
+                    label="Systolic (mmHg)"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    required
+                    value={draft.systolic}
+                    onChange={(systolic) => setDraft({ ...draft, systolic })}
+                  />
+                  <ToolNumberField
+                    id="bp-diastolic"
+                    label="Diastolic (mmHg)"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    required
+                    value={draft.diastolic}
+                    onChange={(diastolic) => setDraft({ ...draft, diastolic })}
+                  />
+                </Grid>
+                <ToolNumberField
+                  id="bp-pulse"
+                  label="Pulse (bpm, optional)"
+                  min={1}
+                  step={1}
+                  inputMode="numeric"
+                  value={draft.pulse}
+                  onChange={(pulse) => setDraft({ ...draft, pulse })}
+                />
+                <FormField
+                  id="bp-notes"
+                  label="Notes (optional)"
+                  renderControl={(attributes) => (
+                    <Textarea
+                      {...attributes}
+                      rows={2}
+                      value={draft.notes}
+                      onChange={(event) => setDraft({ ...draft, notes: event.currentTarget.value })}
+                    />
+                  )}
+                />
+                <ToolActions gap={2}>
+                  <Button type="submit">{editing ? "Save changes" : "Save reading"}</Button>
+                  {editing ? <Button variant="secondary" onClick={resetForm}>Cancel edit</Button> : null}
+                </ToolActions>
+              </fieldset>
+              <p role="status" className="not-empty:mt-mds-3 text-mds-body-sm text-mds-muted-foreground">{message}</p>
+            </form>
+            {error ? <Alert tone="error" announce="assertive">{error}</Alert> : null}
+            {usingTemporaryLog ? (
+              <Alert tone="warning" announce="assertive">
+                {storageError || "Browser storage is unavailable. Changes will only last in this tab."}
+              </Alert>
+            ) : null}
+          </ToolSettings>
+        }
+      >
+        <ToolResult
+          title="Last 7 days"
+          description={`${period} · ${week.count} ${week.count === 1 ? "reading" : "readings"}`}
+        >
+          {average ? (
+            <Stack>
+              <ToolDetails details={[
+                { label: "Average pressure", value: `${averageFormat.format(average.systolic)} / ${averageFormat.format(average.diastolic)} mmHg` },
+                { label: "Average pulse", value: average.pulse === null ? "—" : `${averageFormat.format(average.pulse)} bpm` },
+              ]} />
+              <PressureTrend days={week.days} />
+            </Stack>
+          ) : (
+            <p className="rounded-mds-md bg-mds-muted p-mds-4 text-mds-body-sm text-mds-muted-foreground">
+              Add a reading from the last seven days to see your averages and trend.
+            </p>
+          )}
+        </ToolResult>
+      </ToolWorkspace>
+
+      <ToolResult
+        title="Saved readings"
+        description={readings.length + (readings.length === 1 ? " reading" : " readings")}
+        actions={readings.length ? (
+          <ToolActions gap={2}>
+            <Button onClick={() => window.print()} disabled={isWriting}>Print summary</Button>
+            <Button variant="secondary" disabled={isWriting} onClick={() => {
+              if (window.confirm("Delete all blood pressure readings from this browser?")) {
+                void changeReadings(() => [], "Log cleared.", resetForm, true)
+              }
+            }}>
+              Clear log
+            </Button>
+          </ToolActions>
         ) : null}
-      </ToolPanel>
-
-      <ToolPanel className="min-w-0">
-        <PanelHeader eyebrow="Trend" title="Last 7 days" />
-        <p className="mt-2 text-sm text-[var(--ink-700)]">{period} · {week.count} {week.count === 1 ? "reading" : "readings"}</p>
-        {average ? (
-          <>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <SummaryTile label="Average pressure" value={`${averageFormat.format(average.systolic)} / ${averageFormat.format(average.diastolic)} mmHg`} />
-              <SummaryTile label="Average pulse" value={average.pulse === null ? "—" : `${averageFormat.format(average.pulse)} bpm`} />
-            </div>
-            <PressureTrend days={week.days} />
-          </>
-        ) : (
-          <p className="mt-4 rounded-xl bg-[var(--page-cream)] p-4 text-sm text-[var(--ink-700)]">
-            Add a reading from the last seven days to see your averages and trend.
-          </p>
-        )}
-      </ToolPanel>
-
-      <ToolPanel className="min-w-0 lg:col-span-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <PanelHeader eyebrow="History" title="Saved readings" badge={`${readings.length} ${readings.length === 1 ? "reading" : "readings"}`} />
-          {readings.length ? (
-            <div className="flex flex-wrap gap-2">
-              <ActionButton onClick={() => window.print()} disabled={isWriting}>Print summary</ActionButton>
-              <ActionButton variant="secondary" disabled={isWriting} onClick={() => {
-                if (window.confirm("Delete all blood pressure readings from this browser?")) {
-                  void changeReadings(() => [], "Log cleared.", resetForm, true)
-                }
-              }}>
-                Clear log
-              </ActionButton>
-            </div>
-          ) : null}
-        </div>
+      >
         {readings.length ? (
           <ReadingTable readings={readings} actions={actions} />
-        ) : <p className="mt-4 text-sm text-[var(--ink-700)]">Your readings will appear here.</p>}
-      </ToolPanel>
+        ) : <p className="text-mds-body-sm text-mds-muted-foreground">Your readings will appear here.</p>}
+      </ToolResult>
 
       {createPortal(
         <section className={styles.printReport} aria-label="Printable blood pressure summary">
@@ -254,42 +291,46 @@ function LogWorkspace({ snapshot }: { snapshot: string | null | false }) {
         </section>,
         document.body,
       )}
-    </>
+    </Stack>
   )
 }
 
 function ReadingTable({ readings, actions }: { readings: Reading[]; actions?: ReadingActions }) {
   const hasNotes = readings.some(({ notes }) => notes)
+  const cellClass = actions ? "px-mds-3 py-mds-2" : "px-2 py-2"
+  const scrollRegion = actions ? { role: "region", "aria-label": "Saved blood pressure readings table", tabIndex: 0 } : undefined
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <div {...scrollRegion} className={actions ? "overflow-x-auto rounded-mds-md border border-mds-border" : "mt-4 overflow-x-auto"}>
+      <table className={actions ? "w-full min-w-max text-left text-mds-body-sm" : "w-full text-left text-sm"}>
         <caption className="sr-only">Blood pressure readings, most recent first</caption>
         <thead>
-          <tr className="border-b border-[var(--ink-900)]/15">
-            <th scope="col" className="px-2 py-2">Date and time</th>
-            <th scope="col" className="px-2 py-2">Systolic (mmHg)</th>
-            <th scope="col" className="px-2 py-2">Diastolic (mmHg)</th>
-            <th scope="col" className="px-2 py-2">Pulse (bpm)</th>
-            {hasNotes ? <th scope="col" className="px-2 py-2">Notes</th> : null}
-            {actions ? <th scope="col" className="px-2 py-2">Actions</th> : null}
+          <tr className={actions ? "border-b border-mds-border bg-mds-secondary text-mds-secondary-foreground" : "border-b border-mds-input"}>
+            <th scope="col" className={cellClass}>Date and time</th>
+            <th scope="col" className={cellClass}>Systolic (mmHg)</th>
+            <th scope="col" className={cellClass}>Diastolic (mmHg)</th>
+            <th scope="col" className={cellClass}>Pulse (bpm)</th>
+            {hasNotes ? <th scope="col" className={cellClass}>Notes</th> : null}
+            {actions ? <th scope="col" className={cellClass}>Actions</th> : null}
           </tr>
         </thead>
         <tbody>
           {readings.map((reading) => {
             const timestamp = displayTime.format(reading.time)
             return (
-              <tr key={reading.id} className="border-b border-[var(--ink-900)]/8 align-top last:border-0">
-                <td className="px-2 py-2"><time dateTime={new Date(reading.time).toISOString()}>{timestamp}</time></td>
-                <td className="px-2 py-2 tabular-nums">{reading.systolic}</td>
-                <td className="px-2 py-2 tabular-nums">{reading.diastolic}</td>
-                <td className="px-2 py-2 tabular-nums">{reading.pulse ?? "—"}</td>
-                {hasNotes ? <td className="max-w-64 px-2 py-2 whitespace-pre-wrap wrap-anywhere">{reading.notes || "—"}</td> : null}
+              <tr key={reading.id} className={actions ? "border-b border-mds-border align-top last:border-0" : "border-b border-mds-border align-top last:border-0"}>
+                <td className={cellClass}><time dateTime={new Date(reading.time).toISOString()}>{timestamp}</time></td>
+                <td className={cellClass + " tabular-nums"}>{reading.systolic}</td>
+                <td className={cellClass + " tabular-nums"}>{reading.diastolic}</td>
+                <td className={cellClass + " tabular-nums"}>{reading.pulse ?? "—"}</td>
+                {hasNotes ? <td className={cellClass + " max-w-64 whitespace-pre-wrap wrap-anywhere"}>{reading.notes || "—"}</td> : null}
                 {actions ? (
-                  <td className="px-2 py-2 whitespace-nowrap">
-                    <button type="button" className="mr-3 font-semibold hover:underline disabled:opacity-50" disabled={actions.disabled}
-                      aria-label={`Edit reading from ${timestamp}`} onClick={() => actions.edit(reading)}>Edit</button>
-                    <button type="button" className="font-semibold text-[var(--accent-rust)] hover:underline disabled:opacity-50" disabled={actions.disabled}
-                      aria-label={`Remove reading from ${timestamp}`} onClick={() => actions.remove(reading)}>Remove</button>
+                  <td className={cellClass}>
+                    <ToolActions gap={2} wrap={false}>
+                      <Button variant="secondary" size="small" disabled={actions.disabled}
+                        aria-label={"Edit reading from " + timestamp} onClick={() => actions.edit(reading)}>Edit</Button>
+                      <Button variant="secondary" size="small" disabled={actions.disabled}
+                        aria-label={"Remove reading from " + timestamp} onClick={() => actions.remove(reading)}>Remove</Button>
+                    </ToolActions>
                   </td>
                 ) : null}
               </tr>

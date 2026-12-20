@@ -1,8 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { NumberField, SegmentedControl } from "@/components/form-controls"
-import { InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 
 type Sex = "male" | "female"
 type WeightUnit = "kg" | "lb"
@@ -47,114 +51,134 @@ export function CreatinineClearanceTool() {
     setCreatinineUnit("mgdl")
   }
 
+  const creatinineSuffix = creatinineUnit === "mgdl" ? "mg/dL" : "umol/L"
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Health tool" title="Creatinine Clearance Calculator">
-          Estimate adult creatinine clearance with the Cockcroft-Gault equation using age, sex,
-          body weight, and serum creatinine. This tool is useful for a quick kidney function estimate
-          in mL/min, especially when reviewing adult renal dosing references or comparing lab values.
-        </ToolIntro>
-
-        <div className="mt-6 grid gap-5">
-          <SegmentedControl value={sex} options={sexOptions} onChange={setSex} />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField id="age" label="Age" value={age} onChange={setAge} min={String(minimumAge)} suffix="years" />
-            <NumberField
+    <CalculatorWorkspace
+      title="Estimated Creatinine Clearance"
+      settings={
+        <ToolSettings title="Calculator settings">
+          <Stack gap={2}>
+            <p id="clearance-formula-sex" className="text-mds-label">Formula sex</p>
+            <ToolActions gap={2} role="group" aria-labelledby="clearance-formula-sex">
+              {sexOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={sex === key}
+                  variant={sex === key ? "primary" : "secondary"}
+                  onClick={() => setSex(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <Grid gap={3} tabletColumns={2}>
+            <span id="clearance-age-unit" className="sr-only">Years</span>
+            <span id="clearance-weight-unit" className="sr-only">
+              {weightUnit === "kg" ? "Kilograms" : "Pounds"}
+            </span>
+            <ToolNumberField
+              id="age"
+              label="Age"
+              suffix="years"
+              aria-describedby="clearance-age-unit"
+              min={minimumAge}
+              value={age}
+              onChange={setAge}
+            />
+            <ToolNumberField
               id="weight"
               label="Body weight"
+              suffix={weightUnit}
+              aria-describedby="clearance-weight-unit"
+              min={0}
               value={weight}
               onChange={setWeight}
-              min="0"
-              suffix={weightUnit}
             />
-          </div>
-
-          <SegmentedControl value={weightUnit} options={weightUnitOptions} onChange={setWeightUnit} />
-
-          <NumberField
+          </Grid>
+          <Stack gap={2}>
+            <p id="clearance-weight-units" className="text-mds-label">Weight unit</p>
+            <ToolActions gap={2} role="group" aria-labelledby="clearance-weight-units">
+              {weightUnitOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={weightUnit === key}
+                  variant={weightUnit === key ? "primary" : "secondary"}
+                  onClick={() => setWeightUnit(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <span id="clearance-creatinine-unit" className="sr-only">
+            {creatinineUnit === "mgdl" ? "Milligrams per deciliter" : "Micromoles per liter"}
+          </span>
+          <ToolNumberField
             id="creatinine"
             label="Serum creatinine"
+            suffix={creatinineSuffix}
+            aria-describedby="clearance-creatinine-unit"
+            min={0}
             value={creatinine}
             onChange={setCreatinine}
-            min="0"
-            suffix={creatinineUnit === "mgdl" ? "mg/dL" : "umol/L"}
           />
-
-          <SegmentedControl
-            value={creatinineUnit}
-            options={creatinineUnitOptions}
-            onChange={setCreatinineUnit}
-          />
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={loadExample}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-          >
-            Load Example
-          </button>
-        </div>
-
-        <InfoBox className="mt-6">
-          This estimate is for adult educational use and is not a diagnosis. Clinical decisions,
-          medication dosing, pregnancy, acute kidney injury, extremes of body size, or unusual muscle
-          mass should be reviewed with a qualified clinician.
-        </InfoBox>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader
-            eyebrow="Result"
-            title="Estimated Creatinine Clearance"
-            badge={result.isValid ? "Cockcroft-Gault" : "Check input"}
-          />
-
-          <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-            <p className="text-sm text-[var(--ink-700)]">Creatinine clearance</p>
-            <p className="mt-3 break-words text-5xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-6xl">
-              {result.isValid ? `${formatNumber(result.clearance)} mL/min` : "--"}
-            </p>
-            <p className="mt-3 text-sm font-medium leading-6 text-[var(--ink-700)]" role="status">
-              {result.message}
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <SummaryTile label="Weight Used" value={result.isValid ? `${formatNumber(result.weightKg)} kg` : "--"} />
-            <SummaryTile
-              label="Creatinine Used"
-              value={result.isValid ? `${formatNumber(result.creatinineMgDl)} mg/dL` : "--"}
-            />
-            <SummaryTile label="Sex Factor" value={sex === "female" ? "0.85" : "1.00"} />
-            <SummaryTile label="Formula" value="(140 - age) x kg x factor / (72 x SCr)" />
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Details" title="Calculation Notes" badge="mL/min" />
-
-          <div className="mt-6 space-y-4">
-            <InfoBox>
-              Cockcroft-Gault estimates creatinine clearance from age, body weight, sex, and serum
-              creatinine. It uses serum creatinine in mg/dL and body weight in kilograms.
-            </InfoBox>
-            <InfoBox>
-              If serum creatinine is entered in umol/L, this tool converts it to mg/dL by dividing
-              by 88.4 before applying the equation.
-            </InfoBox>
-            <InfoBox>
-              The equation is commonly used for creatinine clearance estimates, but estimated GFR
-              equations and measured clearance may be preferred depending on the clinical question.
-            </InfoBox>
-          </div>
-        </ToolPanel>
-      </div>
-    </>
+          <Stack gap={2}>
+            <p id="clearance-creatinine-units" className="text-mds-label">Creatinine unit</p>
+            <ToolActions gap={2} role="group" aria-labelledby="clearance-creatinine-units">
+              {creatinineUnitOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={creatinineUnit === key}
+                  variant={creatinineUnit === key ? "primary" : "secondary"}
+                  onClick={() => setCreatinineUnit(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <ToolActions>
+            <Button variant="secondary" onClick={loadExample}>Load Example</Button>
+          </ToolActions>
+          <p className="text-mds-body-sm text-mds-muted-foreground">
+            This estimate is for adult educational use and is not a diagnosis. Clinical decisions,
+            medication dosing, pregnancy, acute kidney injury, extremes of body size, or unusual muscle
+            mass should be reviewed with a qualified clinician.
+          </p>
+        </ToolSettings>
+      }
+      result={{
+        label: "Creatinine clearance",
+        value: result.isValid ? formatNumber(result.clearance) + " mL/min" : "--",
+        summary: result.message,
+        actions: result.isValid ? <Badge>Cockcroft-Gault</Badge> : <Badge tone="warning">Check input</Badge>,
+        details: [
+          { label: "Weight Used", value: result.isValid ? formatNumber(result.weightKg) + " kg" : "--" },
+          { label: "Creatinine Used", value: result.isValid ? formatNumber(result.creatinineMgDl) + " mg/dL" : "--" },
+          { label: "Sex Factor", value: sex === "female" ? "0.85" : "1.00" },
+          { label: "Formula", value: "(140 - age) x kg x factor / (72 x SCr)" },
+        ],
+      }}
+    >
+      <ToolResult title="Calculation Notes" actions={<Badge>mL/min</Badge>}>
+        <ul className="space-y-mds-3 text-mds-body-sm text-mds-muted-foreground">
+          <li>
+            Cockcroft-Gault estimates creatinine clearance from age, body weight, sex, and serum
+            creatinine. It uses serum creatinine in mg/dL and body weight in kilograms.
+          </li>
+          <li>
+            If serum creatinine is entered in umol/L, this tool converts it to mg/dL by dividing
+            by 88.4 before applying the equation.
+          </li>
+          <li>
+            The equation is commonly used for creatinine clearance estimates, but estimated GFR
+            equations and measured clearance may be preferred depending on the clinical question.
+          </li>
+        </ul>
+      </ToolResult>
+    </CalculatorWorkspace>
   )
 }
 

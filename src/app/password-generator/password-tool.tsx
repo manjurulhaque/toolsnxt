@@ -1,20 +1,31 @@
 "use client"
 
 import { useState } from "react"
-import { NumberField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { EmptyState } from "@/components/tools/states"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Textarea } from "@/components/ui/field"
+import { Checkbox, Slider } from "@/components/ui/selection-controls"
 import { effWords } from "./eff-wordlist"
 
 type Mode = "password" | "passphrase"
 type GeneratedValue = { value: string; entropyBits: number }
+
+const modes = [
+  { value: "password", label: "Password" },
+  { value: "passphrase", label: "Passphrase" },
+] as const
+
+const presets = [
+  { value: "standard", label: "16 Chars" },
+  { value: "high-security", label: "24 Chars (Max)" },
+  { value: "passphrase", label: "4-Word Phrase" },
+  { value: "pin", label: "6-Digit PIN" },
+] as const
 
 const lowercase = "abcdefghijklmnopqrstuvwxyz"
 const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -36,6 +47,7 @@ export function PasswordTool() {
   const [message, setMessage] = useState("Generate a strong password locally in your browser.")
 
   const strength = generated ? estimateStrength(generated.entropyBits) : null
+  const safeLength = clampNumber(length, 8, 128, 18)
 
   function recordGenerated(result: GeneratedValue, status: string) {
     setGenerated(result)
@@ -43,7 +55,7 @@ export function PasswordTool() {
     setMessage(status)
   }
 
-  function applyPreset(presetName: "standard" | "high-security" | "passphrase" | "pin") {
+  function applyPreset(presetName: (typeof presets)[number]["value"]) {
     if (presetName === "standard") {
       setMode("password")
       setLength("16")
@@ -84,7 +96,7 @@ export function PasswordTool() {
       const nextValue =
         mode === "password"
           ? generatePassword(
-              clampNumber(length, 8, 128, 18),
+              safeLength,
               useLowercase,
               useUppercase,
               useNumbers,
@@ -99,18 +111,8 @@ export function PasswordTool() {
     }
   }
 
-  async function copyValue(value = generated?.value) {
-    if (!value) {
-      setMessage("Generate a password before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(value)
-      setMessage("Copied to clipboard.")
-    } catch {
-      setMessage("Copy failed. Select the value and copy it manually.")
-    }
+  function handleCopyResult(copied: boolean) {
+    setMessage(copied ? "Copied to clipboard." : "Copy failed. Select the value and copy it manually.")
   }
 
   function clearHistory() {
@@ -119,186 +121,127 @@ export function PasswordTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Security tool" title="Password Generator">
-          Create strong random passwords or memorable passphrases locally for personal, business,
-          developer, and enterprise accounts. Nothing is uploaded or stored outside this page.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-1">
-          {(["password", "passphrase"] as Mode[]).map((nextMode) => (
-            <button
-              key={nextMode}
-              type="button"
-              aria-pressed={mode === nextMode}
-              onClick={() => {
-                setMode(nextMode)
-                setMessage(`${nextMode === "password" ? "Password" : "Passphrase"} mode selected.`)
-              }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                mode === nextMode
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "text-[var(--ink-700)] hover:bg-white"
-              }`}
-            >
-              {nextMode === "password" ? "Password" : "Passphrase"}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-700)]/60">
-            Presets:
-          </span>
-          <button
-            type="button"
-            onClick={() => applyPreset("standard")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            16 Chars
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("high-security")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            24 Chars (Max)
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("passphrase")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            4-Word Phrase
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("pin")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            6-Digit PIN
-          </button>
-        </div>
-
-        {mode === "password" ? (
-          <>
-            <label htmlFor="password-length" className="mt-6 block text-sm font-medium">
-              Length: {clampNumber(length, 8, 128, 18)}
-            </label>
-            <input
-              id="password-length"
-              type="range"
-              min="8"
-              max="128"
-              value={clampNumber(length, 8, 128, 18)}
-              onChange={(event) => setLength(event.target.value)}
-              className="mt-3 w-full accent-[var(--accent-rust)]"
-            />
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <CheckboxOption label="Lowercase" checked={useLowercase} onChange={setUseLowercase} />
-              <CheckboxOption label="Uppercase" checked={useUppercase} onChange={setUseUppercase} />
-              <CheckboxOption label="Numbers" checked={useNumbers} onChange={setUseNumbers} />
-              <CheckboxOption label="Symbols" checked={useSymbols} onChange={setUseSymbols} />
-              <CheckboxOption label="Avoid ambiguous" checked={avoidAmbiguous} onChange={setAvoidAmbiguous} />
-            </div>
-          </>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <NumberField
-              id="word-count"
-              label="Words"
-              min="3"
-              max="10"
-              value={wordCount}
-              onChange={setWordCount}
-            />
-            <label htmlFor="separator" className="block">
-              <span className="text-sm font-medium">Separator</span>
-              <input
-                id="separator"
-                value={separator}
-                maxLength={3}
-                onChange={(event) => setSeparator(event.target.value)}
-                className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-              />
-            </label>
-          </div>
-        )}
-
-        <ActionButton onClick={generateNext} className="mt-6 w-full">
-          Generate
-        </ActionButton>
-
-        <InfoBox className="mt-6 leading-normal">
-          <span aria-live="polite">{message}</span>
-        </InfoBox>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Output" title="Generated Value" badge={strength?.label} />
-
-          <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-            <p
-              className={generated
-                ? "break-all font-mono text-3xl font-semibold leading-tight text-[var(--ink-900)]"
-                : "text-sm text-[var(--ink-700)]"}
-              aria-live="polite"
-            >
-              {generated?.value ?? "Select Generate or choose a preset to create a value."}
-            </p>
-            {strength && generated ? (
-              <>
-                <div className="mt-5 h-2 overflow-hidden rounded-full bg-white" aria-hidden="true">
-                  <div className={`h-full ${strength.color}`} style={{ width: `${Math.min(100, generated.entropyBits)}%` }} />
-                </div>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]" role="status">
-                  {strength.label} strength · {Math.floor(generated.entropyBits)} estimated bits of entropy
-                </p>
-              </>
-            ) : null}
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <ActionButton onClick={() => copyValue()} variant="secondary" disabled={!generated}>
-              Copy
-            </ActionButton>
-            <ActionButton onClick={generateNext} variant="accent" disabled={!generated}>
-              Regenerate
-            </ActionButton>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Recent" title="Session History" />
-
-          {history.length === 0 ? (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-              Generated values will appear here for this session.
-            </div>
-          ) : (
-            <div className="mt-6 space-y-3">
-              {history.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => copyValue(item)}
-                  className="w-full rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 text-left font-mono text-sm transition hover:bg-white"
-                >
-                  <span className="break-all">{item}</span>
-                </button>
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Generation settings">
+          <ToolActions role="group" aria-label="Generation mode" gap={2}>
+            {modes.map(({ value, label }) => (
+              <Button
+                key={value}
+                variant={mode === value ? "primary" : "secondary"}
+                aria-pressed={mode === value}
+                onClick={() => {
+                  setMode(value)
+                  setMessage(`${label} mode selected.`)
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+          </ToolActions>
+          <Stack gap={2}>
+            <p id="password-presets-label" className="text-mds-label">Presets</p>
+            <ToolActions role="group" aria-labelledby="password-presets-label" gap={2}>
+              {presets.map(({ value, label }) => (
+                <Button key={value} variant="secondary" onClick={() => applyPreset(value)}>{label}</Button>
               ))}
-            </div>
+            </ToolActions>
+          </Stack>
+          {mode === "password" ? (
+            <Stack>
+              <FormField
+                id="password-length"
+                label={<>Length <span aria-hidden="true">{safeLength}</span></>}
+                renderControl={(attributes) => (
+                  <Slider
+                    {...attributes}
+                    min={8}
+                    max={128}
+                    value={safeLength}
+                    aria-valuetext={`${safeLength} characters`}
+                    onChange={(event) => setLength(event.currentTarget.value)}
+                  />
+                )}
+              />
+              <Grid gap={2} tabletColumns={2} role="group" aria-label="Character sets and exclusions">
+                <Checkbox label="Lowercase" checked={useLowercase} onChange={(event) => setUseLowercase(event.currentTarget.checked)} />
+                <Checkbox label="Uppercase" checked={useUppercase} onChange={(event) => setUseUppercase(event.currentTarget.checked)} />
+                <Checkbox label="Numbers" checked={useNumbers} onChange={(event) => setUseNumbers(event.currentTarget.checked)} />
+                <Checkbox label="Symbols" checked={useSymbols} onChange={(event) => setUseSymbols(event.currentTarget.checked)} />
+                <Checkbox label="Avoid ambiguous" checked={avoidAmbiguous} onChange={(event) => setAvoidAmbiguous(event.currentTarget.checked)} />
+              </Grid>
+            </Stack>
+          ) : (
+            <Grid gap={3} tabletColumns={2}>
+              <ToolNumberField id="word-count" label="Words" min={3} max={10} step={1} value={wordCount} onChange={setWordCount} />
+              <FormField id="separator" label="Separator" renderControl={(attributes) => (
+                <Input {...attributes} value={separator} maxLength={3} onChange={(event) => setSeparator(event.currentTarget.value)} />
+              )} />
+            </Grid>
           )}
-
-          <ActionButton onClick={clearHistory} variant="secondary" className="mt-5">
-            Clear History
-          </ActionButton>
-        </ToolPanel>
-      </div>
-    </>
+          <ToolActions>
+            <Button onClick={generateNext}>Generate</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Generated Value",
+        badge: strength?.label,
+        framed: false,
+        emptyTitle: "Select Generate or choose a preset to create a value.",
+        content: generated && strength ? (
+          <Stack gap={3}>
+            <Textarea
+              id="password-output"
+              aria-label="Generated value"
+              aria-describedby="password-strength"
+              value={generated.value}
+              readOnly
+              spellCheck={false}
+              rows={3}
+              className="font-mds-mono break-all"
+            />
+            <div className="h-2 overflow-hidden rounded-mds-full bg-mds-secondary" aria-hidden="true">
+              <div className={`h-full ${strength.color}`} style={{ width: `${Math.min(100, generated.entropyBits)}%` }} />
+            </div>
+            <p id="password-strength" className="text-mds-body-sm text-mds-muted-foreground">
+              {strength.label} strength · {Math.floor(generated.entropyBits)} estimated bits of entropy
+            </p>
+          </Stack>
+        ) : null,
+      }}
+      actions={(
+        <ToolActions gap={2}>
+          <CopyButton value={generated?.value ?? ""} announce={false} onResult={handleCopyResult} />
+          <Button variant="accent" onClick={generateNext} disabled={!generated}>Regenerate</Button>
+        </ToolActions>
+      )}
+      message={message}
+      details={(
+        <ToolResult title="Session History">
+          <Stack gap={3}>
+            {history.length ? (
+              <ul className="grid min-w-0 gap-mds-2">
+                {history.map((item) => (
+                  <li key={item} className="min-w-0">
+                    <CopyButton
+                      label={item}
+                      value={item}
+                      announce={false}
+                      onResult={handleCopyResult}
+                      className="w-full justify-start! wrap-anywhere text-start! font-mds-mono"
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : <EmptyState title="Generated values will appear here for this session." />}
+            <ToolActions>
+              <Button variant="secondary" onClick={clearHistory}>Clear History</Button>
+            </ToolActions>
+          </Stack>
+        </ToolResult>
+      )}
+    />
   )
 }
 
@@ -358,18 +301,18 @@ function separatorAmbiguity(phrase: string, separator: string, boundaries: numbe
 
 function estimateStrength(bits: number) {
   if (bits >= 80) {
-    return { label: "Very strong", color: "bg-emerald-500" }
+    return { label: "Very strong", color: "bg-mds-success" }
   }
 
   if (bits >= 64) {
-    return { label: "Strong", color: "bg-lime-500" }
+    return { label: "Strong", color: "bg-mds-success" }
   }
 
   if (bits >= 40) {
-    return { label: "Moderate", color: "bg-[var(--accent-gold)]" }
+    return { label: "Moderate", color: "bg-mds-warning" }
   }
 
-  return { label: "Weak", color: "bg-[var(--accent-rust)]" }
+  return { label: "Weak", color: "bg-mds-destructive" }
 }
 
 function removeAmbiguous(value: string) {

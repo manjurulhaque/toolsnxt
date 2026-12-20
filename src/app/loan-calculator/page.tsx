@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CalculatorIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { LoanTool } from "./loan-tool"
 
 const pagePath = "/loan-calculator"
@@ -229,95 +232,24 @@ export default function LoanCalculatorPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-          <LoanTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Loan Calculator"
+        category="Finance tool"
+        description="Estimate monthly loan payments, total interest, payoff timing, and the effect of extra monthly principal payments. Use it to compare personal loans, auto loans, fixed-rate repayment options, or other installment loans before you talk with a lender."
+        icon={<CalculatorIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<LoanTool />}
+        workspaceId="loan-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is a Loan Calculator?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                A loan calculator estimates repayment amounts for installment loans. Enter the
-                principal, annual interest rate, and loan term to calculate monthly loan payments,
-                total repayment, and total interest before comparing loan offers or planning a
-                budget.
-              </p>
-              <p>
-                Borrowers use an online loan calculator for personal loans, auto loans, fixed-rate
-                mortgage principal-and-interest estimates, refinancing comparisons, and payoff
-                planning. The relationship is straightforward: a larger principal, a higher rate, or
-                a longer term usually increases total borrowing cost.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
+            <RelatedTools toolId="loan-calculator" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Calculator Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {[
-                ["Loan amount", "The principal balance used as the starting amount borrowed."],
-                ["Interest rate", "The annual rate is divided by 100 and then by 12 to estimate a monthly rate."],
-                ["Loan term", "Years are converted to months by multiplying by 12 and rounding to whole months."],
-                ["Extra monthly", "An optional extra amount is added to each month's principal payment."],
-                ["Payment summary", "The result shows monthly payment, total interest, total paid, payoff time, and interest saved."],
-                ["Schedule preview", "The table shows principal, interest, and remaining balance for the first year and final month."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Formula" title="Loan Payment Formula" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Monthly payment (EMI)</strong>
-                <p className="mt-2 text-base font-semibold text-[var(--ink-900)]">
-                  M = P x r(1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> - 1)
-                </p>
-              </InfoBox>
-              <p>
-                M is the monthly payment, P is the loan principal, r is the monthly interest rate,
-                and n is the total number of monthly payments. The calculator uses this equivalent
-                form in code: payment = principal x monthlyRate / (1 - (1 + monthlyRate)<sup>-termMonths</sup>).
-              </p>
-              <p>
-                If the interest rate is 0%, the calculator uses the simple formula M = P / n. Extra
-                monthly payments are not used to compute the required monthly payment; they are
-                applied afterward in the amortization schedule as extra principal.
-              </p>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Example" title="Example Calculation" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Example inputs: loan amount $25,000, annual interest rate 6%, and loan term 5 years
-                with no extra monthly payment.
-              </p>
-              <ul className="list-disc space-y-2 pl-5">
-                <li>Monthly rate: 6% / 100 / 12 = 0.005.</li>
-                <li>Total payments: 5 x 12 = 60 monthly payments.</li>
-                <li>Monthly payment: about $483.32.</li>
-                <li>Total payments: about $28,999.20.</li>
-                <li>Total interest: about $3,999.20.</li>
-              </ul>
-              <InfoBox>
-                The displayed calculator rounds currency to whole dollars, while the underlying
-                formula uses the calculated decimal values.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Loan Calculator" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Enter the loan amount, or principal.</li>
               <li>Enter the annual interest rate as a percentage.</li>
               <li>Enter the loan term in years.</li>
@@ -326,191 +258,249 @@ export default function LoanCalculatorPage() {
               <li>Read the amortization preview to see principal, interest, and balance changes.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Results" title="Understanding the Results" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Monthly payment", "The required fixed principal-and-interest payment before any extra monthly principal."],
-                ["Total interest", "The sum of interest charged across the generated amortization schedule."],
-                ["Total paid", "The sum of all scheduled payments, including extra monthly principal when entered."],
-                ["Payoff time", "The number of months needed to reduce the balance to zero, shown as years and months."],
-                ["Interest saved", "The estimated difference between the regular schedule and the extra-payment schedule."],
-                ["Amortization preview", "A month-by-month view of principal paid, interest charged, and remaining balance for selected rows."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Planning" title="Factors That Affect Loan Payments" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Loan amount", "A larger principal increases both the payment and the interest base."],
-                ["Interest rate", "A higher annual rate increases monthly interest and total borrowing cost."],
-                ["Loan term", "A longer term can lower the monthly payment but often raises total interest."],
-                ["Extra payments", "Extra monthly principal can shorten payoff time and reduce interest in this calculator."],
-                ["Fixed rates", "A fixed rate supports predictable monthly payment estimates."],
-                ["Variable rates", "Variable-rate loans may change over time, so this fixed-rate estimate may not reflect future payments."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Benefits, Limits, Tips and Common Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Simplifies budgeting with a monthly payment estimate.</li>
-                  <li>Helps compare loan options and repayment terms.</li>
-                  <li>Estimates total repayment cost and interest cost.</li>
-                  <li>Shows how extra principal may affect payoff time.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Results are estimates, not lender offers.</li>
-                  <li>Taxes, insurance, closing costs, and fees are not included.</li>
-                  <li>Variable-rate loans may have different future payments.</li>
-                  <li>Final approval and exact terms depend on the lender.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Accurate Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Enter the correct annual interest rate, not a monthly rate.</li>
-                  <li>Verify the financed amount after down payments or trade-ins.</li>
-                  <li>Use the correct repayment term in years.</li>
-                  <li>Compare several rates, terms, and extra-payment scenarios.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Confusing annual and monthly interest rates.</li>
-                  <li>Entering months in the loan term field instead of years.</li>
-                  <li>Ignoring lender fees or insurance costs outside the calculator.</li>
-                  <li>Comparing loans with different repayment periods as if they are identical.</li>
-                  <li>Assuming an estimate is the same as a lender-approved payment.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is a Loan Calculator?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              A loan calculator estimates repayment amounts for installment loans. Enter the
+              principal, annual interest rate, and loan term to calculate monthly loan payments,
+              total repayment, and total interest before comparing loan offers or planning a
+              budget.
+            </p>
+            <p>
+              Borrowers use an online loan calculator for personal loans, auto loans, fixed-rate
+              mortgage principal-and-interest estimates, refinancing comparisons, and payoff
+              planning. The relationship is straightforward: a larger principal, a higher rate, or
+              a longer term usually increases total borrowing cost.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Calculators" />
-            <div className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/percentage-calculator"
-              >
-                Percentage Calculator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/scientific-calculator"
-              >
-                Scientific Calculator
-              </Link>
-              <Link
-                className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                href="/unit-converter"
-              >
-                Unit Converter
-              </Link>
-            </div>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Calculator Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              ["Loan amount", "The principal balance used as the starting amount borrowed."],
+              ["Interest rate", "The annual rate is divided by 100 and then by 12 to estimate a monthly rate."],
+              ["Loan term", "Years are converted to months by multiplying by 12 and rounding to whole months."],
+              ["Extra monthly", "An optional extra amount is added to each month's principal payment."],
+              ["Payment summary", "The result shows monthly payment, total interest, total paid, payoff time, and interest saved."],
+              ["Schedule preview", "The table shows principal, interest, and remaining balance for the first year and final month."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Loan Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Principal", "The amount borrowed before interest is added."],
-                ["Interest Rate", "The cost of borrowing expressed as a percentage rate."],
-                ["Annual Percentage Rate (APR)", "A broader yearly borrowing-cost measure that can include interest and certain fees."],
-                ["EMI", "Equated monthly installment, or the fixed monthly loan payment."],
-                ["Monthly Payment", "The recurring payment due each month for principal and interest in this calculator."],
-                ["Amortization", "Paying off a loan through regular payments over time."],
-                ["Loan Term", "The length of time scheduled to repay the loan."],
-                ["Fixed Interest Rate", "An interest rate that does not change during the period being calculated."],
-                ["Variable Interest Rate", "An interest rate that can change based on an index, lender terms, or market conditions."],
-                ["Outstanding Balance", "The remaining principal owed after payments are applied."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Formula" title="Loan Payment Formula" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <InfoBox>
+              <strong className="block text-mds-foreground">Monthly payment (EMI)</strong>
+              <p className="mt-2 text-base font-semibold text-mds-foreground">
+                M = P x r(1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> - 1)
+              </p>
+            </InfoBox>
+            <p>
+              M is the monthly payment, P is the loan principal, r is the monthly interest rate,
+              and n is the total number of monthly payments. The calculator uses this equivalent
+              form in code: payment = principal x monthlyRate / (1 - (1 + monthlyRate)<sup>-termMonths</sup>).
+            </p>
+            <p>
+              If the interest rate is 0%, the calculator uses the simple formula M = P / n. Extra
+              monthly payments are not used to compute the required monthly payment; they are
+              applied afterward in the amortization schedule as extra principal.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.consumerfinance.gov/consumer-tools/mortgages/answers/key-terms/"
-                >
-                  Consumer Financial Protection Bureau. Mortgage key terms, including amortization and APR.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-fixed-rate-and-adjustable-rate-mortgage-arm-loan-en-100/"
-                >
-                  Consumer Financial Protection Bureau. Fixed-rate and adjustable-rate mortgage explanation.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/"
-                >
-                  Consumer Financial Protection Bureau. Interest rate and APR comparison.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://files.consumerfinance.gov/f/201204_CFPB_ARMs-brochure.pdf"
-                >
-                  CFPB and Federal Reserve Board. Consumer Handbook on Adjustable-Rate Mortgages.
-                </a>
-              </li>
+        <ToolPanel>
+          <PanelHeader eyebrow="Example" title="Example Calculation" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Example inputs: loan amount $25,000, annual interest rate 6%, and loan term 5 years
+              with no extra monthly payment.
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Monthly rate: 6% / 100 / 12 = 0.005.</li>
+              <li>Total payments: 5 x 12 = 60 monthly payments.</li>
+              <li>Monthly payment: about $483.32.</li>
+              <li>Total payments: about $28,999.20.</li>
+              <li>Total interest: about $3,999.20.</li>
             </ul>
-          </ToolPanel>
+            <InfoBox>
+              The displayed calculator rounds currency to whole dollars, while the underlying
+              formula uses the calculated decimal values.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="financial">
+        <ToolPanel>
+          <PanelHeader eyebrow="Results" title="Understanding the Results" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Monthly payment", "The required fixed principal-and-interest payment before any extra monthly principal."],
+              ["Total interest", "The sum of interest charged across the generated amortization schedule."],
+              ["Total paid", "The sum of all scheduled payments, including extra monthly principal when entered."],
+              ["Payoff time", "The number of months needed to reduce the balance to zero, shown as years and months."],
+              ["Interest saved", "The estimated difference between the regular schedule and the extra-payment schedule."],
+              ["Amortization preview", "A month-by-month view of principal paid, interest charged, and remaining balance for selected rows."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Planning" title="Factors That Affect Loan Payments" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Loan amount", "A larger principal increases both the payment and the interest base."],
+              ["Interest rate", "A higher annual rate increases monthly interest and total borrowing cost."],
+              ["Loan term", "A longer term can lower the monthly payment but often raises total interest."],
+              ["Extra payments", "Extra monthly principal can shorten payoff time and reduce interest in this calculator."],
+              ["Fixed rates", "A fixed rate supports predictable monthly payment estimates."],
+              ["Variable rates", "Variable-rate loans may change over time, so this fixed-rate estimate may not reflect future payments."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Benefits, Limits, Tips and Common Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Simplifies budgeting with a monthly payment estimate.</li>
+                <li>Helps compare loan options and repayment terms.</li>
+                <li>Estimates total repayment cost and interest cost.</li>
+                <li>Shows how extra principal may affect payoff time.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Results are estimates, not lender offers.</li>
+                <li>Taxes, insurance, closing costs, and fees are not included.</li>
+                <li>Variable-rate loans may have different future payments.</li>
+                <li>Final approval and exact terms depend on the lender.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Accurate Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Enter the correct annual interest rate, not a monthly rate.</li>
+                <li>Verify the financed amount after down payments or trade-ins.</li>
+                <li>Use the correct repayment term in years.</li>
+                <li>Compare several rates, terms, and extra-payment scenarios.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Confusing annual and monthly interest rates.</li>
+                <li>Entering months in the loan term field instead of years.</li>
+                <li>Ignoring lender fees or insurance costs outside the calculator.</li>
+                <li>Comparing loans with different repayment periods as if they are identical.</li>
+                <li>Assuming an estimate is the same as a lender-approved payment.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Loan Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["Principal", "The amount borrowed before interest is added."],
+              ["Interest Rate", "The cost of borrowing expressed as a percentage rate."],
+              ["Annual Percentage Rate (APR)", "A broader yearly borrowing-cost measure that can include interest and certain fees."],
+              ["EMI", "Equated monthly installment, or the fixed monthly loan payment."],
+              ["Monthly Payment", "The recurring payment due each month for principal and interest in this calculator."],
+              ["Amortization", "Paying off a loan through regular payments over time."],
+              ["Loan Term", "The length of time scheduled to repay the loan."],
+              ["Fixed Interest Rate", "An interest rate that does not change during the period being calculated."],
+              ["Variable Interest Rate", "An interest rate that can change based on an index, lender terms, or market conditions."],
+              ["Outstanding Balance", "The remaining principal owed after payments are applied."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.consumerfinance.gov/consumer-tools/mortgages/answers/key-terms/"
+              >
+                Consumer Financial Protection Bureau. Mortgage key terms, including amortization and APR.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-fixed-rate-and-adjustable-rate-mortgage-arm-loan-en-100/"
+              >
+                Consumer Financial Protection Bureau. Fixed-rate and adjustable-rate mortgage explanation.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/"
+              >
+                Consumer Financial Protection Bureau. Interest rate and APR comparison.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://files.consumerfinance.gov/f/201204_CFPB_ARMs-brochure.pdf"
+              >
+                CFPB and Federal Reserve Board. Consumer Handbook on Adjustable-Rate Mortgages.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="financial" headingLevel={2}>
           <p>
             This loan calculator provides estimates for informational and educational purposes
             only. It does not constitute financial, legal, tax, investment, or lending advice.
@@ -519,8 +509,7 @@ export default function LoanCalculatorPage() {
             professionals before making borrowing decisions.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

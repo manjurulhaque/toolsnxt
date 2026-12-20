@@ -1,17 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
 
 type OutputMode = "array" | "objects" | "min"
 
@@ -39,30 +34,6 @@ export function CsvToJsonTool() {
     [csvText, hasHeaders, outputMode, trimValues],
   )
 
-  async function copyJson() {
-    if (!result.output.trim()) {
-      setMessage("Add CSV before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("JSON copied.")
-    } catch {
-      setMessage("Copy failed. Select the JSON and copy it manually.")
-    }
-  }
-
-  function downloadJson() {
-    if (!result.output.trim()) {
-      setMessage("Add CSV before downloading.")
-      return
-    }
-
-    downloadTextFile(result.output, "data.json", "application/json;charset=utf-8")
-    setMessage("data.json downloaded.")
-  }
-
   function clearAll() {
     setCsvText("")
     setMessage("Workspace cleared.")
@@ -76,90 +47,102 @@ export function CsvToJsonTool() {
     setMessage("Sample CSV loaded.")
   }
 
+  const downloadFile = useMemo(() => result.output
+    ? { blob: new Blob([result.output], { type: "application/json;charset=utf-8" }), name: "data.json" }
+    : null, [result.output])
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="CSV to JSON Converter">
-          Convert pasted comma-separated values into JSON directly in the browser. Use the header
-          and trim options to control how rows map to JSON, then copy or download the generated
-          output for development, data cleanup, API fixtures, or quick structured-data checks.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="csv-input"
-            label="CSV input"
-            value={csvText}
-            onChange={(value) => {
-              setCsvText(value)
-              setMessage("CSV updated.")
-            }}
-            rows={16}
-            placeholder="name,email&#10;Ada,ada@example.com"
-          />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Rows" value={result.stats.rows} />
-          <SummaryTile label="Columns" value={result.stats.columns} />
-          <SummaryTile label="Cells" value={result.stats.cells} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">
-            Clear
-          </ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="Conversion"
-          title="JSON Output"
-          badge={result.error ? "Check CSV" : `${result.stats.records} records`}
-        />
-
-        <div className="mt-6">
-          <SegmentedControl
-            value={outputMode}
-            options={outputModes}
-            onChange={setOutputMode}
-            columns="grid-cols-3"
-          />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {outputMode !== "array" ? (
-            <CheckboxOption label="First row is header" checked={hasHeaders} onChange={setHasHeaders} />
-          ) : null}
-          <CheckboxOption label="Trim values" checked={trimValues} onChange={setTrimValues} />
-        </div>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="json-output"
-            label="Result"
-            value={result.output}
-            readOnly
-            rows={14}
-            placeholder="Converted JSON will appear here..."
-          />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-          <div role="status" aria-live="polite">
-            <InfoBox className="leading-normal">{result.error ?? message}</InfoBox>
-          </div>
-          <ActionButton onClick={copyJson} variant="secondary" disabled={!result.output}>
-            Copy JSON
-          </ActionButton>
-          <ActionButton onClick={downloadJson} disabled={!result.output}>Download</ActionButton>
-        </div>
-      </ToolPanel>
-    </>
+    <CodeEditorWorkspace
+      source={{
+        field: {
+          id: "csv-input",
+          label: "CSV input",
+          value: csvText,
+          onChange: (value) => {
+            setCsvText(value)
+            setMessage("CSV updated.")
+          },
+          rows: 16,
+          placeholder: "name,email\nAda,ada@example.com",
+        },
+        stats: [
+          { label: "Rows", value: result.stats.rows },
+          { label: "Columns", value: result.stats.columns },
+          { label: "Cells", value: result.stats.cells },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      validation={{
+        state: result.error ? "invalid" : result.output ? "valid" : "empty",
+        label: result.error ? "Check CSV" : result.stats.records + " records",
+        message: result.error ?? message,
+      }}
+      result={{
+        title: "JSON Output",
+        controls: (
+          <Stack gap={2}>
+            <ToolActions gap={2} role="group" aria-label="Output format">
+              {outputModes.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  aria-pressed={outputMode === key}
+                  variant={outputMode === key ? "primary" : "secondary"}
+                  onClick={() => setOutputMode(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+            <ToolActions gap={3}>
+              {outputMode !== "array" ? (
+                <Checkbox
+                  label="First row is header"
+                  checked={hasHeaders}
+                  onChange={(event) => setHasHeaders(event.currentTarget.checked)}
+                />
+              ) : null}
+              <Checkbox
+                label="Trim values"
+                checked={trimValues}
+                onChange={(event) => setTrimValues(event.currentTarget.checked)}
+              />
+            </ToolActions>
+          </Stack>
+        ),
+        field: {
+          id: "json-output",
+          label: "Result",
+          value: result.output,
+          rows: 14,
+          placeholder: "Converted JSON will appear here...",
+        },
+        actions: (
+          <ToolActions gap={2}>
+            <CopyButton
+              label="Copy JSON"
+              value={result.output}
+              announce={false}
+              onResult={(copied) => setMessage(copied
+                ? "JSON copied."
+                : "Copy failed. Select the JSON and copy it manually.")}
+            />
+            <DownloadButton
+              file={downloadFile}
+              variant="primary"
+              announce={false}
+              onResult={(started) => setMessage(started
+                ? "data.json downloaded."
+                : "Could not start the download. Try again.")}
+            />
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

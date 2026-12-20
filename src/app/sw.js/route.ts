@@ -1,13 +1,13 @@
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { getPdfJsAssets } from "@/lib/pdfjs-assets"
-import { tools } from "@/lib/tools"
+import { offlineTools } from "@/lib/tools"
 
 export const dynamic = "force-static"
 
 const pages = [
   "/", "/offline", "/about", "/privacy", "/terms", "/disclaimer", "/cookies", "/contact",
-  ...tools.map(({ href }) => href),
+  ...offlineTools.map(({ href }) => href),
 ]
 
 const publicAssets = [

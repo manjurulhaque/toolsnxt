@@ -1,15 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { DateField } from "@/components/form-controls"
-import {
-  ActionButton,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
+import { useMemo, useState, useSyncExternalStore } from "react"
+import { Grid } from "@/components/layout/layout-primitives"
+import { CalculatorWorkspace } from "@/components/tools/calculator"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
 
 type DateParts = {
   year: number
@@ -28,116 +24,68 @@ type AgeResult = {
   daysUntilBirthday: number
 }
 
+const subscribeToToday = () => () => {}
+const getToday = () => formatDateInput(new Date())
+
 export function AgeTool() {
   const [birthDate, setBirthDate] = useState("2000-01-01")
-  const [asOfDate, setAsOfDate] = useState(formatDateInput(new Date()))
+  const [selectedDate, setAsOfDate] = useState<string | null>(null)
+  const today = useSyncExternalStore(subscribeToToday, getToday, () => "")
+  const asOfDate = selectedDate ?? today
 
   const result = useMemo(() => calculateAge(birthDate, asOfDate), [asOfDate, birthDate])
-
-  function useToday() {
-    setAsOfDate(formatDateInput(new Date()))
-  }
+  const invalidRange = birthDate && asOfDate && !result
+  const rangeError = "Birth date must be on or before the age-on date."
+  const unavailableSummary = invalidRange ? rangeError : "Enter both dates to calculate age."
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Date tool" title="Age Calculator">
-          Calculate exact chronological age from a date of birth to any selected date. The tool
-          shows years, months, and days, plus total days, total weeks, completed months, the next
-          birthday, and the birthday countdown for everyday planning and record checks.
-        </ToolIntro>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <DateField
-            id="birth-date"
-            label="Date of birth"
-            value={birthDate}
-            onChange={setBirthDate}
-          />
-          <DateField
-            id="as-of-date"
-            label="Age on"
-            value={asOfDate}
-            onChange={setAsOfDate}
-          />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={useToday}>
-            Use Today
-          </ActionButton>
-          <InfoBox className="leading-normal">
-            {result ? "Ready" : "Choose valid dates"}
-          </InfoBox>
-        </div>
-
-        <InfoBox className="mt-6">
-          Leap years and month lengths are handled using calendar dates, so February and long
-          months stay accurate.
-        </InfoBox>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Result" title="Exact Age" badge="Calendar age" />
-
-        <div className="mt-6 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">Age</p>
-          <p className="mt-3 break-words text-4xl font-semibold tabular-nums text-[var(--ink-900)] sm:text-5xl">
-            {result ? `${result.years}y ${result.months}m ${result.days}d` : "--"}
-          </p>
-          <p className="mt-3 text-sm font-medium text-[var(--ink-700)]">
-            {result
-              ? `Next birthday: ${formatDisplayDate(result.nextBirthday)}`
-              : "Birth date must be on or before the age-on date."}
-          </p>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Years" value={result ? String(result.years) : "--"} />
-          <SummaryTile label="Months" value={result ? String(result.months) : "--"} />
-          <SummaryTile label="Days" value={result ? String(result.days) : "--"} />
-        </div>
-
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            Time Summary
-          </h2>
-          <div className="mt-3 grid gap-2">
-            <ResultRow label="Total days" value={result ? formatNumber(result.totalDays) : "--"} />
-            <ResultRow label="Total weeks" value={result ? formatNumber(result.totalWeeks) : "--"} />
-            <ResultRow label="Completed months" value={result ? formatNumber(result.totalMonths) : "--"} />
-            <ResultRow
-              label="Days until birthday"
-              value={result ? formatNumber(result.daysUntilBirthday) : "--"}
-              highlighted
+    <CalculatorWorkspace
+      settings={(
+        <ToolSettings title="Dates" description="The calculator uses calendar dates to account for leap years and different month lengths.">
+          <Grid gap={3} tabletColumns={2}>
+            <FormField
+              id="birth-date"
+              label="Date of birth"
+              error={!birthDate ? "Enter a date of birth." : invalidRange ? rangeError : undefined}
+              renderControl={(attributes) => (
+                <Input {...attributes} type="date" value={birthDate} onChange={(event) => setBirthDate(event.currentTarget.value)} />
+              )}
             />
-          </div>
-        </div>
-      </ToolPanel>
-    </>
-  )
-}
-
-function ResultRow({
-  label,
-  value,
-  highlighted = false,
-}: {
-  label: string
-  value: string
-  highlighted?: boolean
-}) {
-  return (
-    <div
-      className={`flex items-center justify-between gap-4 rounded-[1.1rem] border px-4 py-3 text-sm ${
-        highlighted
-          ? "border-[var(--accent-rust)]/35 bg-[var(--accent-rust)]/8"
-          : "border-[var(--ink-900)]/8 bg-white"
-      }`}
-    >
-      <span className="font-medium">{label}</span>
-      <span className="text-right font-semibold tabular-nums text-[var(--ink-800)]">{value}</span>
-    </div>
+            <FormField
+              id="as-of-date"
+              label="Age on"
+              error={selectedDate === "" ? "Enter an age-on date." : undefined}
+              renderControl={(attributes) => (
+                <Input {...attributes} type="date" value={asOfDate} onChange={(event) => setAsOfDate(event.currentTarget.value)} />
+              )}
+            />
+          </Grid>
+          <ToolActions>
+            <Button onClick={() => setAsOfDate(formatDateInput(new Date()))}>Use Today</Button>
+          </ToolActions>
+        </ToolSettings>
+      )}
+      title="Exact Age"
+      result={{
+        label: "Age",
+        value: result ? `${result.years}y ${result.months}m ${result.days}d` : "--",
+        summary: result ? `Next birthday: ${formatDisplayDate(result.nextBirthday)}` : unavailableSummary,
+        details: [
+          { label: "Years", value: result ? String(result.years) : "--" },
+          { label: "Months", value: result ? String(result.months) : "--" },
+          { label: "Days", value: result ? String(result.days) : "--" },
+        ],
+      }}
+      additionalDetails={{
+        title: "Time Summary",
+        details: [
+          { label: "Total days", value: result ? formatNumber(result.totalDays) : "--" },
+          { label: "Total weeks", value: result ? formatNumber(result.totalWeeks) : "--" },
+          { label: "Completed months", value: result ? formatNumber(result.totalMonths) : "--" },
+          { label: "Days until birthday", value: result ? formatNumber(result.daysUntilBirthday) : "--" },
+        ],
+      }}
+    />
   )
 }
 
@@ -269,6 +217,7 @@ function formatDisplayDate(date: DateParts) {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   }).format(new Date(toUtcTime(date)))
 }
 

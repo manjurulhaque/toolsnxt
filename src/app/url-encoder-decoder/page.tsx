@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { UrlEncoderDecoderTool } from "./url-encoder-decoder-tool"
 
 const pagePath = "/url-encoder-decoder"
@@ -224,21 +227,73 @@ export const metadata: Metadata = {
 
 export default function UrlEncoderDecoderPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-        <UrlEncoderDecoderTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="URL Encoder / Decoder"
+        category="Developer tool"
+        description="Encode and decode URLs, query-safe components, and Base64 text in your browser, with a quick view of parsed query parameters."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<UrlEncoderDecoderTool />}
+        workspaceId="url-encoder-decoder-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Web & Developer Tools" />
+            <RelatedTools toolId="url-encoder-decoder" />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the URL Encoder & Decoder" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+              <li>
+                <strong>Choose your mode:</strong> Select <em>Component Encode</em> for query parameter values,
+                <em>Full URL Encode</em> for entire web links, or <em>Decode</em> to read percent-encoded strings.
+              </li>
+              <li>
+                <strong>Enter or paste your text:</strong> Paste the target URL, query string, or plain text into the input field.
+              </li>
+              <li>
+                <strong>Inspect query parameters:</strong> If your URL contains a query string (after <code className="wrap-anywhere">?</code>), review
+                the automatically parsed key-value table.
+              </li>
+              <li>
+                <strong>Verify text stats:</strong> Observe the character, line, and byte counter to ensure your link stays within
+                target length limits.
+              </li>
+              <li>
+                <strong>Copy the result:</strong> Click <em>Copy Output</em> to place the processed URL directly onto your clipboard.
+              </li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
+            <div className="mt-6 grid grid-cols-1 gap-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="wrap-anywhere rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
+                >
+                  <summary className="cursor-pointer font-semibold text-mds-foreground">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         {/* Overview */}
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is URL Encoding & Percent-Encoding?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Uniform Resource Identifiers (URIs) must adhere to a strict character set defined by
               Internet Standard <strong>RFC 3986</strong>. Characters outside the standard US-ASCII
@@ -247,7 +302,7 @@ export default function UrlEncoderDecoderPage() {
             </p>
             <p>
               <strong>URL Encoding</strong> (often called percent-encoding) replaces these characters with a
-              percent sign (<code>%</code>) followed by two hexadecimal digits representing the character&apos;s
+              percent sign (<code className="wrap-anywhere">%</code>) followed by two hexadecimal digits representing the character&apos;s
               byte value in UTF-8. This web utility runs entirely in your browser to give developers, SEO specialists,
               and QA engineers an immediate, private way to format, inspect, and debug URLs.
             </p>
@@ -294,10 +349,10 @@ export default function UrlEncoderDecoderPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="wrap-anywhere font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -306,55 +361,30 @@ export default function UrlEncoderDecoderPage() {
         {/* Technical Method */}
         <ToolPanel>
           <PanelHeader eyebrow="Specification" title="How URL Encoding Works Under RFC 3986" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Under RFC 3986, characters are classified into two main categories:
             </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>
-                <strong>Unreserved Characters:</strong> Letters (<code>A-Z</code>, <code>a-z</code>), digits (<code>0-9</code>),
-                hyphen (<code>-</code>), underscore (<code>_</code>), period (<code>.</code>), and tilde (<code>~</code>).
+                <strong>Unreserved Characters:</strong> Letters (<code className="wrap-anywhere">A-Z</code>, <code className="wrap-anywhere">a-z</code>), digits (<code className="wrap-anywhere">0-9</code>),
+                hyphen (<code className="wrap-anywhere">-</code>), underscore (<code className="wrap-anywhere">_</code>), period (<code className="wrap-anywhere">.</code>), and tilde (<code className="wrap-anywhere">~</code>).
                 These are never encoded.
               </li>
               <li>
-                <strong>Reserved Characters:</strong> Structural characters such as <code>:</code>, <code>/</code>,
-                <code>?</code>, <code>#</code>, <code>[</code>, <code>]</code>, <code>@</code>, <code>!</code>,
-                <code>$</code>, <code>&amp;</code>, <code>&apos;</code>, <code>(</code>, <code>)</code>, <code>*</code>,
-                <code>+</code>, <code>,</code>, <code>;</code>, and <code>=</code>. These act as delimiters for URL schemes,
+                <strong>Reserved Characters:</strong> Structural characters such as <code className="wrap-anywhere">:</code>, <code className="wrap-anywhere">/</code>,
+                <code className="wrap-anywhere">?</code>, <code className="wrap-anywhere">#</code>, <code className="wrap-anywhere">[</code>, <code className="wrap-anywhere">]</code>, <code className="wrap-anywhere">@</code>, <code className="wrap-anywhere">!</code>,
+                <code className="wrap-anywhere">$</code>, <code className="wrap-anywhere">&amp;</code>, <code className="wrap-anywhere">&apos;</code>, <code className="wrap-anywhere">(</code>, <code className="wrap-anywhere">)</code>, <code className="wrap-anywhere">*</code>,
+                <code className="wrap-anywhere">+</code>, <code className="wrap-anywhere">,</code>, <code className="wrap-anywhere">;</code>, and <code className="wrap-anywhere">=</code>. These act as delimiters for URL schemes,
                 authority, path, query, and fragments.
               </li>
             </ul>
             <p>
               When a character is encoded, its UTF-8 representation (1 to 4 bytes) is converted into hexadecimal
-              pairs preceded by <code>%</code>. For example, the space character (byte 0x20) becomes <code>%20</code>,
-              and the copyright symbol © (bytes 0xC2 0xA9) becomes <code>%C2%A9</code>.
+              pairs preceded by <code className="wrap-anywhere">%</code>. For example, the space character (byte 0x20) becomes <code className="wrap-anywhere">%20</code>,
+              and the copyright symbol © (bytes 0xC2 0xA9) becomes <code className="wrap-anywhere">%C2%A9</code>.
             </p>
           </div>
-        </ToolPanel>
-
-        {/* Workflow */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the URL Encoder & Decoder" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>
-              <strong>Choose your mode:</strong> Select <em>Component Encode</em> for query parameter values,
-              <em>Full URL Encode</em> for entire web links, or <em>Decode</em> to read percent-encoded strings.
-            </li>
-            <li>
-              <strong>Enter or paste your text:</strong> Paste the target URL, query string, or plain text into the input field.
-            </li>
-            <li>
-              <strong>Inspect query parameters:</strong> If your URL contains a query string (after <code>?</code>), review
-              the automatically parsed key-value table.
-            </li>
-            <li>
-              <strong>Verify text stats:</strong> Observe the character, line, and byte counter to ensure your link stays within
-              target length limits.
-            </li>
-            <li>
-              <strong>Copy the result:</strong> Click <em>Copy Output</em> to place the processed URL directly onto your clipboard.
-            </li>
-          </ol>
         </ToolPanel>
 
         {/* Common Scenarios */}
@@ -385,10 +415,10 @@ export default function UrlEncoderDecoderPage() {
             ].map(([title, text]) => (
               <div
                 key={title}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4"
               >
-                <h3 className="font-semibold text-[var(--ink-900)]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <h3 className="font-semibold text-mds-foreground">{title}</h3>
+                <p className="mt-2 wrap-anywhere text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
@@ -398,7 +428,7 @@ export default function UrlEncoderDecoderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits of URL Encoding" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Guarantees cross-browser and server compatibility for complex URLs.</li>
               <li>Prevents query parameters from being misinterpreted as URL delimiters.</li>
               <li>Supports all international UTF-8 characters and emojis safely.</li>
@@ -409,7 +439,7 @@ export default function UrlEncoderDecoderPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations & Considerations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Increases character count, which can exceed older 2,048-character URL limits.</li>
               <li>Reduces visual readability for human end-users when displayed raw.</li>
               <li>Does not provide encryption; encoded values are easily decoded by anyone.</li>
@@ -422,70 +452,26 @@ export default function UrlEncoderDecoderPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Pro Tips for URL Handling" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Always encode individual parameter values rather than the entire completed URL.</li>
-              <li>Use the browser&apos;s native <code>URLSearchParams</code> API in modern JavaScript projects.</li>
+              <li>Use the browser&apos;s native <code className="wrap-anywhere">URLSearchParams</code> API in modern JavaScript projects.</li>
               <li>Keep URL lengths under 2,000 characters for universal proxy and browser compatibility.</li>
-              <li>Remember that <code>+</code> in query strings often denotes a space character.</li>
+              <li>Remember that <code className="wrap-anywhere">+</code> in query strings often denotes a space character.</li>
               <li>Validate and sanitize decoded parameters before using them in database queries.</li>
             </ul>
           </ToolPanel>
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Pitfalls to Avoid" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Encoding an entire URL with <code>encodeURIComponent</code>, which breaks <code>https://</code>.</li>
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+              <li>Encoding an entire URL with <code className="wrap-anywhere">encodeURIComponent</code>, which breaks <code className="wrap-anywhere">https://</code>.</li>
               <li>Double-encoding URLs by repeatedly running encoding passes on previously encoded text.</li>
               <li>Treating URL encoding as a security or obfuscation mechanism.</li>
-              <li>Forgetting that hash fragments (<code>#section</code>) are never sent to the web server.</li>
-              <li>Assuming all servers decode <code>+</code> and <code>%20</code> identically outside query strings.</li>
+              <li>Forgetting that hash fragments (<code className="wrap-anywhere">#section</code>) are never sent to the web server.</li>
+              <li>Assuming all servers decode <code className="wrap-anywhere">+</code> and <code className="wrap-anywhere">%20</code> identically outside query strings.</li>
             </ul>
           </ToolPanel>
         </div>
-
-        {/* FAQ */}
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="Frequently Asked Questions" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-              >
-                <summary className="cursor-pointer font-semibold text-[var(--ink-900)]">
-                  {faq.question}
-                </summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        {/* Related Tools */}
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Web & Developer Tools" />
-          <nav
-            aria-label="Related tools"
-            className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3"
-          >
-            {[
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["Meta Tag Generator", "/meta-tag-generator"],
-              ["JSON Formatter", "/json-formatter"],
-              ["HTML to Markdown", "/html-to-markdown"],
-              ["JWT Decoder", "/jwt-decoder"],
-              ["Regex Tester", "/regex-tester"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         {/* Glossary */}
         <ToolPanel>
@@ -508,8 +494,8 @@ export default function UrlEncoderDecoderPage() {
               ["x-www-form-urlencoded", "MIME type used by HTML form submissions where spaces are encoded as '+'."],
             ].map(([term, definition]) => (
               <div key={term}>
-                <h3 className="font-semibold text-[var(--ink-900)]">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <h3 className="wrap-anywhere font-semibold text-mds-foreground">{term}</h3>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -518,7 +504,7 @@ export default function UrlEncoderDecoderPage() {
         {/* References */}
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="Official Standards & References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a
                 href="https://www.rfc-editor.org/rfc/rfc3986"
@@ -542,7 +528,7 @@ export default function UrlEncoderDecoderPage() {
             <li>
               <a
                 href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent"
-                className="font-semibold underline"
+                className="wrap-anywhere font-semibold underline"
                 rel="noopener noreferrer"
                 target="_blank"
               >
@@ -562,15 +548,15 @@ export default function UrlEncoderDecoderPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This URL Encoder and Decoder operates exclusively via your web browser&apos;s
-            native JavaScript engine (<code>encodeURIComponent</code>, <code>encodeURI</code>, and <code>URLSearchParams</code>).
+            native JavaScript engine (<code className="wrap-anywhere">encodeURIComponent</code>, <code className="wrap-anywhere">encodeURI</code>, and <code className="wrap-anywhere">URLSearchParams</code>).
             It does not validate whether a URL destination is active, reachable, or safe. Always verify links and
             test encoded URLs in your staging environment before deploying in production systems.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

@@ -1,16 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { SelectField, TextAreaField, TextField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input, Select } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/selection-controls"
 
 type TypeMode = "interface" | "type"
 type Inference = {
@@ -56,20 +53,6 @@ export function JsonToTypeScriptTool() {
     [jsonText, readonlyFields, rootName, typeMode],
   )
 
-  async function copyTypes() {
-    if (!result.output.trim()) {
-      setMessage("Add valid JSON before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("TypeScript copied.")
-    } catch {
-      setMessage("Copy failed. Select the output and copy it manually.")
-    }
-  }
-
   function clearAll() {
     setJsonText("")
     setMessage("Workspace cleared.")
@@ -84,97 +67,100 @@ export function JsonToTypeScriptTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="JSON to TypeScript Converter">
-          Generate TypeScript interfaces or type aliases from pasted JSON. The converter infers
-          primitive values, arrays, nested objects, nullable fields, mixed-array unions, and safe
-          property output from the sample data so you can start from useful TypeScript declarations.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="json-types-input"
-            label="JSON input"
-            value={jsonText}
-            onChange={(value) => {
-              setJsonText(value)
-              setMessage("JSON updated.")
-            }}
-            rows={16}
-            placeholder='{ "id": 1, "name": "Ada" }'
-          />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">
-            Clear
-          </ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="Types"
-          title="TypeScript Output"
-          badge={result.error ? "Invalid JSON" : `${result.typeCount} types`}
-        />
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <TextField
-            id="root-name"
-            label="Root type name"
-            value={rootName}
-            onChange={(value) => {
-              setRootName(value)
-              setMessage("Root type name updated.")
-            }}
-          />
-          <SelectField
-            id="type-mode"
-            label="Declaration"
-            value={typeMode}
-            options={typeModeOptions}
-            onChange={(value) => {
-              setTypeMode(value)
-              setMessage("Declaration style updated.")
-            }}
-          />
-        </div>
-
-        <div className="mt-4">
-          <CheckboxOption
-            label="Use readonly properties"
-            checked={readonlyFields}
-            onChange={(checked) => {
-              setReadonlyFields(checked)
-              setMessage("Readonly setting updated.")
-            }}
-          />
-        </div>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="typescript-output"
-            label="Generated TypeScript"
-            value={result.output}
-            readOnly
-            rows={17}
-            placeholder="Generated TypeScript will appear here..."
-          />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <div role="status" aria-live="polite">
-            <InfoBox className="leading-normal">{result.error ?? message}</InfoBox>
-          </div>
-          <ActionButton onClick={copyTypes}>Copy Types</ActionButton>
-        </div>
-      </ToolPanel>
-    </>
+    <CodeEditorWorkspace
+      source={{
+        field: {
+          id: "json-types-input",
+          label: "JSON input",
+          value: jsonText,
+          onChange: (value) => {
+            setJsonText(value)
+            setMessage("JSON updated.")
+          },
+          rows: 16,
+          placeholder: '{ "id": 1, "name": "Ada" }',
+        },
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      validation={{
+        state: result.error ? "invalid" : result.output ? "valid" : "empty",
+        label: result.error ? "Invalid JSON" : result.typeCount + " types",
+        message: result.error ?? message,
+      }}
+      result={{
+        title: "TypeScript Output",
+        controls: (
+          <Stack gap={2}>
+            <Grid gap={3} tabletColumns={2}>
+              <FormField
+                id="root-name"
+                label="Root type name"
+                renderControl={(attributes) => (
+                  <Input
+                    {...attributes}
+                    value={rootName}
+                    onChange={(event) => {
+                      setRootName(event.currentTarget.value)
+                      setMessage("Root type name updated.")
+                    }}
+                  />
+                )}
+              />
+              <FormField
+                id="type-mode"
+                label="Declaration"
+                renderControl={(attributes) => (
+                  <Select
+                    {...attributes}
+                    value={typeMode}
+                    onChange={(event) => {
+                      setTypeMode(event.currentTarget.value === "type" ? "type" : "interface")
+                      setMessage("Declaration style updated.")
+                    }}
+                  >
+                    {typeModeOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </Select>
+                )}
+              />
+            </Grid>
+            <Checkbox
+              label="Use readonly properties"
+              checked={readonlyFields}
+              onChange={(event) => {
+                setReadonlyFields(event.currentTarget.checked)
+                setMessage("Readonly setting updated.")
+              }}
+            />
+          </Stack>
+        ),
+        field: {
+          id: "typescript-output",
+          label: "Generated TypeScript",
+          value: result.output,
+          rows: 17,
+          placeholder: "Generated TypeScript will appear here...",
+        },
+        actions: (
+          <ToolActions>
+            <CopyButton
+              label="Copy Types"
+              variant="primary"
+              value={result.output}
+              announce={false}
+              onEmpty={() => setMessage("Add valid JSON before copying.")}
+              onResult={(copied) => setMessage(copied
+                ? "TypeScript copied."
+                : "Copy failed. Select the output and copy it manually.")}
+            />
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 

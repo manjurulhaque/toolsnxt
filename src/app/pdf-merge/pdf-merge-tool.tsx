@@ -1,9 +1,15 @@
 "use client"
 
 import { PDFDocument } from "pdf-lib"
-import { ChangeEvent, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { FilePicker } from "@/components/form-controls"
+import { useMemo, useRef, useState } from "react"
+import { DownloadIcon } from "@/components/icons"
+import { ResetButton } from "@/components/tools/actions"
+import { FilePicker } from "@/components/tools/files"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
+import { requestBlobDownload } from "@/lib/browser-actions"
+import { formatBytes } from "@/lib/numbers"
 
 type PdfItem = {
   id: string
@@ -13,8 +19,13 @@ type PdfItem = {
 
 export function PdfMergeTool() {
   const [files, setFiles] = useState<PdfItem[]>([])
-  const [isWorking, setIsWorking] = useState(false)
+  const [job, setJob] = useState<"reading" | "merging" | null>(null)
+  const [fileError, setFileError] = useState("")
   const [message, setMessage] = useState("Select two or more PDF files to combine them locally.")
+  const operation = useRef(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const order = useRef<HTMLOListElement>(null)
+  const isWorking = job !== null
 
   const totalSize = useMemo(
     () => files.reduce((sum, item) => sum + item.file.size, 0),
@@ -30,17 +41,21 @@ export function PdfMergeTool() {
     return knownPages.reduce((sum, count) => sum + count, 0)
   }, [files])
 
-  async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFiles = Array.from(event.target.files ?? []).filter(
+  async function handleFiles(incoming: File[]) {
+    if (operation.current) return
+    const selectedFiles = incoming.filter(
       (file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"),
     )
 
     if (selectedFiles.length === 0) {
+      setFileError("Choose at least one PDF file.")
       setMessage("Choose at least one PDF file.")
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setFileError("")
+    setJob("reading")
     setMessage("Reading PDF details...")
 
     try {
@@ -58,43 +73,37 @@ export function PdfMergeTool() {
       console.error("PDF selection failed", error)
       setMessage("One of those files could not be read as a PDF.")
     } finally {
-      setIsWorking(false)
-      event.target.value = ""
+      operation.current = false
+      setJob(null)
     }
   }
 
-  function removeFile(id: string) {
-    setFiles((currentFiles) => currentFiles.filter((item) => item.id !== id))
-  }
-
-  function moveFile(id: string, direction: -1 | 1) {
-    setFiles((currentFiles) => {
-      const index = currentFiles.findIndex((item) => item.id === id)
-      const nextIndex = index + direction
-
-      if (index < 0 || nextIndex < 0 || nextIndex >= currentFiles.length) {
-        return currentFiles
-      }
-
-      const reorderedFiles = [...currentFiles]
-      const [file] = reorderedFiles.splice(index, 1)
-      reorderedFiles.splice(nextIndex, 0, file)
-      return reorderedFiles
-    })
+  function moveFile(index: number, direction: -1 | 1) {
+    const nextIndex = index + direction
+    if (operation.current || nextIndex < 0 || nextIndex >= files.length) return
+    const reorderedFiles = [...files]
+    const [file] = reorderedFiles.splice(index, 1)
+    reorderedFiles.splice(nextIndex, 0, file)
+    setFiles(reorderedFiles)
+    setMessage(`Moved ${file.file.name} to position ${nextIndex + 1} of ${files.length}.`)
   }
 
   function clearFiles() {
     setFiles([])
+    setFileError("")
     setMessage("Selection cleared.")
+    picker.current?.focus()
   }
 
   async function mergePdfs() {
+    if (operation.current) return
     if (files.length < 2) {
       setMessage("Add at least two PDFs before merging.")
       return
     }
 
-    setIsWorking(true)
+    operation.current = true
+    setJob("merging")
     setMessage("Merging PDFs...")
 
     try {
@@ -113,126 +122,99 @@ export function PdfMergeTool() {
         mergedBytes.byteOffset + mergedBytes.byteLength,
       ) as ArrayBuffer
       const blob = new Blob([mergedBuffer], { type: "application/pdf" })
-      const downloadUrl = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = downloadUrl
-      link.download = "merged.pdf"
-      link.click()
-      URL.revokeObjectURL(downloadUrl)
+      requestBlobDownload(blob, "merged.pdf")
 
       setMessage(`Merged ${files.length} PDFs${totalPages ? ` into ${totalPages} pages` : ""}.`)
     } catch (error) {
       console.error("PDF merge failed", error)
       setMessage("Something went wrong while merging. Password-protected PDFs may not be supported.")
     } finally {
-      setIsWorking(false)
+      operation.current = false
+      setJob(null)
     }
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Local PDF tool" title="PDF Merge">
-            Combine multiple PDF files into one downloadable document for reports, invoices,
-            contracts, scanned packets, class materials, and personal records. Add two or more
-            PDFs, arrange them in the order you want, remove anything unnecessary, and download a
-            single merged file. Processing runs in your browser, so the selected files are not
-            intentionally uploaded by this tool.
-          </ToolIntro>
-
-          <FilePicker
-            className="mt-6"
-            label="Choose PDFs"
-            description="Select or drag & drop multiple PDF files to combine"
-            accept="application/pdf,.pdf"
-            multiple
-            onChange={handleFiles}
-          />
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={mergePdfs}
-              disabled={files.length < 2 || isWorking}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isWorking ? "Working..." : "Download Merged PDF"}
-            </button>
-            <button
-              type="button"
-              onClick={clearFiles}
-              disabled={files.length === 0 || isWorking}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Clear
-            </button>
-          </div>
-
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">{message}</InfoBox>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Merge order" title="Selected PDFs" badge={`${files.length} files / ${formatBytes(totalSize)}`} />
-
-          {files.length === 0 ? (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-              Your selected PDFs will appear here in the order they will be merged.
-            </div>
-          ) : (
-            <div className="mt-6 space-y-3">
-              {files.map((item, index) => (
-                <article
-                  key={item.id}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">
-                        {index + 1}. {item.file.name}
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--ink-700)]/75">
-                        {formatBytes(item.file.size)}
-                        {item.pageCount === null ? "" : ` / ${item.pageCount} page${item.pageCount === 1 ? "" : "s"}`}
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 sm:w-64">
-                      <button
-                        type="button"
-                        onClick={() => moveFile(item.id, -1)}
-                        disabled={index === 0 || isWorking}
-                        aria-label={`Move ${item.file.name} up`}
-                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40"
-                      >
-                        Up
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveFile(item.id, 1)}
-                        disabled={index === files.length - 1 || isWorking}
-                        aria-label={`Move ${item.file.name} down`}
-                        className="rounded-full border border-[var(--ink-900)]/10 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40"
-                      >
-                        Down
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(item.id)}
-                        disabled={isWorking}
-                        aria-label={`Remove ${item.file.name}`}
-                        className="rounded-full border border-[var(--accent-rust)]/25 bg-white px-3 py-2 text-xs font-semibold text-[var(--accent-rust)] disabled:opacity-40"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </ToolPanel>
-    </>
+    <ToolWorkspace settings={(
+      <ToolSettings title="Merge settings">
+        <FilePicker
+          inputRef={picker}
+          label="Choose PDFs"
+          description="Select or drop two or more PDF files."
+          accept="application/pdf,.pdf"
+          multiple
+          disabled={isWorking}
+          error={fileError}
+          onFiles={handleFiles}
+        />
+        <ToolActions gap={2}>
+          <Button onClick={mergePdfs} disabled={files.length < 2 || isWorking}
+            loading={job === "merging"} icon={<DownloadIcon />}>
+            {job === "merging" ? "Merging PDFs..." : "Download Merged PDF"}
+          </Button>
+          <ResetButton label="Clear" type="button" onClick={clearFiles}
+            disabled={isWorking || (!files.length && !fileError)} />
+        </ToolActions>
+        <p role="status" className="wrap-anywhere text-mds-body-sm text-mds-muted-foreground">{message}</p>
+      </ToolSettings>
+    )}>
+      <ToolResult
+        title="Selected PDFs"
+        description="Files merge in the order shown."
+        actions={<Badge>{files.length} files / {formatBytes(totalSize)}</Badge>}
+        busy={isWorking}
+      >
+        {files.length ? (
+          <ol ref={order} tabIndex={-1} aria-label="PDF merge order" role="list"
+            className="space-y-mds-2 focus-visible:outline-2 focus-visible:outline-mds-focus-ring">
+            {files.map((item, index) => (
+              <li key={item.id} className="space-y-mds-2 rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+                <div>
+                  <p className="wrap-anywhere text-mds-label">{index + 1}. {item.file.name}</p>
+                  <p className="text-mds-caption text-mds-muted-foreground">
+                    {formatBytes(item.file.size)}
+                    {item.pageCount === null
+                      ? " / Page count unavailable"
+                      : " / " + item.pageCount + (item.pageCount === 1 ? " page" : " pages")}
+                  </p>
+                </div>
+                <ToolActions gap={2}>
+                  <Button variant="secondary" size="small" disabled={index === 0 || isWorking}
+                    aria-label={"Move " + item.file.name + " up"} onClick={(event) => {
+                      if (index === 1 && document.activeElement === event.currentTarget) order.current?.focus({ preventScroll: true })
+                      moveFile(index, -1)
+                    }}>
+                    Up
+                  </Button>
+                  <Button variant="secondary" size="small" disabled={index === files.length - 1 || isWorking}
+                    aria-label={"Move " + item.file.name + " down"} onClick={(event) => {
+                      if (index === files.length - 2 && document.activeElement === event.currentTarget) order.current?.focus({ preventScroll: true })
+                      moveFile(index, 1)
+                    }}>
+                    Down
+                  </Button>
+                  <Button variant="secondary" size="small" disabled={isWorking}
+                    aria-label={"Remove " + item.file.name} onClick={(event) => {
+                      if (document.activeElement === event.currentTarget) {
+                        if (files.length === 1) picker.current?.focus()
+                        else order.current?.focus({ preventScroll: true })
+                      }
+                      setFiles((current) => current.filter(({ id }) => id !== item.id))
+                      setMessage("Removed " + item.file.name + ".")
+                    }}>
+                    Remove
+                  </Button>
+                </ToolActions>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="rounded-mds-md border border-dashed border-mds-input bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
+            Your selected PDFs will appear here in the order they will be merged.
+          </p>
+        )}
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 
@@ -244,15 +226,4 @@ async function readPageCount(file: File) {
   } catch {
     return null
   }
-}
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) {
-    return "0 B"
-  }
-
-  const units = ["B", "KB", "MB", "GB"]
-  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
-  const value = bytes / 1024 ** unitIndex
-  return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
 }

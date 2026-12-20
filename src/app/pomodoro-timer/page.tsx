@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ClockIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { PomodoroTool } from "./pomodoro-tool"
 
 const pagePath = "/pomodoro-timer"
@@ -218,84 +220,23 @@ export default function PomodoroTimerPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:py-12">
-          <PomodoroTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Pomodoro Timer"
+        category="Focus tool"
+        description="Work in 25-minute focus sessions with 5-minute breaks. Every fourth completed focus session leads to a 15-minute break."
+        icon={<ClockIcon />}
+        workspace={<PomodoroTool />}
+        workspaceId="pomodoro-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is the Pomodoro Technique?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                The Pomodoro Technique is a time-management method created by Francesco Cirillo in
-                the late 1980s. It uses short, timed work intervals to make focus concrete and to
-                separate work from rest.
-              </p>
-              <p>
-                The name comes from the tomato-shaped kitchen timer Cirillo used as a student. A
-                traditional workflow is simple: choose one task, work for 25 minutes, take a short
-                break, repeat four times, then take a longer break.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="pomodoro-timer" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Timer Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {[
-                ["Focus mode", "Runs a 25-minute countdown for focused work."],
-                ["Break modes", "Short Break is 5 minutes and Long Break is 15 minutes."],
-                ["Session flow", "Every completed focus session increments the counter; every fourth focus leads to a long break."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-            <p className="mt-5 text-sm leading-7 text-[var(--ink-700)]">
-              The timer includes manual mode buttons, Start/Pause, Reset, a circular progress
-              indicator, Focus Done, Round, Next Long Break, and a browser tab title that updates
-              with the remaining time. It does not include sound alerts, browser notifications,
-              auto-start settings, or custom durations.
-            </p>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Workflow" title="Standard Pomodoro Workflow" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-              <li>Choose a specific task.</li>
-              <li>Work for 25 minutes without multitasking.</li>
-              <li>Take a 5-minute short break.</li>
-              <li>Repeat until you complete four Pomodoros.</li>
-              <li>Take a longer break, often 15 to 30 minutes in the traditional method.</li>
-            </ol>
-            <InfoBox className="mt-5">
-              This timer uses a 15-minute long break after every fourth completed focus session.
-            </InfoBox>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Example" title="Example Productivity Session" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>Task: write a project report.</p>
-              <ol className="list-decimal space-y-2 pl-5">
-                <li>Focus: 25 minutes.</li>
-                <li>Short Break: 5 minutes.</li>
-                <li>Repeat the Focus and Short Break pattern three more times.</li>
-                <li>After the fourth Focus session, take the 15-minute Long Break.</li>
-              </ol>
-              <InfoBox>
-                This structure keeps each work block small enough to start, while scheduled breaks
-                give you a clear place to pause, reset, and decide what to do next.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Pomodoro Timer" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one task before starting.</li>
               <li>Confirm Focus mode is selected, or select another mode manually.</li>
               <li>Click Start and work until the countdown ends.</li>
@@ -304,157 +245,213 @@ export default function PomodoroTimerPage() {
               <li>Repeat until your work session is complete.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Understanding the Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Remaining time</strong>
-                The large countdown shows minutes and seconds left in the current mode.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Current session</strong>
-                The mode label shows Focus, Short Break, or Long Break.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Session counter</strong>
-                Focus Done counts completed focus sessions.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Round</strong>
-                Shows where you are in the four-focus cycle before a long break.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Progress indicator</strong>
-                The circular ring fills as the current timer mode progresses.
-              </InfoBox>
-              <InfoBox>
-                <strong className="block text-[var(--ink-900)]">Browser title</strong>
-                The page title updates with the remaining time and current mode while the page is open.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Benefits" title="Benefits of the Pomodoro Method" />
-            <ul className="mt-6 grid gap-3 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              <li>Encourages single-task focus for a defined period.</li>
-              <li>Makes large tasks feel smaller and easier to begin.</li>
-              <li>Creates planned breaks instead of accidental distraction.</li>
-              <li>Helps track effort through completed focus sessions.</li>
-              <li>Supports better task estimation over repeated sessions.</li>
-              <li>Can reduce procrastination by lowering the commitment needed to start.</li>
-            </ul>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Tips" title="Productivity Tips and Common Mistakes" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Productivity Tips</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Plan your task before starting the timer.</li>
-                  <li>Silence unnecessary notifications.</li>
-                  <li>Work on one task at a time.</li>
-                  <li>Take breaks away from the screen when possible.</li>
-                  <li>Review completed focus sessions at the end.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Skipping breaks repeatedly.</li>
-                  <li>Restarting the timer whenever focus feels imperfect.</li>
-                  <li>Multitasking during a focus session.</li>
-                  <li>Choosing a task that is too large or vague.</li>
-                  <li>Ignoring interruptions instead of recording or handling them intentionally.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is the Pomodoro Technique?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              The Pomodoro Technique is a time-management method created by Francesco Cirillo in
+              the late 1980s. It uses short, timed work intervals to make focus concrete and to
+              separate work from rest.
+            </p>
+            <p>
+              The name comes from the tomato-shaped kitchen timer Cirillo used as a student. A
+              traditional workflow is simple: choose one task, work for 25 minutes, take a short
+              break, repeat four times, then take a longer break.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <div className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/countdown-timer">
-                Countdown Timer
-              </Link>
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/stopwatch">
-                Stopwatch
-              </Link>
-              <Link className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white" href="/interval-timer">
-                Interval Timer
-              </Link>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Timer Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              ["Focus mode", "Runs a 25-minute countdown for focused work."],
+              ["Break modes", "Short Break is 5 minutes and Long Break is 15 minutes."],
+              ["Session flow", "Every completed focus session increments the counter; every fourth focus leads to a long break."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+          <p className="mt-5 text-sm leading-7 text-mds-muted-foreground">
+            The timer includes manual mode buttons, Start/Pause, Reset, a circular progress
+            indicator, Focus Done, Round, Next Long Break, and a browser tab title that updates
+            with the remaining time. It does not include sound alerts, browser notifications,
+            auto-start settings, or custom durations.
+          </p>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Workflow" title="Standard Pomodoro Workflow" />
+          <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+            <li>Choose a specific task.</li>
+            <li>Work for 25 minutes without multitasking.</li>
+            <li>Take a 5-minute short break.</li>
+            <li>Repeat until you complete four Pomodoros.</li>
+            <li>Take a longer break, often 15 to 30 minutes in the traditional method.</li>
+          </ol>
+          <InfoBox className="mt-5">
+            This timer uses a 15-minute long break after every fourth completed focus session.
+          </InfoBox>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Example" title="Example Productivity Session" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>Task: write a project report.</p>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>Focus: 25 minutes.</li>
+              <li>Short Break: 5 minutes.</li>
+              <li>Repeat the Focus and Short Break pattern three more times.</li>
+              <li>After the fourth Focus session, take the 15-minute Long Break.</li>
+            </ol>
+            <InfoBox>
+              This structure keeps each work block small enough to start, while scheduled breaks
+              give you a clear place to pause, reset, and decide what to do next.
+            </InfoBox>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Understanding the Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <InfoBox>
+              <strong className="block text-mds-foreground">Remaining time</strong>
+              The large countdown shows minutes and seconds left in the current mode.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Current session</strong>
+              The mode label shows Focus, Short Break, or Long Break.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Session counter</strong>
+              Focus Done counts completed focus sessions.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Round</strong>
+              Shows where you are in the four-focus cycle before a long break.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Progress indicator</strong>
+              The circular ring fills as the current timer mode progresses.
+            </InfoBox>
+            <InfoBox>
+              <strong className="block text-mds-foreground">Browser title</strong>
+              The page title updates with the remaining time and current mode while the page is open.
+            </InfoBox>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Benefits" title="Benefits of the Pomodoro Method" />
+          <ul className="mt-6 grid gap-3 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            <li>Encourages single-task focus for a defined period.</li>
+            <li>Makes large tasks feel smaller and easier to begin.</li>
+            <li>Creates planned breaks instead of accidental distraction.</li>
+            <li>Helps track effort through completed focus sessions.</li>
+            <li>Supports better task estimation over repeated sessions.</li>
+            <li>Can reduce procrastination by lowering the commitment needed to start.</li>
+          </ul>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Tips" title="Productivity Tips and Common Mistakes" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Productivity Tips</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Plan your task before starting the timer.</li>
+                <li>Silence unnecessary notifications.</li>
+                <li>Work on one task at a time.</li>
+                <li>Take breaks away from the screen when possible.</li>
+                <li>Review completed focus sessions at the end.</li>
+              </ul>
             </div>
-          </ToolPanel>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Skipping breaks repeatedly.</li>
+                <li>Restarting the timer whenever focus feels imperfect.</li>
+                <li>Multitasking during a focus session.</li>
+                <li>Choosing a task that is too large or vague.</li>
+                <li>Ignoring interruptions instead of recording or handling them intentionally.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Key Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Pomodoro", "One focused work interval in the Pomodoro Technique."],
-                ["Focus Session", "A timed block for one task, 25 minutes in this timer."],
-                ["Short Break", "A brief 5-minute reset after a focus session."],
-                ["Long Break", "A longer 15-minute break after every fourth completed focus session in this timer."],
-                ["Productivity", "Making useful progress on important work with available time and attention."],
-                ["Time Blocking", "Scheduling a defined block of time for a task or activity."],
-                ["Deep Work", "Focused, distraction-reduced work on a cognitively demanding task."],
-                ["Task Batching", "Grouping similar tasks so you switch context less often."],
-                ["Session Counter", "A count of completed focus sessions."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Key Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["Pomodoro", "One focused work interval in the Pomodoro Technique."],
+              ["Focus Session", "A timed block for one task, 25 minutes in this timer."],
+              ["Short Break", "A brief 5-minute reset after a focus session."],
+              ["Long Break", "A longer 15-minute break after every fourth completed focus session in this timer."],
+              ["Productivity", "Making useful progress on important work with available time and attention."],
+              ["Time Blocking", "Scheduling a defined block of time for a task or activity."],
+              ["Deep Work", "Focused, distraction-reduced work on a cognitively demanding task."],
+              ["Task Batching", "Grouping similar tasks so you switch context less often."],
+              ["Session Counter", "A count of completed focus sessions."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.pomodorotechnique.com/"
-                >
-                  Francesco Cirillo. The Pomodoro Technique official resources.
-                </a>
-              </li>
-              <li>
-                Cirillo F. <em>The Pomodoro Technique.</em> Official guide by the creator of the
-                method.
-              </li>
-              <li>
-                Biwer F, Wiradhany W, oude Egbrink MGA, de Bruin ABH. Understanding effort
-                regulation: Comparing Pomodoro breaks and self-regulated breaks. <em>British Journal
-                of Educational Psychology.</em> 2023.
-              </li>
-              <li>
-                Ariga A, Lleras A. Brief and rare mental breaks keep you focused: Deactivation and
-                reactivation of task goals preempt vigilance decrements. <em>Cognition.</em> 2011.
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.pomodorotechnique.com/"
+              >
+                Francesco Cirillo. The Pomodoro Technique official resources.
+              </a>
+            </li>
+            <li>
+              Cirillo F. <em>The Pomodoro Technique.</em> Official guide by the creator of the
+              method.
+            </li>
+            <li>
+              Biwer F, Wiradhany W, oude Egbrink MGA, de Bruin ABH. Understanding effort
+              regulation: Comparing Pomodoro breaks and self-regulated breaks. <em>British Journal
+              of Educational Psychology.</em> 2023.
+            </li>
+            <li>
+              Ariga A, Lleras A. Brief and rare mental breaks keep you focused: Deactivation and
+              reactivation of task goals preempt vigilance decrements. <em>Cognition.</em> 2011.
+            </li>
+          </ul>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Pomodoro timer is a productivity aid for informational and personal use. Results
             vary depending on task type, work habits, environment, energy, and preferences. It is
@@ -462,8 +459,7 @@ export default function PomodoroTimerPage() {
             advice.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

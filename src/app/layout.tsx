@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PageShell } from "@/components/layout/layout-primitives";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PwaManager } from "@/components/pwa-manager";
@@ -63,23 +64,34 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-site-theme="system" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem("webtools_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone)document.documentElement.setAttribute("data-standalone","true");}catch(e){}})();`,
+            __html: `(function(){
+              var root=document.documentElement;
+              try{
+                var theme=localStorage.getItem("webtools_theme");
+                if(theme==="light"||theme==="dark"||theme==="system")root.dataset.siteTheme=theme;
+                var size=localStorage.getItem("webtools_text_size");
+                if(size)root.dataset.textSize=size;
+              }catch(e){}
+              if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone)root.dataset.standalone="true";
+            })();`,
           }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <div className="flex min-h-screen flex-col">
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
+      <body className="site-theme antialiased">
+        <PageShell skipToContent header={<SiteHeader />} footer={<SiteFooter />}>
+          {children}
+        </PageShell>
+        <div className="site-theme">
+          <div className="pointer-events-none fixed inset-x-0 bottom-[max(var(--mds-space-4),env(safe-area-inset-bottom,0px))] z-[var(--mds-z-notification)] mx-auto grid max-h-[60dvh] max-w-mds-dialog gap-mds-2 overflow-y-auto px-mds-4 py-mds-1 [&:has(:focus-visible)]:pointer-events-auto">
+            <PwaManager />
+            <ToastContainer embedded />
+          </div>
+          <KeyboardShortcutsDialog />
         </div>
-        <PwaManager />
-        <ToastContainer />
-        <KeyboardShortcutsDialog />
         <SiteAnalytics />
       </body>
     </html>

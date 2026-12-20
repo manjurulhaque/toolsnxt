@@ -1,7 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { InfoBox, PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Stack } from "@/components/layout/layout-primitives"
+import { ResetButton } from "@/components/tools/actions"
+import { TextEditor } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/surface"
 
 type AngleMode = "deg" | "rad"
 
@@ -13,20 +18,20 @@ type HistoryItem = {
 type ButtonConfig = {
   label: string
   value: string
-  tone?: "primary" | "accent" | "muted"
+  accent?: boolean
 }
 
 const buttons: ButtonConfig[] = [
-  { label: "sin", value: "sin(", tone: "muted" },
-  { label: "cos", value: "cos(", tone: "muted" },
-  { label: "tan", value: "tan(", tone: "muted" },
-  { label: "sqrt", value: "sqrt(", tone: "muted" },
-  { label: "C", value: "clear", tone: "accent" },
-  { label: "ln", value: "ln(", tone: "muted" },
-  { label: "log", value: "log(", tone: "muted" },
-  { label: "abs", value: "abs(", tone: "muted" },
-  { label: "x^y", value: "^", tone: "muted" },
-  { label: "Back", value: "backspace", tone: "accent" },
+  { label: "sin", value: "sin(" },
+  { label: "cos", value: "cos(" },
+  { label: "tan", value: "tan(" },
+  { label: "sqrt", value: "sqrt(" },
+  { label: "C", value: "clear", accent: true },
+  { label: "ln", value: "ln(" },
+  { label: "log", value: "log(" },
+  { label: "abs", value: "abs(" },
+  { label: "x^y", value: "^" },
+  { label: "Back", value: "backspace", accent: true },
   { label: "7", value: "7" },
   { label: "8", value: "8" },
   { label: "9", value: "9" },
@@ -55,6 +60,7 @@ export function ScientificTool() {
   const [memory, setMemory] = useState(0)
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [message, setMessage] = useState("Enter an expression or use the calculator keys.")
+  const [error, setError] = useState("")
 
   const preview = useMemo(() => {
     if (!expression.trim()) {
@@ -69,6 +75,7 @@ export function ScientificTool() {
   }, [angleMode, expression])
 
   function handleButton(button: ButtonConfig) {
+    setError("")
     if (button.value === "clear") {
       setExpression("")
       setMessage("Expression cleared.")
@@ -87,7 +94,7 @@ export function ScientificTool() {
 
   function calculate() {
     if (!expression.trim()) {
-      setMessage("Enter an expression before calculating.")
+      setError("Enter an expression before calculating.")
       return
     }
 
@@ -95,14 +102,16 @@ export function ScientificTool() {
       const result = formatResult(evaluateExpression(expression, angleMode))
       setHistory((current) => [{ expression, result }, ...current].slice(0, 6))
       setExpression(result)
+      setError("")
       setMessage("Calculated.")
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not evaluate that expression.")
+      setError(error instanceof Error ? error.message : "Could not evaluate that expression.")
     }
   }
 
   function loadResult(value: string) {
     setExpression(value)
+    setError("")
     setMessage("Result loaded.")
   }
 
@@ -135,6 +144,7 @@ export function ScientificTool() {
 
   function memoryRecall() {
     setExpression((current) => `${current}${formatResult(memory)}`)
+    setError("")
     setMessage("Memory recalled.")
   }
 
@@ -144,154 +154,88 @@ export function ScientificTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Math tool" title="Scientific Calculator">
-          Evaluate scientific expressions with trig, logarithms, powers, roots, constants,
-          factorials, memory, and degree or radian mode. Use the live preview for quick checks, then
-          calculate to store a short history tape.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] p-1">
-          {(["deg", "rad"] as AngleMode[]).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={angleMode === mode}
+    <ToolWorkspace settings={(
+      <ToolSettings title="Calculation">
+        <ToolActions role="group" aria-label="Angle mode" gap={2}>
+          {(["deg", "rad"] as const).map((mode) => (
+            <Button key={mode} aria-pressed={angleMode === mode} variant={angleMode === mode ? "primary" : "secondary"}
               onClick={() => {
                 setAngleMode(mode)
-                setMessage(`${mode.toUpperCase()} mode selected.`)
-              }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold uppercase transition ${
-                angleMode === mode
-                  ? "bg-[var(--ink-900)] text-white"
-                  : "text-[var(--ink-700)] hover:bg-white"
-              }`}
-            >
-              {mode}
-            </button>
+                setError("")
+                setMessage(mode.toUpperCase() + " mode selected.")
+              }}>
+              {mode.toUpperCase()}
+            </Button>
           ))}
-        </div>
-
-        <label htmlFor="expression" className="mt-6 block text-sm font-medium">
-          Expression
-        </label>
-        <textarea
-          id="expression"
-          value={expression}
-          onChange={(event) => {
-            setExpression(event.target.value)
+        </ToolActions>
+        <TextEditor id="expression" label="Expression" value={expression} rows={4} mono
+          placeholder="Example: sin(30)+sqrt(144)" run={{ onSubmit: calculate }}
+          invalid={Boolean(error)} describedBy={error ? "scientific-expression-error" : undefined}
+          onChange={(value) => {
+            setExpression(value)
+            setError("")
             setMessage("Expression updated.")
-          }}
-          rows={4}
-          className="mt-2 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-xl leading-8 outline-none transition focus:border-[var(--accent-rust)]"
-          placeholder="Example: sin(30)+sqrt(144)"
-        />
-
-        <div className="mt-5 rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-5">
-          <p className="text-sm text-[var(--ink-700)]">Live preview</p>
-          <p
-            className="mt-3 min-h-12 break-words font-mono text-4xl font-semibold text-[var(--ink-900)]"
-            aria-live="polite"
-          >
-            {preview || "--"}
-          </p>
+          }} />
+        <div className="space-y-mds-2 rounded-mds-lg border border-mds-border bg-mds-background p-mds-4">
+          <p id="scientific-preview-label" className="text-mds-body-sm text-mds-muted-foreground">Live preview</p>
+          <output aria-labelledby="scientific-preview-label" htmlFor="expression"
+            className="block min-h-9 wrap-anywhere font-mds-mono text-mds-h2">{preview || "?"}</output>
         </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <InfoBox>
-            <span aria-live="polite">{message}</span>
-          </InfoBox>
-          <button
-            type="button"
-            onClick={calculate}
-            className="rounded-full bg-[var(--ink-900)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-          >
-            Calculate
-          </button>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Keypad" title="Functions" badge={angleMode.toUpperCase()} />
-
-          <div className="mt-6 grid grid-cols-5 gap-2">
-            {buttons.map((button) => (
-              <button
-                key={`${button.label}-${button.value}`}
-                type="button"
-                onClick={() => handleButton(button)}
-                className={`min-h-12 rounded-[1rem] px-2 py-3 text-sm font-semibold transition ${
-                  button.tone === "primary"
-                    ? "bg-[var(--ink-900)] text-white hover:bg-[var(--ink-800)]"
-                    : button.tone === "accent"
-                      ? "border border-[var(--accent-rust)]/25 bg-white text-[var(--accent-rust)] hover:border-[var(--accent-rust)]/45"
-                      : button.tone === "muted"
-                        ? "border border-[var(--ink-900)]/10 bg-[var(--page-cream)] text-[var(--ink-800)] hover:bg-white"
-                        : "border border-[var(--ink-900)]/10 bg-white text-[var(--ink-900)] hover:border-[var(--ink-900)]/25"
-                }`}
-              >
-                {button.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-5 grid grid-cols-4 gap-2">
-            <MemoryButton label="M+" onClick={memoryAdd} />
-            <MemoryButton label="M-" onClick={memorySubtract} />
-            <MemoryButton label="MR" onClick={memoryRecall} />
-            <MemoryButton label="MC" onClick={memoryClear} />
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Tape" title="History" badge={"M = {formatResult(memory)}"} />
-
-          {history.length === 0 ? (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-8 text-center text-sm text-[var(--ink-700)]">
-              Completed calculations will appear here.
-            </div>
-          ) : (
-            <div className="mt-6 space-y-3">
-              {history.map((item, index) => (
-                <button
-                  key={`${item.expression}-${index}`}
-                  type="button"
-                  onClick={() => loadResult(item.result)}
-                  className="w-full rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 text-left transition hover:bg-white"
-                >
-                  <p className="truncate font-mono text-xs text-[var(--ink-700)]">{item.expression}</p>
-                  <p className="mt-2 break-words font-mono text-xl font-semibold text-[var(--ink-900)]">
-                    {item.result}
-                  </p>
-                </button>
+        <ToolActions gap={2}>
+          <Button onClick={calculate}>Calculate</Button>
+        </ToolActions>
+        <p id="scientific-expression-error" role="status"
+          className={error ? "wrap-anywhere text-mds-body-sm text-mds-destructive-text" : "text-mds-body-sm text-mds-muted-foreground"}>
+          {error || message}
+        </p>
+      </ToolSettings>
+    )}>
+      <Stack gap={4}>
+        <ToolResult title="Functions" actions={<Badge>{angleMode.toUpperCase()}</Badge>}>
+          <div className="space-y-mds-4 @container">
+            <div className="grid grid-cols-4 gap-mds-2 @xs:grid-cols-5" role="group" aria-label="Calculator keypad">
+              {buttons.map((button) => (
+                <Button key={button.value} size="small" variant={button.accent ? "accent" : "secondary"}
+                  className="px-mds-1!" aria-label={button.value === "clear" ? "Clear expression" : undefined}
+                  title={button.value === "backspace" ? "Remove the last character" : undefined}
+                  onClick={() => handleButton(button)}>
+                  {button.label}
+                </Button>
               ))}
             </div>
-          )}
-
-          <button
-            type="button"
-            onClick={clearHistory}
-            className="mt-5 rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-          >
-            Clear History
-          </button>
-        </ToolPanel>
-      </div>
-    </>
-  )
-}
-
-function MemoryButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-white"
-    >
-      {label}
-    </button>
+            <div className="grid grid-cols-4 gap-mds-2" role="group" aria-label="Calculator memory">
+              <Button size="small" variant="secondary" className="px-mds-1!" title="Add to memory" onClick={memoryAdd}>M+</Button>
+              <Button size="small" variant="secondary" className="px-mds-1!" title="Subtract from memory" onClick={memorySubtract}>M-</Button>
+              <Button size="small" variant="secondary" className="px-mds-1!" title="Recall memory" onClick={memoryRecall}>MR</Button>
+              <Button size="small" variant="secondary" className="px-mds-1!" title="Clear memory" onClick={memoryClear}>MC</Button>
+            </div>
+          </div>
+        </ToolResult>
+        <ToolResult title="History" actions={<Badge className="wrap-anywhere font-mds-mono">M = {formatResult(memory)}</Badge>}>
+          <Stack gap={3}>
+            {history.length === 0 ? (
+              <p className="rounded-mds-md border border-dashed border-mds-input bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
+                Completed calculations will appear here.
+              </p>
+            ) : (
+              <ol className="space-y-mds-2" aria-label="Completed calculations" role="list">
+                {history.map((item, index) => (
+                  <li key={item.expression + index}>
+                    <Button variant="secondary" className="w-full justify-start text-left!" onClick={() => loadResult(item.result)}>
+                      <span className="block wrap-anywhere font-mds-mono text-mds-caption">{item.expression}</span>
+                      <span className="block wrap-anywhere font-mds-mono text-mds-body">{item.result}</span>
+                    </Button>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <ToolActions>
+              <ResetButton type="button" label="Clear History" onClick={clearHistory} />
+            </ToolActions>
+          </Stack>
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 

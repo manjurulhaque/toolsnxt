@@ -1,10 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { TextField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard } from "@/lib/browser-actions"
-import { getRelativeLuminance, parseHexColor, rgbToHex, type Color } from "@/lib/colors"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton } from "@/components/tools/actions"
+import { ToolActions, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
+import { Badge } from "@/components/ui/surface"
+import { getContrastRatio, parseHexColor, rgbToHex, type Color } from "@/lib/colors"
 
 const sampleColor = "#2563eb"
 const swatches = ["#2563eb", "#14b8a6", "#f97316", "#c026d3", "#111827", "#facc15"]
@@ -12,18 +15,16 @@ const swatches = ["#2563eb", "#14b8a6", "#f97316", "#c026d3", "#111827", "#facc1
 export function ColorConverterTool() {
   const [hexInput, setHexInput] = useState(sampleColor)
   const [message, setMessage] = useState("Pick or paste a color to convert it.")
+  const [copyFeedback, setCopyFeedback] = useState<{ hex: string; message: string } | null>(null)
 
   const result = useMemo(() => parseHexColor(hexInput), [hexInput])
   const color = result.color
   const formats = useMemo(() => (color ? getColorFormats(color) : null), [color])
 
-  async function copyValue(value: string, label: string) {
-    try {
-      await copyToClipboard(value)
-      setMessage(`${label} copied.`)
-    } catch {
-      setMessage("Copy failed. Select a value and copy it manually.")
-    }
+  function updateHex(value: string, status: string) {
+    setHexInput(value)
+    setMessage(status)
+    setCopyFeedback(null)
   }
 
   function updateFromRgb(channel: keyof Color, value: string) {
@@ -31,8 +32,7 @@ export function ColorConverterTool() {
       return
     }
 
-    setHexInput(rgbToHex({ ...color, [channel]: clampNumber(value, 0, 255, color[channel]) }))
-    setMessage("RGB updated.")
+    updateHex(rgbToHex({ ...color, [channel]: clampNumber(value, 0, 255, color[channel]) }), "RGB updated.")
   }
 
   function updateFromHsl(channel: "h" | "s" | "l", value: string) {
@@ -42,185 +42,126 @@ export function ColorConverterTool() {
 
     const nextHsl = {
       ...formats.hslValues,
-      [channel]: clampNumber(value, channel === "h" ? 0 : 0, channel === "h" ? 360 : 100, formats.hslValues[channel]),
+      [channel]: clampNumber(value, 0, channel === "h" ? 360 : 100, formats.hslValues[channel]),
     }
-    setHexInput(rgbToHex(hslToRgb(nextHsl.h, nextHsl.s, nextHsl.l)))
-    setMessage("HSL updated.")
+    updateHex(rgbToHex(hslToRgb(nextHsl.h, nextHsl.s, nextHsl.l)), "HSL updated.")
   }
 
   function loadSample() {
-    setHexInput(sampleColor)
-    setMessage("Sample color loaded.")
+    updateHex(sampleColor, "Sample color loaded.")
   }
 
   function randomize() {
-    setHexInput(randomColor())
-    setMessage("Random color loaded.")
+    updateHex(randomColor(), "Random color loaded.")
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Design tool" title="Color Converter">
-          Convert HEX colors into RGB, RGBA, HSL, HSLA, and a CSS variable without leaving the
-          page. Use the color picker, edit RGB or HSL channels, choose a preset swatch, then copy
-          the color value you need for CSS, design handoff, branding, or UI work.
-        </ToolIntro>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
-          <label htmlFor="color-picker" className="block">
-            <span className="text-sm font-medium">Picker</span>
-            <input
-              id="color-picker"
-              type="color"
-              value={color ? formats?.hex ?? sampleColor : sampleColor}
-              onChange={(event) => {
-                setHexInput(event.target.value)
-                setMessage("Color picked.")
-              }}
-              className="mt-2 h-14 w-20 cursor-pointer rounded-xl border-0 bg-transparent p-0"
-              aria-label="Choose a color"
-            />
-          </label>
-
-          <TextField
-            id="hex-input"
-            label="HEX"
-            value={hexInput}
-            onChange={(value) => {
-              setHexInput(value)
-              setMessage("HEX updated.")
-            }}
-            mono
-            placeholder="#2563eb"
-          />
+    <ToolWorkspace settings={(
+      <ToolSettings title="Color input">
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-mds-3">
+          <FormField id="color-picker" label="Picker" renderControl={(attributes) => (
+            <Input {...attributes} type="color" aria-label="Choose a color" value={formats?.hex ?? sampleColor}
+              className="w-16! cursor-pointer p-mds-1!" onChange={(event) => updateHex(event.target.value, "Color picked.")} />
+          )} />
+          <FormField id="hex-input" label="HEX" error={result.error ?? undefined} renderControl={(attributes) => (
+            <Input {...attributes} className="font-mds-mono" value={hexInput} placeholder={sampleColor} spellCheck={false}
+              onChange={(event) => updateHex(event.target.value, "HEX updated.")} />
+          )} />
         </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          {(["r", "g", "b"] as Array<keyof Color>).map((channel) => (
-            <label key={channel} htmlFor={`rgb-${channel}`} className="block">
-              <span className="text-sm font-medium uppercase">{channel}</span>
-              <input
-                id={`rgb-${channel}`}
-                type="number"
-                min="0"
-                max="255"
-                value={color?.[channel] ?? 0}
-                disabled={!color}
-                onChange={(event) => updateFromRgb(channel, event.target.value)}
-                className="mt-2 w-full rounded-[1.1rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)] disabled:opacity-50"
-              />
-            </label>
-          ))}
-        </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          {(["h", "s", "l"] as const).map((channel) => (
-            <label key={channel} htmlFor={`hsl-${channel}`} className="block">
-              <span className="text-sm font-medium uppercase">{channel}</span>
-              <input
-                id={`hsl-${channel}`}
-                type="number"
-                min="0"
-                max={channel === "h" ? "360" : "100"}
-                value={formats?.hslValues[channel] ?? 0}
-                disabled={!formats}
-                onChange={(event) => updateFromHsl(channel, event.target.value)}
-                className="mt-2 w-full rounded-[1.1rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-3 text-sm font-semibold outline-none transition focus:border-[var(--accent-rust)] disabled:opacity-50"
-              />
-            </label>
-          ))}
-        </div>
-
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Preset color swatches">
-          {swatches.map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              onClick={() => {
-                setHexInput(swatch)
-                setMessage(`${swatch.toUpperCase()} selected.`)
-              }}
-              className="h-12 rounded-[1rem] border border-[var(--ink-900)]/10 transition hover:scale-[1.03]"
-              style={{ backgroundColor: swatch }}
-              aria-label={`Use ${swatch}`}
-            />
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-          <ActionButton onClick={randomize}>Randomize</ActionButton>
-        </div>
-
-        <div role="status" aria-live="polite">
-          <InfoBox className="mt-6 leading-normal">{result.error ?? message}</InfoBox>
-        </div>
-      </ToolPanel>
-
-      <div className="space-y-6">
-        <ToolPanel>
-          <PanelHeader eyebrow="Preview" title="Color Swatch" badge={formats?.contrastLabel ?? "No color"} />
-
-          <div
-            className="mt-6 flex min-h-[300px] items-end rounded-[1.5rem] border border-[var(--ink-900)]/10 p-6"
-            style={{ backgroundColor: formats?.hex ?? "#f5efe6" }}
-            aria-label={formats ? `Preview of ${formats.hex}` : "Color preview for invalid input"}
-          >
-            <div
-              className="rounded-[1.2rem] bg-white/92 px-5 py-4 shadow-[0_16px_40px_rgba(33,37,41,0.12)]"
-              style={{ color: formats?.textColor ?? "#212529" }}
-            >
-              <p className="font-mono text-2xl font-semibold">{formats?.hex ?? "Invalid color"}</p>
-              <p className="mt-1 text-sm opacity-80">{formats?.rgb ?? "Adjust the HEX value"}</p>
-            </div>
+        <fieldset className="min-w-0">
+          <legend className="mb-mds-2 text-mds-label">RGB channels</legend>
+          <div className="grid grid-cols-3 gap-mds-2">
+            {(["r", "g", "b"] as const).map((channel) => (
+              <FormField key={channel} id={"rgb-" + channel} label={channel.toUpperCase()} renderControl={(attributes) => (
+                <Input {...attributes} type="number" min={0} max={255} value={color?.[channel] ?? 0} disabled={!color}
+                  onChange={(event) => updateFromRgb(channel, event.target.value)} />
+              )} />
+            ))}
           </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Formats" title="Copy Values" badge="CSS ready" />
-
-          <div className="mt-6 grid gap-3">
-            {formats
-              ? [
-                  ["HEX", formats.hex],
-                  ["RGB", formats.rgb],
-                  ["RGBA", formats.rgba],
-                  ["HSL", formats.hsl],
-                  ["HSLA", formats.hsla],
-                  ["CSS Variable", `--color-brand: ${formats.hex};`],
-                ].map(([label, value]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => copyValue(value, label)}
-                    className="grid gap-2 rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-left text-sm transition hover:border-[var(--accent-rust)]/35 sm:grid-cols-[8rem_1fr]"
-                  >
-                    <span className="font-semibold uppercase tracking-[0.12em] text-[var(--ink-700)]">
-                      {label}
-                    </span>
-                    <code className="break-all font-mono text-[var(--ink-900)]">{value}</code>
-                  </button>
-                ))
-              : null}
-            {!formats ? (
-              <div className="rounded-[1.1rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-5 text-sm text-[var(--ink-700)]">
-                Enter a valid 3-digit or 6-digit HEX color to see converted values.
-              </div>
-            ) : null}
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className="mb-mds-2 text-mds-label">HSL channels</legend>
+          <div className="grid grid-cols-3 gap-mds-2">
+            {(["h", "s", "l"] as const).map((channel) => (
+              <FormField key={channel} id={"hsl-" + channel} label={channel.toUpperCase()} renderControl={(attributes) => (
+                <Input {...attributes} type="number" min={0} max={channel === "h" ? 360 : 100}
+                  value={formats?.hslValues[channel] ?? 0} disabled={!formats}
+                  onChange={(event) => updateFromHsl(channel, event.target.value)} />
+              )} />
+            ))}
           </div>
-        </ToolPanel>
-      </div>
-    </>
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className="mb-mds-2 text-mds-label">Preset color swatches</legend>
+          <div className="grid grid-cols-3 gap-mds-2 sm:grid-cols-6">
+            {swatches.map((swatch) => (
+              <button key={swatch} type="button" aria-label={"Use " + swatch}
+                aria-pressed={formats?.hex.toLowerCase() === swatch}
+                onClick={() => updateHex(swatch, swatch.toUpperCase() + " selected.")}
+                className="h-12 rounded-mds-md border border-mds-border aria-pressed:ring-2 aria-pressed:ring-mds-focus-ring aria-pressed:ring-offset-2"
+                style={{ backgroundColor: swatch }} />
+            ))}
+          </div>
+        </fieldset>
+        <ToolActions gap={2}>
+          <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          <Button onClick={randomize}>Randomize</Button>
+        </ToolActions>
+        <p role="status" className={result.error ? "sr-only" : "text-mds-body-sm text-mds-muted-foreground"}>
+          {result.error ?? message}
+        </p>
+      </ToolSettings>
+    )}>
+      <Stack gap={4}>
+        <ToolResult title="Color Swatch" actions={<Badge>{formats?.contrastLabel ?? "No color"}</Badge>}>
+          <div className="flex min-h-48 flex-col justify-end rounded-mds-lg border border-mds-border bg-mds-background p-mds-4"
+            style={formats ? { backgroundColor: formats.hex, color: formats.textColor } : undefined}>
+            <p className="font-mds-mono text-mds-h3">{formats?.hex ?? "No color"}</p>
+            <p className="text-mds-body-sm">{formats?.rgb ?? "Adjust the HEX value."}</p>
+          </div>
+        </ToolResult>
+        <ToolResult title="Copy Values">
+          {formats ? (
+            <dl className="grid min-w-0 gap-mds-2">
+              {[
+                ["HEX", formats.hex],
+                ["RGB", formats.rgb],
+                ["RGBA", formats.rgba],
+                ["HSL", formats.hsl],
+                ["HSLA", formats.hsla],
+                ["CSS Variable", "--color-brand: " + formats.hex + ";"],
+              ].map(([label, value]) => (
+                <div key={label} className="grid gap-mds-2 rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+                  <dt className="text-mds-label">{label}</dt>
+                  <dd className="flex min-w-0 flex-wrap items-center justify-between gap-mds-2">
+                    <code className="wrap-anywhere font-mds-mono text-mds-body-sm">{value}</code>
+                    <CopyButton label={"Copy " + label} value={value} size="small" announce={false}
+                      onResult={(copied) => setCopyFeedback({
+                        hex: formats.hex,
+                        message: copied ? label + " copied." : "Copy failed. Select a value and copy it manually.",
+                      })} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="rounded-mds-md border border-dashed border-mds-input bg-mds-background p-mds-4 text-mds-body-sm text-mds-muted-foreground">
+              Enter a valid HEX color to see converted values.
+            </p>
+          )}
+          <p role="status" className="mt-mds-2 text-mds-body-sm text-mds-muted-foreground">
+            {copyFeedback?.hex === formats?.hex ? copyFeedback?.message : ""}
+          </p>
+        </ToolResult>
+      </Stack>
+    </ToolWorkspace>
   )
 }
 
 function getColorFormats(color: Color) {
   const hex = rgbToHex(color)
   const hslValues = rgbToHsl(color.r, color.g, color.b)
-  const luminance = getRelativeLuminance(color)
+  const useDarkText = getContrastRatio(color, { r: 0, g: 0, b: 0 }) >= getContrastRatio(color, { r: 255, g: 255, b: 255 })
 
   return {
     hex,
@@ -229,8 +170,8 @@ function getColorFormats(color: Color) {
     hsl: `hsl(${hslValues.h}, ${hslValues.s}%, ${hslValues.l}%)`,
     hsla: `hsla(${hslValues.h}, ${hslValues.s}%, ${hslValues.l}%, 1)`,
     hslValues,
-    textColor: luminance > 0.48 ? "#212529" : "#ffffff",
-    contrastLabel: luminance > 0.48 ? "Dark text" : "Light text",
+    textColor: useDarkText ? "#000000" : "#ffffff",
+    contrastLabel: useDarkText ? "Dark text" : "Light text",
   }
 }
 

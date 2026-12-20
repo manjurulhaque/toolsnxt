@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { LegalPageLayout, type LegalStat, type TableOfContentsItem } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
+import { LegalPageDetails } from "@/components/legal-page-details"
+import { LegalPageFooter } from "@/components/legal-page-layout"
+import { LEGAL_EFFECTIVE_DATE, LEGAL_LAST_MODIFIED_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
+import { ContentPageTemplate } from "@/templates/content-page-template"
 
 export const metadata: Metadata = {
   title: `About Us | Mission & In-Browser Technology | ${SITE_NAME}`,
-  description: `Discover the mission and technology behind ${SITE_NAME}. We build private, fast, 100% in-browser utilities that run locally on your device with zero server storage.`,
+  description: `Meet ${SITE_NAME}, a collection of practical browser utilities for everyday tasks, with local file processing, accessible controls and offline support.`,
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   },
 }
 
-const STATS: LegalStat[] = [
+const highlights = [
   {
     label: "Tool Collection",
     value: "PDFs, Images & More",
@@ -25,12 +27,12 @@ const STATS: LegalStat[] = [
   {
     label: "Architecture",
     value: "100% Local",
-    description: "Every tool executes in your browser's private memory sandbox.",
+    description: "The tools process your files and calculations locally in your browser.",
   },
   {
     label: "Offline Support",
-    value: "100% PWA",
-    description: "Use the tools offline once your browser has saved them.",
+    value: "Offline ready",
+    description: "Use cached tools and install the app in supported browsers.",
   },
   {
     label: "Pricing",
@@ -39,13 +41,165 @@ const STATS: LegalStat[] = [
   },
 ]
 
-const TOC: TableOfContentsItem[] = [
-  { id: "mission", title: "1. Our Mission & Purpose" },
-  { id: "zero-server-tech", title: "2. The Zero-Server Technology Architecture" },
-  { id: "domains", title: "3. What You Can Do with the Tools" },
-  { id: "editorial-standards", title: "4. Editorial Standards & Formula Accuracy" },
-  { id: "accessibility-commitment", title: "5. Digital Accessibility & WCAG Standards" },
-  { id: "publisher-contact", title: "6. Publisher Transparency & Contact Channels" },
+const sections = [
+  {
+    id: "mission",
+    title: "Our Mission & Purpose",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          We built {SITE_NAME} for the everyday moments when you need a small task done quickly. You might want to shrink a photo before sharing it,
+          tidy a CSV file for work, calculate a loan payment, or organize a PDF before a meeting. You should be able to do these things with the browser you already have.
+        </p>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          Our goal is to make useful tools easy to find, easy to understand and free to use. Processing your files locally helps limit what you need to send over the internet.
+          We also want you to understand how each result was produced, so the tools include guides, examples and explanations of their limitations.
+        </p>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          You can open the directory, choose a tool and begin without signing in. Pin tools you use frequently or return to recent ones.
+          The site grows through practical improvements and feedback from people using it for real work.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "zero-server-tech",
+    title: "The Zero-Server Technology Architecture",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          The website provides the interface and software, then your browser does the work. Once the resources are loaded, your device handles file conversions,
+          calculations and previews. Here are some of the technologies that make this possible.
+        </p>
+        <ul className="list-disc space-y-mds-2 ps-mds-5 text-mds-body-sm text-mds-muted-foreground">
+          <li>
+            <strong>Browser image APIs.</strong> Canvas and image decoding allow us to resize photos, convert between image formats and create previews locally.
+          </li>
+          <li>
+            <strong>JavaScript and browser workers.</strong> Libraries handle tasks such as PDF rendering, code conversion and cryptographic operations. Some processing uses workers. Available memory and browser performance can affect large jobs.
+          </li>
+          <li>
+            <strong>Static site delivery.</strong> The hosting service delivers prerendered pages and software resources. Load times vary with your device, browser and network connection.
+          </li>
+          <li>
+            <strong>Offline access.</strong> The service worker saves tool pages, scripts, and styles in your browser.
+            Once the tools are ready, you can use them without an internet connection.
+          </li>
+        </ul>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          Preferences, recent tools and the readings you choose to save in Blood Pressure Log can remain in your browser. The site also uses analytics to understand usage.
+          Our <Link href="/privacy" className="font-semibold text-mds-primary underline">Privacy Policy</Link> explains those details and the optional remote image behavior in Markdown Previewer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "domains",
+    title: "What You Can Do with the Tools",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          Whether you work with documents, images, software or numbers, the directory brings related tools together. Here are a few examples.
+        </p>
+        <div className="grid gap-mds-3 text-mds-body-sm text-mds-muted-foreground sm:grid-cols-2">
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">Document & PDF Tools:</strong> Compress, merge, split, and extract images from PDF documents.
+          </div>
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">Media & Graphics:</strong> Convert between WebP/PNG/JPG, generate favicons, and create SVG assets.
+          </div>
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">Developer Utilities:</strong> Minify HTML, CSS, and JS; convert YAML/JSON; generate TypeScript interfaces.
+          </div>
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">Mathematics & Health:</strong> Calculate loan schedules, scientific functions, CrCl, and BMI formulas.
+          </div>
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">Cryptography & Security:</strong> Generate secure passwords, inspect JWT payloads, and compute SHA hashes.
+          </div>
+          <div className="rounded-mds-md border border-mds-border bg-mds-background p-mds-3">
+            <strong className="text-mds-foreground">SEO & Webmaster:</strong> Generate robots.txt files, XML sitemaps, and preview social OpenGraph cards.
+          </div>
+        </div>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          You will also find timing tools, date calculators, text utilities, design helpers and accessibility checks. Each has its own page with controls, example uses and practical guidance.
+          Explore a category from the directory or use search if you know the name of a tool.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "editorial-standards",
+    title: "Editorial Standards & Formula Accuracy",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          A useful calculator should explain its assumptions. Our tool guides describe what the controls mean, how calculations work and where the results may be limited.
+          We include details like these when they are relevant to the tool.
+        </p>
+        <ul className="list-disc space-y-mds-2 ps-mds-5 text-mds-body-sm text-mds-muted-foreground">
+          <li>The mathematical formulas and algorithms behind each calculation (e.g., standard amortization, Cockcroft-Gault CrCl).</li>
+          <li>Step-by-step instructions for power users and beginners.</li>
+          <li>Edge case handling and computational precision limits (such as JavaScript IEEE 754 floating-point considerations).</li>
+          <li>Practical verification checklists and worked mathematical examples.</li>
+        </ul>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          When formulas or standards matter, we refer to published sources and use worked examples to help you verify a result.
+          Health, financial and security decisions deserve special care. See our <Link href="/disclaimer" className="font-semibold text-mds-primary underline">Disclaimer</Link> for guidance on professional limits and independent verification.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "accessibility-commitment",
+    title: "Digital Accessibility & WCAG Standards",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          We want the tools to be usable by people with different devices, visual preferences and ways of navigating.
+          Our MANJURUL Design System targets WCAG 2.2 Level AA, and we carry out automated and manual interaction checks as part of development.
+        </p>
+        <ul className="list-disc space-y-mds-2 ps-mds-5 text-mds-body-sm text-mds-muted-foreground">
+          <li>Semantic light and dark palettes, a system theme option and adjustable text size.</li>
+          <li>Keyboard navigation, visible focus, labeled controls and alternatives to dragging where supported.</li>
+          <li>Proper semantic HTML hierarchy with explicit landmark regions and single H1 headings per route.</li>
+        </ul>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          Accessibility is ongoing. Live assistive-technology and physical-device verification remains part of our follow-up work.
+          If a page or control is difficult to use, please tell us which tool, browser and assistive technology you use so we can investigate.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "publisher-contact",
+    title: "Publisher Transparency & Contact Channels",
+    content: (
+      <>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          {SITE_NAME} is maintained independently. We appreciate hearing which tools help you, what needs fixing and what could make the site easier to use.
+          Feedback helps us decide where improvements are most needed.
+        </p>
+        <p className="text-mds-body-sm text-mds-muted-foreground">
+          Have a question, proposal, or feedback? You can reach us directly anytime at{" "}
+          <a
+            href={`mailto:${SITE_CONTACT_EMAIL}`}
+            className="font-semibold text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover"
+          >
+            {SITE_CONTACT_EMAIL}
+          </a>{" "}
+          or visit our{" "}
+          <Link
+            href="/contact"
+            className="font-semibold text-mds-primary underline underline-offset-4 hover:text-mds-primary-hover"
+          >
+            Contact & Support page
+          </Link>
+          .
+        </p>
+      </>
+    ),
+  },
 ]
 
 export default function AboutPage() {
@@ -66,7 +220,7 @@ export default function AboutPage() {
         name: `About Us | ${SITE_NAME}`,
         description: `Mission, editorial principles, and technology architecture behind ${SITE_NAME}.`,
         datePublished: "2026-07-02",
-        dateModified: "2026-10-01",
+        dateModified: LEGAL_LAST_MODIFIED_DATE,
         inLanguage: "en-US",
         publisher: {
           "@type": "Organization",
@@ -85,184 +239,14 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <LegalPageLayout
+      <ContentPageTemplate
         title="About Us"
-        subtitle="Empowering developers, students, creators, and everyday web users with fast, distraction-free browser utilities that respect your privacy by never sending your files to a server."
-        currentPath="/about"
-        effectiveDate={LEGAL_EFFECTIVE_DATE}
-        lastReviewedDate="October 2026"
-        stats={STATS}
-        tocItems={TOC}
-      >
-        {/* Section 1 */}
-        <section id="mission" className="scroll-mt-28 space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              1
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              Our Mission & Purpose
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            {SITE_NAME} was founded on a simple realization: everyday web tasks—like minifying code, converting an image,
-            compressing a PDF, or calculating a loan schedule—should not require uploading sensitive personal or business
-            documents to mysterious cloud servers, nor should they require bloated desktop software or recurring subscription paywalls.
-          </p>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            Our mission is to engineer the web&apos;s most reliable, elegant, and private utility platform. By shifting all
-            computational work from remote cloud servers into your local browser, we ensure that your private data stays on
-            your machine, jobs complete with zero network upload latency, and our platform remains completely free to use.
-          </p>
-        </section>
-
-        {/* Section 2 */}
-        <section id="zero-server-tech" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              2
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              The Zero-Server Technology Architecture
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            Modern web browsers are capable of extraordinary computational performance. Rather than using web servers to
-            process user requests, our platform operates as a suite of client-side desktop-class applications delivered
-            through modern browser primitives:
-          </p>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--ink-700)]">
-            <li>
-              <strong>HTML5 Canvas & WebGL:</strong> Image resizing, format conversions (JPG, PNG, WebP), and vector rendering
-              execute directly on your device&apos;s graphics hardware without pixel data leaving local RAM.
-            </li>
-            <li>
-              <strong>Web Workers & WebAssembly:</strong> Computationally intensive workloads—including PDF decompression,
-              AST JavaScript minification, and cryptographic hashing—run on background browser worker threads, ensuring the UI
-              remains buttery-smooth and responsive.
-            </li>
-            <li>
-              <strong>Edge CDN Delivery:</strong> The site is prerendered into immutable static assets served from edge
-              data centers globally, resulting in sub-50ms page load times across North America, Europe, Asia, and worldwide.
-            </li>
-            <li>
-              <strong>Offline access.</strong> The service worker saves tool pages, scripts, and styles in your browser.
-              Once the tools are ready, you can use them without an internet connection.
-            </li>
-          </ul>
-        </section>
-
-        {/* Section 3 */}
-        <section id="domains" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              3
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              What You Can Do with the Tools
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            Our catalog covers seven core disciplines of digital productivity:
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 text-xs text-[var(--ink-700)]">
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">Document & PDF Tools:</strong> Compress, merge, split, and extract images from PDF documents.
-            </div>
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">Media & Graphics:</strong> Convert between WebP/PNG/JPG, generate favicons, and create SVG assets.
-            </div>
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">Developer Utilities:</strong> Minify HTML, CSS, and JS; convert YAML/JSON; generate TypeScript interfaces.
-            </div>
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">Mathematics & Health:</strong> Calculate loan schedules, scientific functions, CrCl, and BMI formulas.
-            </div>
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">Cryptography & Security:</strong> Generate secure passwords, inspect JWT payloads, and compute SHA hashes.
-            </div>
-            <div className="rounded-xl border border-[var(--ink-900)]/8 bg-[var(--page-cream)]/50 p-4">
-              <strong className="text-[var(--ink-900)]">SEO & Webmaster:</strong> Generate robots.txt files, XML sitemaps, and preview social OpenGraph cards.
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4 */}
-        <section id="editorial-standards" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              4
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              Editorial Standards & Formula Accuracy
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            Every utility on {SITE_NAME} is accompanied by an original, in-depth technical guide. We do not generate
-            boilerplate or scrape external content. Our technical guides detail:
-          </p>
-          <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
-            <li>The mathematical formulas and algorithms behind each calculation (e.g., standard amortization, Cockcroft-Gault CrCl).</li>
-            <li>Step-by-step instructions for power users and beginners.</li>
-            <li>Edge case handling and computational precision limits (such as JavaScript IEEE 754 floating-point considerations).</li>
-            <li>Practical verification checklists and worked mathematical examples.</li>
-          </ul>
-        </section>
-
-        {/* Section 5 */}
-        <section id="accessibility-commitment" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              5
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              Digital Accessibility & WCAG Standards
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            We believe that accessibility is a foundational requirement, not an afterthought. Our design system adheres to
-            Web Content Accessibility Guidelines (WCAG 2.1 Level AA) standards:
-          </p>
-          <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-[var(--ink-700)]">
-            <li>High-contrast typography using curated warm-editorial tokens (<code className="font-mono text-xs">#212529</code> on <code className="font-mono text-xs">#f5efe6</code>).</li>
-            <li>Full keyboard navigability across search dialogs, form inputs, and interactive cards (tabIndex, ARIA roles).</li>
-            <li>Proper semantic HTML hierarchy with explicit landmark regions and single H1 headings per route.</li>
-          </ul>
-        </section>
-
-        {/* Section 6 */}
-        <section id="publisher-contact" className="scroll-mt-28 space-y-4 border-t border-[var(--ink-900)]/10 pt-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-rust)]/10 font-mono text-xs font-bold text-[var(--accent-rust)]">
-              6
-            </span>
-            <h2 className="text-xl font-bold text-[var(--ink-900)] sm:text-2xl">
-              Publisher Transparency & Contact Channels
-            </h2>
-          </div>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            {SITE_NAME} is developed and maintained by independent web engineers committed to an open, private web.
-            We welcome constructive feedback, bug reports, and suggestions from our global community of users.
-          </p>
-          <p className="text-sm leading-7 text-[var(--ink-700)]">
-            Have a question, proposal, or feedback? You can reach us directly anytime at{" "}
-            <a
-              href={`mailto:${SITE_CONTACT_EMAIL}`}
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
-            >
-              {SITE_CONTACT_EMAIL}
-            </a>{" "}
-            or visit our{" "}
-            <Link
-              href="/contact"
-              className="font-semibold text-[var(--accent-rust)] underline hover:text-[var(--ink-900)]"
-            >
-              Contact & Support page
-            </Link>
-            .
-          </p>
-        </section>
-      </LegalPageLayout>
+        description="A collection of practical, free browser tools for students, developers, creators and everyday work. Learn how we build them and why we prioritize local processing."
+        breadcrumbSection="Legal and transparency"
+        headerDetails={<LegalPageDetails effectiveDate={LEGAL_EFFECTIVE_DATE} lastModifiedDate={LEGAL_LAST_MODIFIED_DATE} stats={highlights} />}
+        sections={sections}
+        articleFooter={<LegalPageFooter currentPath="/about" headingLevel={2} />}
+      />
     </>
   )
 }

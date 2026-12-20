@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PaletteIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { EducationalDisclaimerCard, PanelHeader, ToolPanel } from "@/components/tool-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 import { ColorConverterTool } from "./color-converter-tool"
@@ -231,22 +233,55 @@ export const metadata: Metadata = {
 
 export default function ColorConverterPage() {
   return (
-    <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-12">
-        <ColorConverterTool />
-      </section>
-
-      <section className="mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <ToolPageTemplate
+        title="Color Converter"
+        category="Design tool"
+        description="Convert HEX into RGB, RGBA, HSL, HSLA, and a CSS variable. Adjust the channels, preview the color, and copy the value you need."
+        icon={<PaletteIcon />}
+        workspace={<ColorConverterTool />}
+        workspaceId="color-converter-workspace"
+        relatedTools={
+          <ToolPanel>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="color-converter" labels={{ "svg-optimizer": "SVG Optimizer" }} />
+          </ToolPanel>
+        }
+        instructions={
+          <ToolPanel>
+            <PanelHeader eyebrow="Workflow" title="How to Use the Color Converter" />
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
+              <li>Enter a 3-digit or 6-digit HEX color, pick a color, select a swatch, or randomize.</li>
+              <li>Edit RGB or HSL number fields if you want to adjust the color channels.</li>
+              <li>Review the live color preview and the converted output values.</li>
+              <li>Choose a generated output row to copy that value to your clipboard.</li>
+              <li>Paste the copied color into CSS, documentation, design notes, or another workflow.</li>
+            </ol>
+          </ToolPanel>
+        }
+        faq={
+          <ToolPanel>
+            <PanelHeader eyebrow="Questions" title="FAQ" />
+            <div className="mt-6 grid gap-4">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-mds-muted-foreground">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        }
+      >
         <ToolPanel>
           <PanelHeader eyebrow="Overview" title="What Is a Color Converter?" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A Color Converter turns a color code into other supported representations. The same
               sRGB color can be written as HEX, RGB, RGBA, HSL, or HSLA, but each format organizes
@@ -273,9 +308,9 @@ export default function ColorConverterPage() {
               ["HSLA", "Uses the displayed HSL channels with alpha fixed at 1 in this implementation."],
               ["CSS Variable", "Outputs a simple custom property using the converted HEX value."],
             ].map(([name, description]) => (
-              <div key={name} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={name} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{name}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{description}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{description}</p>
               </div>
             ))}
           </div>
@@ -283,7 +318,7 @@ export default function ColorConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Method" title="How Color Conversion Works" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Enter a valid HEX color, choose from the browser color picker, select a preset swatch,
               or use the random color button. The tool parses the HEX value into red, green, and
@@ -300,7 +335,7 @@ export default function ColorConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Accuracy" title="Conversion Accuracy and Preview" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               Conversion results follow the current formulas and display precision used by this
               page. Rounded HSL channel values can produce small numerical differences compared
@@ -324,28 +359,17 @@ export default function ColorConverterPage() {
               ["CSS handoff", "Share HEX, RGB, RGBA, HSL, or HSLA values with developers."],
               ["Quick checks", "Use preset swatches or randomize to inspect CSS-ready color formats."],
             ].map(([title, text]) => (
-              <div key={title} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
+              <div key={title} className="rounded-[1.1rem] border border-mds-border bg-mds-background p-4">
                 <h3 className="font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--ink-700)]">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-mds-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
         </ToolPanel>
 
         <ToolPanel>
-          <PanelHeader eyebrow="Workflow" title="How to Use the Color Converter" />
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-            <li>Enter a 3-digit or 6-digit HEX color, pick a color, select a swatch, or randomize.</li>
-            <li>Edit RGB or HSL number fields if you want to adjust the color channels.</li>
-            <li>Review the live color preview and the converted output values.</li>
-            <li>Choose a generated output row to copy that value to your clipboard.</li>
-            <li>Paste the copied color into CSS, documentation, design notes, or another workflow.</li>
-          </ol>
-        </ToolPanel>
-
-        <ToolPanel>
           <PanelHeader eyebrow="Concepts" title="Understanding Color Formats" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               HEX and RGB describe red, green, and blue channels in the sRGB web color workflow.
               HEX is compact and common in CSS, while RGB makes each numeric channel explicit.
@@ -360,7 +384,7 @@ export default function ColorConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Color Science" title="Color Spaces Explained" />
-          <div className="mt-5 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
+          <div className="mt-5 space-y-4 text-sm leading-7 text-mds-muted-foreground">
             <p>
               A color model describes channels such as red, green, blue, hue, saturation, or
               lightness. A color space gives those values a more specific interpretation. This
@@ -368,8 +392,8 @@ export default function ColorConverterPage() {
               perceptual Lab, LCH, OKLab, or OKLCH workflows.
             </p>
             <p>
-              The preview label uses a relative-luminance calculation to choose light or dark text
-              over the swatch. That label is a usability aid, not a full WCAG contrast audit.
+              The swatch uses whichever of black or white gives the preview text higher contrast.
+              Use a dedicated contrast checker to evaluate other text and background pairs.
             </p>
           </div>
         </ToolPanel>
@@ -377,7 +401,7 @@ export default function ColorConverterPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Advantages" title="Benefits" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Converts common web color formats without manual channel calculations.</li>
               <li>Provides a browser-based workflow with no installation required.</li>
               <li>Supports quick copying for CSS, documentation, and design handoff.</li>
@@ -388,7 +412,7 @@ export default function ColorConverterPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Boundaries" title="Limitations" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Only 3-digit and 6-digit HEX input is accepted.</li>
               <li>HSV, CMYK, Lab, LCH, OKLab, and OKLCH are not implemented on this page.</li>
               <li>RGBA and HSLA outputs use alpha fixed at 1.</li>
@@ -401,7 +425,7 @@ export default function ColorConverterPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <ToolPanel>
             <PanelHeader eyebrow="Guidance" title="Tips for Best Results" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Use a valid 3-digit or 6-digit HEX value.</li>
               <li>Check RGB and HSL channel ranges before copying values.</li>
               <li>Preserve precision when exact design tokens matter.</li>
@@ -412,7 +436,7 @@ export default function ColorConverterPage() {
 
           <ToolPanel>
             <PanelHeader eyebrow="Avoid" title="Common Mistakes" />
-            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Entering unsupported HEX lengths such as 4-digit or 8-digit alpha HEX.</li>
               <li>Mixing up RGB channel order with HSL channel order.</li>
               <li>Assuming HSL saturation and lightness behave like HSV saturation and value.</li>
@@ -421,42 +445,6 @@ export default function ColorConverterPage() {
             </ul>
           </ToolPanel>
         </div>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="Questions" title="FAQ" />
-          <div className="mt-6 grid gap-4">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-                <summary className="cursor-pointer font-semibold">{faq.question}</summary>
-                <p className="mt-3 text-sm leading-6 text-[var(--ink-700)]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </ToolPanel>
-
-        <ToolPanel>
-          <PanelHeader eyebrow="More Tools" title="Related Tools" />
-          <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-            {[
-              ["Gradient Generator", "/gradient-generator"],
-              ["Color Contrast Checker", "/color-contrast-checker"],
-              ["Image Converter", "/image-converter"],
-              ["Image Resizer", "/image-resizer"],
-              ["SVG Optimizer", "/svg-optimizer"],
-              ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-              ["QR Code Generator", "/qr-code-generator"],
-              ["Case Converter", "/case-converter"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className="rounded-[1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 transition hover:border-[var(--accent-rust)]/40"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </ToolPanel>
 
         <ToolPanel>
           <PanelHeader eyebrow="Terms" title="Glossary" />
@@ -481,7 +469,7 @@ export default function ColorConverterPage() {
             ].map(([term, definition]) => (
               <div key={term}>
                 <h3 className="font-semibold">{term}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ink-700)]">{definition}</p>
+                <p className="mt-1 text-sm leading-6 text-mds-muted-foreground">{definition}</p>
               </div>
             ))}
           </div>
@@ -489,7 +477,7 @@ export default function ColorConverterPage() {
 
         <ToolPanel>
           <PanelHeader eyebrow="Sources" title="References" />
-          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+          <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
             <li>
               <a href="https://www.w3.org/TR/css-color-4/" className="font-semibold underline" rel="noopener noreferrer" target="_blank">
                 W3C CSS Color Module Level 4
@@ -518,7 +506,7 @@ export default function ColorConverterPage() {
           </ul>
         </ToolPanel>
 
-                <EducationalDisclaimerCard type="educational">
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Color Converter converts values according to its implemented
             formulas, parsing rules, rounding, and supported formats. Results are intended for general
@@ -528,7 +516,7 @@ export default function ColorConverterPage() {
             color-measurement system.
           </p>
         </EducationalDisclaimerCard>
-      </section>
-    </main>
+      </ToolPageTemplate>
+    </>
   )
 }

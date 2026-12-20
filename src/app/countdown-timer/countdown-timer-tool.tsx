@@ -1,8 +1,11 @@
 "use client"
 
-import { NumberField } from "@/components/form-controls"
 import { useEffect, useMemo, useState } from "react"
-import { ToolIntro, InfoBox, SummaryTile, ToolPanel } from "@/components/tool-page"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { TimerDisplay } from "@/components/tools/timer-display"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
 import { SITE_TITLE } from "@/lib/site"
 
 type Preset = {
@@ -99,98 +102,62 @@ export function CountdownTimerTool() {
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Time tool" title="Countdown Timer">
-            Set a simple duration countdown for breaks, cooking, study blocks, meetings,
-            presentations, live streams, classroom activities, or short project deadlines. Choose a
-            preset or enter hours, minutes, and seconds, then start, pause, resume, or reset the
-            browser-based timer while tracking elapsed time and completed rounds.
-          </ToolIntro>
-
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {presets.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => applyPreset(preset)}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] transition hover:bg-white"
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <NumberField id="timer-hours" label="Hours" value={hours} onChange={setHours} />
-            <NumberField id="timer-minutes" label="Minutes" value={minutes} onChange={setMinutes} />
-            <NumberField id="timer-seconds" label="Seconds" value={seconds} onChange={setSeconds} />
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => applyDuration()}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-            >
-              Set Countdown
-            </button>
-            <InfoBox>
-              Duration: <span className="font-semibold text-[var(--ink-900)]">{formatTime(currentInputSeconds)}</span>
-            </InfoBox>
-          </div>
-        </ToolPanel>
-
-        <ToolPanel className="text-center">
-          <div className="mx-auto flex max-w-md flex-col items-center">
-            <div
-              className="relative grid aspect-square w-full max-w-[22rem] place-items-center rounded-full"
-              style={{
-                background: `conic-gradient(var(--accent-rust) ${progress * 360}deg, rgba(33,37,41,0.08) 0deg)`,
-              }}
-            >
-              <div className="absolute inset-4 rounded-full bg-[var(--page-cream)]" />
-              <div className="relative px-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--ink-700)]">
-                  {isComplete ? "Finished" : isRunning ? "Running" : "Ready"}
-                </p>
-                <p
-                  className="mt-3 text-6xl font-semibold tabular-nums sm:text-7xl"
-                  role="timer"
-                  aria-live="polite"
-                  aria-label={`Time remaining ${formatTime(secondsLeft)}`}
-                >
-                  {formatTime(secondsLeft)}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7 grid w-full gap-3 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={toggleTimer}
-                disabled={currentInputSeconds <= 0 && secondsLeft <= 0}
-                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2"
-              >
-                {isRunning ? "Pause" : secondsLeft <= 0 ? "Start Again" : "Start"}
-              </button>
-              <button
-                type="button"
-                onClick={resetTimer}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-              >
-                Reset
-              </button>
-            </div>
-
-            <div className="mt-5 grid w-full gap-3 sm:grid-cols-3">
-              <SummaryTile label="Set For" value={formatTime(totalSeconds)} />
-              <SummaryTile label="Elapsed" value={formatTime(totalSeconds - secondsLeft)} />
-              <SummaryTile label="Done" value={String(completedCount)} />
-            </div>
-          </div>
-        </ToolPanel>
-    </>
+    <ToolWorkspace settings={(
+      <ToolSettings title="Duration">
+        <ToolActions aria-label="Duration presets" role="group">
+          {presets.map((preset) => (
+            <Button key={preset.label} variant="secondary" onClick={() => applyPreset(preset)}>
+              {preset.label}
+            </Button>
+          ))}
+        </ToolActions>
+        <Grid gap={3} tabletColumns={3}>
+          {([
+            ["hours", "Hours", hours, setHours],
+            ["minutes", "Minutes", minutes, setMinutes],
+            ["seconds", "Seconds", seconds, setSeconds],
+          ] as const).map(([unit, label, value, setValue]) => (
+            <FormField
+              key={unit}
+              id={"timer-" + unit}
+              label={label}
+              renderControl={(attributes) => (
+                <Input {...attributes} type="number" min="0" inputMode="decimal" value={value}
+                  onChange={(event) => setValue(event.currentTarget.value)} />
+              )}
+            />
+          ))}
+        </Grid>
+        <ToolActions>
+          <Button onClick={() => applyDuration()}>Set Countdown</Button>
+          <p className="min-w-0 wrap-anywhere text-mds-body-sm text-mds-muted-foreground">
+            Duration: <span className="font-semibold tabular-nums">{formatTime(currentInputSeconds)}</span>
+          </p>
+        </ToolActions>
+      </ToolSettings>
+    )}>
+      <ToolResult title="Countdown">
+        <Stack>
+          <TimerDisplay
+            label="Time remaining"
+            value={formatTime(secondsLeft)}
+            status={isComplete ? "Finished" : isRunning ? "Running" : "Ready"}
+            sweep={progress * 360}
+          />
+          <ToolActions>
+            <Button onClick={toggleTimer} disabled={currentInputSeconds <= 0 && secondsLeft <= 0}>
+              {isRunning ? "Pause" : secondsLeft <= 0 ? "Start Again" : "Start"}
+            </Button>
+            <Button variant="secondary" onClick={resetTimer}>Reset</Button>
+          </ToolActions>
+          <ToolDetails details={[
+            { label: "Set For", value: formatTime(totalSeconds) },
+            { label: "Elapsed", value: formatTime(totalSeconds - secondsLeft) },
+            { label: "Done", value: String(completedCount) },
+          ]} />
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 

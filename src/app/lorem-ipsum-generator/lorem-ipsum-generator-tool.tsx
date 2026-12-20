@@ -1,9 +1,16 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { NumberField, SegmentedControl, SelectField, TextAreaField } from "@/components/form-controls"
-import { ActionButton, CheckboxOption, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile, getTextStats as getBasicTextStats } from "@/lib/browser-actions"
+import { useMemo, useState, useSyncExternalStore } from "react"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { TextEditor, TextStats } from "@/components/tools/text-processing"
+import { ToolActions, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Select } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { getTextStats as getBasicTextStats } from "@/lib/browser-actions"
 
 type OutputMode = "paragraphs" | "sentences" | "words"
 type WordSet = "classic" | "product" | "editorial"
@@ -26,6 +33,17 @@ const wordSetOptions: Array<{ value: WordSet; label: string }> = [
   { value: "editorial", label: "Editorial" },
 ]
 
+const presets = [
+  { label: "1 Paragraph", mode: "paragraphs", count: "1", wordSet: "classic" },
+  { label: "3 Paragraphs", mode: "paragraphs", count: "3", wordSet: "classic" },
+  { label: "5 Paragraphs", mode: "paragraphs", count: "5", wordSet: "classic" },
+  { label: "50 Words", mode: "words", count: "50", wordSet: "classic" },
+  { label: "Product UI", mode: "paragraphs", count: "3", wordSet: "product" },
+] as const
+
+const downloadName = "lorem-ipsum.txt"
+const subscribeToBrowser = () => () => {}
+
 export function LoremIpsumGeneratorTool() {
   const [mode, setMode] = useState<OutputMode>("paragraphs")
   const [wordSet, setWordSet] = useState<WordSet>("classic")
@@ -33,135 +51,125 @@ export function LoremIpsumGeneratorTool() {
   const [startWithLorem, setStartWithLorem] = useState(true)
   const [message, setMessage] = useState("Generate placeholder copy for layouts and mockups.")
 
+  // Generate the random sample after the first client render matches the prerendered page.
+  const browserReady = useSyncExternalStore(subscribeToBrowser, () => true, () => false)
   const output = useMemo(
-    () => generateLorem({ mode, wordSet, count: clampCount(count, mode), startWithLorem }),
-    [count, mode, startWithLorem, wordSet],
+    () => browserReady ? generateLorem({ mode, wordSet, count: clampCount(count, mode), startWithLorem }) : "",
+    [browserReady, count, mode, startWithLorem, wordSet],
   )
+  const file = useMemo(() => output ? { blob: new Blob([output], { type: "text/plain;charset=utf-8" }), name: downloadName } : null, [output])
   const stats = useMemo(() => getTextStats(output), [output])
 
-  function applyPreset(nextMode: OutputMode, nextCount: string, nextWordSet: WordSet = "classic") {
+  function applyPreset(nextMode: OutputMode, nextCount: string, nextWordSet: WordSet) {
     setMode(nextMode)
     setCount(nextCount)
     setWordSet(nextWordSet)
     setMessage(`Preset: ${nextCount} ${nextMode} (${nextWordSet}) loaded.`)
   }
 
-  async function copyOutput() {
-    if (!output.trim()) {
-      setMessage("Generate text before copying.")
-      return
-    }
-    try {
-      await copyToClipboard(output)
-      setMessage("Placeholder text copied.")
-    } catch {
-      setMessage("Copy failed. Select the text and copy it manually.")
-    }
-  }
-
-  function downloadOutput() {
-    if (!output.trim()) {
-      setMessage("Generate text before downloading.")
-      return
-    }
-    downloadTextFile(output, "lorem-ipsum.txt")
-    setMessage("lorem-ipsum.txt downloaded.")
-  }
-
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Text tool" title="Lorem Ipsum Generator">
-          Create placeholder words, sentences, or paragraphs for UI mockups, content tests, and
-          design reviews. Choose the classic, product UI, or editorial word set, then copy or
-          download the generated text for a non-production layout.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <SegmentedControl
-            label="Output mode"
-            value={mode}
-            options={modeOptions}
-            onChange={(nextMode) => {
-              setMode(nextMode)
-              setMessage(`${capitalize(nextMode)} mode selected.`)
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Generation settings">
+          <Stack gap={2}>
+            <p id="lorem-mode-label" className="text-mds-label">Output mode</p>
+            <ToolActions role="group" aria-labelledby="lorem-mode-label" gap={2}>
+              {modeOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  variant={mode === key ? "primary" : "secondary"}
+                  aria-pressed={mode === key}
+                  onClick={() => {
+                    setMode(key)
+                    setMessage(`${capitalize(key)} mode selected.`)
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <Stack gap={2}>
+            <p id="lorem-presets-label" className="text-mds-label">Presets</p>
+            <ToolActions role="group" aria-labelledby="lorem-presets-label" gap={2}>
+              {presets.map((preset) => (
+                <Button key={preset.label} variant="secondary" onClick={() => applyPreset(preset.mode, preset.count, preset.wordSet)}>
+                  {preset.label}
+                </Button>
+              ))}
+            </ToolActions>
+          </Stack>
+          <ToolNumberField
+            id="lorem-count"
+            label="Quantity"
+            min={1}
+            max={mode === "words" ? 500 : 50}
+            step={1}
+            value={count}
+            onChange={(value) => {
+              setCount(value)
+              setMessage("Quantity updated.")
             }}
-            columns="grid-cols-3"
           />
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-700)]/60">
-            Presets:
-          </span>
-          <button
-            type="button"
-            onClick={() => applyPreset("paragraphs", "1")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            1 Paragraph
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("paragraphs", "3")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            3 Paragraphs
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("paragraphs", "5")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            5 Paragraphs
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("words", "50")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            50 Words
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset("paragraphs", "3", "product")}
-            className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-900)] shadow-2xs hover:border-[var(--accent-rust)] hover:bg-white transition"
-          >
-            Product UI
-          </button>
-        </div>
-
-        <div className="mt-6">
-          <NumberField id="lorem-count" label="Quantity" min="1" max={mode === "words" ? "500" : "50"} value={count} onChange={(value) => { setCount(value); setMessage("Quantity updated.") }} />
-        </div>
-
-        <div className="mt-5">
-          <SelectField id="word-set" label="Word set" value={wordSet} options={wordSetOptions} onChange={(value) => { setWordSet(value); setMessage("Word set updated.") }} />
-        </div>
-
-        <div className="mt-5">
-          <CheckboxOption label="Start with lorem ipsum" checked={startWithLorem} onChange={(checked) => { setStartWithLorem(checked); setMessage("Opening phrase updated.") }} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={copyOutput} variant="secondary">Copy Text</ActionButton>
-          <ActionButton onClick={downloadOutput}>Download</ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader eyebrow="Output" title="Generated Text" badge={`${stats.words} words`} />
-        <div className="mt-6">
-          <TextAreaField id="lorem-output" label="Generated text" value={output} readOnly rows={20} mono={false} placeholder="Generated placeholder text will appear here..." />
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Characters" value={stats.characters} />
-          <SummaryTile label="Sentences" value={stats.sentences} />
-          <SummaryTile label="Paragraphs" value={stats.paragraphs} />
-        </div>
-        <div className="mt-5" role="status" aria-live="polite"><InfoBox className="leading-normal">{message}</InfoBox></div>
-      </ToolPanel>
-    </>
+          <FormField id="word-set" label="Word set" renderControl={(attributes) => (
+            <Select {...attributes} value={wordSet} onChange={(event) => {
+              setWordSet(event.currentTarget.value as WordSet)
+              setMessage("Word set updated.")
+            }}>
+              {wordSetOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </Select>
+          )} />
+          <Checkbox
+            label="Start with lorem ipsum"
+            checked={startWithLorem}
+            onChange={(event) => {
+              setStartWithLorem(event.currentTarget.checked)
+              setMessage("Opening phrase updated.")
+            }}
+          />
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Generated Text",
+        badge: `${stats.words} words`,
+        framed: false,
+        content: (
+          <Stack>
+            <TextEditor
+              id="lorem-output"
+              label="Generated text"
+              value={output}
+              rows={20}
+              placeholder="Generated placeholder text will appear here..."
+            />
+            <TextStats stats={[
+              { label: "Characters", value: stats.characters },
+              { label: "Sentences", value: stats.sentences },
+              { label: "Paragraphs", value: stats.paragraphs },
+            ]} />
+          </Stack>
+        ),
+      }}
+      actions={(
+        <ToolActions gap={2}>
+          <CopyButton
+            label="Copy Text"
+            value={output}
+            announce={false}
+            onEmpty={() => setMessage("Generate text before copying.")}
+            onResult={(copied) => setMessage(copied ? "Placeholder text copied." : "Copy failed. Select the text and copy it manually.")}
+          />
+          <DownloadButton
+            variant="primary"
+            file={file}
+            announce={false}
+            onEmpty={() => setMessage("Generate text before downloading.")}
+            onResult={(started) => setMessage(started ? `${downloadName} download started.` : "Could not start the text download.")}
+          />
+        </ToolActions>
+      )}
+      message={message}
+    />
   )
 }
 

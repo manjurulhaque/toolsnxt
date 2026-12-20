@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { ImageIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { ImageResizerTool } from "./image-resizer-tool"
 
 const pagePath = "/image-resizer"
@@ -328,157 +331,28 @@ export default function ImageResizerPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:py-12">
-          <ImageResizerTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Image Resizer"
+        category="Local tool"
+        description="Resize one or more images in your browser with aspect-ratio, crop, fit, quality, and format controls."
+        icon={<ImageIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<ImageResizerTool />}
+        workspaceId="image-editor-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is an Image Resizer?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                An Image Resizer changes the pixel width and height of a raster image. Resizing is
-                useful when photos, screenshots, product images, banners, or app assets need to fit
-                a target platform, upload limit, layout, or sharing workflow.
-              </p>
-              <p>
-                Image dimensions describe pixel width and height, while file size describes how
-                many bytes the saved file uses. This online image resizer helps with social media,
-                websites, email attachments, printing, photography, graphic design, e-commerce,
-                mobile apps, and digital publishing.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="image-resizer" labels={{
+              "image-to-pdf": "Image to PDF Converter",
+              "image-to-ascii-art": "Image to ASCII Art",
+              "svg-optimizer": "SVG Optimizer",
+            }} />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How the Image Resizer Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Upload images", "Choose one or more browser-readable image files."],
-                ["Set dimensions", "Enter width and height in pixels or select a preset."],
-                ["Aspect-ratio editing", "When locked, changing width or height updates the other field proportionally."],
-                ["Resize mode", "Choose contain, cover, or stretch for how the image is drawn into the target canvas."],
-                ["Output format", "Export resized images as PNG, JPG, or WebP."],
-                ["Preview and download", "Review selected and resized image cards, then download individual files or all outputs."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Output formats are WebP (lossy &amp; lossless), AVIF (next-gen ultra compression), PNG (lossless),
-                and JPG. Input accepts files whose MIME type starts with
-                <code className="mx-1 rounded bg-[var(--page-cream)] px-1">image/</code>
-                and depends on browser decoding through
-                <code className="mx-1 rounded bg-[var(--page-cream)] px-1">createImageBitmap</code>.
-                The upload copy mentions JPG, PNG, WebP, GIF, BMP, and other browser-readable
-                images.
-              </p>
-              <InfoBox>
-                This page does not output GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
-                perform vector conversion or OCR.
-              </InfoBox>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Options" title="Resize Options" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Width and height", "Target pixel dimensions are required before resizing."],
-                ["Presets", "Avatar 512 x 512, Social 1200 x 630, HD 1280 x 720, and Square 1080 x 1080."],
-                ["Lock aspect ratio", "Keeps the width and height fields proportional while editing values."],
-                ["Fit inside canvas", "Contain mode fits the full image inside the target canvas and may leave background space."],
-                ["Fill and crop", "Cover mode fills the target canvas and crops overflow."],
-                ["Stretch to exact size", "Stretch mode draws the image to the exact target dimensions."],
-                ["Background color", "Shown for contain mode or JPG output, where a background fill is used."],
-                ["Quality", "Applies to JPG and WebP exports; PNG ignores the quality slider."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Image Resizing Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Target dimensions", "Every resized output uses the selected target width and height."],
-                ["Resampling", "The canvas context uses image smoothing enabled with high smoothing quality."],
-                ["Aspect ratio", "Locking aspect ratio affects dimension field editing; the selected resize mode controls final drawing."],
-                ["Contain mode", "Uses the smaller scale so the full source image fits inside the target canvas."],
-                ["Cover mode", "Uses the larger scale so the target canvas is filled, cropping edges if needed."],
-                ["Stretch mode", "Draws the source image directly into the target width and height."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Product photo", "Resize a product image to 1200 x 1200 pixels by entering custom dimensions."],
-                ["Profile picture", "Use the Avatar preset for a 512 x 512 image."],
-                ["Email attachment", "Reduce large photos to smaller pixel dimensions before sending."],
-                ["Website banner", "Use the HD preset or custom dimensions for a page header image."],
-                ["Online submission", "Resize scanned document photos before uploading them to a form."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Implemented Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
-                ["Resampling & scaling algorithms", "Select Bicubic Smooth (photos), Lanczos Stepped (anti-aliased downscale), Bilinear (medium), or Nearest Neighbor (crisp pixel art & UI)."],
-                ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
-                ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
-                ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
-                ["Before vs. After comparison modal", "Interactive full-screen inspector with draggable split slider, side-by-side view, and instant hold-to-peek toggle."],
-                ["Dimension & size comparison badges", "Per-card visual deltas for pixel count and file size with strike-through original sizes and color-coded savings badges."],
-                ["Net compression & storage stats", "Dashboard summary of total input vs output size, net space saved, and overall pixel density change."],
-                ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
-                ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
-                ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
-                ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
-                ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
-                ["Fit & crop modes", "Choose contain (letterbox), cover (crop), or stretch in exact dimensions mode."],
-                ["Multiple output formats", "Export PNG, JPG, or WebP with custom compression quality."],
-                ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use the Image Resizer" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Choose one or more image files.</li>
               <li>Select your resize mode: Exact Pixels (px) or Percentage Scaling (%).</li>
               <li>In Exact Pixels mode, choose a Smart Aspect Ratio (e.g. 16:9) or pick a Categorized Platform Template (e.g. YouTube Thumbnail, Instagram Reel).</li>
@@ -489,236 +363,353 @@ export default function ImageResizerPage() {
               <li>Preview outputs, click &ldquo;Compare&rdquo; to inspect visual fidelity in the Before vs. After split slider, and download individual files or a ZIP archive.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Understanding the Output" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay and pixel-perfect rendering for pixel art."],
-                ["Before vs. After preview", "Click any output thumbnail or the Compare button to launch the full-screen inspector with split-screen slider."],
-                ["Scaling algorithm badge", "Visual badge indicates whether Bicubic Smooth, Lanczos Stepped, Bilinear, or Nearest Neighbor was applied."],
-                ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
-                ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
-                ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
-                ["Output format", "The downloaded file extension matches PNG, JPG, WebP, or AVIF."],
-                ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Pixel art & retro sprite scaling", "Scale 8-bit and 16-bit sprites with Nearest Neighbor to prevent bilinear blurring or fuzzy edges."],
-                ["Proportional batch downsizing", "Scale diverse photo collections down to 50% or 25% without distorting their aspect ratios."],
-                ["Website optimization", "Prepare images for page layouts, thumbnails, and responsive assets."],
-                ["Social media", "Resize photos for profile, square, or link-preview style dimensions."],
-                ["Photography", "Create smaller review or sharing copies from large originals with Lanczos stepped downscaling."],
-                ["E-commerce", "Standardize product image dimensions."],
-                ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Resize images locally in the browser with total privacy.</li>
-                  <li>Multiple resampling algorithms: Bicubic Smooth, Lanczos Stepped, Bilinear, and Nearest Neighbor.</li>
-                  <li>Nearest Neighbor mode preserves sharp, pixel-perfect square edges without any blur for retro sprites and icons.</li>
-                  <li>Lanczos stepped downscaling avoids moiré artifacts on high-resolution camera photos.</li>
-                  <li>Dual resize modes: Exact Pixels (px) or Percentage Scaling (%).</li>
-                  <li>Percentage scaling scales collections uniformly without distorting individual aspect ratios.</li>
-                  <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
-                  <li>Live progress bar with current item count, filename, and percentage.</li>
-                  <li>One-click cancellation preserves all images resized up to that moment.</li>
-                  <li>Interactive full-screen Before vs. After inspector with draggable split slider and side-by-side comparison.</li>
-                  <li>Instant dimension and file size comparison badges with color-coded reduction percentages.</li>
-                  <li>Comprehensive net space savings dashboard tracking total storage saved across batch operations.</li>
-                  <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>
-                  <li>WebP Lossless mode preserves 100% pixel fidelity while saving ~26% file size compared to PNG.</li>
-                  <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
-                  <li>Automatic collision handling prevents duplicate filenames from overwriting in archives.</li>
-                  <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
-                  <li>Preview and download resized images without installing desktop software.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Input depends on browser-readable image formats.</li>
-                  <li>Only PNG, JPG, WebP, and AVIF output formats are supported.</li>
-                  <li>Enlarging images cannot restore lost detail.</li>
-                  <li>Very large images may take more browser memory and processing time.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Start with the highest-quality original available.</li>
-                  <li>Use locked aspect-ratio editing when you want proportional dimensions.</li>
-                  <li>Choose dimensions appropriate for your target website, platform, or document.</li>
-                  <li>Preview the resized output before publishing, printing, or sending it.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Using stretch mode unintentionally and distorting the image.</li>
-                  <li>Upscaling a low-resolution image and expecting sharper detail.</li>
-                  <li>Choosing dimensions that do not match the final platform.</li>
-                  <li>Confusing pixel dimensions with DPI, PPI, or file size.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
             <div className="mt-6 grid gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is an Image Resizer?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              An Image Resizer changes the pixel width and height of a raster image. Resizing is
+              useful when photos, screenshots, product images, banners, or app assets need to fit
+              a target platform, upload limit, layout, or sharing workflow.
+            </p>
+            <p>
+              Image dimensions describe pixel width and height, while file size describes how
+              many bytes the saved file uses. This online image resizer helps with social media,
+              websites, email attachments, printing, photography, graphic design, e-commerce,
+              mobile apps, and digital publishing.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["Image Converter", "/image-converter"],
-                ["Batch Image Compressor", "/batch-image-compressor"],
-                ["Image to PDF Converter", "/image-to-pdf"],
-                ["PDF to Images", "/pdf-to-images"],
-                ["Image to Favicon", "/image-to-favicon"],
-                ["Image to ASCII Art", "/image-to-ascii-art"],
-                ["PDF Compress", "/pdf-compress"],
-                ["SVG Optimizer", "/svg-optimizer"],
-                ["Base64 Encoder / Decoder", "/base64-encoder-decoder"],
-                ["QR Code Generator", "/qr-code-generator"],
-                ["Color Converter", "/color-converter"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How the Image Resizer Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Upload images", "Choose one or more browser-readable image files."],
+              ["Set dimensions", "Enter width and height in pixels or select a preset."],
+              ["Aspect-ratio editing", "When locked, changing width or height updates the other field proportionally."],
+              ["Resize mode", "Choose contain, cover, or stretch for how the image is drawn into the target canvas."],
+              ["Output format", "Export resized images as PNG, JPG, or WebP."],
+              ["Preview and download", "Review selected and resized image cards, then download individual files or all outputs."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Image Resizing Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Resolution", "The pixel dimensions or detail level of an image."],
-                ["Pixel", "The smallest addressable picture element in a raster image."],
-                ["Width", "The horizontal pixel count."],
-                ["Height", "The vertical pixel count."],
-                ["Aspect Ratio", "The proportional relationship between width and height."],
-                ["DPI", "Dots per inch, commonly used for print device output."],
-                ["PPI", "Pixels per inch, often used when discussing image density."],
-                ["Resampling", "Calculating new pixel values when an image changes size."],
-                ["Scaling", "Increasing or decreasing image dimensions."],
-                ["Interpolation", "Estimating pixel values between known pixels during resizing."],
-                ["Compression", "Encoding image data to reduce file size."],
-                ["JPEG", "A widely supported lossy format often used for photographs."],
-                ["PNG", "A lossless raster format that can support transparency."],
-                ["WebP", "A web image format supporting lossy and lossless compression."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Formats" title="Supported Image Formats" />
+          <div className="mt-6 space-y-4 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Output formats are WebP (lossy &amp; lossless), AVIF (next-gen ultra compression), PNG (lossless),
+              and JPG. Input accepts files whose MIME type starts with
+              <code className="mx-1 rounded bg-mds-background px-1">image/</code>
+              and depends on browser decoding through
+              <code className="mx-1 rounded bg-mds-background px-1">createImageBitmap</code>.
+              The upload copy mentions JPG, PNG, WebP, GIF, BMP, and other browser-readable
+              images.
+            </p>
+            <InfoBox>
+              This page does not output GIF, BMP, TIFF, ICO, HEIC, or SVG, and it does not
+              perform vector conversion or OCR.
+            </InfoBox>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. Image file type and format guide.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. CanvasRenderingContext2D.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. Canvas image smoothing.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Glossary/Aspect_ratio"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. Aspect ratio glossary.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
-                  rel="noreferrer"
-                >
-                  MDN Web Docs. HTMLCanvasElement: toBlob() method.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.w3.org/TR/png-3/"
-                  rel="noreferrer"
-                >
-                  W3C. Portable Network Graphics (PNG) Specification.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Options" title="Resize Options" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Width and height", "Target pixel dimensions are required before resizing."],
+              ["Presets", "Avatar 512 x 512, Social 1200 x 630, HD 1280 x 720, and Square 1080 x 1080."],
+              ["Lock aspect ratio", "Keeps the width and height fields proportional while editing values."],
+              ["Fit inside canvas", "Contain mode fits the full image inside the target canvas and may leave background space."],
+              ["Fill and crop", "Cover mode fills the target canvas and crops overflow."],
+              ["Stretch to exact size", "Stretch mode draws the image to the exact target dimensions."],
+              ["Background color", "Shown for contain mode or JPG output, where a background fill is used."],
+              ["Quality", "Applies to JPG and WebP exports; PNG ignores the quality slider."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Image Resizing Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Target dimensions", "Every resized output uses the selected target width and height."],
+              ["Resampling", "The canvas context uses image smoothing enabled with high smoothing quality."],
+              ["Aspect ratio", "Locking aspect ratio affects dimension field editing; the selected resize mode controls final drawing."],
+              ["Contain mode", "Uses the smaller scale so the full source image fits inside the target canvas."],
+              ["Cover mode", "Uses the larger scale so the target canvas is filled, cropping edges if needed."],
+              ["Stretch mode", "Draws the source image directly into the target width and height."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Product photo", "Resize a product image to 1200 x 1200 pixels by entering custom dimensions."],
+              ["Profile picture", "Use the Avatar preset for a 512 x 512 image."],
+              ["Email attachment", "Reduce large photos to smaller pixel dimensions before sending."],
+              ["Website banner", "Use the HD preset or custom dimensions for a page header image."],
+              ["Online submission", "Resize scanned document photos before uploading them to a form."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Implemented Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Dual resize modes", "Switch between exact pixel dimensions (px) and proportional percentage scaling (%)."],
+              ["Resampling & scaling algorithms", "Select Bicubic Smooth (photos), Lanczos Stepped (anti-aliased downscale), Bilinear (medium), or Nearest Neighbor (crisp pixel art & UI)."],
+              ["Smart aspect ratio presets", "One-click ratio lock for 1:1, 16:9, 9:16, 4:5, 4:3, 3:2, and 2:1."],
+              ["Categorized platform templates", "24+ official dimensions for Instagram, YouTube, TikTok, Facebook, X, LinkedIn, Amazon, and 4K displays."],
+              ["Next-gen AVIF & WebP Lossless", "Export ultra-compressed AVIF images or switch WebP to lossless mode for 100% pixel fidelity with alpha transparency."],
+              ["Before vs. After comparison modal", "Interactive full-screen inspector with draggable split slider, side-by-side view, and instant hold-to-peek toggle."],
+              ["Dimension & size comparison badges", "Per-card visual deltas for pixel count and file size with strike-through original sizes and color-coded savings badges."],
+              ["Net compression & storage stats", "Dashboard summary of total input vs output size, net space saved, and overall pixel density change."],
+              ["Batch ZIP archive packaging", "Bundle all resized images into a single compressed .zip file with custom naming and collision prevention."],
+              ["Percentage scaling presets", "Quickly resize to 25% (quarter), 50% (half), 75%, 125%, 150%, or 200% (2x)."],
+              ["Sequential queue & crash prevention", "Processes files one-by-one with main-thread yielding to prevent tab crashes."],
+              ["Live progress & cancellation", "Displays real-time percentage, current file count, and an instant Cancel button."],
+              ["GPU & memory safety", "Bitmaps and canvas buffers are immediately disposed in try...finally blocks to eliminate memory leaks."],
+              ["Fit & crop modes", "Choose contain (letterbox), cover (crop), or stretch in exact dimensions mode."],
+              ["Multiple output formats", "Export PNG, JPG, or WebP with custom compression quality."],
+              ["Previews & dimension badges", "View original-to-resized pixel dimensions, percentage badges, and download buttons."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Output" title="Understanding the Output" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Resized image", "The output card shows the resized image preview with a click-to-compare overlay and pixel-perfect rendering for pixel art."],
+              ["Before vs. After preview", "Click any output thumbnail or the Compare button to launch the full-screen inspector with split-screen slider."],
+              ["Scaling algorithm badge", "Visual badge indicates whether Bicubic Smooth, Lanczos Stepped, Bilinear, or Nearest Neighbor was applied."],
+              ["Dimension transformation", "Displays original-to-resized pixel dimensions with visual arrows and percentage pixel change."],
+              ["File size comparison", "Displays strike-through original size and converted size with green space-saved or amber size-increase badges."],
+              ["Net storage stats", "Top summary dashboard tracks total storage saved and overall pixel density change across batch operations."],
+              ["Output format", "The downloaded file extension matches PNG, JPG, WebP, or AVIF."],
+              ["Batch ZIP download", "Download All (ZIP) archives all outputs into a single .zip file to prevent multi-download security warnings."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Pixel art & retro sprite scaling", "Scale 8-bit and 16-bit sprites with Nearest Neighbor to prevent bilinear blurring or fuzzy edges."],
+              ["Proportional batch downsizing", "Scale diverse photo collections down to 50% or 25% without distorting their aspect ratios."],
+              ["Website optimization", "Prepare images for page layouts, thumbnails, and responsive assets."],
+              ["Social media", "Resize photos for profile, square, or link-preview style dimensions."],
+              ["Photography", "Create smaller review or sharing copies from large originals with Lanczos stepped downscaling."],
+              ["E-commerce", "Standardize product image dimensions."],
+              ["Printing and publishing", "Prepare image dimensions for documents, flyers, and presentations."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Resize images locally in the browser with total privacy.</li>
+                <li>Multiple resampling algorithms: Bicubic Smooth, Lanczos Stepped, Bilinear, and Nearest Neighbor.</li>
+                <li>Nearest Neighbor mode preserves sharp, pixel-perfect square edges without any blur for retro sprites and icons.</li>
+                <li>Lanczos stepped downscaling avoids moiré artifacts on high-resolution camera photos.</li>
+                <li>Dual resize modes: Exact Pixels (px) or Percentage Scaling (%).</li>
+                <li>Percentage scaling scales collections uniformly without distorting individual aspect ratios.</li>
+                <li>Sequential processing queue prevents browser freezing and tab crashes.</li>
+                <li>Live progress bar with current item count, filename, and percentage.</li>
+                <li>One-click cancellation preserves all images resized up to that moment.</li>
+                <li>Interactive full-screen Before vs. After inspector with draggable split slider and side-by-side comparison.</li>
+                <li>Instant dimension and file size comparison badges with color-coded reduction percentages.</li>
+                <li>Comprehensive net space savings dashboard tracking total storage saved across batch operations.</li>
+                <li>Next-gen AVIF format delivers up to 50% smaller files than JPEG at equal visual quality.</li>
+                <li>WebP Lossless mode preserves 100% pixel fidelity while saving ~26% file size compared to PNG.</li>
+                <li>Batch ZIP packaging downloads all files in one click with custom naming.</li>
+                <li>Automatic collision handling prevents duplicate filenames from overwriting in archives.</li>
+                <li>Automatic memory cleanup with canvas buffer zeroing and URL revoking.</li>
+                <li>Preview and download resized images without installing desktop software.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Input depends on browser-readable image formats.</li>
+                <li>Only PNG, JPG, WebP, and AVIF output formats are supported.</li>
+                <li>Enlarging images cannot restore lost detail.</li>
+                <li>Very large images may take more browser memory and processing time.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Start with the highest-quality original available.</li>
+                <li>Use locked aspect-ratio editing when you want proportional dimensions.</li>
+                <li>Choose dimensions appropriate for your target website, platform, or document.</li>
+                <li>Preview the resized output before publishing, printing, or sending it.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Using stretch mode unintentionally and distorting the image.</li>
+                <li>Upscaling a low-resolution image and expecting sharper detail.</li>
+                <li>Choosing dimensions that do not match the final platform.</li>
+                <li>Confusing pixel dimensions with DPI, PPI, or file size.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Image Resizing Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["Resolution", "The pixel dimensions or detail level of an image."],
+              ["Pixel", "The smallest addressable picture element in a raster image."],
+              ["Width", "The horizontal pixel count."],
+              ["Height", "The vertical pixel count."],
+              ["Aspect Ratio", "The proportional relationship between width and height."],
+              ["DPI", "Dots per inch, commonly used for print device output."],
+              ["PPI", "Pixels per inch, often used when discussing image density."],
+              ["Resampling", "Calculating new pixel values when an image changes size."],
+              ["Scaling", "Increasing or decreasing image dimensions."],
+              ["Interpolation", "Estimating pixel values between known pixels during resizing."],
+              ["Compression", "Encoding image data to reduce file size."],
+              ["JPEG", "A widely supported lossy format often used for photographs."],
+              ["PNG", "A lossless raster format that can support transparency."],
+              ["WebP", "A web image format supporting lossy and lossless compression."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 wrap-anywhere text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+                rel="noreferrer"
+              >
+                MDN Web Docs. Image file type and format guide.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D"
+                rel="noreferrer"
+              >
+                MDN Web Docs. CanvasRenderingContext2D.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled"
+                rel="noreferrer"
+              >
+                MDN Web Docs. Canvas image smoothing.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Glossary/Aspect_ratio"
+                rel="noreferrer"
+              >
+                MDN Web Docs. Aspect ratio glossary.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob"
+                rel="noreferrer"
+              >
+                MDN Web Docs. HTMLCanvasElement: toBlob() method.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.w3.org/TR/png-3/"
+                rel="noreferrer"
+              >
+                W3C. Portable Network Graphics (PNG) Specification.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Image Resizer changes image dimensions using the implemented browser
             canvas-based resizing process. Results are intended for educational, informational,
@@ -727,8 +718,7 @@ export default function ImageResizerPage() {
             publishing, printing, submitting, or using resized images in production.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

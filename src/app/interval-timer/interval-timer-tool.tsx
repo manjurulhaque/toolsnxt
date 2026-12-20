@@ -1,8 +1,11 @@
 "use client"
 
-import { NumberField } from "@/components/form-controls"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
+import { Grid, Stack } from "@/components/layout/layout-primitives"
+import { TimerDisplay } from "@/components/tools/timer-display"
+import { ToolActions, ToolDetails, ToolResult, ToolSettings, ToolWorkspace } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
 import { SITE_TITLE } from "@/lib/site"
 
 type Phase = "work" | "rest"
@@ -150,29 +153,19 @@ export function IntervalTimerTool() {
     advancePhase()
   }
 
+  const phaseLabel = isComplete ? "Finished" : phase === "work" ? "Work" : "Rest"
+
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Time tool" title="Interval Timer">
-          Alternate work and rest intervals for training sessions, mobility routines, rehearsals, or
-          repeated focus blocks. Configure the duration and rounds, choose a preset, then start,
-          pause, skip, or reset the timer as your session changes.
-        </ToolIntro>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Interval timer presets">
+    <ToolWorkspace settings={(
+      <ToolSettings title="Intervals">
+        <ToolActions role="group" aria-label="Interval timer presets">
           {presets.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => applyPreset(preset)}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] transition hover:bg-white"
-            >
+            <Button key={preset.label} variant="secondary" onClick={() => applyPreset(preset)}>
               {preset.label}
-            </button>
+            </Button>
           ))}
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        </ToolActions>
+        <Grid gap={3} tabletColumns={2}>
           <DurationFields
             label="Work"
             minutesId="work-minutes"
@@ -191,86 +184,50 @@ export function IntervalTimerTool() {
             onMinutesChange={setRestMinutes}
             onSecondsChange={setRestSecondsInput}
           />
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1.1fr]">
-          <NumberField id="interval-rounds" label="Rounds" value={roundsInput} onChange={setRoundsInput} />
-          <button
-            type="button"
-            onClick={applySettings}
-            disabled={workSeconds <= 0}
-            className="self-end rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Set Intervals
-          </button>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Work" value={formatTime(workSeconds)} />
-          <SummaryTile label="Rest" value={formatTime(restSeconds)} />
-          <SummaryTile label="Rounds" value={totalRounds} />
-        </div>
-      </ToolPanel>
-
-      <ToolPanel className="text-center">
-        <div className="mx-auto flex max-w-md flex-col items-center">
-          <div
-            className="relative grid aspect-square w-full max-w-[22rem] place-items-center rounded-full"
-            role="timer"
-            aria-live="off"
-            aria-label={`${isComplete ? "Finished" : phase === "work" ? "Work" : "Rest"}, ${formatTime(secondsLeft)}, round ${Math.min(round, totalRounds)} of ${totalRounds}`}
-            style={{
-              background: `conic-gradient(${phase === "work" ? "var(--accent-rust)" : "var(--accent-gold)"} ${Math.max(0, Math.min(1, progress)) * 360}deg, rgba(33,37,41,0.08) 0deg)`,
-            }}
-          >
-            <div className="absolute inset-4 rounded-full bg-[var(--page-cream)]" />
-            <div className="relative px-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--ink-700)]">
-                {isComplete ? "Finished" : phase === "work" ? "Work" : "Rest"}
-              </p>
-              <p className="mt-3 text-6xl font-semibold tabular-nums sm:text-7xl">
-                {formatTime(secondsLeft)}
-              </p>
-              <p className="mt-3 text-sm font-semibold text-[var(--ink-700)]">
-                Round {Math.min(round, totalRounds)} of {totalRounds}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-7 grid w-full gap-3 sm:grid-cols-4">
-            <button
-              type="button"
-              onClick={toggleTimer}
-              disabled={workSeconds <= 0}
-              className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)] disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2"
-            >
+        </Grid>
+        <Grid gap={3} tabletColumns={2} className="items-end">
+          <FormField
+            id="interval-rounds"
+            label="Rounds"
+            renderControl={(attributes) => (
+              <Input {...attributes} type="number" min="0" inputMode="decimal" value={roundsInput}
+                onChange={(event) => setRoundsInput(event.currentTarget.value)} />
+            )}
+          />
+          <Button onClick={applySettings} disabled={workSeconds <= 0}>Set Intervals</Button>
+        </Grid>
+        <ToolDetails details={[
+          { label: "Work", value: formatTime(workSeconds) },
+          { label: "Rest", value: formatTime(restSeconds) },
+          { label: "Rounds", value: String(totalRounds) },
+        ]} />
+      </ToolSettings>
+    )}>
+      <ToolResult title="Session">
+        <Stack>
+          <TimerDisplay
+            label={phaseLabel + ","}
+            value={formatTime(secondsLeft)}
+            status={phaseLabel}
+            detail={"round " + Math.min(round, totalRounds) + " of " + totalRounds}
+            sweep={Math.max(0, Math.min(1, progress)) * 360}
+            tone={phase === "rest" ? "warning" : "primary"}
+          />
+          <ToolActions>
+            <Button onClick={toggleTimer} disabled={workSeconds <= 0}>
               {isRunning ? "Pause" : isComplete ? "Start Again" : "Start"}
-            </button>
-            <button
-              type="button"
-              onClick={skipPhase}
-              disabled={isComplete || workSeconds <= 0}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25 disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Skip
-            </button>
-            <button
-              type="button"
-              onClick={resetTimer}
-              className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-            >
-              Reset
-            </button>
-          </div>
-
-          <div className="mt-5 grid w-full gap-3 sm:grid-cols-3">
-            <SummaryTile label="Completed" value={completedRounds} />
-            <SummaryTile label="Remaining" value={Math.max(0, totalRounds - completedRounds)} />
-            <SummaryTile label="Status" value={isRunning ? "Running" : isComplete ? "Done" : "Ready"} />
-          </div>
-        </div>
-      </ToolPanel>
-    </>
+            </Button>
+            <Button variant="secondary" onClick={skipPhase} disabled={isComplete || workSeconds <= 0}>Skip</Button>
+            <Button variant="secondary" onClick={resetTimer}>Reset</Button>
+          </ToolActions>
+          <ToolDetails details={[
+            { label: "Completed", value: String(completedRounds) },
+            { label: "Remaining", value: String(Math.max(0, totalRounds - completedRounds)) },
+            { label: "Status", value: isRunning ? "Running" : isComplete ? "Done" : "Ready" },
+          ]} />
+        </Stack>
+      </ToolResult>
+    </ToolWorkspace>
   )
 }
 
@@ -292,12 +249,24 @@ function DurationFields({
   onSecondsChange: (value: string) => void
 }) {
   return (
-    <fieldset className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4">
-      <legend className="px-1 text-sm font-semibold">{label}</legend>
-      <div className="mt-2 grid grid-cols-2 gap-3">
-        <NumberField id={minutesId} label="Minutes" value={minutes} onChange={onMinutesChange} />
-        <NumberField id={secondsId} label="Seconds" value={seconds} onChange={onSecondsChange} />
-      </div>
+    <fieldset className="min-w-0 rounded-mds-md border border-mds-border px-mds-3 pb-mds-3">
+      <legend className="px-mds-1 text-mds-label">{label}</legend>
+      <Grid columns={2} gap={2}>
+        {([
+          [minutesId, "Minutes", minutes, onMinutesChange],
+          [secondsId, "Seconds", seconds, onSecondsChange],
+        ] as const).map(([id, fieldLabel, value, onChange]) => (
+          <FormField
+            key={id}
+            id={id}
+            label={fieldLabel}
+            renderControl={(attributes) => (
+              <Input {...attributes} type="number" min="0" inputMode="decimal" value={value}
+                onChange={(event) => onChange(event.currentTarget.value)} />
+            )}
+          />
+        ))}
+      </Grid>
     </fieldset>
   )
 }

@@ -1,17 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import {
-  ActionButton,
-  CheckboxOption,
-  InfoBox,
-  PanelHeader,
-  SummaryTile,
-  ToolIntro,
-  ToolPanel,
-} from "@/components/tool-page"
-import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { getTextStats } from "@/lib/browser-actions"
 import { SITE_NAME } from "@/lib/site"
 
 type IndentMode = "2" | "4" | "tab" | "min"
@@ -55,20 +51,6 @@ export function JsonFormatterTool() {
   const inputStats = useMemo(() => getJsonTextStats(inputJson), [inputJson])
   const outputStats = useMemo(() => getJsonTextStats(result.output), [result.output])
 
-  async function copyOutput() {
-    if (!result.output.trim()) {
-      setMessage("Add valid JSON before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Formatted JSON copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
   function clearAll() {
     setInputJson("")
     setMessage("Workspace cleared.")
@@ -80,91 +62,79 @@ export function JsonFormatterTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="JSON Formatter">
-          Validate, pretty-print, minify, and optionally sort pasted JSON in your browser before
-          using it in code, documentation, API debugging, tests, or configuration files. Formatting
-          changes whitespace and layout, while valid JSON values remain represented by the same data.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="json-input"
-            label="JSON input"
-            value={inputJson}
-            onChange={(value) => {
-              setInputJson(value)
-              setMessage("JSON updated.")
-            }}
-            rows={16}
-            placeholder='{ "hello": "world" }'
-          />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Characters" value={inputStats.characters} />
-          <SummaryTile label="Lines" value={inputStats.lines} />
-          <SummaryTile label="Bytes" value={inputStats.bytes} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">
-            Clear
-          </ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="Validation"
-          title="Formatted Output"
-          badge={result.isValid ? "Valid JSON" : "Invalid JSON"}
-        />
-
-        <div className="mt-6">
-          <SegmentedControl
-            value={indentMode}
-            options={indentModes}
-            onChange={setIndentMode}
-            columns="grid-cols-2 sm:grid-cols-4"
-          />
-        </div>
-
-        <div className="mt-4">
-          <CheckboxOption label="Sort object keys" checked={sortKeys} onChange={setSortKeys} />
-        </div>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="json-output"
-            label="Result"
+    <CodeEditorWorkspace
+      source={{
+        field: {
+          id: "json-input",
+          label: "JSON input",
+          value: inputJson,
+          placeholder: '{ "hello": "world" }',
+          rows: 16,
+          onChange: (value) => {
+            setInputJson(value)
+            setMessage("JSON updated.")
+          },
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Lines", value: inputStats.lines },
+          { label: "Bytes", value: inputStats.bytes },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      result={{
+        title: "Formatted Output",
+        field: {
+          id: "json-output",
+          label: "Result",
+          value: result.output,
+          placeholder: "Formatted JSON will appear here...",
+          rows: 13,
+        },
+        controls: (
+          <Stack gap={2}>
+            <ToolActions role="group" aria-label="Output formatting" gap={2}>
+              {indentModes.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  variant={indentMode === key ? "primary" : "secondary"}
+                  aria-pressed={indentMode === key}
+                  onClick={() => setIndentMode(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </ToolActions>
+            <Checkbox label="Sort object keys" checked={sortKeys} onChange={(event) => setSortKeys(event.currentTarget.checked)} />
+          </Stack>
+        ),
+        stats: [
+          { label: "Objects", value: result.stats.objects },
+          { label: "Arrays", value: result.stats.arrays },
+          { label: "Keys", value: result.stats.keys },
+        ],
+        actions: (
+          <CopyButton
+            label="Copy JSON"
+            variant="primary"
             value={result.output}
-            readOnly
-            rows={13}
-            placeholder="Formatted JSON will appear here..."
+            announce={false}
+            onEmpty={() => setMessage("Add valid JSON before copying.")}
+            onResult={(copied) => setMessage(copied ? "Formatted JSON copied." : "Copy failed. Select the result and copy it manually.")}
           />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Objects" value={result.stats.objects} />
-          <SummaryTile label="Arrays" value={result.stats.arrays} />
-          <SummaryTile label="Keys" value={result.stats.keys} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <div role="status" aria-live="polite">
-            <InfoBox className="leading-normal">
-              {result.error ?? `${message} Output is ${outputStats.characters} characters.`}
-            </InfoBox>
-          </div>
-          <ActionButton onClick={copyOutput}>Copy JSON</ActionButton>
-        </div>
-      </ToolPanel>
-    </>
+        ),
+      }}
+      validation={{
+        state: result.isValid ? "valid" : inputJson.trim() ? "invalid" : "empty",
+        label: result.isValid ? "Valid JSON" : "Invalid JSON",
+        message: result.error ?? `${message} Output is ${outputStats.characters} characters.`,
+      }}
+    />
   )
 }
 

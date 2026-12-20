@@ -1,9 +1,16 @@
 "use client"
 
-import { NumberField } from "@/components/form-controls"
 import { useMemo, useState } from "react"
-import { ToolIntro, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, downloadTextFile } from "@/lib/browser-actions"
+import { Grid } from "@/components/layout/layout-primitives"
+import { CopyButton, DownloadButton } from "@/components/tools/actions"
+import { GeneratorWorkspace } from "@/components/tools/generator"
+import { ToolNumberField } from "@/components/tools/number-field"
+import { TextEditor } from "@/components/tools/text-processing"
+import { ToolActions, ToolResult, ToolSettings } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { FormField, Input } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/selection-controls"
+import { Badge } from "@/components/ui/surface"
 import { SITE_URL } from "@/lib/site"
 
 const presets = [
@@ -161,29 +168,10 @@ export function BarcodeTool() {
         showLabel,
       })
 
-  async function copySvg() {
-    if (!svgMarkup) {
-      setMessage(barcodeResult.error || "Add content before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(svgMarkup)
-      setMessage("Barcode SVG copied.")
-    } catch {
-      setMessage("Copy failed. Select the SVG markup and copy it manually.")
-    }
-  }
-
-  function downloadSvg() {
-    if (!svgMarkup) {
-      setMessage(barcodeResult.error || "Add content before downloading.")
-      return
-    }
-
-    downloadTextFile(svgMarkup, "barcode.svg", "image/svg+xml;charset=utf-8")
-    setMessage("Barcode SVG downloaded.")
-  }
+  const download = useMemo(() => svgMarkup ? {
+    blob: new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" }),
+    name: "barcode.svg",
+  } : null, [svgMarkup])
 
   function loadPreset(nextValue: string) {
     setValue(nextValue)
@@ -191,147 +179,114 @@ export function BarcodeTool() {
   }
 
   return (
-    <>
-        <ToolPanel>
-          <ToolIntro eyebrow="Utility tool" title="Barcode Generator">
-            Create a scannable Code 128 barcode for product IDs, URLs, asset tags, and ticket
-            numbers. The SVG is generated locally in your browser.
-          </ToolIntro>
-
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <GeneratorWorkspace
+      settings={(
+        <ToolSettings title="Barcode settings">
+          <ToolActions role="group" aria-label="Barcode presets" gap={2}>
             {presets.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => loadPreset(preset.value)}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-3 py-2 text-xs font-semibold text-[var(--ink-800)] transition hover:bg-white"
-              >
+              <Button key={preset.label} variant="secondary" onClick={() => loadPreset(preset.value)}>
                 {preset.label}
-              </button>
+              </Button>
             ))}
-          </div>
-
-          <label htmlFor="barcode-value" className="mt-6 block text-sm font-medium">
-            Barcode value
-          </label>
-          <input
+          </ToolActions>
+          <FormField
             id="barcode-value"
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value)
-              setMessage("Barcode value updated.")
-            }}
-            className="mt-2 w-full rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 text-sm outline-none transition focus:border-[var(--accent-rust)]"
-            placeholder="M-2026-001"
+            label="Barcode value"
+            error={barcodeResult.error || undefined}
+            renderControl={(attributes) => (
+              <Input
+                {...attributes}
+                value={value}
+                onChange={(event) => {
+                  setValue(event.currentTarget.value)
+                  setMessage("Barcode value updated.")
+                }}
+                placeholder="M-2026-001"
+              />
+            )}
           />
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Grid gap={3} tabletColumns={2}>
             <ColorField id="foreground" label="Foreground" value={foreground} onChange={setForeground} />
             <ColorField id="background" label="Background" value={background} onChange={setBackground} />
-          </div>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <NumberField min="1" id="module-width" label="Bar width" value={moduleWidth} onChange={setModuleWidth} />
-            <NumberField min="1" id="bar-height" label="Bar height" value={barHeight} onChange={setBarHeight} />
-            <NumberField min="1" id="quiet-zone" label="Quiet zone" value={quietZone} onChange={setQuietZone} />
-          </div>
-
-          <label className="mt-5 flex items-center gap-3 rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm font-medium">
-            <input
-              type="checkbox"
-              checked={showLabel}
-              onChange={(event) => setShowLabel(event.target.checked)}
-              className="h-4 w-4 accent-[var(--accent-rust)]"
-            />
-            Show readable label
-          </label>
-
-          <div role="status" aria-live="polite">
-            <InfoBox className="mt-6">{barcodeResult.error || message}</InfoBox>
-          </div>
-        </ToolPanel>
-
-        <div className="space-y-6">
-          <ToolPanel>
-            <PanelHeader eyebrow="Output" title="Barcode Preview" badge="Code 128" />
-
-            <div
-              className="mt-6 flex min-h-[280px] items-center justify-center rounded-[1.5rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-6"
-              aria-label="Generated barcode preview"
-            >
-              {svgMarkup ? (
-                <div
-                  className="max-w-full overflow-auto rounded-[1rem] bg-white p-4"
-                  dangerouslySetInnerHTML={{ __html: svgMarkup }}
-                />
-              ) : (
-                <p className="text-center text-sm text-[var(--ink-700)]">
-                  Enter printable ASCII text to generate a barcode.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={copySvg}
-                className="rounded-full border border-[var(--ink-900)]/10 bg-white px-5 py-3 text-sm font-semibold text-[var(--ink-800)] transition hover:border-[var(--ink-900)]/25"
-              >
-                Copy SVG
-              </button>
-              <button
-                type="button"
-                onClick={downloadSvg}
-                className="rounded-full bg-[var(--ink-900)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--ink-800)]"
-              >
-                Download SVG
-              </button>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Markup" title="SVG Source" badge={`${svgMarkup.length} chars`} />
-
-            <textarea
-              aria-label="Barcode SVG markup"
-              value={svgMarkup}
-              readOnly
-              rows={8}
-              spellCheck={false}
-              className="mt-6 w-full resize-y rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-[var(--page-cream)] px-4 py-3 font-mono text-xs leading-6 outline-none"
-              placeholder="SVG markup will appear here..."
-            />
-          </ToolPanel>
-        </div>
-    </>
+          </Grid>
+          <Grid gap={3} tabletColumns={3}>
+            <ToolNumberField min={1} step={1} id="module-width" label="Bar width" value={moduleWidth} onChange={setModuleWidth} />
+            <ToolNumberField min={1} step={1} id="bar-height" label="Bar height" value={barHeight} onChange={setBarHeight} />
+            <ToolNumberField min={1} step={1} id="quiet-zone" label="Quiet zone" value={quietZone} onChange={setQuietZone} />
+          </Grid>
+          <Checkbox
+            label="Show readable label"
+            checked={showLabel}
+            onChange={(event) => setShowLabel(event.currentTarget.checked)}
+          />
+        </ToolSettings>
+      )}
+      preview={{
+        title: "Barcode Preview",
+        badge: "Code 128",
+        emptyTitle: "Enter printable ASCII text to generate a barcode.",
+        content: svgMarkup ? (
+          <div
+            className="max-w-full min-w-0 rounded-mds-md bg-white p-mds-3 [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full [&>svg]:[shape-rendering:crispEdges]"
+            dangerouslySetInnerHTML={{ __html: svgMarkup }}
+          />
+        ) : null,
+      }}
+      actions={(
+        <ToolActions gap={2}>
+          <CopyButton
+            label="Copy SVG"
+            value={svgMarkup}
+            announce={false}
+            onEmpty={() => setMessage(barcodeResult.error || "Add content before copying.")}
+            onResult={(copied) => setMessage(copied ? "Barcode SVG copied." : "Copy failed. Select the SVG markup and copy it manually.")}
+          />
+          <DownloadButton
+            label="Download SVG"
+            variant="primary"
+            file={download}
+            announce={false}
+            onEmpty={() => setMessage(barcodeResult.error || "Add content before downloading.")}
+            onResult={(started) => setMessage(started ? "Barcode SVG download started." : "Could not start the SVG download.")}
+          />
+        </ToolActions>
+      )}
+      message={barcodeResult.error || message}
+      details={(
+        <ToolResult title="SVG Source" actions={<Badge>{svgMarkup.length} chars</Badge>}>
+          <TextEditor
+            id="barcode-svg-output"
+            label="Barcode SVG markup"
+            value={svgMarkup}
+            rows={8}
+            mono
+            placeholder="SVG markup will appear here..."
+          />
+        </ToolResult>
+      )}
+    />
   )
 }
 
-function ColorField({
-  id,
-  label,
-  value,
-  onChange,
-}: {
+function ColorField({ id, label, value, onChange }: {
   id: string
   label: string
   value: string
   onChange: (value: string) => void
 }) {
   return (
-    <label htmlFor={id} className="block text-sm font-medium">
-      {label}
-      <span className="mt-2 flex items-center gap-3 rounded-[1.2rem] border border-[var(--ink-900)]/10 bg-white px-3 py-2">
-        <input
-          id={id}
+    <FormField id={id} label={label} renderControl={(attributes) => (
+      <div className="flex min-w-0 flex-wrap items-center gap-mds-2">
+        <Input
+          {...attributes}
           type="color"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0"
+          onChange={(event) => onChange(event.currentTarget.value)}
+          className="w-12! shrink-0 cursor-pointer px-mds-1! py-mds-1!"
         />
-        <span className="font-mono text-sm text-[var(--ink-700)]">{value}</span>
-      </span>
-    </label>
+        <span aria-hidden="true" className="font-mds-mono text-mds-body-sm text-mds-muted-foreground">{value}</span>
+      </div>
+    )} />
   )
 }
 

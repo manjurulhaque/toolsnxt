@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { CodeIcon } from "@/components/icons"
+import { RelatedTools } from "@/components/related-tools"
 import { EducationalDisclaimerCard, InfoBox, PanelHeader, ToolPanel } from "@/components/tool-page"
+import { Badge } from "@/components/ui/surface"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
+import { ToolPageTemplate } from "@/templates/tool-page-template"
 import { Base64EncoderDecoderTool } from "./base64-encoder-decoder-tool"
 
 const pagePath = "/base64-encoder-decoder"
@@ -233,109 +236,24 @@ export default function Base64EncoderDecoderPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="bg-[var(--page-cream)] text-[var(--ink-900)]">
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:py-12">
-          <Base64EncoderDecoderTool />
-        </section>
-
-        <section className="mx-auto max-w-6xl space-y-6 px-5 pb-12 sm:px-8 lg:pb-16">
+      <ToolPageTemplate
+        title="Base64 Encoder / Decoder"
+        category="Developer tool"
+        description="Encode UTF-8 text, decode Base64 strings, or convert a file into Base64 text directly in your browser. Developers, API testers, support teams, and web creators can use it for JSON payloads, data URLs, debugging, configuration values, email-compatible text, and interoperability checks without intentionally uploading input to this tool."
+        icon={<CodeIcon />}
+        headerActions={<Badge tone="success">100% In-Browser</Badge>}
+        workspace={<Base64EncoderDecoderTool />}
+        workspaceId="base64-workspace"
+        relatedTools={
           <ToolPanel>
-            <PanelHeader eyebrow="Guide" title="What Is Base64?" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Base64 is a binary-to-text encoding scheme used to represent bytes with printable
-                ASCII characters. It exists because many systems are built around text transport,
-                including APIs, email, JSON, XML, web forms, configuration files, authentication
-                debugging, and data URLs.
-              </p>
-              <p>
-                Encoding is not encryption. Base64 improves interoperability by making data easier
-                to move through text-only channels, but encoded data can be decoded by anyone who
-                has the string. Use real encryption when confidentiality matters.
-              </p>
-            </div>
+            <PanelHeader eyebrow="More Tools" title="Related Tools" />
+            <RelatedTools toolId="base64-encoder-decoder" />
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Method" title="How Base64 Encoding Works" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Choose mode", "Encode turns text or file bytes into Base64; Decode turns valid Base64 back into text."],
-                ["Text input", "Type or paste text and the result updates from the implemented transform."],
-                ["UTF-8 text", "Text is converted with TextEncoder before encoding and TextDecoder after decoding."],
-                ["File input", "Choose one file and FileReader converts it through a Data URL before the Base64 payload is used."],
-                ["Output format", "Encode mode supports Plain Base64 or a data:<type>;base64,... Data URL."],
-                ["Actions", "Copy Result, Swap, Clear, Load Sample, and Download Decoded Bytes are available."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Features" title="Supported Features" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Base64 encoding", "Encode typed or pasted text into Base64."],
-                ["Base64 decoding", "Decode valid Base64 into text."],
-                ["Unicode input", "Encode Unicode text through UTF-8 bytes."],
-                ["File to Base64", "Convert one selected file into Base64 text."],
-                ["Data URL output", "Create a Base64 Data URL with the selected file type or text/plain."],
-                ["Decoded-byte download", "Download decoded bytes from Decode mode."],
-                ["Copy and swap", "Copy output or move the current result back to the input."],
-                ["Input stats", "Show input characters, lines, and bytes."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Accuracy" title="Encoding Accuracy" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Standard Base64", "The browser btoa and atob APIs are used on byte strings after the implemented cleanup and UTF-8 conversion steps."],
-                ["Whitespace cleanup", "Decode mode removes whitespace from the input before calling the browser decoder."],
-                ["Data URL handling", "A leading data: URL header is removed before Base64 decoding."],
-                ["Validation", "Invalid Base64 produces the implemented error message instead of decoded text."],
-                ["No URL-safe mode", "The page does not replace URL-safe characters or expose a separate Base64URL option."],
-                ["File behavior", "File encoding uses the browser FileReader Data URL result and keeps only the Base64 payload."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Examples" title="Common Examples" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["API request", "Encode a short UTF-8 value before placing it in a test JSON payload."],
-                ["Debug token content", "Decode a standard Base64 string when inspecting development data."],
-                ["Data URL", "Convert a small file into a Base64 Data URL for browser testing."],
-                ["Configuration value", "Encode or decode configuration strings during integration work."],
-                ["Development testing", "Check whether a Base64 string decodes to readable UTF-8 text."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
+        }
+        instructions={
           <ToolPanel>
             <PanelHeader eyebrow="Use" title="How to Use Base64 Encoder / Decoder" />
-            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink-700)]">
+            <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-7 text-mds-muted-foreground">
               <li>Select Encode or Decode.</li>
               <li>Paste text or Base64 into the input, or choose a file for file-to-Base64 conversion.</li>
               <li>In Encode mode, choose Plain or Data URL output.</li>
@@ -343,221 +261,293 @@ export default function Base64EncoderDecoderPage() {
               <li>Use Copy Result, Swap, Clear, Load Sample, or Download Decoded Bytes when available.</li>
             </ol>
           </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Concepts" title="Understanding Base64" />
-            <div className="mt-6 space-y-4 text-sm leading-7 text-[var(--ink-700)]">
-              <p>
-                Base64 represents binary data with a 64-character alphabet. The standard alphabet
-                uses uppercase letters, lowercase letters, digits, plus, and slash. Equals signs are
-                used as padding in standard Base64 when the input byte length does not divide
-                evenly into Base64 groups.
-              </p>
-              <p>
-                JavaScript strings are not raw bytes, so this tool converts text to UTF-8 bytes
-                before encoding. Decoding reverses the Base64 bytes through UTF-8 text decoding for
-                display. Base64 usually makes data about 33% larger because three input bytes are
-                represented by four encoded characters.
-              </p>
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Security" title="Security Considerations" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["Not encryption", "Base64 is reversible encoding and should not be used alone to hide secrets."],
-                ["Sensitive data", "Encrypt confidential information before encoding it for transport or storage."],
-                ["Debug carefully", "Tokens, keys, and credentials may still be sensitive after Base64 encoding."],
-                ["Variant mismatch", "Some systems require URL-safe Base64, which this page does not generate as a separate option."],
-                ["Invalid input", "Incorrect padding, characters, or copied whitespace can prevent successful decoding."],
-                ["Local processing", "Conversion runs in the browser, but you remain responsible for how you handle input and output."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Applications" title="Common Use Cases" />
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {[
-                ["REST APIs", "Prepare or inspect Base64 text in test requests and responses."],
-                ["JSON and XML", "Represent byte-oriented values inside text document formats."],
-                ["Email and MIME", "Understand Base64 used for text-safe attachment transport."],
-                ["Data URLs", "Embed small file data in browser-compatible URL strings."],
-                ["JWT debugging", "Pair this with a JWT tool when inspecting encoded token segments."],
-                ["Software debugging", "Check logs, configuration values, and encoded fixtures during development."],
-              ].map(([label, text]) => (
-                <InfoBox key={label}>
-                  <strong className="block text-[var(--ink-900)]">{label}</strong>
-                  <span>{text}</span>
-                </InfoBox>
-              ))}
-            </div>
-          </ToolPanel>
-
-          <ToolPanel>
-            <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <h2 className="text-lg font-semibold">Benefits</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Convert text instantly between UTF-8 and Base64.</li>
-                  <li>Use Base64 in text-based protocols, APIs, JSON, XML, and debugging workflows.</li>
-                  <li>Create plain Base64 or Data URL output in Encode mode.</li>
-                  <li>Work in the browser without installing a separate utility.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Limitations</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Base64 is not encryption or compression.</li>
-                  <li>Encoded data is usually larger than the original bytes.</li>
-                  <li>URL-safe Base64 is not exposed as a separate mode.</li>
-                  <li>Large files may require more browser memory and processing time.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Tips for Best Results</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Confirm whether your system expects standard Base64, a Data URL, or URL-safe Base64.</li>
-                  <li>Use UTF-8 consistently when exchanging text across systems.</li>
-                  <li>Keep original data backed up before decoding or downloading bytes.</li>
-                  <li>Encrypt sensitive information before Base64 encoding when confidentiality is required.</li>
-                </ul>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">Common Mistakes</h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--ink-700)]">
-                  <li>Confusing Base64 encoding with encryption.</li>
-                  <li>Using URL-safe Base64 where standard Base64 is expected, or the reverse.</li>
-                  <li>Encoding data that was already Base64 encoded.</li>
-                  <li>Forgetting that padding may be required by some decoders.</li>
-                </ul>
-              </div>
-            </div>
-          </ToolPanel>
-
+        }
+        faq={
           <ToolPanel>
             <PanelHeader eyebrow="FAQ" title="Frequently Asked Questions" />
-            <div className="mt-6 grid gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-3">
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4"
+                  className="rounded-[1.2rem] border border-mds-border bg-mds-background p-4"
                 >
-                  <summary className="cursor-pointer text-sm font-semibold text-[var(--ink-900)]">
+                  <summary className="cursor-pointer text-sm font-semibold text-mds-foreground">
                     {faq.question}
                   </summary>
-                  <p className="mt-3 text-sm leading-7 text-[var(--ink-700)]">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-7 text-mds-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </ToolPanel>
+        }
+      >
+        <ToolPanel>
+          <PanelHeader eyebrow="Guide" title="What Is Base64?" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Base64 is a binary-to-text encoding scheme used to represent bytes with printable
+              ASCII characters. It exists because many systems are built around text transport,
+              including APIs, email, JSON, XML, web forms, configuration files, authentication
+              debugging, and data URLs.
+            </p>
+            <p>
+              Encoding is not encryption. Base64 improves interoperability by making data easier
+              to move through text-only channels, but encoded data can be decoded by anyone who
+              has the string. Use real encryption when confidentiality matters.
+            </p>
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="More Tools" title="Related Tools" />
-            <nav aria-label="Related tools" className="mt-6 grid gap-3 text-sm font-semibold md:grid-cols-3">
-              {[
-                ["URL Encoder / Decoder", "/url-encoder-decoder"],
-                ["JSON Formatter", "/json-formatter"],
-                ["JWT Decoder", "/jwt-decoder"],
-                ["Hash Generator", "/hash-generator"],
-                ["QR Code Generator", "/qr-code-generator"],
-                ["Text Diff Checker", "/text-diff-checker"],
-                ["Case Converter", "/case-converter"],
-                ["Regex Tester", "/regex-tester"],
-              ].map(([label, href]) => (
-                <Link
-                  key={href}
-                  className="rounded-[1.2rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] p-4 transition hover:bg-white"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Method" title="How Base64 Encoding Works" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Choose mode", "Encode turns text or file bytes into Base64; Decode turns valid Base64 back into text."],
+              ["Text input", "Type or paste text and the result updates from the implemented transform."],
+              ["UTF-8 text", "Text is converted with TextEncoder before encoding and TextDecoder after decoding."],
+              ["File input", "Choose one file and FileReader converts it through a Data URL before the Base64 payload is used."],
+              ["Output format", "Encode mode supports Plain Base64 or a data:<type>;base64,... Data URL."],
+              ["Actions", "Copy Result, Swap, Clear, Load Sample, and Download Decoded Bytes are available."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Glossary" title="Base64 Terms" />
-            <dl className="mt-6 grid gap-4 text-sm leading-7 text-[var(--ink-700)] md:grid-cols-2">
-              {[
-                ["Base64", "A binary-to-text encoding that represents bytes with 64 printable characters."],
-                ["Binary", "Data represented as bytes rather than readable text."],
-                ["ASCII", "A character set commonly associated with basic English letters, digits, and symbols."],
-                ["UTF-8", "A Unicode encoding used for text interchange and by this tool before Base64 text encoding."],
-                ["Unicode", "A standard for representing text from many writing systems."],
-                ["Encoding", "Transforming data into another representation for transport or storage."],
-                ["Decoding", "Reversing an encoded representation back into bytes or text."],
-                ["URL-safe Base64", "A Base64 variant using URL- and filename-friendly characters."],
-                ["Padding", "Equals signs added to some Base64 strings to complete the final encoded group."],
-                ["Data URL", "A URL that embeds data directly, often including a media type and Base64 payload."],
-              ].map(([term, definition]) => (
-                <div key={term}>
-                  <dt className="font-semibold text-[var(--ink-900)]">{term}</dt>
-                  <dd>{definition}</dd>
-                </div>
-              ))}
-            </dl>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Features" title="Supported Features" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Base64 encoding", "Encode typed or pasted text into Base64."],
+              ["Base64 decoding", "Decode valid Base64 into text."],
+              ["Unicode input", "Encode Unicode text through UTF-8 bytes."],
+              ["File to Base64", "Convert one selected file into Base64 text."],
+              ["Data URL output", "Create a Base64 Data URL with the selected file type or text/plain."],
+              ["Decoded-byte download", "Download decoded bytes from Decode mode."],
+              ["Copy and swap", "Copy output or move the current result back to the input."],
+              ["Input stats", "Show input characters, lines, and bytes."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-          <ToolPanel>
-            <PanelHeader eyebrow="Sources" title="References" />
-            <ul className="mt-6 space-y-3 text-sm leading-7 text-[var(--ink-700)]">
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://www.rfc-editor.org/info/rfc4648/"
-                  rel="noreferrer"
-                >
-                  RFC 4648. The Base16, Base32, and Base64 Data Encodings.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/docs/Web/API/Window/btoa"
-                  rel="noreferrer"
-                >
-                  MDN. Window btoa method and Base64 encoding.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/Window/atob"
-                  rel="noreferrer"
-                >
-                  MDN. Window atob method.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://encoding.spec.whatwg.org/"
-                  rel="noreferrer"
-                >
-                  WHATWG. Encoding Standard.
-                </a>
-              </li>
-              <li>
-                <a
-                  className="font-semibold text-[var(--ink-900)] underline-offset-4 hover:underline"
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/FileReader/readAsDataURL"
-                  rel="noreferrer"
-                >
-                  MDN. FileReader readAsDataURL.
-                </a>
-              </li>
-            </ul>
-          </ToolPanel>
+        <ToolPanel>
+          <PanelHeader eyebrow="Accuracy" title="Encoding Accuracy" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Standard Base64", "The browser btoa and atob APIs are used on byte strings after the implemented cleanup and UTF-8 conversion steps."],
+              ["Whitespace cleanup", "Decode mode removes whitespace from the input before calling the browser decoder."],
+              ["Data URL handling", "A leading data: URL header is removed before Base64 decoding."],
+              ["Validation", "Invalid Base64 produces the implemented error message instead of decoded text."],
+              ["No URL-safe mode", "The page does not replace URL-safe characters or expose a separate Base64URL option."],
+              ["File behavior", "File encoding uses the browser FileReader Data URL result and keeps only the Base64 payload."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
 
-                  <EducationalDisclaimerCard type="educational">
+        <ToolPanel>
+          <PanelHeader eyebrow="Examples" title="Common Examples" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["API request", "Encode a short UTF-8 value before placing it in a test JSON payload."],
+              ["Debug token content", "Decode a standard Base64 string when inspecting development data."],
+              ["Data URL", "Convert a small file into a Base64 Data URL for browser testing."],
+              ["Configuration value", "Encode or decode configuration strings during integration work."],
+              ["Development testing", "Check whether a Base64 string decodes to readable UTF-8 text."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Concepts" title="Understanding Base64" />
+          <div className="mt-6 space-y-4 text-sm leading-7 text-mds-muted-foreground">
+            <p>
+              Base64 represents binary data with a 64-character alphabet. The standard alphabet
+              uses uppercase letters, lowercase letters, digits, plus, and slash. Equals signs are
+              used as padding in standard Base64 when the input byte length does not divide
+              evenly into Base64 groups.
+            </p>
+            <p>
+              JavaScript strings are not raw bytes, so this tool converts text to UTF-8 bytes
+              before encoding. Decoding reverses the Base64 bytes through UTF-8 text decoding for
+              display. Base64 usually makes data about 33% larger because three input bytes are
+              represented by four encoded characters.
+            </p>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Security" title="Security Considerations" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["Not encryption", "Base64 is reversible encoding and should not be used alone to hide secrets."],
+              ["Sensitive data", "Encrypt confidential information before encoding it for transport or storage."],
+              ["Debug carefully", "Tokens, keys, and credentials may still be sensitive after Base64 encoding."],
+              ["Variant mismatch", "Some systems require URL-safe Base64, which this page does not generate as a separate option."],
+              ["Invalid input", "Incorrect padding, characters, or copied whitespace can prevent successful decoding."],
+              ["Local processing", "Conversion runs in the browser, but you remain responsible for how you handle input and output."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Applications" title="Common Use Cases" />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {[
+              ["REST APIs", "Prepare or inspect Base64 text in test requests and responses."],
+              ["JSON and XML", "Represent byte-oriented values inside text document formats."],
+              ["Email and MIME", "Understand Base64 used for text-safe attachment transport."],
+              ["Data URLs", "Embed small file data in browser-compatible URL strings."],
+              ["JWT debugging", "Pair this with a JWT tool when inspecting encoded token segments."],
+              ["Software debugging", "Check logs, configuration values, and encoded fixtures during development."],
+            ].map(([label, text]) => (
+              <InfoBox key={label}>
+                <strong className="block text-mds-foreground">{label}</strong>
+                <span>{text}</span>
+              </InfoBox>
+            ))}
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Practical Notes" title="Benefits, Limitations, Tips and Mistakes" />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Convert text instantly between UTF-8 and Base64.</li>
+                <li>Use Base64 in text-based protocols, APIs, JSON, XML, and debugging workflows.</li>
+                <li>Create plain Base64 or Data URL output in Encode mode.</li>
+                <li>Work in the browser without installing a separate utility.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Limitations</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Base64 is not encryption or compression.</li>
+                <li>Encoded data is usually larger than the original bytes.</li>
+                <li>URL-safe Base64 is not exposed as a separate mode.</li>
+                <li>Large files may require more browser memory and processing time.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Tips for Best Results</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Confirm whether your system expects standard Base64, a Data URL, or URL-safe Base64.</li>
+                <li>Use UTF-8 consistently when exchanging text across systems.</li>
+                <li>Keep original data backed up before decoding or downloading bytes.</li>
+                <li>Encrypt sensitive information before Base64 encoding when confidentiality is required.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">Common Mistakes</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-mds-muted-foreground">
+                <li>Confusing Base64 encoding with encryption.</li>
+                <li>Using URL-safe Base64 where standard Base64 is expected, or the reverse.</li>
+                <li>Encoding data that was already Base64 encoded.</li>
+                <li>Forgetting that padding may be required by some decoders.</li>
+              </ul>
+            </div>
+          </div>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Glossary" title="Base64 Terms" />
+          <dl className="mt-6 grid gap-4 text-sm leading-7 text-mds-muted-foreground md:grid-cols-2">
+            {[
+              ["Base64", "A binary-to-text encoding that represents bytes with 64 printable characters."],
+              ["Binary", "Data represented as bytes rather than readable text."],
+              ["ASCII", "A character set commonly associated with basic English letters, digits, and symbols."],
+              ["UTF-8", "A Unicode encoding used for text interchange and by this tool before Base64 text encoding."],
+              ["Unicode", "A standard for representing text from many writing systems."],
+              ["Encoding", "Transforming data into another representation for transport or storage."],
+              ["Decoding", "Reversing an encoded representation back into bytes or text."],
+              ["URL-safe Base64", "A Base64 variant using URL- and filename-friendly characters."],
+              ["Padding", "Equals signs added to some Base64 strings to complete the final encoded group."],
+              ["Data URL", "A URL that embeds data directly, often including a media type and Base64 payload."],
+            ].map(([term, definition]) => (
+              <div key={term}>
+                <dt className="font-semibold text-mds-foreground">{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </ToolPanel>
+
+        <ToolPanel>
+          <PanelHeader eyebrow="Sources" title="References" />
+          <ul className="mt-6 space-y-3 text-sm leading-7 text-mds-muted-foreground">
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://www.rfc-editor.org/info/rfc4648/"
+                rel="noreferrer"
+              >
+                RFC 4648. The Base16, Base32, and Base64 Data Encodings.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/docs/Web/API/Window/btoa"
+                rel="noreferrer"
+              >
+                MDN. Window btoa method and Base64 encoding.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/Window/atob"
+                rel="noreferrer"
+              >
+                MDN. Window atob method.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://encoding.spec.whatwg.org/"
+                rel="noreferrer"
+              >
+                WHATWG. Encoding Standard.
+              </a>
+            </li>
+            <li>
+              <a
+                className="font-semibold text-mds-foreground underline-offset-4 hover:underline"
+                href="https://developer.mozilla.org/en-US/docs/Web/API/FileReader/readAsDataURL"
+                rel="noreferrer"
+              >
+                MDN. FileReader readAsDataURL.
+              </a>
+            </li>
+          </ul>
+        </ToolPanel>
+
+        <EducationalDisclaimerCard type="educational" headingLevel={2}>
           <p>
             This Base64 Encoder / Decoder performs Base64 encoding and decoding using the
             implemented browser-based logic. Base64 is a binary-to-text encoding scheme, not
@@ -566,8 +556,7 @@ export default function Base64EncoderDecoderPage() {
             with appropriate encryption and access controls before it is Base64 encoded or shared.
           </p>
         </EducationalDisclaimerCard>
-        </section>
-      </main>
+      </ToolPageTemplate>
     </>
   )
 }

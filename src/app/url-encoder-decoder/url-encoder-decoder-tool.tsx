@@ -1,9 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { SegmentedControl, TextAreaField } from "@/components/form-controls"
-import { ActionButton, InfoBox, PanelHeader, SummaryTile, ToolIntro, ToolPanel } from "@/components/tool-page"
-import { copyToClipboard, getTextStats } from "@/lib/browser-actions"
+import { Stack } from "@/components/layout/layout-primitives"
+import { CopyButton, ResetButton } from "@/components/tools/actions"
+import { CodeEditorWorkspace } from "@/components/tools/code-editor"
+import { ToolActions } from "@/components/tools/workspace"
+import { Button } from "@/components/ui/button"
+import { getTextStats } from "@/lib/browser-actions"
 import { SITE_URL } from "@/lib/site"
 
 type TransformMode = "encode" | "decode" | "component" | "base64-encode" | "base64-decode"
@@ -27,20 +30,6 @@ export function UrlEncoderDecoderTool() {
   const inputStats = useMemo(() => getTextStats(inputText), [inputText])
   const outputStats = useMemo(() => getTextStats(result.output), [result.output])
 
-  async function copyOutput() {
-    if (!result.output.trim()) {
-      setMessage("Add input before copying.")
-      return
-    }
-
-    try {
-      await copyToClipboard(result.output)
-      setMessage("Result copied.")
-    } catch {
-      setMessage("Copy failed. Select the result and copy it manually.")
-    }
-  }
-
   function clearAll() {
     setInputText("")
     setMessage("Workspace cleared.")
@@ -53,105 +42,104 @@ export function UrlEncoderDecoderTool() {
   }
 
   return (
-    <>
-      <ToolPanel>
-        <ToolIntro eyebrow="Developer tool" title="URL Encoder / Decoder">
-          Encode and decode URLs, query-safe components, and Base64 text in your browser, with a
-          quick view of parsed query parameters.
-        </ToolIntro>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="url-input"
-            label="Input"
-            value={inputText}
-            onChange={(value) => {
-              setInputText(value)
-              setMessage("Input updated.")
-            }}
-            rows={12}
-            placeholder="Paste a URL, text value, or Base64 string..."
-          />
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Characters" value={inputStats.characters} />
-          <SummaryTile label="Lines" value={inputStats.lines} />
-          <SummaryTile label="Bytes" value={inputStats.bytes} />
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <ActionButton onClick={clearAll} variant="secondary">
-            Clear
-          </ActionButton>
-          <ActionButton onClick={loadSample} variant="secondary">
-            Load Sample
-          </ActionButton>
-        </div>
-      </ToolPanel>
-
-      <ToolPanel>
-        <PanelHeader
-          eyebrow="Transform"
-          title="Output"
-          badge={result.error ? "Check input" : `${outputStats.characters} chars`}
-        />
-
-        <div className="mt-6">
-          <SegmentedControl
-            value={mode}
-            options={transformModes}
-            onChange={(nextMode) => {
-              setMode(nextMode)
-              setMessage(`${transformModes.find((transformMode) => transformMode.key === nextMode)?.label} selected.`)
-            }}
-            columns="grid-cols-2 sm:grid-cols-3"
-          />
-        </div>
-
-        <div className="mt-6">
-          <TextAreaField
-            id="url-output"
-            label="Result"
-            value={result.output}
-            readOnly
-            rows={9}
-            placeholder="Transformed text will appear here..."
-          />
-        </div>
-
-        <div className="mt-5">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--ink-700)]">
-            Query Parameters
-          </h3>
-          <div className="mt-3 grid max-h-52 gap-2 overflow-auto pr-1">
-            {queryParams.map((param) => (
-              <div
-                key={`${param.key}-${param.value}`}
-                className="grid gap-2 rounded-[1.1rem] border border-[var(--ink-900)]/8 bg-[var(--page-cream)] px-4 py-3 text-sm sm:grid-cols-[0.45fr_1fr]"
+    <CodeEditorWorkspace
+      source={{
+        field: {
+          id: "url-input",
+          label: "Input",
+          value: inputText,
+          onChange: (value) => {
+            setInputText(value)
+            setMessage("Input updated.")
+          },
+          rows: 12,
+          placeholder: "Paste a URL, text value, or Base64 string...",
+        },
+        stats: [
+          { label: "Characters", value: inputStats.characters },
+          { label: "Lines", value: inputStats.lines },
+          { label: "Bytes", value: inputStats.bytes },
+        ],
+        actions: (
+          <ToolActions gap={2}>
+            <ResetButton type="button" label="Clear" onClick={clearAll} />
+            <Button variant="secondary" onClick={loadSample}>Load Sample</Button>
+          </ToolActions>
+        ),
+      }}
+      validation={{
+        state: result.error ? "invalid" : result.output ? "valid" : "empty",
+        label: result.error ? "Check input" : outputStats.characters + " chars",
+        message: result.error ?? message,
+      }}
+      result={{
+        title: "Output",
+        controls: (
+          <ToolActions gap={2} role="group" aria-label="Transform mode">
+            {transformModes.map(({ key, label }) => (
+              <Button
+                key={key}
+                aria-pressed={mode === key}
+                variant={mode === key ? "primary" : "secondary"}
+                onClick={() => {
+                  setMode(key)
+                  setMessage(label + " selected.")
+                }}
               >
-                <code className="break-all font-mono font-semibold">{param.key}</code>
-                <code className="break-all font-mono text-[var(--ink-700)]">{param.value}</code>
-              </div>
+                {label}
+              </Button>
             ))}
-            {queryParams.length === 0 ? (
-              <div className="rounded-[1.1rem] border border-dashed border-[var(--ink-900)]/12 bg-[var(--page-cream)] p-5 text-sm text-[var(--ink-700)]">
-                Query parameters will appear when the input contains a URL query string.
+          </ToolActions>
+        ),
+        field: {
+          id: "url-output",
+          label: "Result",
+          value: result.output,
+          rows: 9,
+          placeholder: "Transformed text will appear here...",
+        },
+        details: (
+          <Stack gap={2}>
+            <h3 id="url-query-parameters" className="text-mds-h4">Query Parameters</h3>
+            {queryParams.length ? (
+              <div
+                role="region"
+                aria-labelledby="url-query-parameters"
+                tabIndex={0}
+                className="max-h-52 overflow-auto rounded-mds-md border border-mds-border"
+              >
+                <dl className="divide-y divide-mds-border">
+                  {queryParams.map(({ key, value }, index) => (
+                    <div key={index} className="grid gap-mds-2 p-mds-3 text-mds-body-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                      <dt className="wrap-anywhere font-mds-mono font-semibold">{key}</dt>
+                      <dd className="wrap-anywhere font-mds-mono text-mds-muted-foreground">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <InfoBox className="leading-normal">
-            {result.error ?? message}
-          </InfoBox>
-          <ActionButton onClick={copyOutput}>
-            Copy Result
-          </ActionButton>
-        </div>
-      </ToolPanel>
-    </>
+            ) : (
+              <p className="rounded-mds-md border border-dashed border-mds-border p-mds-3 text-mds-body-sm text-mds-muted-foreground">
+                Query parameters will appear when the input contains a URL query string.
+              </p>
+            )}
+          </Stack>
+        ),
+        actions: (
+          <ToolActions>
+            <CopyButton
+              label="Copy Result"
+              variant="primary"
+              value={result.output.trim() ? result.output : ""}
+              announce={false}
+              onEmpty={() => setMessage("Add input before copying.")}
+              onResult={(copied) => setMessage(copied
+                ? "Result copied."
+                : "Copy failed. Select the result and copy it manually.")}
+            />
+          </ToolActions>
+        ),
+      }}
+    />
   )
 }
 
