@@ -17,8 +17,13 @@ test("the sitemap publishes stable dates for pages with maintained dates", async
   expect(paths).toEqual(expect.arrayContaining(["/", "/about", "/contact", "/image-to-pdf"]))
   expect(paths).not.toContain("/offline")
   expect(entries.filter(({ modified }) => modified).map(({ path }) => path))
-    .toEqual(["/privacy", "/terms", "/disclaimer", "/cookies"])
-  expect(entries.find(({ path }) => path === "/privacy")?.modified).toMatch(/^2026-10-01T/)
+    .toEqual(["/about", "/privacy", "/terms", "/disclaimer", "/cookies", "/contact"])
+  for (const entry of entries.filter(({ modified }) => modified)) {
+    expect(entry.modified).toBe("2026-12-20T00:00:00.000Z")
+    const document = await request.get(entry.path)
+    expect(document.ok()).toBe(true)
+    expect(await document.text()).toContain('"dateModified":"2026-12-20"')
+  }
 })
 
 test("homepage structured data describes the website without advertising a search endpoint", async ({ page }) => {

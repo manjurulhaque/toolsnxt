@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import type { LegalStat } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
+import { LEGAL_EFFECTIVE_DATE, LEGAL_LAST_MODIFIED_DATE, SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site"
 import { LegalPageTemplate } from "@/templates/legal-page-template"
 
 export const metadata: Metadata = {
@@ -48,14 +48,16 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          The calculators, converters, minifiers, generators, simulators, and informational guides published on{" "}
-          {SITE_NAME} (&quot;the Service&quot;) are provided strictly for general educational, productivity, and
-          convenience purposes.
+          We build {SITE_NAME} to help you learn, complete routine work and make everyday calculations more convenient. The calculators,
+          converters, generators and guides are general informational and productivity resources.
         </p>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          While we strive for technical excellence, computational fidelity, and mathematical accuracy, the software
-          operates without human intervention or personalized review. Outputs may reflect rounding variations,
-          edge-case behavior, or limitations inherent to browser-based JavaScript execution.
+          Each tool applies its programmed calculation or processing method to the information you provide. Results are generated automatically, without a professional reviewing your individual circumstances or files.
+          They can be affected by incorrect inputs, rounding, browser behavior, unexpected file formats and software errors.
+        </p>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          Before using a result in an important decision, read the tool&apos;s guide, check its assumptions and compare the result with a reliable source or qualified professional where appropriate.
+          Keep your original files so you can repeat the work if necessary.
         </p>
       </>
     ),
@@ -72,17 +74,13 @@ const sections = [
             Important Medical Disclosure
           </h3>
           <p className="mt-2 text-xs leading-6 text-mds-destructive-text">
-            The health utilities on this website—including the <strong>BMI Calculator</strong>,{" "}
-            <strong>Body Weight Calculator</strong>, <strong>Creatinine Clearance Calculator</strong>, and{" "}
-            <strong>Sleep Time Calculator</strong>—are NOT medical diagnostic instruments, clinical treatment plans,
-            or prescription dosing systems. They do NOT constitute medical advice.
+            The health utilities on this site are educational resources for estimates and recording information. BMI, body weight, creatinine clearance, sleep time, target heart rate,
+            pregnancy due date and blood pressure tools cannot diagnose a condition or prescribe a treatment. Their results are general information and do not constitute medical advice.
           </p>
         </div>
 
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          These tools implement recognized population-level statistical equations (such as the Cockcroft-Gault
-          formula for estimated renal clearance, the Mifflin-St Jeor equation for basal metabolic rate, and the
-          Quetelet index for BMI). However:
+          Some tools estimate values using published formulas, while Blood Pressure Log organizes readings you enter. A calculation or recorded value needs to be considered in the context of your health history and circumstances.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
@@ -99,6 +97,10 @@ const sections = [
             services immediately.
           </li>
         </ul>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          If you use a heart rate or pregnancy due date estimate, follow the advice of your care team for your individual needs. A blood pressure log is useful for recording information that you may wish to discuss with your clinician.
+          Seek help based on your symptoms and individual readings, including urgent guidance in the relevant tool guide. Do not delay professional care while waiting for a calculated result.
+        </p>
       </>
     ),
   },
@@ -109,13 +111,12 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          The <strong>Loan Calculator</strong> and <strong>Percentage Calculator</strong> provide mathematical
-          simulations based on standard amortization formulas and algebraic ratios.
+          The <strong>Loan Calculator</strong> and <strong>Percentage Calculator</strong> help you explore figures using the values you enter. You can compare scenarios,
+          estimate monthly payments and see how a change in amount, rate or term affects the result.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
-            Calculations do NOT constitute an offer of credit, loan pre-approval, commitment to lend, or certified
-            financial or tax advice.
+            Calculations are estimates for illustration and do not constitute an offer of credit, loan pre-approval, commitment to lend or certified financial or tax advice.
           </li>
           <li>
             Estimates typically exclude real-world loan overhead such as origination points, appraisal fees, title insurance,
@@ -127,6 +128,9 @@ const sections = [
             a certified financial planner (CFP), accountant, or licensed lending officer.
           </li>
         </ul>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          A lender&apos;s actual offer or statement may use different fees, dates, interest calculations or conditions. Review the lender&apos;s documentation and consult an appropriate professional before entering into a financial commitment.
+        </p>
       </>
     ),
   },
@@ -137,8 +141,8 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          Our security utilities (including the <strong>Password Generator</strong>, <strong>UUID Generator</strong>,{" "}
-          <strong>Hash Generator</strong>, and <strong>JWT Decoder</strong>) are engineered using standard web cryptographic APIs:
+          Our security utilities include the <strong>Password Generator</strong>, <strong>UUID Generator</strong>, <strong>Hash Generator</strong> and <strong>JWT Decoder</strong>.
+          They help with everyday development, inspection and generation tasks. How you use the result is important for security.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
@@ -158,6 +162,10 @@ const sections = [
             cryptographic collision attacks and should never be used for password hashing or digital signatures.
           </li>
         </ul>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          Keep passwords, private keys and live authentication tokens confidential. When demonstrating a problem to someone else, use a test token or a redacted example. For production authentication or cryptography,
+          verify the relevant standards, libraries and configuration in your own trusted system.
+        </p>
       </>
     ),
   },
@@ -167,9 +175,8 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          Utilities such as the <strong>HTML/CSS/JS Minifier</strong>, <strong>SVG Optimizer</strong>,{" "}
-          <strong>Text Diff Checker</strong>, <strong>Regex Tester</strong>, and <strong>JSON/YAML Converters</strong>{" "}
-          perform aggressive lexical parsing and AST dead-code elimination:
+          The <strong>HTML/CSS/JS Minifier</strong>, <strong>SVG Optimizer</strong>, <strong>Text Diff Checker</strong>, <strong>Regex Tester</strong> and <strong>JSON/YAML Converters</strong> help you inspect and transform code and structured data.
+          Each uses its own parsing, comparison or transformation method, and outputs should be reviewed in the environment where they will run.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
@@ -178,10 +185,14 @@ const sections = [
             reflection, or unscoped CSS custom properties.
           </li>
           <li>
-            <strong>Mandatory Backup Requirement:</strong> Always maintain unminified, version-controlled source files.
+            <strong>Keep your source files.</strong> Maintain unminified, version-controlled source files.
             Never overwrite production code without verifying minified artifacts in a staging environment.
           </li>
         </ul>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          PDF and image tools also produce new files that may differ from the source. Compression can change quality or metadata, and PDF page operations may affect forms, signatures or document features.
+          Open the exported file and compare its contents with your requirements before publishing or submitting it. Keep the original for future editing and important records.
+        </p>
       </>
     ),
   },
@@ -191,10 +202,9 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          The <strong>Unit Converter</strong> and <strong>Timezone Converter</strong> rely on standard international
-          conversion constants and the IANA Time Zone Database available in the host browser. Due to geopolitical daylight
-          saving adjustments, leap seconds, and precision limits, critical scientific, navigational, or astronomical
-          measurements should be corroborated through primary standards organizations (such as NIST or BIPM).
+          The <strong>Unit Converter</strong> and <strong>Time Zone Converter</strong> use conversion factors and the time zone information available in your browser.
+          Local time rules can change, and numerical rounding or different browser data can affect results. Verify dates and time zones before making important travel or scheduling arrangements.
+          For critical scientific, navigational or astronomical measurements, consult primary standards organizations such as NIST or BIPM.
         </p>
       </>
     ),
@@ -205,7 +215,7 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          Your use of {SITE_NAME}, its calculators, or email communication with its maintainers does not create an
+          Using {SITE_NAME}, completing a calculation or contacting our maintainers does not create an
           attorney-client, doctor-patient, accountant-client, fiduciary, or any other professional advisory relationship.
           The site operator is not your physician, attorney, broker, or financial advisor.
         </p>
@@ -218,9 +228,8 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          You expressly acknowledge and agree that your use of the Service is at your sole risk. You assume full
-          responsibility for verifying the accuracy, completeness, and appropriateness of any calculations, code,
-          images, or files generated through {SITE_NAME} before publishing, deploying, signing, or relying upon them.
+          You agree that you use the Service at your own risk, subject to applicable law. You are responsible for checking the accuracy, completeness and suitability of the results before publishing, deploying, signing or relying on them.
+          If a result will affect someone&apos;s health, finances, safety or rights, ask an appropriate qualified professional to review it.
         </p>
         <p className="text-sm leading-7 text-mds-muted-foreground">
           If you identify a calculation inaccuracy or bug in any of our tools, please notify us immediately at{" "}
@@ -262,7 +271,7 @@ export default function DisclaimerPage() {
         name: `Disclaimer & Professional Advice Limits | ${SITE_NAME}`,
         description: `Legal limitations and domain-specific disclaimers for ${SITE_NAME} web utilities.`,
         datePublished: "2026-07-02",
-        dateModified: "2026-10-01",
+        dateModified: LEGAL_LAST_MODIFIED_DATE,
         inLanguage: "en-US",
         publisher: {
           "@type": "Organization",
@@ -282,10 +291,10 @@ export default function DisclaimerPage() {
 
       <LegalPageTemplate
         title="Disclaimer & Professional Limits"
-        description="Crucial disclosures and domain-specific guidance regarding health calculators, financial estimators, cryptographic generators, and code minifiers. Always verify critical results before reliance."
+        description="Learn what the tools can help you do, where their results have limitations, and when to verify important calculations or seek professional guidance."
         currentPath="/disclaimer"
         effectiveDate={LEGAL_EFFECTIVE_DATE}
-        lastReviewedDate="October 2026"
+        lastModifiedDate={LEGAL_LAST_MODIFIED_DATE}
         stats={STATS}
         sections={sections}
       />

@@ -2,17 +2,20 @@ import { Grid, Inline, Stack } from "@/components/layout/layout-primitives"
 import type { LegalStat } from "@/components/legal-page-layout"
 import { Badge, Card } from "@/components/ui/surface"
 
-export function LegalPageDetails({ effectiveDate, lastReviewedDate, stats }: {
+export function LegalPageDetails({ effectiveDate, lastModifiedDate, stats }: {
   effectiveDate: string
-  lastReviewedDate: string
+  lastModifiedDate: string
   stats: readonly LegalStat[]
 }) {
+  const modifiedLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(lastModifiedDate))
+
   return (
     <Stack>
       <Inline gap={2}>
         <Badge tone="information">Official Transparency Notice</Badge>
         <Badge>Effective: {effectiveDate}</Badge>
-        <Badge>Last Reviewed: {lastReviewedDate}</Badge>
+        <Badge><span>Last modified: <time dateTime={lastModifiedDate}>{modifiedLabel}</time></span></Badge>
       </Inline>
       <Grid gap={3} tabletColumns={2} desktopColumns={4} role="list" aria-label="Document highlights">
         {stats.map(({ label, value, description, icon }) => (

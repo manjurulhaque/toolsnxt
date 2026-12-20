@@ -12,6 +12,7 @@ export const SITE_DESCRIPTION =
   process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
   "A compact collection of practical calculators, converters, generators, and browser utilities."
 export const LEGAL_EFFECTIVE_DATE = "July 2, 2026"
+export const LEGAL_LAST_MODIFIED_DATE = "2026-12-20"
 
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||

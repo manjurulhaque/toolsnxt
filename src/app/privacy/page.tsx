@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import type { LegalStat } from "@/components/legal-page-layout"
-import { LEGAL_EFFECTIVE_DATE, SITE_CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site"
+import { browserStorageEntries } from "@/lib/legal-storage"
+import { LEGAL_EFFECTIVE_DATE, LEGAL_LAST_MODIFIED_DATE, SITE_CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site"
 import { LegalPageTemplate } from "@/templates/legal-page-template"
 
 export const metadata: Metadata = {
@@ -25,18 +26,18 @@ const STATS: LegalStat[] = [
   },
   {
     label: "Server Storage",
-    value: "0 Bytes Stored",
-    description: "No database records, user accounts, or input logging on our servers.",
+    value: "No tool uploads",
+    description: "Your files and calculations are processed locally. Site access and support email are separate.",
   },
   {
     label: "Ad Transparency",
-    value: "Fully Disclosed",
-    description: "Full disclosure of third-party advertising cookies and user opt-out controls.",
+    value: "Conditional advertising",
+    description: "Potential advertising practices and user choices are described below.",
   },
   {
     label: "Local Storage",
     value: "User Controlled",
-    description: "Favorites and recent tools stay on your device and can be cleared anytime.",
+    description: "Preferences and saved blood pressure readings stay in your browser and can be cleared by you.",
   },
 ]
 
@@ -48,29 +49,26 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          {SITE_NAME} is built upon a fundamental architectural commitment:{" "}
-          <strong>your data belongs to you and should never leave your machine</strong>. Unlike conventional
-          cloud-based web tools that transmit your files, code, or personal calculations to remote backend
-          servers for processing, our utilities execute entirely inside your local web browser engine.
+          At {SITE_NAME}, you can work with your files and everyday calculations directly in your browser.
+          We designed the tools to process your inputs on your device, so you can compress a PDF, resize a photo,
+          format code or make a calculation without sending that material to a processing server.
         </p>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          When you format a JSON document, compress or merge a PDF, convert an image, hash a string, or
-          calculate personal loan figures, your web browser utilizes its own JavaScript runtime, WebAssembly,
-          HTML5 Canvas, and Web Workers. These operations keep your inputs, files, and results on your device.
+          Your browser still needs to load the website and its resources. Hosting and analytics services may receive
+          information about the visit, such as the page address and technical connection details. Tool inputs and outputs
+          are handled separately from those requests.
           If you choose to load remote images in Markdown Previewer, your browser contacts those image hosts,
           which can see the requested URL and your IP address.
         </p>
 
         <div className="rounded-2xl border border-mds-border bg-mds-secondary p-4 sm:p-5">
           <h3 className="text-sm font-semibold text-mds-foreground">
-            Zero-Server & Offline Architecture Guarantee
+            How to check local processing and offline access
           </h3>
           <p className="mt-1 text-xs leading-6 text-mds-muted-foreground">
-            You can verify this yourself: open your browser&apos;s Developer Tools (Press F12 &rarr; Network tab),
-            drag a PDF into the PDF Compressor or paste text into the Minifier, and observe that zero network
-            requests are initiated when processing your inputs. In fact, because our platform operates as a full offline
-            Progressive Web App (PWA), you can disconnect from Wi-Fi or enable Airplane Mode and the cached tools will continue
-            functioning with zero network access.
+            Try a sample file after the app has loaded. In your browser&apos;s Network panel, look for the requests made
+            while using the tool. Once the app and its resources have been cached, you can also reconnect or switch to
+            airplane mode and use the available offline tools. See the <Link href="/offline" className="font-semibold text-mds-primary underline">offline page</Link> for recovery options.
           </p>
         </div>
       </>
@@ -82,8 +80,9 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          The following categories of data are processed exclusively in volatile browser memory (RAM) and
-          are permanently discarded when you close the tab or refresh the page:
+          Most tool inputs and results are held in the current browser session. They normally disappear when you
+          reload or close the page. Files you download and records you explicitly save can remain on your device.
+          These are examples of information you may choose to enter.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -120,6 +119,11 @@ const sections = [
             </p>
           </div>
         </div>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          Blood Pressure Log is designed to keep the readings and optional notes you save in local storage so you can return to them later.
+          This can be sensitive health information. Use a browser profile you trust, avoid including identifying details in notes when they are unnecessary,
+          and remove readings or clear the log when you no longer need them. Downloaded or printed copies are managed separately by you.
+        </p>
       </>
     ),
   },
@@ -130,78 +134,65 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          To provide a seamless experience without requiring user accounts or logins, we utilize the HTML5
-          Web Storage API (<code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-xs">localStorage</code>)
-          on your local browser. This storage is completely private to your device and is never synchronized
-          with remote servers:
+          To remember your choices without requiring an account, the site uses the browser&apos;s
+          Web Storage API (<code className="rounded bg-mds-muted px-1 py-0.5 font-mono text-xs">localStorage</code>). The following application keys are stored within your browser profile. The app does not synchronize their contents to a remote account.
         </p>
 
-        <div role="region" aria-label="Local storage table" tabIndex={0} className="overflow-x-auto">
-          <table aria-labelledby="local-storage-heading" className="w-full min-w-[34rem] text-left text-xs">
+        <div role="region" aria-label="Local storage table" tabIndex={0} className="overflow-x-auto rounded-mds-md border border-mds-border">
+          <table aria-labelledby="local-storage-heading" className="w-full wrap-normal text-left text-mds-body-sm">
             <thead className="border-b border-mds-border bg-mds-secondary text-mds-foreground">
               <tr>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Key Name</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Type</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Purpose</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Retention</th>
+                <th scope="col" className="min-w-52 py-2.5 px-3 font-semibold">Key Name</th>
+                <th scope="col" className="min-w-32 py-2.5 px-3 font-semibold">Type</th>
+                <th scope="col" className="min-w-56 py-2.5 px-3 font-semibold">Purpose</th>
+                <th scope="col" className="min-w-56 py-2.5 px-3 font-semibold">Retention</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-mds-border text-mds-muted-foreground">
-              <tr>
-                <td className="py-2.5 px-3 font-mono font-medium text-mds-foreground">webtools_favorites</td>
-                <td className="py-2.5 px-3">JSON String Array</td>
-                <td className="py-2.5 px-3">Stores the routes of tools you have starred for quick access.</td>
-                <td className="py-2.5 px-3">Until manually removed or browser data cleared.</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-3 font-mono font-medium text-mds-foreground">webtools_recents</td>
-                <td className="py-2.5 px-3">JSON Object Array</td>
-                <td className="py-2.5 px-3">Stores up to 10 recently opened tools to help you resume work.</td>
-                <td className="py-2.5 px-3">Until &quot;Clear history&quot; clicked or browser data cleared.</td>
-              </tr>
+              {browserStorageEntries.map(({ key, type, purpose, retention }) => (
+                <tr key={key}>
+                  <th scope="row" className="wrap-anywhere py-2.5 px-3 font-mono font-medium text-mds-foreground">{key}</th>
+                  <td className="py-2.5 px-3">{type}</td>
+                  <td className="py-2.5 px-3">{purpose}</td>
+                  <td className="py-2.5 px-3">{retention}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
         <p className="text-xs leading-6 text-mds-muted-foreground">
-          You can clear all stored preferences at any time by clicking the &quot;Clear history&quot; button on the
-          homepage, or by clearing your site data through your browser settings.
+          Clear history on the homepage removes your recent tool list. Unpin favorites individually, or clear all site data in your browser to remove preferences and saved readings.
+          This may also remove cached resources needed for offline use. See our <Link href="/cookies" className="font-semibold text-mds-primary underline">Cookie &amp; Web Storage Policy</Link> for more detail.
         </p>
       </>
     ),
   },
   {
     id: "analytics-telemetry",
-    title: "Cookieless Analytics & Technical Telemetry",
-    navigationTitle: "Cookieless Analytics & Telemetry",
+    title: "Analytics & Technical Information",
+    navigationTitle: "Analytics & Technical Information",
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          To ensure the site remains fast, accessible, and reliable across all modern devices, we utilize
-          privacy-preserving telemetry through Vercel Web Analytics. Our telemetry configuration has been
-          specifically hardened to respect user privacy:
+          We use analytics to understand which tools people find useful and how visitors reach the site. These services measure visits and interactions.
+          The tool code does not send your file contents, pasted text or calculation values to analytics providers.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
-            <strong>Zero Persistent Cookies for Telemetry:</strong> Core telemetry requires no tracking cookies, advertising IDs, or session cookies
-            stored on your device.
+            <strong>Vercel Web Analytics.</strong> Vercel&apos;s analytics service aggregates website usage and uses a temporary request-derived visitor identifier, without using tracking cookies. See <a href="https://vercel.com/docs/analytics/privacy-policy" className="font-semibold text-mds-primary underline">Vercel&apos;s analytics privacy information</a>.
           </li>
           <li>
-            <strong>IP Anonymization:</strong> IP addresses are truncated and anonymized at the edge layer to determine
-            only approximate geographic region (country/city level) and are never stored in raw form.
+            <strong>Technical information.</strong> An analytics or hosting request can include page URLs, a referring page, browser or device characteristics, and connection information such as an IP address. Providers may use this to derive approximate location or traffic statistics.
           </li>
           <li>
-            <strong>No Cross-Site Tracking:</strong> We do not track user activities across external websites,
-            nor do we build individual behavioral user profiles.
+            <strong>Aggregate reporting.</strong> We use site usage statistics to improve the tools. Vercel Web Analytics is designed to report aggregated usage without persistent cross-site identifiers.
           </li>
           <li>
-            <strong>Aggregate Metrics Only:</strong> Telemetry is strictly limited to aggregate counters: page
-            URLs visited, referring domain, browser engine type, device form-factor, and HTTP response codes.
+            <strong>Google Analytics 4 (GA4).</strong> When configured, Google Analytics measures site usage and may place first-party measurement cookies such as <code>_ga</code> and related session cookies. Google describes the data it collects in its <a href="https://support.google.com/analytics/answer/11593727" className="font-semibold text-mds-primary underline">data collection guidance</a>.
           </li>
           <li>
-            <strong>Google Analytics 4 (GA4):</strong> Where enabled, Google Analytics 4 is utilized to measure
-            aggregate usage patterns and popular tool features. GA4 automatically anonymizes IP addresses and does
-            not inspect, record, or transmit the contents of files or calculation inputs processed within our tools.
+            <strong>Third-party handling.</strong> The services operate under their own privacy terms and settings. Learn more about <a href="https://policies.google.com/technologies/partner-sites" className="font-semibold text-mds-primary underline">how Google uses information from partner websites</a>.
           </li>
           <li>
             <strong>Browser privacy signals:</strong> The site skips Vercel Web Analytics and Google Analytics when
@@ -219,8 +210,8 @@ const sections = [
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
           To keep our browser tools free and accessible,
-          we may display advertisements served by third-party advertising networks, including Google AdSense. In
-          accordance with Google Publisher Policies and privacy regulations, we provide the following required disclosures:
+          we may display third-party advertising, including Google AdSense, in the future. The current application has no integrated advertising tag.
+          If advertising is enabled, the following practices may apply depending on the provider and your choices.
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
@@ -263,9 +254,7 @@ const sections = [
             .
           </li>
           <li>
-            <strong>Consent Management (EEA, UK & California):</strong> For visitors located in jurisdictions requiring
-            explicit consent (such as the EU/EEA under GDPR, the UK under UK GDPR, and California under CCPA/CPRA), we
-            deploy Google-certified Consent Management Platforms (CMP) to collect and record your granular ad consent choices.
+            <strong>Consent and regional choices.</strong> Where applicable, advertising requires appropriate notices and consent or opt-out options. Google requires a certified consent management platform for applicable ad serving in the EEA, UK and Switzerland. See <a href="https://support.google.com/adsense/answer/7670013" className="font-semibold text-mds-primary underline">Google&apos;s consent guidance</a>. This policy describes potential advertising practices, and the site will need to provide the relevant controls if advertising is enabled.
           </li>
         </ul>
       </>
@@ -277,13 +266,12 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          All HTML, CSS, JavaScript, and Web Worker assets are prerendered and served via an edge Content
-          Delivery Network (CDN). We enforce strict HTTP security headers to protect your browser session:
+          The website delivers its pages and software resources to your browser. As with other websites, a hosting provider may process network requests and operational logs needed to deliver the service. The application configures HTTP security headers to help protect your browser session.
         </p>
         <ul className="list-disc space-y-1.5 pl-5 text-xs leading-6 text-mds-muted-foreground">
           <li>
             <code className="font-mono font-semibold">Strict-Transport-Security:</code> Enforces HTTPS with HSTS
-            preload, preventing SSL-stripping attacks.
+            settings, helping browsers maintain secure HTTPS connections.
           </li>
           <li>
             <code className="font-mono font-semibold">X-Frame-Options: SAMEORIGIN:</code> Prevents unauthorized
@@ -311,18 +299,20 @@ const sections = [
         </p>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-mds-muted-foreground">
           <li>
-            <strong>We do not collect personal data:</strong> No account registration, email newsletter prompts,
-            or payment credentials are requested.
+            <strong>Account and tool data.</strong> The tools do not require registration, newsletter sign-ups or payment details. Your tool inputs are processed locally. The analytics and hosting described above are distinct from the information you enter into a tool.
           </li>
           <li>
-            <strong>We do not sell personal data:</strong> We do not sell, rent, monetize, or broker your personal
-            information or usage data under any circumstances.
+            <strong>Sharing.</strong> We do not sell or rent personal information to data brokers or sell the files or calculations you process. Hosting and analytics providers receive the technical information described in this policy so the site can operate and report usage. Conditional advertising practices are described above.
           </li>
           <li>
-            <strong>We do not share data with AI training pools:</strong> Your text, code, images, and files
-            are never ingested, indexed, or shared with large language models (LLMs) or third-party training datasets.
+            <strong>Tool content.</strong> We do not send your text, code, images or files to AI training services as part of tool processing.
           </li>
         </ul>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          When you email us, your message, email address and any attachments you choose to send are received through email services so we can respond.
+          Please use a small non-sensitive example when reporting a problem. Correspondence may be retained for support, security, or legal purposes as needed.
+          You can contact us to request deletion of correspondence. Provider-side operational and analytics retention depends on the relevant service and settings.
+        </p>
       </>
     ),
   },
@@ -332,28 +322,28 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          Whether you reside in the European Union (GDPR), the United Kingdom (UK GDPR), California (CCPA/CPRA),
-          or other privacy-conscious jurisdictions, {SITE_NAME} adheres to the highest standards of data minimization.
+          Your privacy rights depend on where you live and the laws that apply to the information involved. Where applicable, these may include rights to know about, access, correct, delete, restrict or object to processing, obtain a copy of personal information, or opt out of certain uses and sharing of personal information.
         </p>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          Because we do not maintain accounts, identities, or server-side databases of your visits, there is no
-          identifiable dossier to request, rectify, or delete. If you ever contact us via email, you have the right
-          to request immediate deletion of our email correspondence at any time.
+          Email <a href={`mailto:${SITE_CONTACT_EMAIL}`} className="font-semibold text-mds-primary underline">{SITE_CONTACT_EMAIL}</a> to describe your request and the information it concerns. We may need to verify your request and respond subject to applicable law and its exceptions. Information stored only in your browser can be removed through the controls described above.
+        </p>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          For more information, see the <a href="https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en" className="font-semibold text-mds-primary underline">European Commission&apos;s GDPR rights guidance</a> and the <a href="https://oag.ca.gov/privacy/ccpa" className="font-semibold text-mds-primary underline">California Attorney General&apos;s CCPA guidance</a>. You may also have the right to contact the appropriate privacy authority.
         </p>
       </>
     ),
   },
   {
     id: "children-privacy",
-    title: "Children's Privacy (COPPA Compliance)",
+    title: "Children's Privacy (COPPA)",
     navigationTitle: "Children's Privacy (COPPA)",
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          {SITE_NAME} is intended for general audiences, students, developers, and professionals. We do not knowingly
-          solicit, collect, or process personal data from children under the age of 13 (or under 16 in applicable
-          jurisdictions). In keeping with our zero-server model, children can safely utilize our educational and
-          computational tools without risk of data harvesting.
+          {SITE_NAME} is a general-audience utility website. We do not knowingly solicit personal information from children under 13 or children covered by higher applicable age requirements. We ask parents and guardians to supervise children&apos;s use and avoid sending identifying information in support messages. If you believe a child&apos;s personal information has been submitted to us, contact us so we can review the situation and take appropriate action.
+        </p>
+        <p className="text-sm leading-7 text-mds-muted-foreground">
+          The site&apos;s analytics and local storage practices are explained above. For information about children&apos;s privacy protections, see the <a href="https://www.ftc.gov/business-guidance/privacy-security/childrens-privacy" className="font-semibold text-mds-primary underline">FTC&apos;s children&apos;s privacy guidance</a>.
         </p>
       </>
     ),
@@ -364,10 +354,7 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          All client-side operations benefit from modern browser process isolation and sandboxing. File parsers
-          (such as PDF.js and image decoders) run in restricted memory scopes. We bundle our dependencies locally
-          rather than loading executable scripts from external unverified CDNs, protecting you against supply-chain
-          tampering.
+          Local file processing reduces the need to transmit your documents over the internet. Browser isolation, packaged tool libraries and security headers help protect the experience. Software and browsers can have vulnerabilities, so use an up-to-date browser and keep copies of important files. Optional analytics scripts and remote images involve the external services described in this policy.
         </p>
       </>
     ),
@@ -378,9 +365,7 @@ const sections = [
     content: (
       <>
         <p className="text-sm leading-7 text-mds-muted-foreground">
-          We review and update this Privacy Policy periodically to reflect technical enhancements or regulatory
-          requirements. When updates are published, the &quot;Effective Date&quot; at the top of this document
-          will be revised accordingly.
+          We update this policy when features or privacy practices change. The exact last-modified date at the top tells you when this version was updated. Please revisit the page if a new feature changes how you use the tools.
         </p>
         <p className="text-sm leading-7 text-mds-muted-foreground">
           If you have questions, feedback, or verification inquiries regarding our privacy standards, please reach
@@ -423,7 +408,7 @@ export default function PrivacyPage() {
         name: `Privacy Policy | ${SITE_NAME}`,
         description: `Privacy policy and client-side data protection practices of ${SITE_NAME}.`,
         datePublished: "2026-07-02",
-        dateModified: "2026-10-01",
+        dateModified: LEGAL_LAST_MODIFIED_DATE,
         inLanguage: "en-US",
         publisher: {
           "@type": "Organization",
@@ -443,10 +428,10 @@ export default function PrivacyPage() {
 
       <LegalPageTemplate
         title="Privacy Policy"
-        description="We believe utilities should serve you without collecting your data. Discover our 100% in-browser processing architecture and how we ensure your text, files, and calculations never leave your computer."
+        description="Understand how your files and calculations are processed locally, what browser storage and analytics are used, and how to manage your privacy choices."
         currentPath="/privacy"
         effectiveDate={LEGAL_EFFECTIVE_DATE}
-        lastReviewedDate="October 2026"
+        lastModifiedDate={LEGAL_LAST_MODIFIED_DATE}
         stats={STATS}
         sections={sections}
       />

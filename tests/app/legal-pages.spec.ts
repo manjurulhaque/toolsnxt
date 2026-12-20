@@ -21,7 +21,8 @@ for (const { path, title, fragments } of pages) {
     await expect(main).toHaveCount(1)
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(title)
     await expect(main.getByText("Effective: July 2, 2026", { exact: true })).toBeVisible()
-    await expect(main.getByText("Last Reviewed: October 2026", { exact: true })).toBeVisible()
+    await expect(main.locator('time[datetime="2026-12-20"]')).toHaveText("December 20, 2026")
+    await expect(main.getByText("Last modified: December 20, 2026", { exact: true })).toBeVisible()
 
     const article = main.getByRole("article")
     for (const fragment of fragments) {
@@ -29,7 +30,7 @@ for (const { path, title, fragments } of pages) {
       await expect(article.locator(`#${fragment}`).getByRole("heading", { level: 2 })).toBeVisible()
     }
     if (path === "privacy") {
-      await expect(article.locator("#children-privacy").getByRole("heading")).toHaveText("Children's Privacy (COPPA Compliance)")
+      await expect(article.locator("#children-privacy").getByRole("heading")).toHaveText("Children's Privacy (COPPA)")
     }
     if (path === "terms") {
       await expect(article.locator("#warranty-disclaimer").getByRole("heading")).toHaveText("Disclaimer of Warranties (\"AS-IS\" Basis)")
@@ -74,6 +75,10 @@ for (const { path, title, fragments } of pages) {
       const tableLabel = path === "privacy" ? "Local storage table" : "Client storage keys table"
       const scrollRegion = article.getByRole("region", { name: tableLabel, exact: true })
       await expect(scrollRegion.getByRole("table").getByRole("columnheader")).toHaveCount(path === "privacy" ? 4 : 5)
+      await expect(scrollRegion.getByRole("rowheader")).toHaveText([
+        "webtools_favorites", "webtools_recents", "webtools_theme", "webtools_text_size",
+        "webtools_character_shortcuts", "webtools_directory_view", "webtools_blood_pressure_readings_v1",
+      ])
       await scrollRegion.press("ArrowRight")
       await expect(scrollRegion).toBeFocused()
       await expect.poll(() => scrollRegion.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)

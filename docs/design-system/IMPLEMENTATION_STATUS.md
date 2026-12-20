@@ -3,8 +3,8 @@
 | Item | Current state |
 | --- | --- |
 | Last completed phase | Phase 19, MDS 1.0.0 release acceptance |
-| Last completed batch | Post-release maintenance, legacy color token retirement |
-| Current gate | Review the completed legacy color retirement and strict drift enforcement. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
+| Last completed batch | Post-release maintenance, legal and transparency page revision |
+| Current gate | Review the revised legal and transparency documents and maintained publication dates. Keep the [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) open. |
 | Completed phases | Phase 0 through Phase 19 under the approved release acceptance criteria |
 | Post-release follow-up | Phase 15 manual accessibility, physical-device and native high-contrast checks, and Phase 16 deployed field performance and crawl/indexing evidence. |
 | Current release | MDS 1.0.0, approved 2026-12-18 |
@@ -1158,6 +1158,20 @@ Baseline `3dd97fb`. The five remaining unused cream, ink and rust aliases have b
 
 The CSS comparison, screenshots, browser and component reports, and layout evidence are retained locally in `node_modules/.cache/mds-retired-colors-evidence/` and the associated retired-color Playwright reports.
 
+### Post-release maintenance, legal and transparency page revision
+
+Baseline `5ce3bd6`. About, Privacy, Terms, Cookies, Disclaimer and Contact now use clearer, more approachable language and expanded examples and practical instructions. All six preserve the existing route and section IDs. Privacy and Cookies share one verified inventory of seven application-owned browser storage keys, including saved blood pressure readings. The revisions distinguish local tool processing from hosting, email, analytics, conditional advertising and offline caching. They clarify output ownership, acceptable use, legal limitations, privacy requests and ways to report issues. About describes the design system's WCAG 2.2 AA target and ongoing manual verification. Contact includes two additional FAQs. The shared exact last-modified date is December 20, 2026, with the original effective date retained. Each page uses the same maintained ISO date in its visible semantic date, JSON-LD, and sitemap entry.
+
+| Check | Result |
+| --- | --- |
+| Content and implementation review | Passed. Reviewed the application's storage keys, recent-tool limit, Blood Pressure Log storage, analytics settings and privacy signals, optional remote Markdown images, service worker, and configured security headers. Consulted official Vercel, Google, European Commission, California Attorney General, FTC, W3C and U.S. Copyright Office guidance for relevant disclosures. The revised documents add approximately 2,000 words across the six pages. Deployment-specific provider settings and legal review remain matters for the site operator. |
+| Source and production checks | Passed. Lint, MDS drift across 219 source files, TypeScript, all 30 unit tests, and the normal production build with 266 static outputs. |
+| App functionality and indexing | Passed. All 16 focused About, legal-page and indexing tests in light mode and all 14 focused About and legal-page tests in dark mode. Verified exact visible dates, maintained dates in JSON-LD and sitemap, sections, fragment links and focus, all seven storage keys, keyboard table scrolling, the original contact subjects and cached Contact access. |
+| Responsive and accessibility audit | Passed. All 192 checks across the six pages, eight widths, normal and extra-large text and both themes. All 12 main-landmark Axe scans at 320px with extra-large text and expanded Contact FAQs reported zero violations. All 12 emulated forced-color focus checks verified visible outlines. Reviewed 24 mobile and desktop screenshots and the revised date badge and storage tables in the production baseline environment. Increased table column widths and corrected badge spacing after the initial visual review. The final build repeated the checks successfully. |
+| Route, metadata and offline asset parity | Passed. All 76 route paths, 65 sitemap URLs, 66 pages and 307 offline assets were verified. The six legal-navigation routes now have the correct last-modified date. All remaining sitemap fields, structured data and metadata matched the baseline except the approved About and Cookie Policy descriptions. Robots, manifest, and non-build cached assets matched the baseline. |
+
+The local browser reports, metadata parity results, layout measurements and screenshots are retained under `node_modules/.cache/mds-legal-revision-evidence/` and the associated legal-revision Playwright reports.
+
 ## Resume here
 
-MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The tool and secondary-page palette corrections, all six recent-tool guide expansions, and the legacy color token retirement are recorded under Unreleased. The homepage, tools, and secondary pages use the unified site theme and the drift checker prohibits all retired color aliases. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.
+MDS 1.0.0 was accepted on 2026-12-18 following Phase 19 local validation of `f6f277a`. The tool and secondary-page palette corrections, six recent-tool guide expansions, legacy color token retirement, and legal-page revisions are recorded under Unreleased. The homepage, tools, and secondary pages use the unified site theme, and the six revised transparency documents have synchronized maintained dates. See the [release decision](RELEASE_VALIDATION.md#release-decision) and [post-release follow-up](RELEASE_VALIDATION.md#post-release-follow-up) for the deferred evidence and verification criteria. Apply the [governance policy](GOVERNANCE.md) to subsequent maintenance and version changes.

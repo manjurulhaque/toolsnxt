@@ -42,7 +42,9 @@ The [production browser tests](../../tests/app/about.spec.ts) exercise metadata,
 
 [LegalPageTemplate](../../src/templates/legal-page-template.tsx) uses the shared content template for the heading, article, and responsive contents navigation. It adds publication details, document highlights, and a footer with contact links and the current document identified in the legal navigation. Each route supplies its own publication dates, document text, section IDs, metadata, and structured data.
 
-Privacy, Terms, Cookies, Disclaimer, and Contact retain their existing section URLs and contents labels. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies keep their native storage tables in labeled, keyboard-scrollable regions. Document highlights, policy panels, code and keyboard samples, links, notice colors, and the legal footer use the inherited MDS site palette.
+Privacy, Terms, Cookies, Disclaimer, and Contact retain their existing section IDs. The mobile contents navigation provides the same sections as the desktop sidebar. Privacy and Cookies share the [application-owned storage inventory](../../src/lib/legal-storage.ts) and keep their native tables in labeled, keyboard-scrollable regions. Document highlights, policy panels, code and keyboard samples, links, notice colors, and the legal footer use the inherited MDS site palette.
+
+The six legal-navigation pages, including About, use the maintained ISO last-modified date in [site configuration](../../src/lib/site.ts). Publication details display the exact date in a semantic `time` element, and the same date supplies the page's structured data and sitemap entry. Update the maintained date when these documents are revised. The original effective date remains separately visible.
 
 The [production browser tests](../../tests/app/legal-pages.spec.ts) cover all five documents, including dates, fragment focus, responsive layout, native table headers, keyboard scrolling, and support links.
 

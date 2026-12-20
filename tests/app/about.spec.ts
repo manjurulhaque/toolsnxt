@@ -21,7 +21,8 @@ test("About preserves its publishing details, sections, and navigation", async (
   await expect(main).toHaveCount(1)
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("About Us")
   await expect(main.getByText("Effective: July 2, 2026", { exact: true })).toBeVisible()
-  await expect(main.getByText("Last Reviewed: October 2026", { exact: true })).toBeVisible()
+  await expect(main.locator('time[datetime="2026-12-20"]')).toHaveText("December 20, 2026")
+  await expect(main.getByText("Last modified: December 20, 2026", { exact: true })).toBeVisible()
   await expect(main.getByText("100% Local", { exact: true })).toBeVisible()
   await expect(main.getByRole("article").getByRole("heading", { name: "Questions or Clarifications?" })).toBeVisible()
 
@@ -36,7 +37,7 @@ test("About preserves its publishing details, sections, and navigation", async (
   const publisher = main.locator("#publisher-contact")
   await expect(publisher.getByRole("link", { name: "Contact & Support page" })).toHaveAttribute("href", "/contact")
   await expect(publisher.locator('a[href^="mailto:"]')).toHaveCount(1)
-  await expect(main.getByRole("article").getByRole("link", { name: "Privacy Policy", exact: true })).toHaveAttribute("href", "/privacy")
+  await expect(main.getByRole("navigation", { name: "Legal documents", exact: true }).getByRole("link", { name: "Privacy Policy", exact: true })).toHaveAttribute("href", "/privacy")
   await publisher.getByRole("link", { name: "Contact & Support page" }).press("Enter")
   await expect(page).toHaveURL(/\/contact$/)
 })
